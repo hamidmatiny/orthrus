@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "aws-docs": {
+      "command": "uvx",
+      "args": ["example-aws-docs-mcp"],
+      "env": { "FASTMCP_LOG_LEVEL": "ERROR" },
+      "disabled": false,
+      "autoApprove": []
+    },
+    "slack": {
+      "command": "npx",
+      "args": ["-y", "@example/slack-mcp"],
+      "env": { "SLACK_BOT_TOKEN": "dev-fixture-literal-value-not-a-real-token" },
+      "disabled": true
+    }
+  }
+}

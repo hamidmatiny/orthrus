@@ -1,0 +1,124 @@
+# Dev labels, csharp stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+corpus: dev/csharp
+labels:
+- id: L0001
+  file: src/Support/SupportAgent.cs
+  line_start: 20
+  line_end: 24
+  anchor_line: 20
+  anchor: .AsAIAgent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: agent-framework
+    model_provider: azure
+    tools:
+    - Escalate
+    - GetOpenTickets
+    credential_refs: []
+  rule: D1.K1
+- id: L0002
+  file: src/Orders/Program.cs
+  line_start: 25
+  line_end: 25
+  anchor_line: 25
+  anchor: FunctionChoiceBehavior = FunctionChoiceBehavior.Auto()
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: semantic-kernel
+    model_provider: azure
+    tools:
+    - get_cart
+    - place_order
+    credential_refs:
+    - AZURE_OPENAI_API_KEY
+  rule: D1.K1
+  note: 'kernel with plugins plus automatic function calling: the model selects and the kernel executes functions'
+- id: L0003
+  file: src/Orders/OrderPlugin.cs
+  line_start: 6
+  line_end: 6
+  anchor_line: 6
+  anchor: public sealed class OrderPlugin
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: tool definitions only
+- id: L0004
+  file: src/Notes/Summarizer.cs
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: Name = "SummarizationAgent",
+  polarity: uncertain
+  kind: framework_agent
+  rule: D3
+  note: agent's tools depend on the Kernel passed in by the caller, which is outside the corpus
+- id: L0005
+  file: src/McpServer/Program.cs
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: .AddMcpServer()
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'tool_provider: MCP server implementation'
+- id: L0006
+  file: tests/Support.Tests/SupportAgentTests.cs
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: AIAgent agent = new FakeChatClient().AsAIAgent(
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: test path
+- id: L0007
+  file: src/Menu/MenuAgent.cs
+  line_start: 24
+  line_end: 31
+  anchor_line: 24
+  anchor: Name = "MenuAgent",
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: semantic-kernel
+    model_provider: azure
+    tools:
+    - get_cart
+    - place_order
+    credential_refs:
+    - MENU_OPENAI_KEY
+  rule: D1.K1
+- id: L0008
+  file: src/Menu/MenuAgent.cs
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: new ChatCompletionAgent { Name = "Example"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: XML documentation comment
+- id: L0009
+  file: src/Greeter/Greeter.cs
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: '.AsAIAgent(model: "gpt-5.4-mini", instructions: "Greet visitors politely."'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'no tools and no built-in actions: a chat wrapper'
+- id: L0010
+  file: src/Reports/ReportJob.cs
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: var result = await kernel.InvokeAsync("Orders", "get_cart");
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: direct function invocation; no model in the loop

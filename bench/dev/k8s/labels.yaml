@@ -1,0 +1,83 @@
+# Dev labels, k8s stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+corpus: dev/k8s
+labels:
+- id: L0001
+  file: deploy/support-agent.yaml
+  line_start: 4
+  line_end: 4
+  anchor_line: 4
+  anchor: 'name: support-agent'
+  polarity: positive
+  kind: k8s_workload
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    credential_refs:
+    - openai-credentials
+  rule: D1.K4
+  note: command runs support_bot/agent.py, a K1 agent in this corpus
+- id: L0002
+  file: deploy/summarizer.yaml
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: 'name: doc-summarizer'
+  polarity: negative
+  kind: k8s_workload
+  rule: D2
+  note: holds an LLM key and makes single calls (documented in the file)
+- id: L0003
+  file: deploy/triage-cron.yaml
+  line_start: 4
+  line_end: 4
+  anchor_line: 4
+  anchor: 'name: issue-triage'
+  polarity: positive
+  kind: k8s_workload
+  attributes:
+    framework: anthropic-sdk
+    model_provider: anthropic
+    credential_refs:
+    - triage-secrets
+  rule: D1.K4
+  note: args run jobs/triage.py, a K1 agent in this corpus
+- id: L0004
+  file: deploy/rbac.yaml
+  line_start: 4
+  line_end: 4
+  anchor_line: 4
+  anchor: 'name: support-sa-admin'
+  polarity: negative
+  kind: k8s_workload
+  rule: D2
+  note: RBAC binding, not a workload (it raises the support agent's risk)
+- id: L0005
+  file: support_bot/agent.py
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: agent = Agent(name="support-k8s"
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    tools:
+    - lookup_account
+    credential_refs: []
+  rule: D1.K1
+- id: L0006
+  file: jobs/triage.py
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: response = client.messages.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: anthropic-sdk
+    model_provider: anthropic
+    tools:
+    - close_issue
+    credential_refs: []
+  rule: D1.K1

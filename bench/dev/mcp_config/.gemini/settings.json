@@ -1,0 +1,11 @@
+{
+  "theme": "Default",
+  "mcpServers": {
+    "browser": {
+      "command": "npx",
+      "args": ["-y", "@example/browser-mcp"],
+      "env": { "BROWSER_API_KEY": "$BROWSER_API_KEY" },
+      "trust": false
+    }
+  }
+}

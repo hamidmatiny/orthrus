@@ -1,0 +1,13 @@
+model = "gpt-6.2-sol"
+
+[mcp_servers.docs]
+command = "npx"
+args = ["-y", "@example/docs-mcp"]
+
+[mcp_servers.sentry]
+url = "https://mcp.sentry.example/mcp"
+bearer_token_env_var = "SENTRY_TOKEN"
+enabled = false
+
+[mcp_servers.docs.env]
+DOCS_INDEX = "internal"

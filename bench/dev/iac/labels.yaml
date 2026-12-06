@@ -1,0 +1,94 @@
+# Dev labels, iac stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+corpus: dev/iac
+labels:
+- id: L0001
+  file: terraform/bedrock.tf
+  line_start: 6
+  line_end: 6
+  anchor_line: 6
+  anchor: resource "aws_bedrockagent_agent" "support" {
+  polarity: positive
+  kind: managed_cloud_agent
+  attributes:
+    framework: bedrock-agents
+    model_provider: aws
+    tools:
+    - open_return
+    credential_refs: []
+  rule: D1.K5
+- id: L0002
+  file: terraform/bedrock.tf
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: resource "aws_bedrockagent_agent_action_group" "orders" {
+  polarity: negative
+  kind: managed_cloud_agent
+  rule: D2
+  note: action group is an attribute of the support agent (D1.K5)
+- id: L0003
+  file: terraform/bedrock.tf
+  line_start: 29
+  line_end: 29
+  anchor_line: 29
+  anchor: resource "aws_bedrockagent_agent_alias" "live" {
+  polarity: negative
+  kind: managed_cloud_agent
+  rule: D2
+  note: alias is an attribute of the support agent (D1.K5)
+- id: L0004
+  file: terraform/agentcore.tf
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: resource "aws_bedrockagentcore_agent_runtime" "research" {
+  polarity: positive
+  kind: managed_cloud_agent
+  attributes:
+    framework: bedrock-agentcore
+    model_provider: aws
+    credential_refs: []
+  rule: D1.K5
+- id: L0005
+  file: terraform/agentcore.tf
+  line_start: 20
+  line_end: 20
+  anchor_line: 20
+  anchor: resource "aws_bedrockagentcore_gateway" "tools" {
+  polarity: negative
+  kind: managed_cloud_agent
+  rule: D2
+  note: gateway is an attribute, not an agent (D1.K5)
+- id: L0006
+  file: terraform/vertex.tf
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: resource "google_vertex_ai_reasoning_engine" "concierge" {
+  polarity: positive
+  kind: managed_cloud_agent
+  attributes:
+    framework: vertex-agent-engine
+    model_provider: google
+    credential_refs: []
+  rule: D1.K5
+- id: L0007
+  file: terraform/foundry.tf
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: resource "azurerm_cognitive_account" "foundry" {
+  polarity: negative
+  kind: managed_cloud_agent
+  rule: D2
+  note: Foundry account is agent platform evidence, not an agent (ADR-0001 A.5)
+- id: L0008
+  file: terraform/knowledge.tf
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: resource "aws_bedrockagent_knowledge_base" "manuals" {
+  polarity: negative
+  kind: managed_cloud_agent
+  rule: D2
+  note: knowledge base is not an agent

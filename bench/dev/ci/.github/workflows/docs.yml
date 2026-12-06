@@ -1,0 +1,13 @@
+name: Docs
+on: push
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code && claude --version
+      - name: Update changelog with Claude
+        run: claude -p "Update CHANGELOG.md from the commits since the last tag" --allowedTools "Edit,Read"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.DOCS_ANTHROPIC_KEY }}

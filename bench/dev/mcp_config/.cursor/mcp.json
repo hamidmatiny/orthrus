@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceFolder}"]
+    },
+    "linear": {
+      "url": "https://mcp.linear.example/sse",
+      "headers": { "Authorization": "Bearer ${env:LINEAR_API_KEY}" }
+    }
+  }
+}

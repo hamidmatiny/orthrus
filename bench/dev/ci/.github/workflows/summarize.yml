@@ -1,0 +1,14 @@
+name: Summarize issue
+on:
+  issues:
+    types: [opened]
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    permissions:
+      models: read
+    steps:
+      - name: Summarize
+        uses: actions/ai-inference@v3
+        with:
+          prompt: "Summarise: ${{ github.event.issue.body }}"

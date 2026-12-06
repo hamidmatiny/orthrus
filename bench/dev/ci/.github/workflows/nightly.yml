@@ -1,0 +1,14 @@
+name: Nightly report agent
+on:
+  schedule:
+    - cron: "0 3 * * *"
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install openai-agents
+      - name: Run report agent
+        run: python agents/nightly.py
+        env:
+          OPENAI_API_KEY: ${{ secrets.NIGHTLY_OPENAI_KEY }}

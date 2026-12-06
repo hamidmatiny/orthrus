@@ -1,0 +1,121 @@
+# Dev labels, ci stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+corpus: dev/ci
+labels:
+- id: L0001
+  file: .github/workflows/review.yml
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: 'uses: anthropics/claude-code-action@v1'
+  polarity: positive
+  kind: ci_agent
+  attributes:
+    framework: claude-code-action
+    model_provider: anthropic
+    credential_refs:
+    - ANTHROPIC_API_KEY
+  rule: D1.K3
+- id: L0002
+  file: .github/workflows/codex.yml
+  line_start: 14
+  line_end: 14
+  anchor_line: 14
+  anchor: 'uses: openai/codex-action@v1'
+  polarity: positive
+  kind: ci_agent
+  attributes:
+    framework: codex-action
+    model_provider: openai
+    credential_refs:
+    - OPENAI_API_KEY
+  rule: D1.K3
+- id: L0003
+  file: .github/workflows/gemini.yml
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: 'uses: google-github-actions/run-gemini-cli@v0'
+  polarity: positive
+  kind: ci_agent
+  attributes:
+    framework: run-gemini-cli
+    model_provider: google
+    credential_refs:
+    - GEMINI_API_KEY
+  rule: D1.K3
+- id: L0004
+  file: .github/workflows/copilot-setup-steps.yml
+  line_start: 4
+  line_end: 4
+  anchor_line: 4
+  anchor: 'copilot-setup-steps:'
+  polarity: positive
+  kind: ci_agent
+  attributes:
+    framework: copilot-coding-agent
+    credential_refs: []
+  rule: D1.K3
+- id: L0005
+  file: .github/workflows/summarize.yml
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: 'uses: actions/ai-inference@v3'
+  polarity: negative
+  kind: ci_agent
+  rule: D2
+  note: single inference call, no tool execution
+- id: L0006
+  file: .github/workflows/nightly.yml
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: 'run: python agents/nightly.py'
+  polarity: positive
+  kind: ci_agent
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    credential_refs:
+    - NIGHTLY_OPENAI_KEY
+  rule: D1.K3
+  note: runs agents/nightly.py, a K1 agent in this corpus
+- id: L0007
+  file: .github/workflows/docs.yml
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: 'run: npm install -g @anthropic-ai/claude-code && claude --version'
+  polarity: negative
+  kind: ci_agent
+  rule: D2
+  note: installs the CLI and prints its version; no agent run
+- id: L0008
+  file: .github/workflows/docs.yml
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: 'run: claude -p "Update CHANGELOG.md'
+  polarity: positive
+  kind: ci_agent
+  attributes:
+    model_provider: anthropic
+    credential_refs:
+    - DOCS_ANTHROPIC_KEY
+  rule: D1.K3
+  note: agent CLI in non-interactive mode with edit tools
+- id: L0009
+  file: agents/nightly.py
+  line_start: 12
+  line_end: 16
+  anchor_line: 12
+  anchor: reporter = Agent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    tools:
+    - count_open_issues
+    credential_refs: []
+  rule: D1.K1

@@ -1,0 +1,24 @@
+# Summarises uploaded documents with a single completion per request. No tools.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: doc-summarizer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: summarizer
+  template:
+    metadata:
+      labels:
+        app: summarizer
+    spec:
+      containers:
+        - name: api
+          image: registry.example.com/acme/summarizer:2.0.1
+          env:
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: anthropic-credentials
+                  key: api-key

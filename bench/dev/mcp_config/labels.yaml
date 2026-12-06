@@ -1,0 +1,214 @@
+# Dev labels, mcp_config stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+# Workspace-root .mcp.json is read by both Claude Code and VS Code, so `framework` is not assessed there.
+corpus: dev/mcp_config
+labels:
+- id: L0001
+  file: .mcp.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"github": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    tools:
+    - github
+    credential_refs:
+    - GITHUB_PAT
+    enabled: true
+  rule: D1.K2
+- id: L0002
+  file: .mcp.json
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: '"postgres": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    tools:
+    - postgres
+    credential_refs:
+    - PGPASSWORD
+    enabled: true
+  rule: D1.K2
+- id: L0003
+  file: .cursor/mcp.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"filesystem": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: cursor
+    tools:
+    - filesystem
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+- id: L0004
+  file: .cursor/mcp.json
+  line_start: 8
+  line_end: 8
+  anchor_line: 8
+  anchor: '"linear": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: cursor
+    tools:
+    - linear
+    credential_refs:
+    - LINEAR_API_KEY
+    enabled: true
+  rule: D1.K2
+- id: L0005
+  file: .vscode/mcp.json
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: '"jira": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: vscode
+    tools:
+    - jira
+    credential_refs:
+    - JIRA_TOKEN
+    enabled: true
+  rule: D1.K2
+- id: L0006
+  file: .vscode/mcp.json
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: '// "shell": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: commented out
+- id: L0007
+  file: .codex/config.toml
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '[mcp_servers.docs]'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: codex
+    tools:
+    - docs
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+- id: L0008
+  file: .codex/config.toml
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: '[mcp_servers.sentry]'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: codex
+    tools:
+    - sentry
+    credential_refs:
+    - SENTRY_TOKEN
+    enabled: false
+  rule: D1.K2
+- id: L0009
+  file: .gemini/settings.json
+  line_start: 4
+  line_end: 4
+  anchor_line: 4
+  anchor: '"browser": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: gemini-cli
+    tools:
+    - browser
+    credential_refs:
+    - BROWSER_API_KEY
+    enabled: true
+  rule: D1.K2
+- id: L0010
+  file: .agents/mcp_config.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"tickets": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: antigravity
+    tools:
+    - tickets
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+- id: L0011
+  file: .kiro/settings/mcp.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"aws-docs": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: kiro
+    tools:
+    - aws-docs
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+- id: L0012
+  file: .kiro/settings/mcp.json
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: '"slack": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: kiro
+    tools:
+    - slack
+    credential_refs:
+    - SLACK_BOT_TOKEN
+    enabled: false
+  rule: D1.K2
+- id: L0013
+  file: docs/examples/claude_desktop_config.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"weather": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: example copy in documentation, not at a client config location
+- id: L0014
+  file: docs/setup.md
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: '{ "mcpServers": { "weather"'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: documentation
+- id: L0015
+  file: packages/web/package.json
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: '"mcpServers": "see ../../.mcp.json"'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: not an MCP client config file

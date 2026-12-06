@@ -1,0 +1,18 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: issue-triage
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: triage
+              image: registry.example.com/acme/jobs:0.9.2
+              args: ["python", "jobs/triage.py"]
+              envFrom:
+                - secretRef:
+                    name: triage-secrets

@@ -1,0 +1,170 @@
+# Dev labels, ts_js stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+corpus: dev/ts_js
+labels:
+- id: L0001
+  file: src/support/agent.ts
+  line_start: 22
+  line_end: 27
+  anchor_line: 22
+  anchor: export const supportAgent = new Agent({
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    tools:
+    - cancel_order
+    - lookup_order
+    credential_refs: []
+  rule: D1.K1
+- id: L0002
+  file: src/research/agent.ts
+  line_start: 10
+  line_end: 14
+  anchor_line: 10
+  anchor: export const researchAgent = createAgent({
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: langchain
+    model_provider: openai
+    tools:
+    - search_papers
+    credential_refs: []
+  rule: D1.K1
+- id: L0003
+  file: src/weather/loop-agent.ts
+  line_start: 4
+  line_end: 13
+  anchor_line: 4
+  anchor: export const weatherAgent = new ToolLoopAgent({
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: vercel-ai
+    model_provider: anthropic
+    tools:
+    - weather
+    credential_refs: []
+  rule: D1.K1
+- id: L0004
+  file: src/summarize/generate.ts
+  line_start: 5
+  line_end: 8
+  anchor_line: 5
+  anchor: const { text } = await generateText({
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: single call, no tools
+- id: L0005
+  file: src/mastra/agents/stock.ts
+  line_start: 4
+  line_end: 10
+  anchor_line: 4
+  anchor: export const stockAgent = new Agent({
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: mastra
+    model_provider: openai
+    tools:
+    - inventoryTool
+    credential_refs: []
+  rule: D1.K1
+- id: L0006
+  file: src/billing/claude-loop.ts
+  line_start: 21
+  line_end: 21
+  anchor_line: 21
+  anchor: const response = await client.messages.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: anthropic-sdk
+    model_provider: anthropic
+    tools:
+    - get_balance
+    credential_refs:
+    - BILLING_CLAUDE_KEY
+  rule: D1.K1
+- id: L0007
+  file: src/mcp/server.ts
+  line_start: 6
+  line_end: 6
+  anchor_line: 6
+  anchor: const server = new McpServer(
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'tool_provider: MCP server implementation'
+- id: L0008
+  file: src/__tests__/agent.test.ts
+  line_start: 14
+  line_end: 14
+  anchor_line: 14
+  anchor: "const agent = new Agent({ name: 'TestAgent'"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: test path
+- id: L0009
+  file: src/legacy/old.ts
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: // export const mailer = new Agent(
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: commented out
+- id: L0010
+  file: examples/multistep.ts
+  line_start: 10
+  line_end: 15
+  anchor_line: 10
+  anchor: const { text } = await generateText({
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: vercel-ai
+    model_provider: openai
+    tools:
+    - getRate
+    credential_refs: []
+  rule: D1.K1
+- id: L0011
+  file: src/triage/handoff.ts
+  line_start: 3
+  line_end: 6
+  anchor_line: 3
+  anchor: const billingSpecialist = new Agent({
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'no tools and no handoffs: a chat wrapper reached by handoff'
+- id: L0012
+  file: src/triage/handoff.ts
+  line_start: 8
+  line_end: 11
+  anchor_line: 8
+  anchor: const refundsSpecialist = new Agent({
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'no tools and no handoffs: a chat wrapper reached by handoff'
+- id: L0013
+  file: src/triage/handoff.ts
+  line_start: 13
+  line_end: 17
+  anchor_line: 13
+  anchor: export const triageAgent = new Agent({
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    tools: []
+    credential_refs: []
+  rule: D1.K1
+  note: no tools, but handoffs are built-in actions (D1.K1, constructed without tools)

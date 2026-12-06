@@ -1,0 +1,80 @@
+# Dev labels, java stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+corpus: dev/java
+labels:
+- id: L0001
+  file: src/main/java/com/acme/support/SupportAssistant.java
+  line_start: 17
+  line_end: 20
+  anchor_line: 17
+  anchor: return AiServices.builder(Assistant.class)
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: langchain4j
+    model_provider: openai
+    tools:
+    - createReturnLabel
+    - orderStatus
+    credential_refs:
+    - SUPPORT_OPENAI_KEY
+  rule: D1.K1
+- id: L0002
+  file: src/main/java/com/acme/support/OrderTools.java
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: public class OrderTools {
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: tool definitions only; the agent is built in SupportAssistant.java
+- id: L0003
+  file: src/main/java/com/acme/chat/ChatController.java
+  line_start: 21
+  line_end: 21
+  anchor_line: 21
+  anchor: .tools(new WeatherTools())
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: spring-ai
+    tools:
+    - currentTemperature
+    credential_refs: []
+  rule: D1.K1
+  note: ChatClient call with tools; Spring AI executes tool calls and returns results to the model
+- id: L0004
+  file: src/main/java/com/acme/chat/ChatController.java
+  line_start: 29
+  line_end: 29
+  anchor_line: 29
+  anchor: .user("Tell me a short joke")
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: single call, no tools
+- id: L0005
+  file: src/main/java/com/acme/weather/WeatherAgent.java
+  line_start: 13
+  line_end: 18
+  anchor_line: 13
+  anchor: public static final LlmAgent ROOT_AGENT = LlmAgent.builder()
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: google-adk
+    model_provider: google
+    tools:
+    - getForecast
+    credential_refs: []
+  rule: D1.K1
+- id: L0006
+  file: src/test/java/com/acme/support/SupportAssistantTest.java
+  line_start: 15
+  line_end: 18
+  anchor_line: 15
+  anchor: Assistant assistant = AiServices.builder(Assistant.class)
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: test path

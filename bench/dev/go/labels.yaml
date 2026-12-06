@@ -1,0 +1,77 @@
+# Dev labels, go stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+corpus: dev/go
+labels:
+- id: L0001
+  file: cmd/assistant/main.go
+  line_start: 42
+  line_end: 48
+  anchor_line: 42
+  anchor: helpdesk, err := llmagent.New(llmagent.Config{
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: google-adk
+    model_provider: google
+    tools:
+    - open_ticket
+    credential_refs:
+    - HELPDESK_GEMINI_KEY
+  rule: D1.K1
+- id: L0002
+  file: internal/agent/loop.go
+  line_start: 28
+  line_end: 33
+  anchor_line: 28
+  anchor: resp, err := client.Responses.New(ctx, responses.ResponseNewParams{
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: openai
+    tools:
+    - lookup_customer
+    credential_refs: []
+  rule: D1.K1
+- id: L0003
+  file: internal/summarize/summarize.go
+  line_start: 12
+  line_end: 15
+  anchor_line: 12
+  anchor: resp, err := client.Responses.New(ctx, responses.ResponseNewParams{
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: single call, no tools
+- id: L0004
+  file: cmd/mcpserver/main.go
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: s := server.NewMCPServer("billing", "1.0.0")
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'tool_provider: MCP server implementation'
+- id: L0005
+  file: internal/agent/loop_test.go
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: 'a, err := llmagent.New(llmagent.Config{Name: "test-agent"'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: test path
+- id: L0006
+  file: pkg/chains/executor.go
+  line_start: 19
+  line_end: 19
+  anchor_line: 19
+  anchor: executor := agents.NewExecutor(agents.NewOneShotAgent(llm, agentTools))
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: langchaingo
+    model_provider: openai
+    credential_refs: []
+  rule: D1.K1

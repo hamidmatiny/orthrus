@@ -1,0 +1,274 @@
+# Dev labels, python stratum (ADR-0002 rules, ADR-0007 format). Hand-written; may guide fixes.
+corpus: dev/python
+labels:
+- id: L0001
+  file: support_bot/agent.py
+  line_start: 23
+  line_end: 28
+  anchor_line: 23
+  anchor: support_agent = Agent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    tools:
+    - lookup_order
+    - refund_order
+    credential_refs: []
+  rule: D1.K1
+- id: L0002
+  file: research/crew.py
+  line_start: 11
+  line_end: 17
+  anchor_line: 11
+  anchor: researcher = Agent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: crewai
+    model_provider: anthropic
+    tools:
+    - web_search
+    credential_refs: []
+  rule: D1.K1
+- id: L0003
+  file: research/crew.py
+  line_start: 19
+  line_end: 24
+  anchor_line: 19
+  anchor: writer = Agent(
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'CrewAI agent with no tools and no delegation: a single LLM role, not an agent under D1'
+- id: L0004
+  file: ops/graph_agent.py
+  line_start: 21
+  line_end: 25
+  anchor_line: 21
+  anchor: ops_agent = create_agent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: langchain
+    model_provider: anthropic
+    tools:
+    - restart_service
+    - tail_log
+    credential_refs: []
+  rule: D1.K1
+- id: L0005
+  file: billing/loop.py
+  line_start: 33
+  line_end: 38
+  anchor_line: 33
+  anchor: response = client.messages.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: anthropic-sdk
+    model_provider: anthropic
+    tools:
+    - get_invoice
+    - send_reminder
+    credential_refs:
+    - BILLING_ANTHROPIC_KEY
+  rule: D1.K1
+- id: L0006
+  file: classify/structured.py
+  line_start: 19
+  line_end: 25
+  anchor_line: 19
+  anchor: response = client.messages.create(
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: tool schema forces structured output; single call, tool never executed
+- id: L0007
+  file: chat/cli_chat.py
+  line_start: 15
+  line_end: 15
+  anchor_line: 15
+  anchor: reply = client.chat.completions.create(
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: human supplies every turn; no tools
+- id: L0008
+  file: docs/agents.md
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: agent = Agent(name="pinger"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: documentation
+- id: L0009
+  file: legacy/old_agent.py
+  line_start: 15
+  line_end: 15
+  anchor_line: 15
+  anchor: '# drafter = Agent(name="drafter"'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: commented out
+- id: L0010
+  file: legacy/old_agent.py
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: agent = Agent(name="drafter", tools=[send_email])
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: inside a string literal
+- id: L0011
+  file: legacy/old_agent.py
+  line_start: 19
+  line_end: 19
+  anchor_line: 19
+  anchor: 'Example: Agent(name="x", tools=[y])'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: inside a docstring
+- id: L0012
+  file: tests/test_support_agent.py
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: agent = Agent(name="support-test"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: test path
+- id: L0013
+  file: examples/adk_weather.py
+  line_start: 11
+  line_end: 16
+  anchor_line: 11
+  anchor: root_agent = Agent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: google-adk
+    model_provider: google
+    tools:
+    - get_weather
+    credential_refs: []
+  rule: D1.K1
+- id: L0014
+  file: tools_server/server.py
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: mcp = FastMCP("inventory")
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'tool_provider: MCP server implementation'
+- id: L0015
+  file: llama/agent.py
+  line_start: 17
+  line_end: 21
+  anchor_line: 17
+  anchor: agent = FunctionAgent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: llamaindex
+    model_provider: openai
+    tools:
+    - multiply
+    - search_docs
+    credential_refs: []
+  rule: D1.K1
+- id: L0016
+  file: pydantic_agents/agent.py
+  line_start: 3
+  line_end: 6
+  anchor_line: 3
+  anchor: triage = Agent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: pydantic-ai
+    model_provider: openai
+    tools:
+    - file_ticket
+    credential_refs: []
+  rule: D1.K1
+- id: L0017
+  file: claude_sdk/review.py
+  line_start: 7
+  line_end: 10
+  anchor_line: 7
+  anchor: options = ClaudeAgentOptions(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: claude-agent-sdk
+    model_provider: anthropic
+    tools:
+    - Glob
+    - Grep
+    - Read
+    credential_refs: []
+  rule: D1.K1
+- id: L0018
+  file: strands_app/agent.py
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: agent = Agent(tools=[word_count]
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: strands
+    tools:
+    - word_count
+    credential_refs: []
+  rule: D1.K1
+- id: L0019
+  file: notebooks/explore.ipynb
+  line_start: 29
+  line_end: 29
+  anchor_line: 29
+  anchor: explorer = Agent(name=\"explorer\"
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    tools:
+    - search_docs
+    credential_refs: []
+  rule: D1.K1
+- id: L0020
+  file: factory/build.py
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: return agent_cls(**cfg.get("kwargs", {}))
+  polarity: uncertain
+  kind: framework_agent
+  rule: D3
+  note: class and arguments come from runtime config not in the corpus
+- id: L0021
+  file: scheduler/loop_openai.py
+  line_start: 26
+  line_end: 26
+  anchor_line: 26
+  anchor: reply = client.chat.completions.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: openai
+    tools:
+    - book_room
+    credential_refs: []
+  rule: D1.K1

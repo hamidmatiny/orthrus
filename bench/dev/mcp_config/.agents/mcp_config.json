@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "tickets": {
+      "serverUrl": "https://mcp.tickets.example/mcp"
+    }
+  }
+}
