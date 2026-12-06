@@ -132,3 +132,7 @@
 - Developer targets (ADR-0004): `make setup lint typecheck test cov mutation evidence metrics`.
   `make evidence PHASE=N` writes `docs/test-evidence/phase-N.md` (every test shown failing under a
   named break from `scripts/mutations.yaml` or `scripts/evidence_breaks.yaml`).
+- **Label commits are a mid-phase stop** (ADR-0007 O8, operator decision 2026-12-06). Before any
+  `bench(labels): …` commit, show the label diff stats and the label-integrity results, then wait
+  for "go". A label commit touches only paths inside one corpus set directory, `bench/<set>/`.
+  No scorer or detector code runs on a corpus before its labels are committed.

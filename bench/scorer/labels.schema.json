@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/bench/scorer/labels.schema.json",
+  "title": "ORTHRUS benchmark labels (ADR-0002 D4, ADR-0007)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["corpus", "labels"],
+  "properties": {
+    "corpus": {"type": "string", "pattern": "^(dev/(python|ts_js|go|java|csharp|mcp_config|ci|k8s|iac)|synthetic_holdout|oss_holdout|clean|runtime/(dev|holdout))$"},
+    "repo": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "clean": {"type": "boolean"},
+    "labels": {"type": "array", "items": {"$ref": "#/$defs/label"}}
+  },
+  "$defs": {
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "file", "line_start", "line_end", "anchor_line", "anchor", "polarity", "kind", "rule"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^L[0-9]{4}$"},
+        "file": {"type": "string", "minLength": 1, "not": {"pattern": "(^/|\\\\|(^|/)\\.\\.(/|$)|^\\./)"}},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "anchor_line": {"type": "integer", "minimum": 1},
+        "anchor": {"type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[^\\n\\r]+$"},
+        "polarity": {"enum": ["positive", "negative", "uncertain"]},
+        "kind": {"enum": ["framework_agent", "mcp_server_config", "ci_agent", "k8s_workload", "managed_cloud_agent"]},
+        "attributes": {"$ref": "#/$defs/attributes"},
+        "rule": {"type": "string", "pattern": "^D[1-3](\\.K[1-5])?$"},
+        "note": {"type": "string"}
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "framework": {"enum": [
+          "openai-agents", "langchain", "crewai", "anthropic-sdk", "openai-sdk", "llamaindex", "google-adk",
+          "claude-agent-sdk", "pydantic-ai", "smolagents", "strands", "agent-framework", "autogen",
+          "semantic-kernel", "vercel-ai", "mastra", "langchain4j", "spring-ai", "langchaingo", "custom",
+          "claude-desktop", "claude-code", "cursor", "vscode", "copilot-cli", "codex", "gemini-cli",
+          "antigravity", "kiro", "cline", "zed", "devin",
+          "claude-code-action", "codex-action", "run-gemini-cli", "copilot-coding-agent",
+          "bedrock-agents", "bedrock-agentcore", "vertex-agent-engine"
+        ]},
+        "model_provider": {"enum": ["openai", "anthropic", "google", "aws", "azure", "mistral", "xai", "groq", "openrouter", "ollama", "unknown"]},
+        "tools": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "permission_classes": {"type": "array", "items": {"enum": ["exec", "fs_write", "net", "secrets", "msg", "pay", "cloud"]}, "uniqueItems": true},
+        "credential_refs": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"}, "uniqueItems": true},
+        "enabled": {"type": "boolean"}
+      }
+    }
+  }
+}
