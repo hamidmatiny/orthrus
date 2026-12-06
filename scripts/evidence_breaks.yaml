@@ -1,0 +1,686 @@
+# Evidence-only breaks (BUILD_PROMPT §0.3, ADR-0004 O5). Run: make evidence
+# Each is applied alone, the whole suite runs, the file is restored and verified by SHA-256.
+# Prefer breaking the code under test. "invert:" breaks invert or neuter an assertion in a test
+# file; they are used only where two independent guards defend the same case (defence in
+# depth), so no single code break can make that test fail.
+
+# ---- canonical JSON
+- id: E01
+  description: control characters escaped with upper-case hex
+  file: src/orthrus/report/canonical_json.py
+  find: 'out.append(f"\\u{cp:04x}")'
+  replace: 'out.append(f"\\u{cp:04X}")'
+  tests: [tests]
+- id: E02
+  description: newline no longer has its short escape
+  file: src/orthrus/report/canonical_json.py
+  find: '    0x0A: "\\n",'
+  replace: ""
+  tests: [tests]
+- id: E03
+  description: space after the colon in objects
+  file: src/orthrus/report/canonical_json.py
+  find: 'parts.append(":")'
+  replace: 'parts.append(": ")'
+  tests: [tests]
+- id: E04
+  description: floats written with repr instead of being checked
+  file: src/orthrus/report/canonical_json.py
+  find: "        if not n.is_integer():\n            raise CanonicalJSONError(f\"non-integer number {n!r} is not allowed\")\n        n = int(n)\n"
+  replace: "        return repr(n)\n"
+  tests: [tests]
+- id: E05
+  description: integer range check off by one
+  file: src/orthrus/report/canonical_json.py
+  find: "if not -MAX_SAFE_INTEGER <= n <= MAX_SAFE_INTEGER:"
+  replace: "if not -MAX_SAFE_INTEGER <= n <= MAX_SAFE_INTEGER + 1:"
+  tests: [tests]
+- id: E06
+  description: true written as 1
+  file: src/orthrus/report/canonical_json.py
+  find: |-
+    elif value is True:
+            parts.append("true")
+  replace: |-
+    elif value is True:
+            parts.append("1")
+  tests: [tests]
+- id: E07
+  description: "invert: lone-surrogate test calls canonicalize on a valid string (two guards: explicit check and strict UTF-8 encode)"
+  file: tests/unit/test_canonical_json.py
+  find: '        canonicalize("\ud800")'
+  replace: '        canonicalize("ok")'
+  tests: [tests]
+- id: E08
+  description: non-string object keys not checked
+  file: src/orthrus/report/canonical_json.py
+  find: "if not isinstance(key, str):"
+  replace: "if False:"
+  tests: [tests]
+- id: E09
+  description: vector list forgets one accepted vector
+  file: tests/unit/test_canonical_json.py
+  find: 'ACCEPTED = ["arrays", "french", "structures", "unicode", "weird"]'
+  replace: 'ACCEPTED = ["arrays", "french", "structures", "unicode"]'
+  tests: [tests]
+- id: E10
+  description: closing quote of strings gets a stray space
+  file: src/orthrus/report/canonical_json.py
+  find: "    out.append('\"')\n    return \"\".join(out)"
+  replace: "    out.append(' \"')\n    return \"\".join(out)"
+  tests: [tests]
+- id: E11
+  description: object keys emitted in insertion order
+  file: src/orthrus/report/canonical_json.py
+  find: "keys = sorted(value, key=_utf16_key)"
+  replace: "keys = list(value)"
+  tests: [tests]
+
+# ---- model and ids
+- id: E12
+  description: identity tuple drops kind, repo and path
+  file: src/orthrus/model/ids.py
+  find: "canonicalize([kind, repo_or_host, path, declared_name])"
+  replace: "canonicalize([declared_name])"
+  tests: [tests]
+- id: E13
+  description: identity tuple drops the declared name
+  file: src/orthrus/model/ids.py
+  find: "canonicalize([kind, repo_or_host, path, declared_name])"
+  replace: "canonicalize([kind, repo_or_host, path])"
+  tests: [tests]
+- id: E14
+  description: agent id uses 15 hex characters
+  file: src/orthrus/model/ids.py
+  find: "digest[:16]"
+  replace: "digest[:15]"
+  tests: [tests]
+- id: E15
+  description: any scope accepted
+  file: src/orthrus/model/ids.py
+  find: '_SCOPE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")'
+  replace: '_SCOPE_RE = re.compile(r".*")'
+  tests: [tests]
+- id: E16
+  description: duplicate agent ids not refused
+  file: src/orthrus/model/agent.py
+  find: "        if dupes:\n"
+  replace: "        if False:\n"
+  tests: [tests]
+- id: E17
+  description: from_dict drops the description
+  file: src/orthrus/model/agent.py
+  find: '            description=d["description"],'
+  replace: '            description="",'
+  tests: [tests]
+- id: E18
+  description: nondeterminism injected into serialisation
+  file: src/orthrus/model/agent.py
+  find: '"tool_version": self.tool_version,'
+  replace: '"tool_version": self.tool_version + __import__("os").urandom(4).hex(),'
+  tests: [tests]
+- id: E19
+  description: schema expects schema_version 2
+  file: schemas/inventory-v1.schema.json
+  find: '"schema_version": {"const": "1"},'
+  replace: '"schema_version": {"const": "2"},'
+  tests: [tests]
+- id: E20
+  description: schema no longer refuses absolute or parent paths in locations
+  file: schemas/inventory-v1.schema.json
+  find: ', "not": {"pattern": "(^/|\\\\|(^|/)\\.\\.(/|$))"}'
+  replace: ""
+  tests: [tests]
+- id: E21
+  description: "invert: bad-value schema test asserts there are no errors"
+  file: tests/unit/test_model.py
+  find: "    target[path[-1]] = value\n    assert _errors(doc)\n"
+  replace: "    target[path[-1]] = value\n    assert not _errors(doc)\n"
+  tests: [tests]
+- id: E22
+  description: agent objects allow unknown fields
+  file: schemas/inventory-v1.schema.json
+  find: |-
+    "agent": {
+          "type": "object",
+          "additionalProperties": false,
+  replace: |-
+    "agent": {
+          "type": "object",
+          "additionalProperties": true,
+  tests: [tests]
+- id: E23
+  description: inventory schema is not a valid JSON Schema
+  file: schemas/inventory-v1.schema.json
+  find: |-
+    "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "tool_version", "as_of", "policy_versions", "agents"],
+  replace: |-
+    "type": "objekt",
+      "additionalProperties": false,
+      "required": ["schema_version", "tool_version", "as_of", "policy_versions", "agents"],
+  tests: [tests]
+
+# ---- policy loader
+- id: E24
+  description: bundled max_json_depth changed
+  file: policy/limits.yaml
+  find: "  - id: max_json_depth\n    value: 64\n"
+  replace: "  - id: max_json_depth\n    value: 65\n"
+  tests: [tests]
+- id: E25
+  description: envelope check skips the source requirement
+  file: src/orthrus/policy/loader.py
+  find: '            raise PolicyError(f"{where} ({entry_id}) has no source")'
+  replace: "            continue"
+  tests: [tests]
+- id: E26
+  description: "invert: file-level missing-source test no longer removes the source (schema and envelope both guard)"
+  file: tests/unit/test_policy_loader.py
+  find: '    _edit(policy_dir, "    unit: bytes\n    source: {adr: ADR-0005}\n", "    unit: bytes\n")'
+  replace: "    pass"
+  tests: [tests]
+- id: E27
+  description: http source URLs accepted
+  file: src/orthrus/policy/loader.py
+  find: 'or not url.startswith("https://"):'
+  replace: "or False:"
+  tests: [tests]
+- id: E28
+  description: any accessed date format accepted
+  file: src/orthrus/policy/loader.py
+  find: '_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")'
+  replace: '_DATE_RE = re.compile(r".*")'
+  tests: [tests]
+- id: E29
+  description: any ADR reference format accepted
+  file: src/orthrus/policy/loader.py
+  find: '_ADR_RE = re.compile(r"^ADR-[0-9]{4}$")'
+  replace: '_ADR_RE = re.compile(r".*")'
+  tests: [tests]
+- id: E30
+  description: unknown source shapes accepted
+  file: src/orthrus/policy/loader.py
+  find: '    raise PolicyError(f"{where}: source must be {{adr}} or {{url, accessed}}")'
+  replace: "    return"
+  tests: [tests]
+- id: E31
+  description: non-mapping source accepted
+  file: src/orthrus/policy/loader.py
+  find: |-
+    if not isinstance(source, Mapping):
+            raise PolicyError(f"{where}: source must be a mapping")
+  replace: |-
+    if not isinstance(source, Mapping):
+            return
+  tests: [tests]
+- id: E32
+  description: missing limits not detected
+  file: src/orthrus/safety/limits.py
+  find: "if missing or unknown:"
+  replace: "if unknown:"
+  tests: [tests]
+- id: E33
+  description: duplicate entry ids accepted
+  file: src/orthrus/policy/loader.py
+  find: "if entry_id in seen:"
+  replace: "if False:"
+  tests: [tests]
+- id: E34
+  description: any policy_version accepted by the envelope check
+  file: src/orthrus/policy/loader.py
+  find: '_VERSION_RE = re.compile(r"^[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+$")'
+  replace: '_VERSION_RE = re.compile(r".*")'
+  tests: [tests]
+- id: E35
+  description: missing policy directory not detected
+  file: src/orthrus/policy/loader.py
+  find: "if not policy_dir.is_dir():"
+  replace: "if False:"
+  tests: [tests]
+- id: E36
+  description: schema path convention uses underscores
+  file: src/orthrus/policy/loader.py
+  find: 'stem = relpath.rsplit(".", 1)[0].replace("/", ".")'
+  replace: 'stem = relpath.rsplit(".", 1)[0].replace("/", "_")'
+  tests: [tests]
+- id: E37
+  description: missing schema file not detected
+  file: src/orthrus/policy/loader.py
+  find: "if not schema_file.is_file():"
+  replace: "if False:"
+  tests: [tests]
+- id: E38
+  description: schema documents not checked
+  file: src/orthrus/policy/loader.py
+  find: "        Draft202012Validator.check_schema(schema)\n"
+  replace: "        pass\n"
+  tests: [tests]
+
+# ---- safety limits
+- id: E39
+  description: JSON depth guard not called
+  file: src/orthrus/safety/limits.py
+  find: "    json_depth_guard(text, limits)\n"
+  replace: ""
+  tests: [tests]
+- id: E40
+  description: JSON strings not tracked by the depth guard
+  file: src/orthrus/safety/limits.py
+  find: |-
+    if ch == '"':
+                in_string = True
+  replace: |-
+    if False:
+                in_string = True
+  tests: [tests]
+- id: E41
+  description: JSON duplicate keys and constants accepted
+  file: src/orthrus/safety/limits.py
+  find: "object_pairs_hook=_no_duplicates, parse_constant=_reject_constant"
+  replace: "object_pairs_hook=None, parse_constant=None"
+  tests: [tests]
+- id: E42
+  description: file size limit refuses a file exactly at the limit
+  file: src/orthrus/safety/limits.py
+  find: "if size > limits.max_file_bytes:"
+  replace: "if size >= limits.max_file_bytes:"
+  tests: [tests]
+- id: E43
+  description: JSON loader skips the file size check
+  file: src/orthrus/safety/limits.py
+  find: |-
+    check_file_size(len(data), limits)
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ParseError("JSON
+  replace: |-
+    try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ParseError("JSON
+  tests: [tests]
+- id: E44
+  description: YAML duplicate keys allowed
+  file: src/orthrus/safety/limits.py
+  find: "y.allow_duplicate_keys = False"
+  replace: "y.allow_duplicate_keys = True"
+  tests: [tests]
+- id: E45
+  description: YAML alias limit refuses a document exactly at the limit
+  file: src/orthrus/safety/limits.py
+  find: "if aliases > limits.max_yaml_aliases:"
+  replace: "if aliases >= limits.max_yaml_aliases:"
+  tests: [tests]
+- id: E46
+  description: YAML expansion limit refuses a document exactly at the limit
+  file: src/orthrus/safety/limits.py
+  find: "if current > limits.max_yaml_expanded_nodes:"
+  replace: "if current >= limits.max_yaml_expanded_nodes:"
+  tests: [tests]
+- id: E47
+  description: log line limit refuses a line exactly at the limit
+  file: src/orthrus/safety/limits.py
+  find: "if len(line) > limits.max_log_line_bytes:\n        raise"
+  replace: "if len(line) >= limits.max_log_line_bytes:\n        raise"
+  tests: [tests]
+- id: E48
+  description: over-long log lines kept
+  file: src/orthrus/safety/limits.py
+  find: "            skipped += 1\n            continue\n"
+  replace: "            skipped += 1\n"
+  tests: [tests]
+- id: E49
+  description: scan budget file count refuses exactly at the limit
+  file: src/orthrus/safety/limits.py
+  find: "if self.files > self.limits.max_file_count:"
+  replace: "if self.files >= self.limits.max_file_count:"
+  tests: [tests]
+- id: E50
+  description: scan budget total bytes refuses exactly at the limit
+  file: src/orthrus/safety/limits.py
+  find: "if self.total_bytes > self.limits.max_total_bytes:"
+  replace: "if self.total_bytes >= self.limits.max_total_bytes:"
+  tests: [tests]
+
+# ---- paths and walker
+- id: E51
+  description: parent references not rejected lexically
+  file: src/orthrus/safety/paths.py
+  find: 'if ".." in rel.parts:'
+  replace: "if False:"
+  tests: [tests]
+- id: E52
+  description: "invert: traversal test resolves a harmless path (lexical check and resolve check both guard)"
+  file: tests/security/test_paths.py
+  find: "        resolve_within(tmp_path, candidate)\n"
+  replace: '        resolve_within(tmp_path, "harmless")'
+  tests: [tests]
+- id: E53
+  description: Windows drive and root forms not rejected
+  file: src/orthrus/safety/paths.py
+  find: 'if win.drive or win.root or normalised.startswith("/"):'
+  replace: "if False:"
+  tests: [tests]
+- id: E54
+  description: NUL bytes not rejected
+  file: src/orthrus/safety/paths.py
+  find: 'if "\x00" in candidate:'
+  replace: "if False:"
+  tests: [tests]
+- id: E55
+  description: resolve_within returns the root
+  file: src/orthrus/safety/paths.py
+  find: "    return full\n"
+  replace: "    return root_resolved\n"
+  tests: [tests]
+- id: E56
+  description: walker reports absolute paths
+  file: src/orthrus/safety/paths.py
+  find: "            rel = path.relative_to(root_resolved).as_posix()"
+  replace: "            rel = str(path)"
+  tests: [tests]
+- id: E57
+  description: walker does not skip oversized files
+  file: src/orthrus/safety/paths.py
+  find: "            if size > limits.max_file_bytes:"
+  replace: "            if False:"
+  tests: [tests]
+- id: E58
+  description: walker depth limit refuses exactly at the limit
+  file: src/orthrus/safety/paths.py
+  find: "if depth > limits.max_dir_depth:"
+  replace: "if depth >= limits.max_dir_depth:"
+  tests: [tests]
+- id: E59
+  description: walker does not charge the scan budget
+  file: src/orthrus/safety/paths.py
+  find: "            budget.add_file(size)\n"
+  replace: ""
+  tests: [tests]
+- id: E60
+  description: walker yields special files
+  file: src/orthrus/safety/paths.py
+  find: "elif not path.is_file():"
+  replace: "elif False:"
+  tests: [tests]
+- id: E61
+  description: walker enters symlinked directories' check disabled
+  file: src/orthrus/safety/paths.py
+  find: "            if sub.is_symlink():"
+  replace: "            if False:"
+  tests: [tests]
+
+# ---- archives
+- id: E62
+  description: archive members neutralised instead of refused (parent refs and leading slash rewritten)
+  file: src/orthrus/safety/archives.py
+  find: "    return resolve_within(dest, name)"
+  replace: '    return resolve_within(dest, name.replace("..", "__").lstrip("/"))'
+  tests: [tests]
+- id: E63
+  description: archive member count not limited
+  file: src/orthrus/safety/archives.py
+  find: "if self.files > self.limits.max_file_count:"
+  replace: "if False:"
+  tests: [tests]
+- id: E64
+  description: archive nesting refuses exactly at the limit
+  file: src/orthrus/safety/archives.py
+  find: "if _depth > limits.max_archive_nesting:"
+  replace: "if _depth >= limits.max_archive_nesting:"
+  tests: [tests]
+- id: E65
+  description: archive nesting not limited
+  file: src/orthrus/safety/archives.py
+  find: "if _depth > limits.max_archive_nesting:"
+  replace: "if False:"
+  tests: [tests]
+- id: E66
+  description: extracted list not sorted
+  file: src/orthrus/safety/archives.py
+  find: "    return sorted(extracted)"
+  replace: "    return extracted[::-1]"
+  tests: [tests]
+- id: E67
+  description: non-archives silently accepted
+  file: src/orthrus/safety/archives.py
+  find: '        raise ParseError(f"not a zip or tar archive: {archive.name}")'
+  replace: "        return []"
+  tests: [tests]
+- id: E68
+  description: absolute tar link targets accepted
+  file: src/orthrus/safety/archives.py
+  find: 'if member.linkname.startswith("/") or PureWindowsPath(member.linkname).drive:'
+  replace: "if False:"
+  tests: [tests]
+- id: E69
+  description: symlink targets not resolved relative to the link's directory
+  file: src/orthrus/safety/archives.py
+  find: "joined = posixpath.normpath(posixpath.join(base, member.linkname))"
+  replace: "joined = posixpath.normpath(member.linkname)"
+  tests: [tests]
+- id: E70
+  description: archive total bytes not limited
+  file: src/orthrus/safety/archives.py
+  find: "if self.written > self.limits.max_total_bytes:"
+  replace: "if False:"
+  tests: [tests]
+
+# ---- CLI
+- id: E71
+  description: --version omits policy versions
+  file: src/orthrus/cli.py
+  find: 'f"policy {path} {ver}"'
+  replace: 'f"policy {path}"'
+  tests: [tests]
+- id: E72
+  description: OrthrusError mapped to exit 0
+  file: src/orthrus/cli.py
+  find: "        return exc.exit_code\n"
+  replace: "        return 0\n"
+  tests: [tests]
+- id: E73
+  description: no command exits 0
+  file: src/orthrus/cli.py
+  find: "        typer.echo(ctx.get_help())\n        raise typer.Exit(EXIT_USAGE)"
+  replace: "        typer.echo(ctx.get_help())\n        raise typer.Exit(EXIT_CLEAN)"
+  tests: [tests]
+- id: E74
+  description: module entry point exits with a wrong code
+  file: src/orthrus/cli.py
+  find: "raise SystemExit(main())"
+  replace: "raise SystemExit(7)"
+  tests: [tests]
+- id: E75
+  description: CLI parser usage errors exit 0
+  file: src/orthrus/cli.py
+  find: "            show()\n        else:\n            typer.echo(f\"orthrus: error: {exc}\", err=True)\n        return EXIT_USAGE\n"
+  replace: "            show()\n        else:\n            typer.echo(f\"orthrus: error: {exc}\", err=True)\n        return EXIT_CLEAN\n"
+  tests: [tests]
+- id: E76
+  description: CLAUDE.md drifts from BUILD_PROMPT §0
+  file: CLAUDE.md
+  find: "### 0.12 Framing"
+  replace: "### 0.12 framing"
+  tests: [tests]
+- id: E77
+  description: BUILD_PROMPT §0 loses its 0.12 heading
+  file: docs/BUILD_PROMPT.md
+  find: "### 0.12 Framing"
+  replace: "### 0.12 FRAMING"
+  tests: [tests]
+- id: E78
+  description: an ADR loses a template heading
+  file: docs/adr/0006-policy-format-and-inventory-schema.md
+  find: "## Consequences"
+  replace: "## Consequence"
+  tests: [tests]
+- id: E79
+  description: ADR name pattern in the test expects five digits
+  file: tests/meta/test_adrs.py
+  find: 'NAME_RE = re.compile(r"^(\d{4})-'
+  replace: 'NAME_RE = re.compile(r"^(\d{5})-'
+  tests: [tests]
+- id: E80
+  description: an ADR title does not match its number
+  file: docs/adr/0006-policy-format-and-inventory-schema.md
+  find: "# ADR-0006:"
+  replace: "# ADR-0007:"
+  tests: [tests]
+- id: E81
+  description: gap detector looks one number too far
+  file: tests/meta/test_adrs.py
+  find: "range(1, (numbers[-1] if numbers else 0) + 1)"
+  replace: "range(1, (numbers[-1] if numbers else 0) + 2)"
+  tests: [tests]
+- id: E82
+  description: README makes an overclaim outside Limitations
+  file: README.md
+  find: "Apache-2.0. See [LICENSE](LICENSE)."
+  replace: "Apache-2.0, fully compliant. See [LICENSE](LICENSE)."
+  tests: [tests]
+- id: E83
+  description: allowlist line no longer a negation
+  file: tests/meta/framing_allowlist.txt
+  find: "**not**"
+  replace: "now"
+  tests: [tests]
+- id: E84
+  description: framing pattern misspelt
+  file: tests/meta/test_framing.py
+  find: 'PATTERN = re.compile(r"complian|certif", re.IGNORECASE)'
+  replace: 'PATTERN = re.compile(r"compliann|certif", re.IGNORECASE)'
+  tests: [tests]
+- id: E85
+  description: wall-clock pattern misses now() and today()
+  file: tests/meta/test_wallclock.py
+  find: 'r"\.(now|utcnow|today|'
+  replace: 'r"\.(nowx|utcnow|todayx|'
+  tests: [tests]
+- id: E86
+  description: a non-entry-point module imports clock
+  file: src/orthrus/model/ids.py
+  find: "import hashlib\nimport re\n"
+  replace: "import hashlib\nimport re\n\nfrom orthrus import clock  # noqa: F401\n"
+  tests: [tests]
+- id: E87
+  description: clock returns naive time
+  file: src/orthrus/clock.py
+  find: "_dt.datetime.now(tz=_dt.UTC)"
+  replace: "_dt.datetime.now()"
+  tests: [tests]
+- id: E88
+  description: a digit typed into README Status
+  file: README.md
+  find: "Pre-release, under construction."
+  replace: "Pre-release 7, under construction."
+  tests: [tests]
+- id: E89
+  description: README gets a second metrics end marker
+  file: README.md
+  find: "<!-- metrics:end -->"
+  replace: "<!-- metrics:end --><!-- metrics:end -->"
+  tests: [tests]
+- id: E90
+  description: digit guard covers Results only
+  file: tests/meta/test_readme_digits.py
+  find: 'GUARDED = ("Results", "Status")'
+  replace: 'GUARDED = ("Results",)'
+  tests: [tests]
+- id: E91
+  description: CI workflow checkout unpinned
+  file: .github/workflows/ci.yml
+  find: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+  replace: "actions/checkout@v7.0.1"
+  tests: [tests]
+- id: E92
+  description: fixture Dockerfile unpinned
+  file: tests/fixtures/Dockerfile.pinned
+  find: "FROM python:3.12-slim@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS build"
+  replace: "FROM python:3.12-slim AS build"
+  tests: [tests]
+- id: E93
+  description: "invert: unpinned-uses cases asserted to be clean"
+  file: tests/meta/test_pins.py
+  find: "    assert unpinned_uses(line) != []"
+  replace: "    assert unpinned_uses(line) == []"
+  tests: [tests]
+- id: E94
+  description: version comment must start with a capital V
+  file: tests/meta/test_pins.py
+  find: 'VERSION_COMMENT = re.compile(r"^#\s*v?\d")'
+  replace: 'VERSION_COMMENT = re.compile(r"^#\s*V\d")'
+  tests: [tests]
+- id: E95
+  description: digest check expects sha512
+  file: tests/meta/test_pins.py
+  find: 'DIGEST = re.compile(r"@sha256:[0-9a-f]{64}$")'
+  replace: 'DIGEST = re.compile(r"@sha512:[0-9a-f]{64}$")'
+  tests: [tests]
+- id: E96
+  description: limits schema no longer requires source
+  file: policy/schema/limits.schema.json
+  find: '"required": ["id", "value", "unit", "source"],'
+  replace: '"required": ["id", "value", "unit"],'
+  tests: [tests]
+- id: E97
+  description: "invert: policy/schema pairing asserted unequal"
+  file: tests/meta/test_policy_sources.py
+  find: "    assert pairing_problems(POLICY) == ([], [])\n"
+  replace: "    assert pairing_problems(POLICY) != ([], [])\n"
+  tests: [tests]
+- id: E98
+  description: a policy entry cites an ADR that does not exist
+  file: policy/limits.yaml
+  find: "  - id: max_file_bytes\n    value: 5242880\n    unit: bytes\n    source: {adr: ADR-0005}"
+  replace: "  - id: max_file_bytes\n    value: 5242880\n    unit: bytes\n    source: {adr: ADR-0099}"
+  tests: [tests]
+- id: E99
+  description: boundary-test detector looks for a pattern no test uses
+  file: tests/meta/test_policy_sources.py
+  find: 'if f"{name}=" not in tests'
+  replace: 'if f"{name}==" not in tests'
+  tests: [tests]
+
+# ---- mutation harness
+- id: E100
+  description: natural order compares numbers as text
+  file: scripts/mutation.py
+  find: "return (m.group(1), int(m.group(2)))"
+  replace: "return (m.group(1), m.group(2))  # type: ignore[return-value]"
+  tests: [tests]
+- id: E101
+  description: harness does not restore the file
+  file: scripts/mutation.py
+  find: "        path.write_bytes(original)\n        clean_pycache()\n"
+  replace: "        clean_pycache()\n"
+  tests: [tests]
+- id: E102
+  description: harness accepts a find text that is missing or repeated
+  file: scripts/mutation.py
+  find: "    if count != 1:\n"
+  replace: "    if False:\n"
+  tests: [tests]
+- id: E103
+  description: harness ignores a restore mismatch
+  file: scripts/mutation.py
+  find: "        if after != before:\n"
+  replace: "        if False:\n"
+  tests: [tests]
+- id: E104
+  description: two mutations share an id
+  file: scripts/mutations.yaml
+  find: "- id: M19\n"
+  replace: "- id: M18\n"
+  tests: [tests]
+
+# ---- limits added after the first evidence run
+- id: E105
+  description: JSON depth limit refuses a document exactly at the limit
+  file: src/orthrus/safety/limits.py
+  find: "if depth > limits.max_json_depth:"
+  replace: "if depth >= limits.max_json_depth:"
+  tests: [tests]

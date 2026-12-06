@@ -1,0 +1,1 @@
+- Aligned with H.R. 10362 (119th) **as introduced**. That bill is not law, it lapses on 2027-01-03 unless reintroduced, and no NIST standard exists. ORTHRUS is **not** "compliant" with anything and makes no certification claims.

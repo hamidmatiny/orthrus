@@ -1,0 +1,45 @@
+# Safety limits (BUILD_PROMPT §0.8). Values and rationale: ADR-0005.
+# A value equal to a limit is allowed; one more is refused (exit code 3).
+# Integers only. No YAML anchors or aliases in policy files (ADR-0005 bootstrap limits).
+policy_version: "2026.12.06-1"
+entries:
+  - id: max_file_bytes
+    value: 5242880
+    unit: bytes
+    source: {adr: ADR-0005}
+  - id: max_total_bytes
+    value: 536870912
+    unit: bytes
+    source: {adr: ADR-0005}
+  - id: max_file_count
+    value: 200000
+    unit: files
+    source: {adr: ADR-0005}
+  - id: max_dir_depth
+    value: 64
+    unit: levels
+    source: {adr: ADR-0005}
+  - id: max_archive_nesting
+    value: 2
+    unit: levels
+    source: {adr: ADR-0005}
+  - id: max_decompression_ratio
+    value: 100
+    unit: ratio
+    source: {adr: ADR-0005}
+  - id: max_yaml_aliases
+    value: 100
+    unit: aliases
+    source: {adr: ADR-0005}
+  - id: max_yaml_expanded_nodes
+    value: 100000
+    unit: nodes
+    source: {adr: ADR-0005}
+  - id: max_json_depth
+    value: 64
+    unit: levels
+    source: {adr: ADR-0005}
+  - id: max_log_line_bytes
+    value: 65536
+    unit: bytes
+    source: {adr: ADR-0005}

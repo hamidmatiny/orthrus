@@ -1,0 +1,4 @@
+# Fixture for tests/meta/test_pins.py: every FROM is digest-pinned, scratch, or a build stage.
+FROM python:3.12-slim@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS build
+FROM build
+FROM scratch

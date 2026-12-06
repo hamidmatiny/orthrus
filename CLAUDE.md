@@ -129,3 +129,6 @@
 - Where ADR-0001 Appendix A differs from BUILD_PROMPT.md §5, Appendix A wins.
 - Phase 0 outputs: `docs/adr/0001-architecture.md`, `docs/adr/0002-labelling-rules.md`,
   `docs/adr/0003-release-gate-1.0.md`, `docs/threat-model.md`.
+- Developer targets (ADR-0004): `make setup lint typecheck test cov mutation evidence metrics`.
+  `make evidence PHASE=N` writes `docs/test-evidence/phase-N.md` (every test shown failing under a
+  named break from `scripts/mutations.yaml` or `scripts/evidence_breaks.yaml`).

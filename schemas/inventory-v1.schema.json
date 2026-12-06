@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/schemas/inventory-v1.schema.json",
+  "title": "ORTHRUS agent inventory, version 1",
+  "description": "Canonical, vendor-agnostic inventory of AI agents (ADR-0006). All numbers are integers; scores are decimal strings; arrays are sorted by the keys stated in ADR-0006.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool_version", "as_of", "policy_versions", "agents"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "tool_version": {"type": "string", "minLength": 1},
+    "as_of": {"$ref": "#/$defs/date"},
+    "policy_versions": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]+$"}
+    },
+    "agents": {"type": "array", "items": {"$ref": "#/$defs/agent"}}
+  },
+  "$defs": {
+    "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "origin", "name", "description", "locations", "framework", "model",
+                   "tools", "credentials", "autonomy", "hitl", "owner", "manifest", "risk"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^urn:orthrus:agent:[a-z0-9][a-z0-9-]{0,62}:[0-9a-f]{16}$"},
+        "kind": {"enum": ["mcp_server_config", "framework_agent", "ci_agent", "k8s_workload",
+                          "managed_cloud_agent", "runtime_observed", "wellknown_card"]},
+        "origin": {"enum": ["internal", "acquired", "external_api", "unknown"]},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "locations": {"type": "array", "minItems": 1,
+                      "items": {"oneOf": [{"$ref": "#/$defs/static_location"},
+                                          {"$ref": "#/$defs/runtime_location"}]}},
+        "framework": {"oneOf": [{"type": "null"}, {
+          "type": "object", "additionalProperties": false, "required": ["name", "version_constraint"],
+          "properties": {"name": {"type": "string", "minLength": 1},
+                         "version_constraint": {"type": ["string", "null"]}}}]},
+        "model": {"type": "object", "additionalProperties": false, "required": ["provider", "model_id"],
+                  "properties": {"provider": {"type": "string", "minLength": 1},
+                                 "model_id": {"type": "string", "minLength": 1}}},
+        "tools": {"type": "array", "items": {"$ref": "#/$defs/tool"}},
+        "credentials": {"type": "array", "items": {"$ref": "#/$defs/credential"}},
+        "autonomy": {"enum": ["interactive", "triggered", "continuous"]},
+        "hitl": {"type": "object", "additionalProperties": false, "required": ["gates"],
+                 "properties": {"gates": {"type": "array", "items": {"type": "string", "minLength": 1}}}},
+        "owner": {"type": "object", "additionalProperties": false, "required": ["value", "source"],
+                  "properties": {"value": {"type": "string", "minLength": 1},
+                                 "source": {"enum": ["codeowners", "label", "manifest", "none"]}}},
+        "manifest": {"oneOf": [{"type": "null"}, {
+          "type": "object", "additionalProperties": false, "required": ["ref", "status"],
+          "properties": {"ref": {"type": "string", "minLength": 1},
+                         "status": {"enum": ["unverified", "verified", "mismatch", "invalid"]}}}]},
+        "risk": {"oneOf": [{"type": "null"}, {
+          "type": "object", "additionalProperties": false, "required": ["score", "band"],
+          "properties": {"score": {"type": "string", "pattern": "^(100\\.0|[0-9]{1,2}\\.[0-9])$"},
+                         "band": {"enum": ["low", "medium", "high", "critical"]}}}]}
+      }
+    },
+    "static_location": {
+      "type": "object", "additionalProperties": false,
+      "required": ["file", "line_start", "line_end", "anchor"],
+      "properties": {
+        "file": {"type": "string", "minLength": 1, "not": {"pattern": "(^/|\\\\|(^|/)\\.\\.(/|$))"}},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "anchor": {"type": "string", "maxLength": 120}
+      }
+    },
+    "runtime_location": {
+      "type": "object", "additionalProperties": false,
+      "required": ["log_source", "first_seen", "last_seen"],
+      "properties": {
+        "log_source": {"type": "string", "minLength": 1},
+        "first_seen": {"type": "string", "format": "date-time"},
+        "last_seen": {"type": "string", "format": "date-time"}
+      }
+    },
+    "tool": {
+      "type": "object", "additionalProperties": false, "required": ["name", "source", "permission_classes"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "source": {"enum": ["mcp_server", "function", "builtin"]},
+        "permission_classes": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["class", "evidence"],
+          "properties": {"class": {"enum": ["exec", "fs_write", "net", "secrets", "msg", "pay", "cloud"]},
+                         "evidence": {"enum": ["confirmed", "possible"]}}}}
+      }
+    },
+    "credential": {
+      "type": "object", "additionalProperties": false, "required": ["ref", "ref_kind", "inline_secret_present"],
+      "properties": {
+        "ref": {"type": "string", "minLength": 1, "maxLength": 256},
+        "ref_kind": {"enum": ["env", "ci_secret", "k8s_secret", "file", "other"]},
+        "inline_secret_present": {"type": "boolean"}
+      }
+    }
+  }
+}

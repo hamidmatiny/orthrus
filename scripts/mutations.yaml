@@ -1,0 +1,250 @@
+# Named mutations (BUILD_PROMPT §0.3, §9; ADR-0004 O4). Run: make mutation
+# M01-M12 are the spec's named mutations; each is added in the phase that builds its code.
+# M13+ are additional safety-critical mutations. `find` must occur exactly once in `file`.
+
+- id: M03
+  check: S2
+  description: skip symlink resolution in resolve_within
+  file: src/orthrus/safety/paths.py
+  find: "full = root_resolved.joinpath(*rel.parts).resolve(strict=False)"
+  replace: "full = root_resolved.joinpath(*rel.parts)"
+  tests: [tests/security/test_paths.py]
+
+- id: M07
+  check: S5
+  description: JSON depth limit off by one
+  file: src/orthrus/safety/limits.py
+  find: "if depth > limits.max_json_depth:"
+  replace: "if depth > limits.max_json_depth + 1:"
+  tests: [tests/security/test_limits.py]
+
+- id: M09
+  check: S7
+  description: remove the sort of agents in inventory serialisation
+  file: src/orthrus/model/agent.py
+  find: '"agents": [a.to_dict() for a in sorted(self.agents, key=lambda a: a.id)],'
+  replace: '"agents": [a.to_dict() for a in self.agents],'
+  tests: [tests/golden/test_determinism.py]
+
+- id: M10
+  check: S8
+  description: add a datetime.now() call outside clock.py (scorer not built yet; placed in model/ids.py)
+  file: src/orthrus/model/ids.py
+  find: "_SCOPE_RE = re.compile("
+  replace: "_NOW = __import__(\"datetime\").datetime.now()\n_SCOPE_RE = re.compile("
+  tests: [tests/meta/test_wallclock.py]
+
+- id: M12
+  check: S10
+  description: unpin one uses in the fixture workflow
+  file: tests/fixtures/workflows/pinned.yml
+  find: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+  replace: "actions/checkout@v7.0.1"
+  tests: [tests/meta/test_pins.py]
+
+- id: M13
+  check: S7
+  description: JCS sorts keys by code point instead of UTF-16 code units
+  file: src/orthrus/report/canonical_json.py
+  find: "keys = sorted(value, key=_utf16_key)"
+  replace: "keys = sorted(value)"
+  tests: [tests/unit/test_canonical_json.py]
+
+- id: M14
+  check: P-A3
+  description: policy loader skips JSON Schema validation
+  file: src/orthrus/policy/loader.py
+  find: "        _validate_schema(data, schema_path_for(policy_dir, relpath), relpath)\n"
+  replace: "        pass\n"
+  tests: [tests/unit/test_policy_loader.py]
+
+- id: M15
+  check: S5
+  description: YAML alias-expansion guard not called
+  file: src/orthrus/safety/limits.py
+  find: "    yaml_expansion_guard(text, limits)\n    try:\n        return _yaml().load(text)"
+  replace: "    try:\n        return _yaml().load(text)"
+  tests: [tests/security/test_limits.py]
+
+- id: M16
+  check: S2
+  description: tar link escape check disabled
+  file: src/orthrus/safety/archives.py
+  find: 'if joined == ".." or joined.startswith("../"):'
+  replace: "if False:"
+  tests: [tests/security/test_archives.py]
+
+- id: M17
+  check: S2
+  description: zip symlink members not refused
+  file: src/orthrus/safety/archives.py
+  find: "if stat.S_ISLNK(mode):"
+  replace: "if False:"
+  tests: [tests/security/test_archives.py]
+
+- id: M18
+  check: S5
+  description: decompression ratio not enforced
+  file: src/orthrus/safety/archives.py
+  find: "if self.written > self.allowed_out:"
+  replace: "if False:"
+  tests: [tests/security/test_archives.py]
+
+- id: M19
+  check: S2
+  description: walker follows file symlinks that escape the scan root
+  file: src/orthrus/safety/paths.py
+  find: "if not target.is_relative_to(root_resolved):"
+  replace: "if False:"
+  tests: [tests/security/test_paths.py]
+
+# ---- Each guard of a double-guarded check, alone (Phase 1 review). Every guard must matter.
+- id: M20
+  check: S7
+  description: canonical JSON string guard ignores lone surrogates
+  file: src/orthrus/report/canonical_json.py
+  find: "if 0xD800 <= cp <= 0xDFFF:"
+  replace: "if False:"
+  tests: [tests/unit/test_canonical_json.py]
+
+- id: M21
+  check: S7
+  description: canonical JSON output encoded with surrogatepass instead of strict
+  file: src/orthrus/report/canonical_json.py
+  find: 'return "".join(parts).encode("utf-8", errors="strict")'
+  replace: 'return "".join(parts).encode("utf-8", errors="surrogatepass")'
+  tests: [tests/unit/test_canonical_json.py]
+
+- id: M22
+  check: P-A3
+  description: policy envelope check accepts entries without source
+  file: src/orthrus/policy/loader.py
+  find: '            raise PolicyError(f"{where} ({entry_id}) has no source")'
+  replace: "            continue"
+  tests: [tests/unit/test_policy_loader.py]
+
+- id: M23
+  check: P-A3
+  description: limits schema no longer requires source
+  file: policy/schema/limits.schema.json
+  find: '"required": ["id", "value", "unit", "source"],'
+  replace: '"required": ["id", "value", "unit"],'
+  tests: [tests/unit/test_policy_loader.py]
+
+- id: M24
+  check: S2
+  description: lexical path guard accepts parent references
+  file: src/orthrus/safety/paths.py
+  find: 'if ".." in rel.parts:'
+  replace: "if False:"
+  tests: [tests/security/test_paths.py]
+
+- id: M25
+  check: S2
+  description: containment guard accepts resolved paths outside the root
+  file: src/orthrus/safety/paths.py
+  find: |-
+    def _ensure_contained(root_resolved: Path, full: Path, candidate: str) -> Path:
+        """Second, independent guard: after resolving symlinks, the path must still be inside."""
+        if not full.is_relative_to(root_resolved):
+  replace: |-
+    def _ensure_contained(root_resolved: Path, full: Path, candidate: str) -> Path:
+        """Second, independent guard: after resolving symlinks, the path must still be inside."""
+        if False:
+  tests: [tests/security/test_paths.py]
+
+- id: M26
+  check: P-A2
+  description: inventory schema accepts any agent kind
+  file: schemas/inventory-v1.schema.json
+  find: '"kind": {"enum": ['
+  replace: '"kind": {"type": "string", "x-enum": ['
+  tests: ["tests/unit/test_model.py::test_schema_rejects_bad_values"]
+
+- id: M27
+  check: S2
+  description: inventory schema accepts absolute and parent paths in locations
+  file: schemas/inventory-v1.schema.json
+  find: ', "not": {"pattern": "(^/|\\\\|(^|/)\\.\\.(/|$))"}'
+  replace: ""
+  tests: ["tests/unit/test_model.py::test_schema_rejects_bad_values"]
+
+- id: M28
+  check: P-A2
+  description: inventory schema accepts non-integer line numbers
+  file: schemas/inventory-v1.schema.json
+  find: '"line_start": {"type": "integer", "minimum": 1},'
+  replace: '"line_start": {"type": "number", "minimum": 1},'
+  tests: ["tests/unit/test_model.py::test_schema_rejects_bad_values"]
+
+- id: M29
+  check: P-A2
+  description: inventory schema accepts any risk score string
+  file: schemas/inventory-v1.schema.json
+  find: '"score": {"type": "string", "pattern": "^(100\\.0|[0-9]{1,2}\\.[0-9])$"}'
+  replace: '"score": {"type": "string"}'
+  tests: ["tests/unit/test_model.py::test_schema_rejects_bad_values"]
+
+- id: M30
+  check: P-A2
+  description: inventory schema accepts a string for inline_secret_present
+  file: schemas/inventory-v1.schema.json
+  find: '"inline_secret_present": {"type": "boolean"}'
+  replace: '"inline_secret_present": {"type": ["boolean", "string"]}'
+  tests: ["tests/unit/test_model.py::test_schema_rejects_bad_values"]
+
+- id: M31
+  check: P-A2
+  description: inventory schema accepts any agent id
+  file: schemas/inventory-v1.schema.json
+  find: '"id": {"type": "string", "pattern": "^urn:orthrus:agent:'
+  replace: '"id": {"type": "string", "x-pattern": "^urn:orthrus:agent:'
+  tests: ["tests/unit/test_model.py::test_schema_rejects_bad_values"]
+
+- id: M32
+  check: P-A2
+  description: inventory schema accepts any schema_version
+  file: schemas/inventory-v1.schema.json
+  find: '"schema_version": {"const": "1"},'
+  replace: '"schema_version": {"type": "string"},'
+  tests: ["tests/unit/test_model.py::test_schema_rejects_bad_values"]
+
+- id: M33
+  check: S10
+  description: pin check accepts any ref after @
+  file: tests/meta/test_pins.py
+  find: 'SHA_REF = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")'
+  replace: 'SHA_REF = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@\S+$")'
+  tests: ["tests/meta/test_pins.py::test_unpinned_uses_detected"]
+
+- id: M34
+  check: S10
+  description: pin check no longer requires a version comment
+  file: tests/meta/test_pins.py
+  find: "if not SHA_REF.match(ref) or not VERSION_COMMENT.match(comment):"
+  replace: "if not SHA_REF.match(ref):"
+  tests: ["tests/meta/test_pins.py::test_unpinned_uses_detected"]
+
+- id: M35
+  check: S10
+  description: pin check accepts docker refs without a digest
+  file: tests/meta/test_pins.py
+  find: 'DOCKER_REF = re.compile(r"^docker://[^@\s]+@sha256:[0-9a-f]{64}$")'
+  replace: 'DOCKER_REF = re.compile(r"^docker://\S+$")'
+  tests: ["tests/meta/test_pins.py::test_unpinned_uses_detected"]
+
+- id: M36
+  check: P-A3
+  description: pairing check ignores policy files without a schema
+  file: tests/meta/test_policy_sources.py
+  find: "    missing = sorted(expected - actual)\n"
+  replace: "    missing: list[str] = []\n"
+  tests: [tests/meta/test_policy_sources.py]
+
+- id: M37
+  check: P-A3
+  description: pairing check ignores schemas without a policy file
+  file: tests/meta/test_policy_sources.py
+  find: "    orphans = sorted(actual - expected)\n"
+  replace: "    orphans: list[str] = []\n"
+  tests: [tests/meta/test_policy_sources.py]
