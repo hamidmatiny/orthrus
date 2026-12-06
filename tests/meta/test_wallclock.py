@@ -1,4 +1,4 @@
-"""No wall-clock reads in src/ outside clock.py; only cli.py may import clock (§0.7, S8)."""
+"""Wall clock only in clock.py, never in bench/; only cli.py imports clock (§0.7, S8)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,9 @@ SRC = REPO / "src" / "orthrus"
 CLOCK = SRC / "clock.py"
 # Modules allowed to import orthrus.clock: the CLI entry point (and, from Phase 8, the sidecar).
 CLOCK_CALLERS = {SRC / "cli.py"}
+BENCH = REPO / "bench"
+# Corpora are scanned data, not benchmark code (ADR-0007 O11).
+CORPORA = (BENCH / "dev", BENCH / "synthetic_holdout" / "corpus")
 
 WALL_CLOCK = re.compile(
     r"\.(now|utcnow|today|fromtimestamp|utcfromtimestamp)\s*\("
@@ -32,6 +35,18 @@ def wall_clock_hits(paths: list[Path]) -> list[str]:
 def test_no_wall_clock_outside_clock_py() -> None:
     files = sorted(p for p in SRC.rglob("*.py") if p != CLOCK)
     assert wall_clock_hits(files) == []
+
+
+def bench_code() -> list[Path]:
+    return sorted(p for p in BENCH.rglob("*.py") if not any(p.is_relative_to(c) for c in CORPORA))
+
+
+def test_no_wall_clock_in_bench_code() -> None:
+    """ADR-0007 O11: scorer and generator never read the clock, not even through orthrus.clock."""
+    files = bench_code()
+    assert BENCH / "scorer" / "score.py" in files
+    assert wall_clock_hits(files) == []
+    assert [p.name for p in files if CLOCK_IMPORT.search(p.read_text(encoding="utf-8"))] == []
 
 
 def test_only_entry_points_import_clock() -> None:

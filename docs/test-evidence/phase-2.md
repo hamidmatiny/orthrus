@@ -10,15 +10,15 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 |---|---|---|---|---|
 | E01 | `src/orthrus/report/canonical_json.py` | control characters escaped with upper-case hex | 1 | `tests/unit/test_canonical_json.py::test_string_escapes_match_ecmascript`: assert b'"\\u000F\\n...\xe2\x80\xa8"' == b'"\\u000f\\n...\xe2\x80\xa8"' |
 | E02 | `src/orthrus/report/canonical_json.py` | newline no longer has its short escape | 3 | `tests/unit/test_canonical_json.py::test_reference_vector_reproduced_byte_for_byte[structures]`: assert b'{"":"empty"...A":{},"a":{}}' == b'{"":"empty"...A":{},"a":{}}' |
-| E03 | `src/orthrus/report/canonical_json.py` | space after the colon in objects | 7 | `tests/golden/test_determinism.py::test_inventory_matches_committed_golden_file`: assert b'{"agents": ..."0.1.0.dev0"}' == b'{"agents":[..."0.1.0.dev0"}' |
+| E03 | `src/orthrus/report/canonical_json.py` | space after the colon in objects | 8 | `tests/bench/test_scorer.py::test_committed_null_result_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...ndow": 3}]}\n' |
 | E04 | `src/orthrus/report/canonical_json.py` | floats written with repr instead of being checked | 7 | `tests/unit/test_canonical_json.py::test_integral_float_written_as_integer`: AssertionError: assert b'56.0' == b'56' |
 | E05 | `src/orthrus/report/canonical_json.py` | integer range check off by one | 1 | `tests/unit/test_canonical_json.py::test_integer_range_boundary`: Failed: DID NOT RAISE CanonicalJSONError |
 | E06 | `src/orthrus/report/canonical_json.py` | true written as 1 | 3 | `tests/golden/test_determinism.py::test_inventory_matches_committed_golden_file`: assert b'{"agents":[..."0.1.0.dev0"}' == b'{"agents":[..."0.1.0.dev0"}' |
 | E07 | `tests/unit/test_canonical_json.py` | invert: lone-surrogate test calls canonicalize on a valid string (two guards: explicit check and strict UTF-8 encode) | 1 | `tests/unit/test_canonical_json.py::test_lone_surrogate_rejected`: Failed: DID NOT RAISE CanonicalJSONError |
 | E08 | `src/orthrus/report/canonical_json.py` | non-string object keys not checked | 1 | `tests/unit/test_canonical_json.py::test_non_string_key_and_unknown_type_rejected`: AttributeError: 'int' object has no attribute 'encode' |
 | E09 | `tests/unit/test_canonical_json.py` | vector list forgets one accepted vector | 1 | `tests/unit/test_canonical_json.py::test_every_vector_file_is_classified`: AssertionError: assert ['arrays', 'f...ues', 'weird'] == ['arrays', 'f...de', 'values'] |
-| E10 | `src/orthrus/report/canonical_json.py` | closing quote of strings gets a stray space | 11 | `tests/golden/test_determinism.py::test_inventory_matches_committed_golden_file`: assert b'{"agents ":...0.1.0.dev0 "}' == b'{"agents":[..."0.1.0.dev0"}' |
-| E11 | `src/orthrus/report/canonical_json.py` | object keys emitted in insertion order | 6 | `tests/golden/test_determinism.py::test_inventory_matches_committed_golden_file`: assert b'{"schema_ve...:"medium"}}]}' == b'{"agents":[..."0.1.0.dev0"}' |
+| E10 | `src/orthrus/report/canonical_json.py` | closing quote of strings gets a stray space | 12 | `tests/bench/test_scorer.py::test_committed_null_result_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...ndow ":3}]}\n' |
+| E11 | `src/orthrus/report/canonical_json.py` | object keys emitted in insertion order | 7 | `tests/bench/test_scorer.py::test_committed_null_result_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...ral":[]}}]}\n' |
 | E12 | `src/orthrus/model/ids.py` | identity tuple drops kind, repo and path | 4 | `tests/golden/test_determinism.py::test_inventory_matches_committed_golden_file`: assert b'{"agents":[..."0.1.0.dev0"}' == b'{"agents":[..."0.1.0.dev0"}' |
 | E13 | `src/orthrus/model/ids.py` | identity tuple drops the declared name | 2 | `tests/golden/test_determinism.py::test_inventory_matches_committed_golden_file`: assert b'{"agents":[..."0.1.0.dev0"}' == b'{"agents":[..."0.1.0.dev0"}' |
 | E14 | `src/orthrus/model/ids.py` | agent id uses 15 hex characters | 3 | `tests/golden/test_determinism.py::test_inventory_matches_committed_golden_file`: assert b'{"agents":[..."0.1.0.dev0"}' == b'{"agents":[..."0.1.0.dev0"}' |
@@ -43,12 +43,12 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E33 | `src/orthrus/policy/loader.py` | duplicate entry ids accepted | 1 | `tests/unit/test_policy_loader.py::test_duplicate_entry_id_rejected`: AssertionError: Regex pattern did not match. |
 | E34 | `src/orthrus/policy/loader.py` | any policy_version accepted by the envelope check | 1 | `tests/unit/test_policy_loader.py::test_bad_version_rejected_by_envelope_check`: Failed: DID NOT RAISE PolicyError |
 | E35 | `src/orthrus/policy/loader.py` | missing policy directory not detected | 1 | `tests/unit/test_policy_loader.py::test_missing_policy_dir_rejected`: AssertionError: Regex pattern did not match. |
-| E36 | `src/orthrus/policy/loader.py` | schema path convention uses underscores | 1 | `tests/unit/test_policy_loader.py::test_schema_path_convention`: AssertionError: assert PosixPath('/private/var/folders/c_/hqy2nvfs4ls5mz42kt48b06h0000gn/T/pytest-of-hamidrezamatiny/pytest-2017/test_schema_path_convention0/sc |
-| E37 | `src/orthrus/policy/loader.py` | missing schema file not detected | 1 | `tests/unit/test_policy_loader.py::test_policy_file_without_schema_rejected`: FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/c_/hqy2nvfs4ls5mz42kt48b06h0000gn/T/pytest-of-hamidrezamatiny/pytest-2018/test_pol |
+| E36 | `src/orthrus/policy/loader.py` | schema path convention uses underscores | 1 | `tests/unit/test_policy_loader.py::test_schema_path_convention`: AssertionError: assert PosixPath('/private/var/folders/c_/hqy2nvfs4ls5mz42kt48b06h0000gn/T/pytest-of-hamidrezamatiny/pytest-3757/test_schema_path_convention0/sc |
+| E37 | `src/orthrus/policy/loader.py` | missing schema file not detected | 1 | `tests/unit/test_policy_loader.py::test_policy_file_without_schema_rejected`: FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/c_/hqy2nvfs4ls5mz42kt48b06h0000gn/T/pytest-of-hamidrezamatiny/pytest-3758/test_pol |
 | E38 | `src/orthrus/policy/loader.py` | schema documents not checked | 1 | `tests/unit/test_policy_loader.py::test_invalid_schema_document_rejected`: TypeError: 'int' object is not iterable |
 | E39 | `src/orthrus/safety/limits.py` | JSON depth guard not called | 2 | `tests/security/test_limits.py::test_deep_json_bomb_refused_before_parsing`: RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string |
 | E40 | `src/orthrus/safety/limits.py` | JSON strings not tracked by the depth guard | 1 | `tests/security/test_limits.py::test_json_brackets_inside_strings_do_not_count`: orthrus.errors.LimitExceeded: safety limit max_json_depth exceeded: nesting deeper than 1 |
-| E41 | `src/orthrus/safety/limits.py` | JSON duplicate keys and constants accepted | 1 | `tests/security/test_limits.py::test_json_duplicate_keys_and_nan_rejected`: Failed: DID NOT RAISE ParseError |
+| E41 | `src/orthrus/safety/limits.py` | JSON duplicate keys and constants accepted | 2 | `tests/bench/test_scorer.py::test_cli_rejects_bad_findings_files_cleanly[{"findings": [], "findings": []}]`: AssertionError: assert 0 == 2 |
 | E42 | `src/orthrus/safety/limits.py` | file size limit refuses a file exactly at the limit | 1 | `tests/security/test_limits.py::test_file_size_boundary`: orthrus.errors.LimitExceeded: safety limit max_file_bytes exceeded: 1000 > 1000 |
 | E43 | `src/orthrus/safety/limits.py` | JSON loader skips the file size check | 1 | `tests/security/test_limits.py::test_oversized_json_refused`: Failed: DID NOT RAISE LimitExceeded |
 | E44 | `src/orthrus/safety/limits.py` | YAML duplicate keys allowed | 1 | `tests/security/test_limits.py::test_yaml_safe_loader_refuses_python_tags_and_duplicates`: Failed: DID NOT RAISE ParseError |
@@ -62,7 +62,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E52 | `tests/security/test_paths.py` | invert: traversal test resolves a harmless path (lexical check and resolve check both guard) | 10 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[../etc/passwd]`: Failed: DID NOT RAISE PathEscape |
 | E53 | `src/orthrus/safety/paths.py` | Windows drive and root forms not rejected | 2 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[C:\\Windows]`: Failed: DID NOT RAISE PathEscape |
 | E54 | `src/orthrus/safety/paths.py` | NUL bytes not rejected | 1 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[a\x00b]`: ValueError: lstat: embedded null character in path |
-| E55 | `src/orthrus/safety/paths.py` | resolve_within returns the root | 25 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 18 == 1 |
+| E55 | `src/orthrus/safety/paths.py` | resolve_within returns the root | 42 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 18 == 1 |
 | E56 | `src/orthrus/safety/paths.py` | walker reports absolute paths | 5 | `tests/security/test_paths.py::test_walk_dir_depth_boundary`: AssertionError: assert ['/private/va...ary0/1/2/3/f'] == ['1/2/3/f'] |
 | E57 | `src/orthrus/safety/paths.py` | walker does not skip oversized files | 1 | `tests/security/test_paths.py::test_walk_skips_files_over_max_file_bytes`: AssertionError: assert ['big.bin', 'fits.bin'] == ['fits.bin'] |
 | E58 | `src/orthrus/safety/paths.py` | walker depth limit refuses exactly at the limit | 1 | `tests/security/test_paths.py::test_walk_dir_depth_boundary`: orthrus.errors.LimitExceeded: safety limit max_dir_depth exceeded: 3 > 3 |
@@ -109,17 +109,17 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E99 | `tests/meta/test_policy_sources.py` | boundary-test detector looks for a pattern no test uses | 1 | `tests/meta/test_policy_sources.py::test_every_limit_has_a_boundary_test`: AssertionError: assert ['max_file_by...n_ratio', ...] == [] |
 | E100 | `scripts/mutation.py` | natural order compares numbers as text | 1 | `tests/meta/test_mutation_harness.py::test_natural_order`: AssertionError: assert ['E3', 'M01',...', 'M2', 'M9'] == ['E3', 'M01',... 'M10', 'M11'] |
 | E101 | `scripts/mutation.py` | harness does not restore the file | 1 | `tests/meta/test_mutation_harness.py::test_applied_restores_bytes`: mutation.HarnessError: M99: RESTORE FAILED for f.py: 10dfe56281c6dd50e747bbc96bea6fc9daa0594b8936987a07f36b5fd29a26ed != a282893364cc31ae11333f55cf4fdb8e79bb030 |
-| E102 | `scripts/mutation.py` | harness accepts a find text that is missing or repeated | 2 | `tests/meta/test_mutation_harness.py::test_find_must_occur_exactly_once[nothing here\n]`: Failed: DID NOT RAISE HarnessError |
+| E102 | `scripts/mutation.py` | harness accepts a find text that is missing or repeated | 2 | `tests/meta/test_mutation_harness.py::test_find_must_occur_exactly_once[nothing here\n]`: AssertionError: Regex pattern did not match. |
 | E103 | `scripts/mutation.py` | harness ignores a restore mismatch | 1 | `tests/meta/test_mutation_harness.py::test_restore_mismatch_is_loud`: Failed: DID NOT RAISE HarnessError |
 | E104 | `scripts/mutations.yaml` | two mutations share an id | 1 | `tests/meta/test_mutation_harness.py::test_mutations_file_loads_in_natural_order`: mutation.HarnessError: duplicate ids in mutations.yaml |
 | E105 | `src/orthrus/safety/limits.py` | JSON depth limit refuses a document exactly at the limit | 2 | `tests/security/test_limits.py::test_json_at_depth_limit_parses`: orthrus.errors.LimitExceeded: safety limit max_json_depth exceeded: nesting deeper than 4 |
 | E106 | `bench/labels.py` | label discovery looks for the wrong file name | 1 | `tests/bench/test_labels.py::test_label_files_discovered`: AssertionError: assert ['synthetic_h.../labels.yaml'] == ['dev/ci/labe...ls.yaml', ...] |
-| E107 | `bench/labels.py` | every label file reported as having a semantic problem | 41 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: bench.labels.LabelError: /Users/hamidrezamatiny/Cursor/Orthrus/bench/dev/ci/labels.yaml: |
-| E108 | `bench/labels.py` | anchor search returns nothing | 17 | `tests/bench/test_labels.py::test_anchor_window_is_three_lines_around_anchor_line`: assert [] == [10] |
-| E109 | `bench/labels.py` | every loaded label becomes positive | 16 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: AssertionError: assert {'negative', 'positive'} <= {'positive'} |
+| E107 | `bench/labels.py` | every label file reported as having a semantic problem | 60 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: bench.labels.LabelError: /Users/hamidrezamatiny/Cursor/Orthrus/bench/dev/ci/labels.yaml: |
+| E108 | `bench/labels.py` | anchor search returns nothing | 33 | `tests/bench/test_labels.py::test_anchor_window_is_three_lines_around_anchor_line`: assert [] == [10] |
+| E109 | `bench/labels.py` | every loaded label becomes positive | 22 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: AssertionError: assert {'negative', 'positive'} <= {'positive'} |
 | E110 | `bench/labels.py` | language stratum is case-sensitive | 1 | `tests/bench/test_labels.py::test_language_of_follows_adr_0007_table`: AssertionError: assert {'a/b.py': 'p... 'ts_js', ...} == {'a/b.py': 'p... 'ts_js', ...} |
 | E111 | `bench/labels.py` | unreadable corpus files not reported | 1 | `tests/bench/test_labels.py::test_missing_corpus_file_is_reported`: assert 0 == 1 |
-| E112 | `bench/labels.py` | single-line labels flagged as reversed | 53 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: bench.labels.LabelError: /Users/hamidrezamatiny/Cursor/Orthrus/bench/dev/ci/labels.yaml: dev/ci:L0001: line_end before line_start; dev/ci:L0002: line_end before |
+| E112 | `bench/labels.py` | single-line labels flagged as reversed | 72 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: bench.labels.LabelError: /Users/hamidrezamatiny/Cursor/Orthrus/bench/dev/ci/labels.yaml: dev/ci:L0001: line_end before line_start; dev/ci:L0002: line_end before |
 | E113 | `bench/labels.py` | duplicate label ids accepted | 2 | `tests/bench/test_labels.py::test_semantic_problem_raises`: Failed: DID NOT RAISE LabelError |
 | E114 | `bench/labels.py` | reversed line ranges accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[lines]`: AssertionError: assert 'line_end before line_start' in 't:L0001: anchor_line outside line_start..line_end' |
 | E115 | `bench/labels.py` | positive labels without attributes accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[pos-attrs]`: assert 0 == 1 |
@@ -138,21 +138,34 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E128 | `bench/scorer/labels.schema.json` | label schema accepts short ids | 1 | `tests/bench/test_labels.py::test_schema_rejects[id-L1]`: AssertionError: assert [] |
 | E129 | `bench/scorer/labels.schema.json` | label schema accepts unknown label fields | 1 | `tests/bench/test_labels.py::test_schema_rejects[extra-1]`: AssertionError: assert [] |
 | E130 | `bench/scorer/labels.schema.json` | label schema accepts an invented framework | 1 | `tests/bench/test_labels.py::test_schema_rejects_unknown_framework`: AssertionError: assert [] |
-| E131 | `bench/labels.py` | uncertain cap refuses exactly ten percent | 4 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[csharp]`: bench.labels.LabelError: /Users/hamidrezamatiny/Cursor/Orthrus/bench/dev/csharp/labels.yaml: 1/10 uncertain is over the 10% cap (ADR-0002 D3): revise the rules  |
+| E131 | `bench/labels.py` | uncertain cap refuses exactly ten percent | 20 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[csharp]`: bench.labels.LabelError: /Users/hamidrezamatiny/Cursor/Orthrus/bench/dev/csharp/labels.yaml: 1/10 uncertain is over the 10% cap (ADR-0002 D3): revise the rules  |
 | E132 | `bench/labels.py` | label schema errors ignored | 1 | `tests/bench/test_labels.py::test_invalid_file_raises_with_location`: Failed: DID NOT RAISE LabelError |
 | E133 | `bench/synthetic_holdout/templates.py` | a template word changes after generation | 1 | `tests/bench/test_synthetic.py::test_regeneration_is_byte_identical`: AssertionError: assert b'# Synthetic...: \'D1.K4\'\n' == b'# Synthetic...: \'D1.K4\'\n' |
 | E134 | `bench/synthetic_holdout/seed.txt` | seed file is not plain digits | 4 | `tests/bench/test_synthetic.py::test_every_template_is_instantiated`: bench.synthetic_holdout.generate.GenerationError: seed must be digits, got 'seed-731406' |
 | E135 | `bench/synthetic_holdout/generate.py` | one instance per template dropped | 3 | `tests/bench/test_synthetic.py::test_every_template_is_instantiated`: AssertionError: assert 144 == (48 * 4) |
 | E136 | `bench/synthetic_holdout/templates.py` | generator imports the random module | 1 | `tests/bench/test_synthetic.py::test_generator_uses_no_random_module`: AssertionError: templates.py |
 | E137 | `bench/synthetic_holdout/generate.py` | instances numbered in template order | 2 | `tests/bench/test_synthetic.py::test_project_numbers_do_not_follow_template_order`: AssertionError: assert ['.github/workflows/fjord.yml', '.github/workflows/tundra.yml', '.github/workflows/vertex.yml', '.github/workflows/fjord.yml', '.github/w |
-| E138 | `bench/dev/python/strands_app/agent.py` | P2-A4: a dev fixture shifted down four lines | 4 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 0 == 1 |
+| E138 | `bench/dev/python/strands_app/agent.py` | P2-A4: a dev fixture shifted down four lines | 6 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 0 == 1 |
 | E139 | `bench/labels.py` | anchor_line outside the span accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[anchor-line]`: assert 0 == 1 |
 | E140 | `bench/labels.py` | resolve_anchor accepts the first of several hits | 1 | `tests/bench/test_labels.py::test_resolve_anchor_needs_exactly_one_hit`: AssertionError: assert 10 is None |
-| E141 | `bench/dev/python/support_bot/agent.py` | P2-A4: the six-line dev label L0001 shifted down four lines | 4 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 2 == 1 |
+| E141 | `bench/dev/python/support_bot/agent.py` | P2-A4: the six-line dev label L0001 shifted down four lines | 6 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 2 == 1 |
+| E142 | `src/orthrus/model/ids.py` | datetime.now() in src/ outside clock.py (M10's Phase 1 placement, kept for the src grep) | 1 | `tests/meta/test_wallclock.py::test_no_wall_clock_outside_clock_py`: assert ['ids.py:10: ...tetime.now()'] == [] |
+| E143 | `bench/history.py` | corpus names with .. or a leading / accepted | 1 | `tests/bench/test_history.py::test_corpus_names_and_paths`: Failed: DID NOT RAISE HistoryError |
+| E144 | `bench/history.py` | label commits flagged whatever they touch (over-strict scope check) | 4 | `tests/bench/test_history.py::test_label_commit_spanning_strata_of_one_set_is_fine`: assert ["4dee871 'be...] outside=[]"] == [] |
+| E145 | `bench/history.py` | results for a corpus without tracked labels not reported as such | 1 | `tests/bench/test_history.py::test_results_for_an_untracked_corpus_fail`: assert False |
+| E146 | `bench/scorer/score.py` | findings schema violations ignored | 6 | `tests/bench/test_scorer.py::test_findings_schema_rejects[absolute]`: Failed: DID NOT RAISE ScoreError |
+| E147 | `bench/scorer/score.py` | duplicate finding ids accepted | 1 | `tests/bench/test_scorer.py::test_findings_semantic_checks`: Failed: DID NOT RAISE ScoreError |
+| E148 | `bench/scorer/score.py` | metrics rounded half up instead of half to even | 1 | `tests/bench/test_scorer.py::test_fmt_rounds_half_to_even_with_four_places`: AssertionError: assert '0.0001' == '0.0000' |
+| E149 | `bench/scorer/score.py` | F1 computed without the factor 2 | 2 | `tests/bench/test_scorer.py::test_hand_computed_precision_recall_f1`: AssertionError: assert ('0.5000', '0.6667', '0.2857') == ('0.5000', '0.6667', '0.5714') |
+| E150 | `bench/scorer/score.py` | findings default to non-empty attributes | 1 | `tests/bench/test_scorer.py::test_null_finding_type_is_empty`: AssertionError: assert {'x': 1} == {} |
+| E151 | `bench/history.py` | result files that name no corpus accepted | 1 | `tests/bench/test_history.py::test_corpus_names_and_paths`: Failed: DID NOT RAISE HistoryError |
+| E152 | `scripts/mutation.py` | harness accepts mutants that are not valid Python | 1 | `tests/meta/test_mutation_harness.py::test_mutant_must_be_valid_python`: Failed: DID NOT RAISE HarnessError |
+| E153 | `bench/scorer/score.py` | scorer CLI lets parse and file errors escape as tracebacks | 4 | `tests/bench/test_scorer.py::test_cli_missing_findings_file`: FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/c_/hqy2nvfs4ls5mz42kt48b06h0000gn/T/pytest-of-hamidrezamatiny/pytest-3874/test_cli |
+| E154 | `bench/scorer/score.py` | scorer CLI reads the findings file before the holdout guard | 1 | `tests/bench/test_scorer.py::test_cli_holdout_guard_runs_before_findings_are_read`: assert 'is a holdout: scoring needs --totals-only' in "score: [Errno 2] No such file or directory: '/private/var/folders/c_/hqy2nvfs4ls5mz42kt48b06h0000gn/T/pyt |
 | M03 | `src/orthrus/safety/paths.py` | skip symlink resolution in resolve_within | 2 | `tests/security/test_paths.py::test_symlink_escaping_root_rejected`: Failed: DID NOT RAISE PathEscape |
 | M07 | `src/orthrus/safety/limits.py` | JSON depth limit off by one | 1 | `tests/security/test_limits.py::test_json_one_past_depth_limit_is_refused`: Failed: DID NOT RAISE LimitExceeded |
 | M09 | `src/orthrus/model/agent.py` | remove the sort of agents in inventory serialisation | 2 | `tests/golden/test_determinism.py::test_construction_order_does_not_change_output`: AssertionError: seed 1 |
-| M10 | `src/orthrus/model/ids.py` | add a datetime.now() call outside clock.py (scorer not built yet; placed in model/ids.py) | 1 | `tests/meta/test_wallclock.py::test_no_wall_clock_outside_clock_py`: assert ['ids.py:10: ...tetime.now()'] == [] |
+| M10 | `bench/scorer/score.py` | add a datetime.now() call in the scorer (BUILD_PROMPT §9; moved here in Phase 2, ADR-0007 O11) | 1 | `tests/meta/test_wallclock.py::test_no_wall_clock_in_bench_code`: assert ['score.py:43...tetime.now()'] == [] |
 | M12 | `tests/fixtures/workflows/pinned.yml` | unpin one uses in the fixture workflow | 1 | `tests/meta/test_pins.py::test_fixture_workflow_is_fully_pinned`: AssertionError: assert ['actions/checkout@v7.0.1'] == [] |
 | M13 | `src/orthrus/report/canonical_json.py` | JCS sorts keys by code point instead of UTF-16 code units | 2 | `tests/unit/test_canonical_json.py::test_keys_sort_by_utf16_code_units_not_code_points`: assert b'{"\xef\xac\...f\x98\x80":2}' == b'{"\xf0\x9f\...f\xac\xb3":1}' |
 | M14 | `src/orthrus/policy/loader.py` | policy loader skips JSON Schema validation | 3 | `tests/unit/test_policy_loader.py::test_invalid_schema_document_rejected`: Failed: DID NOT RAISE PolicyError |
@@ -184,11 +197,36 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | M40 | `bench/labels.py` | positive labels may cite any rule | 1 | `tests/bench/test_labels.py::test_semantic_rules[rule-kind]`: assert 0 == 1 |
 | M41 | `bench/synthetic_holdout/templates.py` | synthetic picker draws change | 2 | `tests/bench/test_synthetic.py::test_picker_draws_are_pinned`: assert [982824438716...2752384088029] == [251603056311...4610326535578] |
 | M42 | `bench/labels.py` | ambiguous anchors (two hits in the window) accepted | 1 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 0 == 1 |
+| M43 | `bench/scorer/score.py` | match window one line wider than declared | 2 | `tests/bench/test_scorer.py::test_matching_uses_the_resolved_anchor_line_not_the_span`: AssertionError: assert {'F': 'L0001'} == {} |
+| M44 | `bench/scorer/score.py` | matching no longer one-to-one (a label can absorb several findings) | 3 | `tests/bench/test_scorer.py::test_duplicate_finding_is_a_false_positive`: assert (1, 0) == (1, 1) |
+| M45 | `bench/scorer/score.py` | a finding on an uncertain label counted as a false positive | 3 | `tests/bench/test_scorer.py::test_dev_report_lists_details`: AssertionError: assert ['F3', 'F4', 'F5'] == ['F3', 'F5'] |
+| M46 | `bench/scorer/score.py` | holdout guard disabled (holdouts scored without --totals-only or unseal) | 4 | `tests/bench/test_scorer.py::test_cli_holdout_guard_runs_before_findings_are_read`: assert 'is a holdout: scoring needs --totals-only' in "score: [Errno 2] No such file or directory: '/private/var/folders/c_/hqy2nvfs4ls5mz42kt48b06h0000gn/T/pyt |
+| M47 | `bench/scorer/score.py` | unassessed attributes counted as assessed (and wrong) | 1 | `tests/bench/test_scorer.py::test_attribute_accuracy_counts_unassessed_separately`: AssertionError: assert {'assessed': ...te': '0.5000'} == {'assessed': ...nassessed': 1} |
+| M48 | `bench/scorer/score.py` | small holdout strata not merged into "other" | 1 | `tests/bench/test_scorer.py::test_totals_only_drops_details_and_merges_small_strata`: AssertionError: assert ['python'] == ['other'] |
+| M49 | `bench/scorer/score.py` | totals-only report keeps per-file details | 1 | `tests/bench/test_scorer.py::test_totals_only_drops_details_and_merges_small_strata`: AssertionError: assert 'details' not in {'scorer_version': '1', 'corpus': 'dev/python', 'window': 3, 'totals_only': True, ...} |
+| M50 | `bench/scorer/score.py` | tie-break ignores overlap (sorted by finding id only) | 1 | `tests/bench/test_scorer.py::test_matching_is_one_to_one_and_prefers_overlap`: AssertionError: assert {'F_a': 'L0001'} == {'F_b': 'L0001'} |
+| M51 | `bench/history.py` | results in the same commit as their labels accepted | 1 | `tests/bench/test_history.py::test_results_in_the_same_commit_as_labels_fail`: assert False |
+| M52 | `bench/history.py` | results added before their labels accepted | 2 | `tests/bench/test_history.py::test_results_before_labels_fail`: assert False |
+| M53 | `bench/history.py` | label commit may touch more than one corpus set | 2 | `tests/bench/test_history.py::test_label_commit_touching_outside_its_set_fails`: assert (0 == 1) |
+| M54 | `bench/history.py` | shallow clone silently accepted | 1 | `tests/bench/test_history.py::test_shallow_clone_is_an_error`: Failed: DID NOT RAISE HistoryError |
+| M55 | `bench/history.py` | labels first added by a non-label commit accepted | 1 | `tests/bench/test_history.py::test_labels_added_by_a_non_label_commit_fail`: assert False |
 
 ## Every test and the breaks that made it fail
 
 | Test | Failed under |
 |---|---|
+| `tests/bench/test_history.py::test_corpus_names_and_paths` | E143, E151 |
+| `tests/bench/test_history.py::test_label_commit_spanning_strata_of_one_set_is_fine` | E144 |
+| `tests/bench/test_history.py::test_label_commit_touching_outside_its_set_fails` | M53 |
+| `tests/bench/test_history.py::test_label_commit_touching_two_sets_fails` | M53 |
+| `tests/bench/test_history.py::test_labels_added_by_a_non_label_commit_fail` | M55 |
+| `tests/bench/test_history.py::test_labels_then_results_is_clean` | E144 |
+| `tests/bench/test_history.py::test_real_repository_history_is_clean` | E144 |
+| `tests/bench/test_history.py::test_results_before_labels_fail` | M52 |
+| `tests/bench/test_history.py::test_results_for_an_untracked_corpus_fail` | E145 |
+| `tests/bench/test_history.py::test_results_in_the_same_commit_as_labels_fail` | M51, M52 |
+| `tests/bench/test_history.py::test_shallow_clone_is_an_error` | M54 |
+| `tests/bench/test_history.py::test_uncommitted_results_need_committed_labels` | E144 |
 | `tests/bench/test_labels.py::test_anchor_window_is_three_lines_around_anchor_line` | E108 |
 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]` | E107, E109, E112 |
 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[csharp]` | E107, E109, E112, E131 |
@@ -254,6 +292,41 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_labels.py::test_uncertain_cap_allows_ten_percent` | E107, E112, E131 |
 | `tests/bench/test_labels.py::test_uncertain_cap_rejects_more_than_ten_percent` | E107, E109, E112, M39 |
 | `tests/bench/test_labels.py::test_window_is_not_widened_by_a_long_span` | E108, M38 |
+| `tests/bench/test_scorer.py::test_attribute_accuracy_counts_unassessed_separately` | E55, E107, E108, E109, E112, E131, M47 |
+| `tests/bench/test_scorer.py::test_cli_holdout_guard_runs_before_findings_are_read` | E107, E112, E154, M46 |
+| `tests/bench/test_scorer.py::test_cli_missing_findings_file` | E153 |
+| `tests/bench/test_scorer.py::test_cli_output_is_byte_identical_in_process_and_fresh_process` | E55, E107, E108, E112, E131 |
+| `tests/bench/test_scorer.py::test_cli_refuses_holdout` | M46 |
+| `tests/bench/test_scorer.py::test_cli_rejects_bad_findings_files_cleanly[]` | E153 |
+| `tests/bench/test_scorer.py::test_cli_rejects_bad_findings_files_cleanly[not json]` | E153 |
+| `tests/bench/test_scorer.py::test_cli_rejects_bad_findings_files_cleanly[{"findings": [], "findings": []}]` | E41, E153 |
+| `tests/bench/test_scorer.py::test_committed_null_result_matches_a_fresh_run` | E03, E10, E11, E55, E107, E108, E109, E112, E131, E138, E141 |
+| `tests/bench/test_scorer.py::test_dev_report_lists_details` | E55, E107, E108, E109, E112, E131, M45 |
+| `tests/bench/test_scorer.py::test_duplicate_finding_is_a_false_positive` | E55, E107, E108, E112, E131, M44 |
+| `tests/bench/test_scorer.py::test_finding_order_does_not_change_output` | E55, E107, E108, E112, E131 |
+| `tests/bench/test_scorer.py::test_findings_schema_rejects[absolute]` | E146 |
+| `tests/bench/test_scorer.py::test_findings_schema_rejects[extra-key]` | E146 |
+| `tests/bench/test_scorer.py::test_findings_schema_rejects[framework]` | E146 |
+| `tests/bench/test_scorer.py::test_findings_schema_rejects[kind]` | E146 |
+| `tests/bench/test_scorer.py::test_findings_schema_rejects[line-zero]` | E146 |
+| `tests/bench/test_scorer.py::test_findings_schema_rejects[traversal]` | E146 |
+| `tests/bench/test_scorer.py::test_findings_semantic_checks` | E147 |
+| `tests/bench/test_scorer.py::test_fmt_rounds_half_to_even_with_four_places` | E148 |
+| `tests/bench/test_scorer.py::test_hand_computed_precision_recall_f1` | E55, E107, E108, E109, E112, E131, E149, M45 |
+| `tests/bench/test_scorer.py::test_holdout_guard` | M46 |
+| `tests/bench/test_scorer.py::test_kind_and_file_must_agree` | E55, E107, E108, E112, E131 |
+| `tests/bench/test_scorer.py::test_matching_is_one_to_one_and_prefers_overlap` | E55, E107, E108, E112, E131, M44, M50 |
+| `tests/bench/test_scorer.py::test_matching_uses_the_resolved_anchor_line_not_the_span` | E55, E107, E108, E112, E131, M43 |
+| `tests/bench/test_scorer.py::test_null_detector_scores_zero_recall_on_dev` | E55, E107, E108, E112, E131, E138, E141 |
+| `tests/bench/test_scorer.py::test_null_finding_type_is_empty` | E150 |
+| `tests/bench/test_scorer.py::test_prf_edge_cases` | E149 |
+| `tests/bench/test_scorer.py::test_strata` | E55, E107, E108, E109, E112, E131, M45 |
+| `tests/bench/test_scorer.py::test_synthetic_holdout_is_refused_without_unseal` | E107, E112, M46 |
+| `tests/bench/test_scorer.py::test_tie_break_by_finding_id` | E55, E107, E108, E112, E131, M44 |
+| `tests/bench/test_scorer.py::test_totals_only_drops_details_and_merges_small_strata` | E55, E107, E108, E109, E112, E131, M48, M49 |
+| `tests/bench/test_scorer.py::test_totals_only_keeps_strata_with_ten_positives` | E55, E107, E108, E112 |
+| `tests/bench/test_scorer.py::test_unresolvable_anchor_refuses_to_score` | E55, E107, E112, E131 |
+| `tests/bench/test_scorer.py::test_window_edges` | E55, E107, E108, E112, E131, M43 |
 | `tests/bench/test_synthetic.py::test_each_language_has_positives_and_negatives[config_only]` | E107, E109, E112 |
 | `tests/bench/test_synthetic.py::test_each_language_has_positives_and_negatives[csharp]` | E107, E109, E112 |
 | `tests/bench/test_synthetic.py::test_each_language_has_positives_and_negatives[go]` | E107, E109, E112 |
@@ -283,6 +356,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/meta/test_mutation_harness.py::test_applied_restores_bytes` | E101 |
 | `tests/meta/test_mutation_harness.py::test_find_must_occur_exactly_once[nothing here\n]` | E102 |
 | `tests/meta/test_mutation_harness.py::test_find_must_occur_exactly_once[x = 1\nx = 1\n]` | E102 |
+| `tests/meta/test_mutation_harness.py::test_mutant_must_be_valid_python` | E152 |
 | `tests/meta/test_mutation_harness.py::test_mutations_file_loads_in_natural_order` | E104 |
 | `tests/meta/test_mutation_harness.py::test_natural_order` | E100 |
 | `tests/meta/test_mutation_harness.py::test_restore_mismatch_is_loud` | E103 |
@@ -307,7 +381,8 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/meta/test_readme_digits.py::test_no_digits_outside_markers_in_guarded_sections` | E88 |
 | `tests/meta/test_readme_digits.py::test_readme_has_guarded_sections_and_one_metrics_block` | E89 |
 | `tests/meta/test_wallclock.py::test_clock_returns_aware_utc` | E87 |
-| `tests/meta/test_wallclock.py::test_no_wall_clock_outside_clock_py` | M10 |
+| `tests/meta/test_wallclock.py::test_no_wall_clock_in_bench_code` | M10 |
+| `tests/meta/test_wallclock.py::test_no_wall_clock_outside_clock_py` | E142 |
 | `tests/meta/test_wallclock.py::test_only_entry_points_import_clock` | E86 |
 | `tests/meta/test_wallclock.py::test_pattern_catches_common_forms` | E85 |
 | `tests/property/test_canonical_json_props.py::test_canonicalisation_is_idempotent` | E10 |
@@ -438,4 +513,4 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/unit/test_policy_loader.py::test_value_with_wrong_type_rejected_by_schema` | M14 |
 | `tests/unit/test_policy_loader.py::test_yaml_aliases_not_allowed_in_policy` | M15 |
 
-Tests collected: 248. Tests never failed: 0.
+Tests collected: 297. Tests never failed: 0.

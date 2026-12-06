@@ -1,0 +1,132 @@
+"""P2-A5: labels are committed before any results for their corpus (§0.11, ADR-0007 O8)."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from bench.history import (
+    HistoryError,
+    check,
+    corpora_in_result,
+    label_commit_scope_problems,
+    labels_path_for,
+)
+from tests.conftest import REPO
+
+
+def test_real_repository_history_is_clean() -> None:
+    assert check(REPO) == []
+
+
+# ---------------------------------------------------------------- synthetic repositories
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        check=True,
+        capture_output=True,
+    )
+
+
+def _commit(repo: Path, message: str, files: dict[str, str]) -> None:
+    for rel, text in files.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", message)
+
+
+LABELS = {"bench/dev/x/labels.yaml": "corpus: dev/x\n"}
+RESULT = {"bench/results/r.json": json.dumps({"reports": [{"corpus": "dev/x"}]})}
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _commit(tmp_path, "docs: start", {"README.md": "x\n"})
+    return tmp_path
+
+
+def test_labels_then_results_is_clean(repo: Path) -> None:
+    _commit(repo, "bench(labels): dev x", LABELS)
+    _commit(repo, "feat: results", RESULT)
+    assert check(repo) == []
+
+
+def test_results_in_the_same_commit_as_labels_fail(repo: Path) -> None:
+    _commit(repo, "bench(labels): dev x", {**LABELS, **RESULT})
+    problems = check(repo)
+    assert any("not after label commit" in p for p in problems)
+
+
+def test_results_before_labels_fail(repo: Path) -> None:
+    _commit(repo, "feat: results", RESULT)
+    _commit(repo, "bench(labels): dev x", LABELS)
+    assert any("not after label commit" in p for p in check(repo))
+
+
+def test_labels_added_by_a_non_label_commit_fail(repo: Path) -> None:
+    _commit(repo, "feat: everything", LABELS)
+    _commit(repo, "feat: results", RESULT)
+    assert any("non-label commit" in p for p in check(repo))
+
+
+def test_results_for_an_untracked_corpus_fail(repo: Path) -> None:
+    _commit(repo, "feat: results", RESULT)
+    assert any("no tracked" in p for p in check(repo))
+
+
+def test_uncommitted_results_need_committed_labels(repo: Path) -> None:
+    _commit(repo, "bench(labels): dev x", LABELS)
+    (repo / "bench" / "results").mkdir(parents=True)
+    (repo / "bench" / "results" / "r.json").write_text(
+        RESULT["bench/results/r.json"], encoding="utf-8"
+    )
+    assert check(repo) == []
+
+
+def test_label_commit_touching_outside_its_set_fails(repo: Path) -> None:
+    _commit(repo, "bench(labels): dev x", {**LABELS, "bench/scorer/score.py": "x\n"})
+    problems = label_commit_scope_problems(repo)
+    assert len(problems) == 1 and "one bench/<set>/" in problems[0]
+
+
+def test_label_commit_touching_two_sets_fails(repo: Path) -> None:
+    _commit(repo, "bench(labels): two", {**LABELS, "bench/synthetic_holdout/labels.yaml": "x\n"})
+    assert len(label_commit_scope_problems(repo)) == 1
+
+
+def test_label_commit_spanning_strata_of_one_set_is_fine(repo: Path) -> None:
+    _commit(repo, "bench(labels): dev", {**LABELS, "bench/dev/y/labels.yaml": "corpus: dev/y\n"})
+    assert label_commit_scope_problems(repo) == []
+
+
+def test_shallow_clone_is_an_error(repo: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+    _commit(repo, "bench(labels): dev x", LABELS)
+    _commit(repo, "feat: results", RESULT)
+    shallow = tmp_path_factory.mktemp("shallow")
+    subprocess.run(
+        ["git", "clone", "-q", "--depth", "1", f"file://{repo}", str(shallow / "c")],
+        check=True,
+        capture_output=True,
+    )
+    with pytest.raises(HistoryError, match="shallow"):
+        check(shallow / "c")
+
+
+def test_corpus_names_and_paths(tmp_path: Path) -> None:
+    jsonl = tmp_path / "l.jsonl"
+    jsonl.write_text('{"corpus": "dev/a"}\n{"x": {"corpus": "dev/b"}}\n', encoding="utf-8")
+    assert corpora_in_result(jsonl) == ["dev/a", "dev/b"]
+    empty = tmp_path / "e.json"
+    empty.write_text("{}", encoding="utf-8")
+    with pytest.raises(HistoryError, match="names no corpus"):
+        corpora_in_result(empty)
+    assert labels_path_for("synthetic_holdout") == Path("bench/synthetic_holdout/labels.yaml")
+    for bad in ("../x", "/abs", ""):
+        with pytest.raises(HistoryError):
+            labels_path_for(bad)

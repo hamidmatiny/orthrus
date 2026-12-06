@@ -3,7 +3,7 @@ UV ?= uv
 PYTEST = $(UV) run pytest -q -p no:cacheprovider
 PHASE ?= 1
 
-.PHONY: setup lint format typecheck test cov mutation evidence metrics
+.PHONY: setup lint format typecheck test cov mutation evidence metrics bench-null
 
 setup:
 	$(UV) sync --locked
@@ -33,3 +33,7 @@ evidence:
 
 metrics:
 	$(UV) run python scripts/metrics.py
+
+# P2-A6 / ADR-0007 O12: null detector on the dev set only (never a holdout).
+bench-null:
+	$(UV) run python -m bench.scorer.run_null

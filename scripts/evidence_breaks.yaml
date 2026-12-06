@@ -908,3 +908,81 @@
   find: "\"\"\"Customer support agent for order questions.\"\"\"\n"
   replace: "\"\"\"Customer support agent for order questions.\"\"\"\n# a\n# b\n# c\n# d\n"
   tests: [tests]
+- id: E142
+  description: "datetime.now() in src/ outside clock.py (M10's Phase 1 placement, kept for the src grep)"
+  file: src/orthrus/model/ids.py
+  find: "_SCOPE_RE = re.compile("
+  replace: "_NOW = __import__(\"datetime\").datetime.now()\n_SCOPE_RE = re.compile("
+  tests: [tests]
+- id: E143
+  description: corpus names with .. or a leading / accepted
+  file: bench/history.py
+  find: "if not corpus or \"..\" in corpus.split(\"/\") or corpus.startswith(\"/\"):"
+  replace: "if not corpus:"
+  tests: [tests]
+- id: E144
+  description: label commits flagged whatever they touch (over-strict scope check)
+  file: bench/history.py
+  find: "if outside or len(sets) != 1:"
+  replace: "if True:"
+  tests: [tests]
+- id: E145
+  description: results for a corpus without tracked labels not reported as such
+  file: bench/history.py
+  find: "if labels.as_posix() not in tracked:"
+  replace: "if False:"
+  tests: [tests]
+- id: E146
+  description: findings schema violations ignored
+  file: bench/scorer/score.py
+  find: "        raise ScoreError(f\"findings: schema violation at {loc}: {errors[0].message}\")"
+  replace: "        pass"
+  tests: [tests]
+- id: E147
+  description: duplicate finding ids accepted
+  file: bench/scorer/score.py
+  find: "if len(ids) != len(set(ids)):"
+  replace: "if False:"
+  tests: [tests]
+- id: E148
+  description: metrics rounded half up instead of half to even
+  file: bench/scorer/score.py
+  find: "rounding=ROUND_HALF_EVEN))"
+  replace: "rounding=\"ROUND_HALF_UP\"))"
+  tests: [tests]
+- id: E149
+  description: F1 computed without the factor 2
+  file: bench/scorer/score.py
+  find: "else 2 * pv * r / (pv + r)"
+  replace: "else pv * r / (pv + r)"
+  tests: [tests]
+- id: E150
+  description: findings default to non-empty attributes
+  file: bench/scorer/score.py
+  find: "    kind: str\n    attributes: Mapping[str, Any] = field(default_factory=dict)"
+  replace: "    kind: str\n    attributes: Mapping[str, Any] = field(default_factory=lambda: {\"x\": 1})"
+  tests: [tests]
+- id: E151
+  description: result files that name no corpus accepted
+  file: bench/history.py
+  find: "    if not names:\n"
+  replace: "    if False:\n"
+  tests: [tests]
+- id: E152
+  description: harness accepts mutants that are not valid Python
+  file: scripts/mutation.py
+  find: "    if path.suffix == \".py\":\n        # A mutant"
+  replace: "    if False:\n        # A mutant"
+  tests: [tests]
+- id: E153
+  description: scorer CLI lets parse and file errors escape as tracebacks
+  file: bench/scorer/score.py
+  find: "    except (ScoreError, OrthrusError, OSError) as exc:"
+  replace: "    except ScoreError as exc:"
+  tests: [tests]
+- id: E154
+  description: scorer CLI reads the findings file before the holdout guard
+  file: bench/scorer/score.py
+  find: "        guard_holdout(load_label_file(args.labels).corpus, args.totals_only, os.environ)\n"
+  replace: ""
+  tests: [tests]

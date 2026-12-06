@@ -111,8 +111,16 @@ def applied(m: Mutation) -> Iterator[None]:
     count = text.count(m.find)
     if count != 1:
         raise HarnessError(f"{m.id}: find text occurs {count} times in {m.file} (need exactly 1)")
+    mutant = text.replace(m.find, m.replace)
+    if path.suffix == ".py":
+        # A mutant that does not parse would be "caught" by a collection error, not by the test
+        # meant to catch it (a single-quoted YAML "\n" once did exactly that).
+        try:
+            compile(mutant, m.file, "exec", dont_inherit=True)
+        except SyntaxError as exc:
+            raise HarnessError(f"{m.id}: mutant of {m.file} is not valid Python: {exc}") from None
     try:
-        path.write_bytes(text.replace(m.find, m.replace).encode("utf-8"))
+        path.write_bytes(mutant.encode("utf-8"))
         yield
     finally:
         path.write_bytes(original)

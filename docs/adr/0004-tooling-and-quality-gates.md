@@ -28,7 +28,7 @@ The standing rules require `make setup lint typecheck test cov mutation metrics`
   - prints results in natural order (`M01 … M09, M10 …`) and a final line `mutations: <caught>/<total> caught`;
   - exits non-zero if any mutant survives.
 - **Defence in depth gets one mutation per guard.** Where two independent guards defend the same case (lone surrogates: the code-point check and strict UTF-8 encoding; unsourced policy entries: the per-file schema and the envelope check; path traversal: the lexical check and post-resolution containment; policy/schema pairing: both directions), each guard has a unit test that exercises it alone and its own named mutation (M20–M25, M36–M37). Disabling either guard is caught even though the end-to-end behaviour still holds. Schema and pin-detector guards that a parametrized test covers case by case also get one mutation each (M26–M35), with the test case IDs naming the mutation that targets them.
-- **M10 placement.** BUILD_PROMPT §9 defines M10 as "add `datetime.now()` in a scorer". No scorer exists in Phase 1, so M10 temporarily adds the call to `src/orthrus/model/ids.py`. M10 moves into the scorer in Phase 2, in the same commit that adds the scorer.
+- **M10 placement.** BUILD_PROMPT §9 defines M10 as "add `datetime.now()` in a scorer". No scorer exists in Phase 1, so M10 temporarily adds the call to `src/orthrus/model/ids.py`. M10 moves into the scorer in Phase 2, in the same commit that adds the scorer. *Update (Phase 2):* M10 now targets `bench/scorer/score.py`, caught by `tests/meta/test_wallclock.py::test_no_wall_clock_in_bench_code` (ADR-0007 O11).
 
 ### O5. Proving every test can fail (§0.3)
 - (a) Hand-run each break and paste output into an evidence file. Rejected: does not scale and is easy to get wrong.

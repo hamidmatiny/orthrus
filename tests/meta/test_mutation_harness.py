@@ -56,6 +56,18 @@ def test_find_must_occur_exactly_once(
         pass
 
 
+def test_mutant_must_be_valid_python(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(mutation, "REPO", tmp_path)
+    target = tmp_path / "f.py"
+    target.write_text("x = 1\n")
+    with (
+        pytest.raises(mutation.HarnessError, match="not valid Python"),
+        mutation.applied(_m("f.py", "x = 1", "x = 1\\n_y = 2")),
+    ):
+        pass
+    assert target.read_text() == "x = 1\n"
+
+
 def test_restore_mismatch_is_loud(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(mutation, "REPO", tmp_path)
     monkeypatch.setattr(mutation, "PYCACHE_ROOTS", ())

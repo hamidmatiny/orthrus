@@ -47,7 +47,7 @@ Ties follow ADR-0002 D5 exactly:
 
 ### O4. Arithmetic and output format
 - (a) Floats. Rejected: §0.7 forbids floats for anything scored and serialised, and canonical JSON here is integers-only (ADR-0001).
-- **(b) `fractions.Fraction` throughout. Serialised as raw integer counts plus fixed four-decimal strings, rounded half-even (`"0.8333"`). Output bytes are RFC 8785 canonical JSON.** Chosen. Output is byte-identical for identical inputs. `F1 = 0` when `P + R = 0`. P is reported as `null` when there are no findings, and R as `null` when there are no positive labels.
+- **(b) `fractions.Fraction` throughout. Serialised as raw integer counts plus fixed four-decimal strings, rounded half-even (`"0.8333"`). Output bytes are RFC 8785 canonical JSON.** Chosen. Output is byte-identical for identical inputs. `F1 = 0` when `P + R = 0`. P is reported as `null` when there are no findings, and R as `null` when there are no positive labels. F1 is `null` exactly when R is `null`. When there are positive labels but no findings, `TP = 0`, so R is 0 and F1 is 0, even though P is `null`.
 
 ### O5. Scorer location
 - **(a) `bench/scorer/` (spec §3.2), as a plain Python package outside the shipped wheel, type-checked and linted like `src/`.** Chosen. The benchmark harness is not part of the product and must not ship to users.
@@ -112,9 +112,20 @@ Dev reports also list unmatched positives and false positives by file and line. 
 - The merged bucket lists how many strata it contains, but not their names.
 - Dev reports are not merged. FPs are stratified by the matched negative label's framework if there is one, otherwise by the finding's framework, otherwise `none`. TPs and FNs are stratified by the label's framework.
 
+### O10. Holdout guard in the scorer
+- **(a) The scorer refuses a holdout corpus (`synthetic_holdout`, `oss_holdout`, `clean`, `runtime/holdout`) unless both conditions hold: `--totals-only` is given, and `ORTHRUS_HOLDOUT_UNSEAL` is set in the environment.** Chosen. It fails closed: a mistaken dev-style run on a holdout produces no report at all. Phase 4's `make bench-holdout` adds the per-phase ledger and its refusal to score the same phase twice.
+- (b) Rely on discipline only. Rejected: §0.11 exists because discipline failed before (JANUS).
+
+### O11. Determinism of benchmark code
+- **(a) The §0.7 wall-clock grep also covers `bench/` Python, excluding the corpora. Benchmark code may not read the clock at all, not even through `orthrus.clock`.** Mutation M10 ("add `datetime.now()` in a scorer", BUILD_PROMPT §9) now targets `bench/scorer/score.py`. A golden test runs the scorer CLI twice in-process and once in a fresh process and compares SHA-256 values. The committed null-detector dev result must equal a fresh run byte for byte. Chosen.
+- (b) Grep `src/` only. Rejected: scorer output is committed (`bench/results/`) and must be byte-identical.
+
+### O12. Null detector run (P2-A6)
+- **`make bench-null` runs the null detector on the dev set only.** It scores every `bench/dev/<stratum>` and writes one report, `bench/results/dev_null.json`: per-corpus reports plus micro totals over the set. Every corpus in it is named in a `corpus` field (O8). It never touches a holdout. Chosen.
+
 ## Decision
 
-Adopt O1(a), O2(a), O3(b), O4(b), O5(a), O6(a), O7, O8(a) and O9. ADR-0002 D4 gains these constraints:
+Adopt O1(a), O2(a), O3(b), O4(b), O5(a), O6(a), O7, O8(a), O9, O10(a), O11(a) and O12. ADR-0002 D4 gains these constraints:
 - every label has an `anchor_line` (O3), and the anchor is tied to that one line, not to the span;
 - `labels` may be empty (the clean corpus);
 - a corpus file may set `clean: true`, which makes every finding an FP;

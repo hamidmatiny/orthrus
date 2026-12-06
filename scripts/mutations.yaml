@@ -28,10 +28,10 @@
 
 - id: M10
   check: S8
-  description: add a datetime.now() call outside clock.py (scorer not built yet; placed in model/ids.py)
-  file: src/orthrus/model/ids.py
-  find: "_SCOPE_RE = re.compile("
-  replace: "_NOW = __import__(\"datetime\").datetime.now()\n_SCOPE_RE = re.compile("
+  description: add a datetime.now() call in the scorer (BUILD_PROMPT §9; moved here in Phase 2, ADR-0007 O11)
+  file: bench/scorer/score.py
+  find: "SCORER_VERSION = \"1\""
+  replace: "SCORER_VERSION = \"1\"\n_NOW = __import__(\"datetime\").datetime.now()"
   tests: [tests/meta/test_wallclock.py]
 
 - id: M12
@@ -289,3 +289,96 @@
   find: "        elif len(hits) > 1:"
   replace: "        elif False:"
   tests: [tests/bench/test_labels.py]
+
+# ---- Phase 2 scorer and history (P2-A3, P2-A5)
+- id: M43
+  check: P2-A3
+  description: match window one line wider than declared
+  file: bench/scorer/score.py
+  find: "and f.line_start - window <= a <= f.line_end + window"
+  replace: "and f.line_start - window - 1 <= a <= f.line_end + window + 1"
+  tests: [tests/bench/test_scorer.py]
+- id: M44
+  check: P2-A3
+  description: matching no longer one-to-one (a label can absorb several findings)
+  file: bench/scorer/score.py
+  find: "if fid in result or lid in used_labels:"
+  replace: "if fid in result:"
+  tests: [tests/bench/test_scorer.py]
+- id: M45
+  check: P2-A3
+  description: a finding on an uncertain label counted as a false positive
+  file: bench/scorer/score.py
+  find: 'if hit is not None and hit.polarity == "uncertain":'
+  replace: "if False:"
+  tests: [tests/bench/test_scorer.py]
+- id: M46
+  check: P2-A3
+  description: holdout guard disabled (holdouts scored without --totals-only or unseal)
+  file: bench/scorer/score.py
+  find: "if corpus in HOLDOUT_CORPORA and not (totals_only and environ.get(UNSEAL_ENV)):"
+  replace: "if False:"
+  tests: [tests/bench/test_scorer.py]
+- id: M47
+  check: P2-A3
+  description: unassessed attributes counted as assessed (and wrong)
+  file: bench/scorer/score.py
+  find: "                    attrs[name][\"unassessed\"] += 1\n"
+  replace: "                    attrs[name][\"assessed\"] += 1\n"
+  tests: [tests/bench/test_scorer.py]
+- id: M48
+  check: P2-A3
+  description: small holdout strata not merged into "other"
+  file: bench/scorer/score.py
+  find: "if c.labels_positive >= SMALL_STRATUM:"
+  replace: "if True:"
+  tests: [tests/bench/test_scorer.py]
+- id: M49
+  check: P2-A3
+  description: totals-only report keeps per-file details
+  file: bench/scorer/score.py
+  find: "    if not totals_only:\n        report[\"details\"]"
+  replace: "    if True:\n        report[\"details\"]"
+  tests: [tests/bench/test_scorer.py]
+- id: M50
+  check: P2-A3
+  description: tie-break ignores overlap (sorted by finding id only)
+  file: bench/scorer/score.py
+  find: "candidates.sort(key=lambda c: c[:4])"
+  replace: "candidates.sort(key=lambda c: (c[2], c[3]))"
+  tests: [tests/bench/test_scorer.py]
+- id: M51
+  check: P2-A5
+  description: results in the same commit as their labels accepted
+  file: bench/history.py
+  find: "    if older == newer:\n        return False\n"
+  replace: ""
+  tests: [tests/bench/test_history.py]
+- id: M52
+  check: P2-A5
+  description: results added before their labels accepted
+  file: bench/history.py
+  find: "if result_commit is not None and not is_strict_ancestor("
+  replace: "if False and not is_strict_ancestor("
+  tests: [tests/bench/test_history.py]
+- id: M53
+  check: P2-A5
+  description: label commit may touch more than one corpus set
+  file: bench/history.py
+  find: "if outside or len(sets) != 1:"
+  replace: "if outside:"
+  tests: [tests/bench/test_history.py]
+- id: M54
+  check: P2-A5
+  description: shallow clone silently accepted
+  file: bench/history.py
+  find: '"--is-shallow-repository").strip() == "true"'
+  replace: '"--is-shallow-repository").strip() == "never"'
+  tests: [tests/bench/test_history.py]
+- id: M55
+  check: P2-A5
+  description: labels first added by a non-label commit accepted
+  file: bench/history.py
+  find: "if not subject(repo, label_commit).startswith(LABEL_PREFIX):"
+  replace: "if False:"
+  tests: [tests/bench/test_history.py]
