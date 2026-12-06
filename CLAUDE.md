@@ -132,6 +132,14 @@
 - Developer targets (ADR-0004): `make setup lint typecheck test cov mutation evidence metrics`.
   `make evidence PHASE=N` writes `docs/test-evidence/phase-N.md` (every test shown failing under a
   named break from `scripts/mutations.yaml` or `scripts/evidence_breaks.yaml`).
+- Breaks and mutants run in isolated parallel copies, never in the working tree (ADR-0009).
+  `JOBS=N` sets the pool size, defaulting to the number of CPU cores. While iterating, use
+  `make evidence-changed PHASE=N`. Run the full `make evidence` once per phase, just before the
+  STOP block, and report its `wall-clock:` line.
+- **Standing rule (operator, 2026-12-06):** use `make evidence-changed` while iterating, and run
+  the full `make evidence` once per phase, just before the STOP block. Every STOP block includes
+  the full pass's wall-clock time. If it is over 15 minutes, show the 10 slowest tests
+  (`pytest --durations=10`) and propose a fix before continuing.
 - **Label commits are a mid-phase stop** (ADR-0007 O8, operator decision 2026-12-06). Before any
   `bench(labels): …` commit, show the label diff stats and the label-integrity results, then wait
   for "go". A label commit touches only paths inside one corpus set directory, `bench/<set>/`.

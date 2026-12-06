@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -23,11 +24,34 @@ def test_real_repository_history_is_clean() -> None:
 
 
 # ---------------------------------------------------------------- synthetic repositories
+# Fixed dates make commit hashes (which appear in failure messages) identical on every run.
+FIXED_DATES = {
+    "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z",
+    "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
+}
+
+
 def _git(repo: Path, *args: str) -> None:
     subprocess.run(
         ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
         check=True,
         capture_output=True,
+        env={**os.environ, **FIXED_DATES},
+    )
+
+
+def test_throwaway_commits_are_reproducible(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _commit(tmp_path, "docs: start", {"README.md": "x\n"})
+    head = subprocess.run(
+        ["git", "-C", str(tmp_path), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    # A fixed message keeps the evidence file stable even when the hash is wrong (ADR-0009 O3).
+    assert head == "0b52a70fec9ad75202e12609cf7e626552605ad4", (
+        "throwaway commit hash not reproducible"
     )
 
 

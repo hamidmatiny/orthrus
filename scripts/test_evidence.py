@@ -1,28 +1,69 @@
 #!/usr/bin/env python3
-"""Show that every test fails when the code under test is broken (BUILD_PROMPT §0.3).
+"""Show that every test fails when the code under test is broken (BUILD_PROMPT §0.3, ADR-0009).
 
-Applies every mutation in scripts/mutations.yaml and every break in
-scripts/evidence_breaks.yaml (same format; a break may also invert an assertion in a test
-file or edit a repo file), one at a time, runs the WHOLE suite under each, and records which
-tests failed. Writes docs/test-evidence/phase-<N>.md. Exits non-zero if any collected test
-never failed under any break, or if the unbroken suite does not pass.
+Applies every mutation in scripts/mutations.yaml and every break in scripts/evidence_breaks.yaml
+(same format; a break may also invert an assertion in a test file or edit a repo file), each on its
+own in an isolated copy of the repository, runs the WHOLE suite under each, and records which tests
+failed. Breaks run in parallel (--jobs, default CPU cores); results are ordered by natural ID.
+
+Full pass (make evidence): writes docs/test-evidence/phase-<N>.md and exits non-zero if the unbroken
+suite fails or any collected test never failed under any break.
+
+--changed (make evidence-changed): runs only the breaks selected by ADR-0009 O5, checks that every
+test in a changed test file fails under at least one of them, and writes nothing.
 """
 
 from __future__ import annotations
 
 import argparse
+import re
+import subprocess
 import sys
 import tempfile
+import time
 import xml.etree.ElementTree as ET  # parsing our own pytest junit output, not untrusted input
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
-from mutation import REPO, HarnessError, Mutation, applied, load, natural_key, run_pytest
+from mutation import (
+    REPO,
+    HarnessError,
+    Mutation,
+    Pool,
+    applied,
+    default_jobs,
+    load,
+    natural_key,
+    parse,
+    run_pytest,
+)
 
-BREAKS = REPO / "scripts" / "evidence_breaks.yaml"
+BREAK_FILES = ("scripts/mutations.yaml", "scripts/evidence_breaks.yaml")
+WHOLE_SUITE = "tests"
+EVIDENCE_ROW = re.compile(r"^\| `(?P<test>[^`]+)` \| (?P<breaks>.*) \|$")
 
 
-def junit_results(xml_path: Path) -> tuple[list[str], dict[str, str]]:
-    """Return (all test ids, {failed id: first message line})."""
+TEMP_DIR = re.compile(
+    r"(?:/private)?/var/folders/[^\s'\"/]+/[^\s'\"/]+/T/|/tmp/"
+    r"|pytest-of-[^/\s'\"]+/pytest-\d+/"
+)
+
+
+def normalise(message: str, roots: Iterable[Path] = ()) -> str:
+    """ADR-0009 O3: strip run-specific absolute paths so the evidence file is byte-identical.
+
+    The copy's root (and the working tree) become <repo>; temp and pytest tmp dirs become <tmp>/.
+    """
+    for root in roots:
+        for form in sorted({str(root), str(root.resolve())}, key=len, reverse=True):
+            message = message.replace(form, "<repo>")
+    message = TEMP_DIR.sub("<tmp>/", message)
+    return re.sub(r"(?:<tmp>/)+", "<tmp>/", message)
+
+
+def junit_results(xml_path: Path, roots: Iterable[Path] = ()) -> tuple[list[str], dict[str, str]]:
+    """Return (all test ids, {failed id: first message line, paths normalised})."""
+    roots = tuple(roots)
     root = ET.parse(xml_path).getroot()  # noqa: S314 - file written by pytest in this run
     ids: list[str] = []
     failed: dict[str, str] = {}
@@ -35,17 +76,19 @@ def junit_results(xml_path: Path) -> tuple[list[str], dict[str, str]]:
             node = case.find(tag)
             if node is not None:
                 msg = (node.get("message") or "").splitlines()
-                failed[test_id] = (msg[0] if msg else tag)[:160]
+                failed[test_id] = normalise(msg[0] if msg else tag, roots)[:160]
     return ids, failed
 
 
-def run_suite() -> tuple[int, list[str], dict[str, str]]:
+def run_suite(root: Path | None = None) -> tuple[int, list[str], dict[str, str]]:
     with tempfile.TemporaryDirectory() as tmp:
         xml = Path(tmp) / "junit.xml"
-        proc = run_pytest(("tests",), extra=(f"--junitxml={xml}", "-o", "junit_family=xunit1"))
+        proc = run_pytest(
+            (WHOLE_SUITE,), extra=(f"--junitxml={xml}", "-o", "junit_family=xunit1"), root=root
+        )
         if not xml.exists():
             raise HarnessError(f"pytest produced no junit file:\n{proc.stdout[-2000:]}")
-        ids, failed = junit_results(xml)
+        ids, failed = junit_results(xml, (root or REPO, REPO))
         return proc.returncode, ids, failed
 
 
@@ -53,41 +96,116 @@ def md_escape(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--phase", required=True, help="phase number for the output file name")
-    args = parser.parse_args(argv)
+Result = tuple[Mutation, dict[str, str]]
 
-    breaks: list[Mutation] = load(REPO / "scripts" / "mutations.yaml") + load(BREAKS)
-    breaks.sort(key=lambda b: natural_key(b.id))
 
-    code, all_ids, failed = run_suite()
-    if code != 0 or failed:
-        print(f"unbroken suite does not pass: {sorted(failed)[:5]}", file=sys.stderr)
-        return 1
+def run_break(b: Mutation, copy: Path) -> Result:
+    with applied(b, copy):
+        _, _, failed = run_suite(copy)
+    return b, failed
 
-    killed_by: dict[str, list[str]] = {t: [] for t in all_ids}
-    rows: list[str] = []
+
+BASELINE = Mutation("B0", "", "unbroken suite", "", "", "", (WHOLE_SUITE,))
+
+
+def run_baseline(_b: Mutation, copy: Path) -> tuple[int, list[str], dict[str, str]]:
+    return run_suite(copy)
+
+
+# ---------------------------------------------------------------- changed selection (O5)
+def git_lines(*args: str) -> list[str]:
+    out = subprocess.run(
+        ["git", "-C", str(REPO), *args], capture_output=True, text=True, check=True
+    )
+    return [ln for ln in out.stdout.splitlines() if ln]
+
+
+def changed_files() -> set[str]:
+    return set(git_lines("diff", "--name-only", "HEAD")) | set(
+        git_lines("ls-files", "--others", "--exclude-standard")
+    )
+
+
+def head_breaks() -> dict[str, Mutation]:
+    out: dict[str, Mutation] = {}
+    for name in BREAK_FILES:
+        proc = subprocess.run(
+            ["git", "-C", str(REPO), "show", f"HEAD:{name}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode == 0:
+            out.update({m.id: m for m in parse(proc.stdout, name)})
+    return out
+
+
+def previous_kills(evidence: Path) -> dict[str, list[str]]:
+    """test id -> break ids, from the last full pass's 'Every test' table."""
+    kills: dict[str, list[str]] = {}
+    if not evidence.exists():
+        return kills
+    for line in evidence.read_text(encoding="utf-8").splitlines():
+        m = EVIDENCE_ROW.match(line)
+        if m:
+            breaks = [
+                b.strip() for b in m["breaks"].split(",") if b.strip() and b.strip() != "**none**"
+            ]
+            kills[m["test"].replace("\\|", "|")] = breaks
+    return kills
+
+
+def covers(selection: str, path: str) -> bool:
+    """True if a pytest selection (a file, a directory or file::test) includes path."""
+    target = selection.split("::")[0].rstrip("/")
+    return path == target or path.startswith(target + "/")
+
+
+def select_changed(
+    breaks: Sequence[Mutation],
+    changed: set[str],
+    head: Mapping[str, Mutation],
+    kills: Mapping[str, list[str]],
+) -> list[Mutation]:
+    changed_tests = {f for f in changed if f.startswith("tests/") and f.endswith(".py")}
+    from_kills = {
+        bid for test, bids in kills.items() if test.split("::")[0] in changed_tests for bid in bids
+    }
+    chosen = []
     for b in breaks:
-        with applied(b):
-            _, _, failed = run_suite()
-        for test_id in failed:
-            killed_by.setdefault(test_id, []).append(b.id)
+        narrow = [t for t in b.tests if t.rstrip("/") != WHOLE_SUITE]
+        if (
+            b.file in changed
+            or head.get(b.id) != b
+            or b.id in from_kills
+            or any(covers(t, c) for t in narrow for c in changed)
+        ):
+            chosen.append(b)
+    return sorted(chosen, key=lambda m: natural_key(m.id))
+
+
+# ---------------------------------------------------------------- reporting
+def report_rows(results: Iterable[Result]) -> list[str]:
+    rows = []
+    for b, failed in results:
         first = next(iter(sorted(failed.items())), ("(none)", ""))
         rows.append(
             f"| {b.id} | `{b.file}` | {md_escape(b.description)} | {len(failed)} | "
             f"`{md_escape(first[0])}`: {md_escape(first[1])} |"
         )
-        print(f"{b.id}: {len(failed)} tests failed")
+    return rows
 
+
+def write_evidence(phase: str, rows: list[str], killed_by: Mapping[str, list[str]]) -> Path:
     uncovered = sorted(t for t, ks in killed_by.items() if not ks)
-    out = REPO / "docs" / "test-evidence" / f"phase-{args.phase}.md"
+    out = REPO / "docs" / "test-evidence" / f"phase-{phase}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        f"# Test evidence: phase {args.phase}",
+        f"# Test evidence: phase {phase}",
         "",
         "Generated by `make evidence` (`scripts/test_evidence.py`). Each break below was applied",
-        "on its own, the whole suite was run, and the file was restored and verified by SHA-256.",
+        "on its own in an isolated copy of the repository (ADR-0009), the whole suite was run, and",
+        "the file was restored and verified by SHA-256.",
         "Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml` (E).",
         "",
         "## Breaks",
@@ -109,9 +227,63 @@ def main(argv: list[str] | None = None) -> int:
         "",
     ]
     out.write_text("\n".join(lines), encoding="utf-8")
-    print(f"evidence: {len(killed_by) - len(uncovered)}/{len(killed_by)} tests shown to fail")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser.add_argument("--phase", required=True, help="phase number for the output file name")
+    parser.add_argument("--jobs", type=int, default=default_jobs(), help="parallel workers")
+    parser.add_argument(
+        "--changed", action="store_true", help="only breaks selected by ADR-0009 O5"
+    )
+    args = parser.parse_args(argv)
+
+    start = time.perf_counter()
+    breaks = sorted(
+        load(REPO / BREAK_FILES[0]) + load(REPO / BREAK_FILES[1]), key=lambda b: natural_key(b.id)
+    )
+    evidence = REPO / "docs" / "test-evidence" / f"phase-{args.phase}.md"
+    changed: set[str] = set()
+    if args.changed:
+        changed = changed_files()
+        breaks = select_changed(breaks, changed, head_breaks(), previous_kills(evidence))
+
+    try:
+        pool = Pool(args.jobs)
+        [(code, all_ids, failed)] = pool.map(run_baseline, [BASELINE])
+        if code != 0 or failed:
+            print(f"unbroken suite does not pass: {sorted(failed)[:5]}", file=sys.stderr)
+            return 1
+        results = pool.map(run_break, breaks)
+    except HarnessError as exc:
+        print(f"harness error: {exc}", file=sys.stderr)
+        return 2
+
+    killed_by: dict[str, list[str]] = {t: [] for t in all_ids}
+    for b, failed in results:
+        for test_id in failed:
+            killed_by.setdefault(test_id, []).append(b.id)
+        print(f"{b.id}: {len(failed)} tests failed")
+
+    if args.changed:
+        scope = {t: ks for t, ks in killed_by.items() if t.split("::")[0] in changed}
+        uncovered = sorted(t for t, ks in scope.items() if not ks)
+        for t in uncovered:
+            print(f"  never failed: {t}")
+        print(f"wall-clock: {time.perf_counter() - start:.1f} s (jobs={args.jobs})")
+        print(
+            f"evidence-changed: {len(breaks)} breaks run; "
+            f"{len(scope) - len(uncovered)}/{len(scope)} tests in changed test files shown to fail"
+        )
+        return 1 if uncovered else 0
+
+    write_evidence(args.phase, report_rows(results), killed_by)
+    uncovered = sorted(t for t, ks in killed_by.items() if not ks)
     for t in uncovered:
         print(f"  never failed: {t}")
+    print(f"wall-clock: {time.perf_counter() - start:.1f} s (jobs={args.jobs})")
+    print(f"evidence: {len(killed_by) - len(uncovered)}/{len(killed_by)} tests shown to fail")
     return 1 if uncovered else 0
 
 

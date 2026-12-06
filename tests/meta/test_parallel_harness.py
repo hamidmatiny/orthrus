@@ -1,0 +1,239 @@
+"""ADR-0009: isolated copies, parallel pool, deterministic order, changed-break selection."""
+
+from __future__ import annotations
+
+import importlib.util
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+from tests.conftest import REPO
+
+
+def _load(name: str) -> ModuleType:
+    if name in sys.modules and getattr(sys.modules[name], "__file__", "").startswith(str(REPO)):
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, REPO / "scripts" / f"{name}.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+mutation = _load("mutation")
+evidence = _load("test_evidence")
+
+
+def _m(
+    mid: str,
+    file: str = "f.py",
+    find: str = "x = 1",
+    replace: str = "x = 2",
+    tests: tuple[str, ...] = ("tests",),
+) -> object:
+    return mutation.Mutation(mid, "", "test", file, find, replace, tests)
+
+
+def _git_repo(root: Path) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (root / ".gitignore").write_text("ignored.txt\n")
+    (root / "f.py").write_text("x = 1\n")
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "-qm",
+            "init",
+        ],
+        check=True,
+    )
+    (root / "untracked.py").write_text("y = 1\n")
+    (root / "ignored.txt").write_text("secret-ish\n")
+    return root
+
+
+# ---------------------------------------------------------------- copies
+def test_copy_holds_what_the_tests_see(tmp_path: Path) -> None:
+    root = _git_repo(tmp_path / "repo")
+    dest = tmp_path / "copy"
+    mutation.make_copy(root, dest)
+    assert (dest / "f.py").read_text() == "x = 1\n"
+    assert (dest / "untracked.py").exists()
+    assert not (dest / "ignored.txt").exists()
+    assert (dest / ".git" / "HEAD").exists()
+    status = subprocess.run(
+        ["git", "-C", str(dest), "status", "--porcelain"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert status == "?? untracked.py\n"
+
+
+def test_real_copy_imports_from_itself(tmp_path: Path) -> None:
+    dest = tmp_path / "copy"
+    mutation.make_copy(REPO, dest)
+    mutation.verify_copy(dest)
+
+
+def test_copy_that_imports_from_outside_is_refused(tmp_path: Path) -> None:
+    """No src/ in the copy: orthrus would come from the editable install, outside the copy."""
+    for pkg in ("bench", "tests"):
+        (tmp_path / pkg).mkdir()
+        (tmp_path / pkg / "__init__.py").write_text("")
+    with pytest.raises(mutation.HarnessError, match="not isolated"):
+        mutation.verify_copy(tmp_path)
+
+
+# ---------------------------------------------------------------- pool
+@pytest.fixture
+def light_pool(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Copies are plain git-tracked trees; skip the import probe (no orthrus in a toy repo)."""
+    monkeypatch.setattr(mutation, "verify_copy", lambda _copy: None)
+
+
+def test_results_come_back_in_natural_order(tmp_path: Path, light_pool: None) -> None:
+    root = _git_repo(tmp_path / "repo")
+    seen: set[Path] = set()
+    lock = threading.Lock()
+
+    def slow_first(m: object, copy: Path) -> str:
+        with lock:
+            seen.add(copy)
+        time.sleep({"M1": 0.3, "M2": 0.2, "M10": 0.0}[m.id])  # type: ignore[attr-defined]
+        return m.id  # type: ignore[attr-defined]
+
+    out = mutation.Pool(3, root=root).map(slow_first, [_m("M10"), _m("M2"), _m("M1")])
+    assert out == ["M1", "M2", "M10"]
+    assert len(seen) == 3 and root not in seen
+
+
+def test_breaks_are_applied_in_the_copy_never_the_working_tree(
+    tmp_path: Path, light_pool: None
+) -> None:
+    root = _git_repo(tmp_path / "repo")
+
+    def apply_and_look(m: object, copy: Path) -> tuple[str, str]:
+        with mutation.applied(m, copy):
+            return (copy / "f.py").read_text(), (root / "f.py").read_text()
+
+    [(in_copy, in_tree)] = mutation.Pool(2, root=root).map(apply_and_look, [_m("M1")])
+    assert (in_copy, in_tree) == ("x = 2\n", "x = 1\n")
+    assert (root / "f.py").read_text() == "x = 1\n"
+
+
+def test_working_tree_change_fails_the_run(tmp_path: Path, light_pool: None) -> None:
+    root = _git_repo(tmp_path / "repo")
+
+    def vandal(_m: object, _copy: Path) -> None:
+        (root / "f.py").write_text("x = 666\n")
+
+    with pytest.raises(mutation.HarnessError, match="WORKING TREE CHANGED"):
+        mutation.Pool(1, root=root).map(vandal, [_m("M1")])
+
+
+def test_jobs_must_be_positive() -> None:
+    with pytest.raises(mutation.HarnessError, match="at least 1"):
+        mutation.Pool(0)
+
+
+def test_mutation_exit_status_and_summary(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    outcomes = [
+        mutation.Outcome("M1", "caught", "M1 caught"),
+        mutation.Outcome("M2", "SURVIVED", "M2 SURVIVED"),
+    ]
+    monkeypatch.setattr(mutation, "load", lambda _p: [_m("M1"), _m("M2")])
+    monkeypatch.setattr(mutation.Pool, "map", lambda self, fn, items: outcomes)
+    assert mutation.main(["--jobs", "2"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-1] == "mutations: 1/2 caught"
+    assert lines[-2].startswith("wall-clock: ") and lines[-2].endswith(" s (jobs=2)")
+    monkeypatch.setattr(mutation.Pool, "map", lambda self, fn, items: outcomes[:1])
+    monkeypatch.setattr(mutation, "load", lambda _p: [_m("M1")])
+    assert mutation.main([]) == 0
+
+
+def test_evidence_fails_when_a_test_never_fails(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def fake_map(self: object, fn: object, items: list[object]) -> list[object]:
+        if fn is evidence.run_baseline:
+            return [(0, ["tests/a.py::t1", "tests/a.py::t2"], {})]
+        return [(b, {"tests/a.py::t1": "boom"}) for b in items]
+
+    written: list[object] = []
+    monkeypatch.setattr(evidence, "load", lambda p: [_m("E1")] if "mutations" in str(p) else [])
+    monkeypatch.setattr(evidence.Pool, "map", fake_map)
+    monkeypatch.setattr(evidence, "write_evidence", lambda *a: written.append(a))
+    assert evidence.main(["--phase", "9", "--jobs", "1"]) == 1
+    out = capsys.readouterr().out.splitlines()
+    assert "  never failed: tests/a.py::t2" in out
+    assert out[-1] == "evidence: 1/2 tests shown to fail"
+    assert out[-2].startswith("wall-clock: ")
+    assert len(written) == 1
+
+
+# ---------------------------------------------------------------- evidence-changed selection (O5)
+def test_select_changed() -> None:
+    e1 = _m("E1", file="src/a.py")
+    e2 = _m("E2", file="src/b.py")
+    e3 = _m("E3", file="src/c.py", tests=("tests/unit/test_c.py",))
+    e4 = _m("E4", file="src/d.py")
+    e5 = _m("E5", file="src/e.py")
+    head = {b.id: b for b in (e1, e2, e3, e4)}  # E5 is new
+    kills = {"tests/unit/test_d.py::test_x": ["E4"], "tests/unit/test_q.py::test_y": ["E2"]}
+    changed = {"src/a.py", "tests/unit/test_c.py", "tests/unit/test_d.py"}
+    got = [b.id for b in evidence.select_changed([e5, e4, e3, e2, e1], changed, head, kills)]
+    assert got == ["E1", "E3", "E4", "E5"]
+    edited = _m("E2", file="src/b.py", replace="x = 3")
+    assert [b.id for b in evidence.select_changed([edited], set(), head, {})] == ["E2"]
+    assert evidence.select_changed([e2], set(), head, {}) == []
+
+
+def test_whole_suite_selection_alone_does_not_select() -> None:
+    b = _m("E1", file="src/a.py", tests=("tests",))
+    assert evidence.select_changed([b], {"tests/unit/test_z.py"}, {"E1": b}, {}) == []
+
+
+def test_previous_kills_parses_the_evidence_table(tmp_path: Path) -> None:
+    doc = tmp_path / "phase-9.md"
+    doc.write_text(
+        "| Test | Failed under |\n|---|---|\n"
+        "| `tests/a.py::t1` | M01, E07 |\n| `tests/a.py::t\\|2` | **none** |\n",
+        encoding="utf-8",
+    )
+    assert evidence.previous_kills(doc) == {"tests/a.py::t1": ["M01", "E07"], "tests/a.py::t|2": []}
+    assert evidence.previous_kills(tmp_path / "absent.md") == {}
+
+
+def test_evidence_messages_carry_no_run_specific_paths(tmp_path: Path) -> None:
+    """ADR-0009 O3: the same failure reads the same whichever copy or pytest tmp dir it ran in."""
+    copies = [
+        Path(f"/private/var/folders/c_/x1/T/orthrus-breaks-{s}/w{n}")
+        for s, n in (("ab", 0), ("cd", 7))
+    ]
+    pytest_tmp = [
+        "/private/var/folders/c_/x1/T/pytest-of-u/pytest-12/",
+        "/tmp/pytest-of-u/pytest-907/",  # noqa: S108 - a string to normalise, never opened
+    ]
+    seen = {
+        evidence.normalise(f"LabelError: {c}/bench/dev/ci/labels.yaml and {t}test_a0/f.json", [c])
+        for c, t in zip(copies, pytest_tmp, strict=True)
+    }
+    assert seen == {"LabelError: <repo>/bench/dev/ci/labels.yaml and <tmp>/test_a0/f.json"}

@@ -655,8 +655,8 @@
 - id: E101
   description: harness does not restore the file
   file: scripts/mutation.py
-  find: "        path.write_bytes(original)\n        clean_pycache()\n"
-  replace: "        clean_pycache()\n"
+  find: "        path.write_bytes(original)\n        clean_pycache(base)\n"
+  replace: "        clean_pycache(base)\n"
   tests: [tests]
 - id: E102
   description: harness accepts a find text that is missing or repeated
@@ -667,8 +667,8 @@
 - id: E103
   description: harness ignores a restore mismatch
   file: scripts/mutation.py
-  find: "        if after != before:\n"
-  replace: "        if False:\n"
+  find: "        if after != before:\n            raise HarnessError(f\"{m.id}: RESTORE FAILED"
+  replace: "        if False:\n            raise HarnessError(f\"{m.id}: RESTORE FAILED"
   tests: [tests]
 - id: E104
   description: two mutations share an id
@@ -971,7 +971,7 @@
 - id: E152
   description: harness accepts mutants that are not valid Python
   file: scripts/mutation.py
-  find: "    if path.suffix == \".py\":\n        # A mutant"
+  find: "    if m.file.endswith(\".py\"):\n        # A mutant"
   replace: "    if False:\n        # A mutant"
   tests: [tests]
 - id: E153
@@ -984,5 +984,102 @@
   description: scorer CLI reads the findings file before the holdout guard
   file: bench/scorer/score.py
   find: "        guard_holdout(load_label_file(args.labels).corpus, args.totals_only, os.environ)\n"
+  replace: ""
+  tests: [tests]
+# ---- ADR-0009 harness (isolated, parallel, changed selection)
+- id: E155
+  description: copies are made without .git
+  file: scripts/mutation.py
+  find: "    shutil.copytree(root / \".git\", dest / \".git\", symlinks=True)\n"
+  replace: ""
+  tests: [tests]
+- id: E156
+  description: copies include ignored files
+  file: scripts/mutation.py
+  find: "\"--cached\", \"--others\", \"--exclude-standard\"]"
+  replace: "\"--cached\", \"--others\"]"
+  tests: [tests]
+- id: E157
+  description: import probe accepts a copy that imports from outside itself
+  file: scripts/mutation.py
+  find: "    if outside:\n        raise HarnessError(f\"copy is not isolated"
+  replace: "    if False:\n        raise HarnessError(f\"copy is not isolated"
+  tests: [tests]
+- id: E158
+  description: copy runs without PYTHONPATH (imports fall back to the editable install)
+  file: scripts/mutation.py
+  find: "        env[\"PYTHONPATH\"] = os.pathsep.join([str(root / \"src\"), str(root)])"
+  replace: "        pass"
+  tests: [tests]
+- id: E159
+  description: results returned in completion order instead of natural ID order
+  file: scripts/mutation.py
+  find: "                results = list(ex.map(task, ordered))"
+  replace: "                results = [f.result() for f in __import__(\"concurrent.futures\").futures.as_completed([ex.submit(task, m) for m in ordered])]"
+  tests: [tests]
+- id: E160
+  description: working-tree guard disabled
+  file: scripts/mutation.py
+  find: "        if after != before:\n            changed = sorted("
+  replace: "        if False:\n            changed = sorted("
+  tests: [tests]
+- id: E161
+  description: breaks run against the working tree instead of a copy
+  file: scripts/mutation.py
+  find: "                    return fn(m, copy)"
+  replace: "                    return fn(m, self.root)"
+  tests: [tests]
+- id: E162
+  description: zero workers accepted
+  file: scripts/mutation.py
+  find: "        if jobs < 1:"
+  replace: "        if jobs < 0:"
+  tests: [tests]
+- id: E163
+  description: mutation run exits 0 even when a mutant survives
+  file: scripts/mutation.py
+  find: "    return 0 if caught == len(mutations) else 1"
+  replace: "    return 0"
+  tests: [tests]
+- id: E164
+  description: full evidence pass exits 0 even when a test never failed
+  file: scripts/test_evidence.py
+  find: "tests shown to fail\")\n    return 1 if uncovered else 0"
+  replace: "tests shown to fail\")\n    return 0"
+  tests: [tests]
+- id: E165
+  description: evidence-changed ignores new or edited break entries
+  file: scripts/test_evidence.py
+  find: "            or head.get(b.id) != b\n"
+  replace: ""
+  tests: [tests]
+- id: E166
+  description: evidence-changed ignores breaks that failed tests in changed test files
+  file: scripts/test_evidence.py
+  find: "            or b.id in from_kills\n"
+  replace: ""
+  tests: [tests]
+- id: E167
+  description: evidence table parser keeps the **none** marker as a break id
+  file: scripts/test_evidence.py
+  find: " and b.strip() != \"**none**\""
+  replace: ""
+  tests: [tests]
+- id: E168
+  description: a whole-suite selection counts as naming every changed test
+  file: scripts/test_evidence.py
+  find: "narrow = [t for t in b.tests if t.rstrip(\"/\") != WHOLE_SUITE]"
+  replace: "narrow = list(b.tests)"
+  tests: [tests]
+- id: E169
+  description: evidence messages keep run-specific temp paths
+  file: scripts/test_evidence.py
+  find: "    message = TEMP_DIR.sub(\"<tmp>/\", message)\n"
+  replace: ""
+  tests: [tests]
+- id: E170
+  description: throwaway test commits use the wall-clock date (hashes differ per run)
+  file: tests/bench/test_history.py
+  find: "        env={**os.environ, **FIXED_DATES},\n"
   replace: ""
   tests: [tests]

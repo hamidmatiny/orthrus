@@ -2,8 +2,11 @@
 UV ?= uv
 PYTEST = $(UV) run pytest -q -p no:cacheprovider
 PHASE ?= 1
+# ADR-0009: parallel isolated workers for mutation and evidence runs (default: CPU cores).
+JOBS ?=
+JOBS_FLAG = $(if $(JOBS),--jobs $(JOBS),)
 
-.PHONY: setup lint format typecheck test cov mutation evidence metrics bench-null
+.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed metrics bench-null
 
 setup:
 	$(UV) sync --locked
@@ -26,10 +29,14 @@ cov:
 	$(PYTEST) --cov --cov-report=term
 
 mutation:
-	$(UV) run python scripts/mutation.py
+	$(UV) run python scripts/mutation.py $(JOBS_FLAG)
 
 evidence:
-	$(UV) run python scripts/test_evidence.py --phase $(PHASE)
+	$(UV) run python scripts/test_evidence.py --phase $(PHASE) $(JOBS_FLAG)
+
+# ADR-0009 O5: only breaks touched by changes relative to HEAD; for iterating, never for STOP.
+evidence-changed:
+	$(UV) run python scripts/test_evidence.py --phase $(PHASE) --changed $(JOBS_FLAG)
 
 metrics:
 	$(UV) run python scripts/metrics.py
