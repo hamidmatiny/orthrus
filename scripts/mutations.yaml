@@ -248,3 +248,44 @@
   find: "    orphans = sorted(actual - expected)\n"
   replace: "    orphans: list[str] = []\n"
   tests: [tests/meta/test_policy_sources.py]
+
+# ---- Benchmark labels (Phase 2; BUILD_PROMPT §0.11, ADR-0002, ADR-0008)
+- id: M38
+  check: P2-A4
+  description: anchor window centred on the whole span instead of anchor_line
+  file: bench/labels.py
+  find: "hi = min(len(lines), label.anchor_line + window)"
+  replace: "hi = min(len(lines), label.line_end + window)"
+  tests: [tests/bench/test_labels.py]
+
+- id: M39
+  check: P2-A1
+  description: uncertain cap doubled
+  file: bench/labels.py
+  find: "if share > UNCERTAIN_CAP:"
+  replace: "if share > UNCERTAIN_CAP * 2:"
+  tests: [tests/bench/test_labels.py]
+
+- id: M40
+  check: P2-A1
+  description: positive labels may cite any rule
+  file: bench/labels.py
+  find: "if rule != KIND_RULE[kind]:"
+  replace: "if False:"
+  tests: [tests/bench/test_labels.py]
+
+- id: M41
+  check: P2-A2
+  description: synthetic picker draws change
+  file: bench/synthetic_holdout/templates.py
+  find: 'return int.from_bytes(digest[:8], "big")'
+  replace: 'return int.from_bytes(digest[:7], "big")'
+  tests: [tests/bench/test_synthetic.py]
+
+- id: M42
+  check: P2-A4
+  description: ambiguous anchors (two hits in the window) accepted
+  file: bench/labels.py
+  find: "        elif len(hits) > 1:"
+  replace: "        elif False:"
+  tests: [tests/bench/test_labels.py]

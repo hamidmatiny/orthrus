@@ -684,3 +684,227 @@
   find: "if depth > limits.max_json_depth:"
   replace: "if depth >= limits.max_json_depth:"
   tests: [tests]
+
+# ---- Phase 2: labels, anchors and the synthetic holdout
+- id: E106
+  description: label discovery looks for the wrong file name
+  file: bench/labels.py
+  find: 'files = sorted((bench / "dev").glob("*/labels.yaml"))'
+  replace: 'files = sorted((bench / "dev").glob("*/labels.yml"))'
+  tests: [tests]
+- id: E107
+  description: every label file reported as having a semantic problem
+  file: bench/labels.py
+  find: "    if problems:\n        raise LabelError"
+  replace: "    if True:\n        raise LabelError"
+  tests: [tests]
+- id: E108
+  description: anchor search returns nothing
+  file: bench/labels.py
+  find: "    return [n for n in range(lo, hi + 1) if label.anchor in lines[n - 1]]"
+  replace: "    return []"
+  tests: [tests]
+- id: E109
+  description: every loaded label becomes positive
+  file: bench/labels.py
+  find: '            polarity=item["polarity"],'
+  replace: '            polarity="positive",'
+  tests: [tests]
+- id: E110
+  description: language stratum is case-sensitive
+  file: bench/labels.py
+  find: "LANGUAGE_BY_SUFFIX.get(Path(path).suffix.lower(),"
+  replace: "LANGUAGE_BY_SUFFIX.get(Path(path).suffix,"
+  tests: [tests]
+- id: E111
+  description: unreadable corpus files not reported
+  file: bench/labels.py
+  find: '                problems.append(f"{lf.corpus}:{label.id}: cannot read {label.file}: {exc}")'
+  replace: "                pass"
+  tests: [tests]
+- id: E112
+  description: single-line labels flagged as reversed
+  file: bench/labels.py
+  find: 'if item["line_end"] < item["line_start"]:'
+  replace: 'if item["line_end"] <= item["line_start"]:'
+  tests: [tests]
+- id: E113
+  description: duplicate label ids accepted
+  file: bench/labels.py
+  find: "        if lid in seen:"
+  replace: "        if False:"
+  tests: [tests]
+- id: E114
+  description: reversed line ranges accepted
+  file: bench/labels.py
+  find: 'if item["line_end"] < item["line_start"]:'
+  replace: "if False:"
+  tests: [tests]
+- id: E115
+  description: positive labels without attributes accepted
+  file: bench/labels.py
+  find: "            if attrs is None:\n"
+  replace: "            if False:\n"
+  tests: [tests]
+- id: E116
+  description: negative labels may carry attributes
+  file: bench/labels.py
+  find: "            if attrs is not None:\n                problems.append(f\"{here}: only positive"
+  replace: "            if False:\n                problems.append(f\"{here}: only positive"
+  tests: [tests]
+- id: E117
+  description: negative and uncertain labels may cite any rule
+  file: bench/labels.py
+  find: "            if rule != expected:"
+  replace: "            if False:"
+  tests: [tests]
+- id: E118
+  description: negative and uncertain labels need no note
+  file: bench/labels.py
+  find: "            if not note:"
+  replace: "            if False:"
+  tests: [tests]
+- id: E119
+  description: unsorted attribute lists accepted
+  file: bench/labels.py
+  find: "if values is not None and list(values) != sorted(values):"
+  replace: "if False:"
+  tests: [tests]
+- id: E120
+  description: enabled allowed on any kind
+  file: bench/labels.py
+  find: 'kind != "mcp_server_config" and "enabled" in attrs:'
+  replace: 'kind != "mcp_server_config" and False:'
+  tests: [tests]
+- id: E121
+  description: MCP positives without enabled accepted
+  file: bench/labels.py
+  find: '            elif kind == "mcp_server_config" and "enabled" not in attrs:'
+  replace: "            elif False:"
+  tests: [tests]
+- id: E122
+  description: label schema allows absolute, parent and dot-prefixed paths
+  file: bench/scorer/labels.schema.json
+  find: '"file": {"type": "string", "minLength": 1, "not":'
+  replace: '"file": {"type": "string", "minLength": 1, "x-not":'
+  tests: [tests]
+- id: E123
+  description: label schema anchor length unlimited
+  file: bench/scorer/labels.schema.json
+  find: '"maxLength": 120, '
+  replace: ""
+  tests: [tests]
+- id: E124
+  description: label schema anchors may span lines
+  file: bench/scorer/labels.schema.json
+  find: '"maxLength": 120, "pattern": "^[^\\n\\r]+$"'
+  replace: '"maxLength": 120'
+  tests: [tests]
+- id: E125
+  description: label schema accepts any polarity
+  file: bench/scorer/labels.schema.json
+  find: '"polarity": {"enum": ["positive", "negative", "uncertain"]},'
+  replace: '"polarity": {"type": "string"},'
+  tests: [tests]
+- id: E126
+  description: label schema accepts any kind
+  file: bench/scorer/labels.schema.json
+  find: '"kind": {"enum": ["framework_agent",'
+  replace: '"kind": {"x-enum": ["framework_agent",'
+  tests: [tests]
+- id: E127
+  description: label schema accepts any D rule number
+  file: bench/scorer/labels.schema.json
+  find: '"pattern": "^D[1-3](\\.K[1-5])?$"'
+  replace: '"pattern": "^D[0-9](\\.K[1-5])?$"'
+  tests: [tests]
+- id: E128
+  description: label schema accepts short ids
+  file: bench/scorer/labels.schema.json
+  find: '"pattern": "^L[0-9]{4}$"'
+  replace: '"pattern": "^L[0-9]+$"'
+  tests: [tests]
+- id: E129
+  description: label schema accepts unknown label fields
+  file: bench/scorer/labels.schema.json
+  find: |-
+    "label": {
+          "type": "object",
+          "additionalProperties": false,
+  replace: |-
+    "label": {
+          "type": "object",
+          "additionalProperties": true,
+  tests: [tests]
+- id: E130
+  description: label schema accepts an invented framework
+  file: bench/scorer/labels.schema.json
+  find: '"openai-agents", "langchain",'
+  replace: '"openai-agents", "made-up", "langchain",'
+  tests: [tests]
+- id: E131
+  description: uncertain cap refuses exactly ten percent
+  file: bench/labels.py
+  find: "if share > UNCERTAIN_CAP:"
+  replace: "if share >= UNCERTAIN_CAP:"
+  tests: [tests]
+- id: E132
+  description: label schema errors ignored
+  file: bench/labels.py
+  find: "    if errors:\n        first = errors[0]"
+  replace: "    if False:\n        first = errors[0]"
+  tests: [tests]
+- id: E133
+  description: a template word changes after generation
+  file: bench/synthetic_holdout/templates.py
+  find: '"atlas",'
+  replace: '"atlaz",'
+  tests: [tests]
+- id: E134
+  description: seed file is not plain digits
+  file: bench/synthetic_holdout/seed.txt
+  find: "731406"
+  replace: "seed-731406"
+  tests: [tests]
+- id: E135
+  description: one instance per template dropped
+  file: bench/synthetic_holdout/generate.py
+  find: "        for i in range(INSTANCES_PER_TEMPLATE):"
+  replace: "        for i in range(INSTANCES_PER_TEMPLATE - 1):"
+  tests: [tests]
+- id: E136
+  description: generator imports the random module
+  file: bench/synthetic_holdout/templates.py
+  find: "import hashlib\n"
+  replace: "import hashlib\nimport random  # noqa: F401\n"
+  tests: [tests]
+- id: E137
+  description: instances numbered in template order
+  file: bench/synthetic_holdout/generate.py
+  find: '    order = Picker(seed, "shuffle").sample(drawn, len(drawn))'
+  replace: "    order = drawn"
+  tests: [tests]
+- id: E138
+  description: "P2-A4: a dev fixture shifted down four lines"
+  file: bench/dev/python/strands_app/agent.py
+  find: "from strands import Agent, tool\n"
+  replace: "# a\n# b\n# c\n# d\nfrom strands import Agent, tool\n"
+  tests: [tests]
+- id: E139
+  description: anchor_line outside the span accepted
+  file: bench/labels.py
+  find: 'elif not item["line_start"] <= item["anchor_line"] <= item["line_end"]:'
+  replace: "elif False:"
+  tests: [tests]
+- id: E140
+  description: resolve_anchor accepts the first of several hits
+  file: bench/labels.py
+  find: "    return hits[0] if len(hits) == 1 else None"
+  replace: "    return hits[0] if hits else None"
+  tests: [tests]
+- id: E141
+  description: "P2-A4: the six-line dev label L0001 shifted down four lines"
+  file: bench/dev/python/support_bot/agent.py
+  find: "\"\"\"Customer support agent for order questions.\"\"\"\n"
+  replace: "\"\"\"Customer support agent for order questions.\"\"\"\n# a\n# b\n# c\n# d\n"
+  tests: [tests]

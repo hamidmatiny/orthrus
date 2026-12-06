@@ -38,7 +38,9 @@ packages = ["src/orthrus"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests", "scripts"]
+src = ["src", "tests", "scripts", "."]
+# Corpora are hostile test input, not project code (ADR-0007).
+extend-exclude = ["bench/dev", "bench/synthetic_holdout/corpus"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PTH"]
@@ -47,11 +49,13 @@ ignore = ["S101"]  # assert is how pytest works
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S603", "S607", "S311", "S105"]  # subprocess in tests; seeded shuffles; fake field names
 "scripts/**" = ["S603", "S607"]
+"bench/synthetic_holdout/templates.py" = ["E501"]  # template text is emitted verbatim
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src"]
+files = ["src", "bench"]
+exclude = ["^bench/dev/", "^bench/synthetic_holdout/corpus/"]
 
 [[tool.mypy.overrides]]
 module = ["ruamel", "ruamel.*"]

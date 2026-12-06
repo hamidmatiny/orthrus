@@ -9,12 +9,12 @@ setup:
 	$(UV) sync --locked
 
 lint:
-	$(UV) run ruff check src tests scripts
-	$(UV) run ruff format --check src tests scripts
+	$(UV) run ruff check src tests scripts bench
+	$(UV) run ruff format --check src tests scripts bench
 
 format:
-	$(UV) run ruff format src tests scripts
-	$(UV) run ruff check --fix src tests scripts
+	$(UV) run ruff format src tests scripts bench
+	$(UV) run ruff check --fix src tests scripts bench
 
 typecheck:
 	$(UV) run mypy
