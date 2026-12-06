@@ -1,0 +1,6 @@
+{
+  "servers": {
+    "onyx": { "type": "http", "url": "https://onyx.example.invalid/mcp", "headers": { "Authorization": "Bearer ${ONYX_TOKEN}" } },
+    "rivet": { "type": "stdio", "command": "npx", "args": ["-y", "@example/rivet-mcp"] }
+  }
+}

@@ -1,0 +1,23 @@
+# atlas: renders product descriptions with one completion per request.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atlas-renderer
+spec:
+  selector:
+    matchLabels:
+      app: atlas
+  template:
+    metadata:
+      labels:
+        app: atlas
+    spec:
+      containers:
+        - name: web
+          image: registry.example.invalid/atlas-web:2.2
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: atlas-openai
+                  key: key

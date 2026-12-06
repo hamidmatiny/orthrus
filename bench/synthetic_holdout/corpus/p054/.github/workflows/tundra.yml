@@ -1,0 +1,14 @@
+name: tundra automation
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  tundra:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.TUNDRA_AI_KEY }}

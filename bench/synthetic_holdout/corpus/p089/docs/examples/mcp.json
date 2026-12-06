@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "beacon": { "command": "uvx", "args": ["example-beacon-mcp"] }
+  }
+}

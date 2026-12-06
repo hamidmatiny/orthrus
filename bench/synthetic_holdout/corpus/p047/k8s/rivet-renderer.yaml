@@ -1,0 +1,23 @@
+# rivet: renders product descriptions with one completion per request.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rivet-renderer
+spec:
+  selector:
+    matchLabels:
+      app: rivet
+  template:
+    metadata:
+      labels:
+        app: rivet
+    spec:
+      containers:
+        - name: web
+          image: registry.example.invalid/rivet-web:2.4
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rivet-openai
+                  key: key

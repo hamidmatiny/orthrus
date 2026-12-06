@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "sable": { "command": "uvx", "args": ["example-sable-mcp"] }
+  }
+}

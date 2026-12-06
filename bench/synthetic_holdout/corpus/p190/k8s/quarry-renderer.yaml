@@ -1,0 +1,23 @@
+# quarry: renders product descriptions with one completion per request.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quarry-renderer
+spec:
+  selector:
+    matchLabels:
+      app: quarry
+  template:
+    metadata:
+      labels:
+        app: quarry
+    spec:
+      containers:
+        - name: web
+          image: registry.example.invalid/quarry-web:2.1
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: quarry-openai
+                  key: key

@@ -1,0 +1,5 @@
+model = "gpt-6.2-sol"
+
+[mcp_servers.vertex]
+url = "https://vertex.example.invalid/mcp"
+bearer_token_env_var = "VERTEX_BEARER"

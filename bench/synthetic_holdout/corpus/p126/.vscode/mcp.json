@@ -1,0 +1,5 @@
+{
+  "servers": {
+    "mosaic": { "type": "stdio", "command": "npx", "args": ["-y", "@example/mosaic-mcp"] }
+  }
+}

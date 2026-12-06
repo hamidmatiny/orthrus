@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "garnet": { "command": "uvx", "args": ["example-garnet-mcp"] }
+  }
+}

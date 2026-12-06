@@ -1,0 +1,11 @@
+model = "gpt-6.2-sol"
+
+[mcp_servers.nimbus]
+command = "uvx"
+args = ["example-nimbus-mcp"]
+enabled = false
+
+[mcp_servers.rivet]
+command = "uvx"
+args = ["example-rivet-mcp"]
+enabled = false

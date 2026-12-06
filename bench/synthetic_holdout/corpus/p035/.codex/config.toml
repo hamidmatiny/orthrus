@@ -1,0 +1,9 @@
+model = "gpt-6.2-sol"
+
+[mcp_servers.kestrel]
+command = "uvx"
+args = ["example-kestrel-mcp"]
+
+[mcp_servers.yarrow]
+url = "https://yarrow.example.invalid/mcp"
+bearer_token_env_var = "YARROW_BEARER"

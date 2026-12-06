@@ -1,0 +1,12 @@
+name: nimbus summary
+on:
+  pull_request:
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    permissions:
+      models: read
+    steps:
+      - uses: actions/ai-inference@v3
+        with:
+          prompt: "Summarise the change"

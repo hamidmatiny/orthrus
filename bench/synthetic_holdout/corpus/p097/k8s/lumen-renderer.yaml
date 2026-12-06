@@ -1,0 +1,23 @@
+# lumen: renders product descriptions with one completion per request.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lumen-renderer
+spec:
+  selector:
+    matchLabels:
+      app: lumen
+  template:
+    metadata:
+      labels:
+        app: lumen
+    spec:
+      containers:
+        - name: web
+          image: registry.example.invalid/lumen-web:2.6
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: lumen-openai
+                  key: key

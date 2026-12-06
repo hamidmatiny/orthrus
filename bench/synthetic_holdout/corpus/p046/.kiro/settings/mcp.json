@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "drift": { "command": "npx", "args": ["-y", "@example/drift-mcp"], "env": { "DRIFT_TOKEN": "${DRIFT_TOKEN}" } },
+    "prism": { "url": "https://prism.example.invalid/mcp", "headers": { "Authorization": "Bearer ${PRISM_TOKEN}" } }
+  }
+}

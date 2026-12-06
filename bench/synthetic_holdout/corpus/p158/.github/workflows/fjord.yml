@@ -1,0 +1,15 @@
+name: fjord automation
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  fjord:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.FJORD_AI_KEY }}

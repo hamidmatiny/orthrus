@@ -1,0 +1,5 @@
+model = "gpt-5.4-mini"
+
+[mcp_servers.atlas]
+command = "uvx"
+args = ["example-atlas-mcp"]

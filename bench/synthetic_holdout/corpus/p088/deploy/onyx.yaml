@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: onyx-agent
+spec:
+  selector:
+    matchLabels:
+      app: onyx
+  template:
+    metadata:
+      labels:
+        app: onyx
+    spec:
+      containers:
+        - name: runner
+          image: registry.example.invalid/onyx:1.9
+          command: ["python", "agent/onyx.py"]
+          envFrom:
+            - secretRef:
+                name: onyx-llm

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "juniper": { "url": "https://juniper.example.invalid/mcp", "headers": { "Authorization": "Bearer ${JUNIPER_TOKEN}" } }
+  }
+}
