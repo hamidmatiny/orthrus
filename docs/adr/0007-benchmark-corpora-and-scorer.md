@@ -105,7 +105,12 @@ The scorer report has:
 - `by_language`, `by_framework` and `by_kind`, each with the same counters;
 - `attributes`: for each attribute, `assessed`, `matched`, `rate` and `unassessed` (O7).
 
-Dev reports also list unmatched positives and false positives by file and line. **Holdout reports are generated with `--totals-only`.** It omits every per-file and per-label detail: no file names, line numbers, label ids or finding ids. It keeps the aggregate counters for `totals`, `by_language`, `by_framework` and `by_kind`. Per-stratum totals are aggregates, not per-file results, and §8.4 requires them: "the stratified holdout report must show transfer". The ADR-0003 transfer floor needs per-language holdout recall (§0.11: totals only, no per-file results). FPs are stratified by the matched negative label's framework if there is one, otherwise by the finding's framework, otherwise `none`. TPs and FNs are stratified by the label's framework.
+Dev reports also list unmatched positives and false positives by file and line. **Holdout reports are generated with `--totals-only`.** It omits every per-file and per-label detail: no file names, line numbers, label ids or finding ids. It keeps the aggregate counters for `totals`, `by_language`, `by_framework` and `by_kind`. Per-stratum totals are aggregates, not per-file results, and §8.4 requires them: "the stratified holdout report must show transfer". The ADR-0003 transfer floor needs per-language holdout recall (§0.11: totals only, no per-file results). **Small strata are merged** (operator decision, 2026-12-06):
+- In `--totals-only` reports, every stratum with fewer than 10 positive labels is merged into one `other` bucket. This applies within each of `by_language`, `by_framework` and `by_kind`.
+- A stratum with only a handful of labels could otherwise reveal per-file results.
+- 10 is the ADR-0003 transfer-floor threshold, so every stratum the gate judges is still reported on its own.
+- The merged bucket lists how many strata it contains, but not their names.
+- Dev reports are not merged. FPs are stratified by the matched negative label's framework if there is one, otherwise by the finding's framework, otherwise `none`. TPs and FNs are stratified by the label's framework.
 
 ## Decision
 
