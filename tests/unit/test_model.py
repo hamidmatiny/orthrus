@@ -108,3 +108,10 @@ def test_duplicate_agent_ids_rejected() -> None:
     agent = sample_inventory().agents[0]
     with pytest.raises(ValueError, match="duplicate"):
         Inventory(tool_version="t", as_of="2026-12-06", policy_versions={}, agents=(agent, agent))
+
+
+def test_schema_requires_the_skipped_section() -> None:
+    """ADR-0011 O5: every inventory says which files the scan did not read, even when none."""
+    doc = sample_inventory().to_dict()
+    del doc["skipped"]
+    assert list(Draft202012Validator(SCHEMA).iter_errors(doc))

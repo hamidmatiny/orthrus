@@ -1,0 +1,83 @@
+# K2 MCP client configuration files (ADR-0010 O4). Only locations verified in ADR-0001 A.1.
+# path: a relative path suffix matched against any file in the scan ("/"-separated);
+# servers_key: the key holding the server map; disabled_field/disabled_value: documented switch.
+policy_version: "2026.12.06-1"
+entries:
+  - id: claude-desktop
+    framework: claude-desktop
+    path: claude_desktop_config.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://modelcontextprotocol.io/docs/develop/connect-local-servers", accessed: "2026-12-05"}
+  - id: claude-code-project
+    framework: claude-code
+    path: .mcp.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://code.claude.com/docs/en/mcp", accessed: "2026-12-05"}
+  - id: claude-code-managed
+    framework: claude-code
+    path: managed-mcp.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://code.claude.com/docs/en/managed-mcp", accessed: "2026-12-05"}
+  - id: cursor
+    framework: cursor
+    path: .cursor/mcp.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://docs.grok.com/build/agents-window/mcp", accessed: "2026-12-06"}
+  - id: vscode-legacy
+    framework: vscode
+    path: .vscode/mcp.json
+    format: jsonc
+    servers_key: servers
+    source: {url: "https://code.visualstudio.com/docs/agents/reference/mcp-configuration", accessed: "2026-12-05"}
+  - id: copilot-cli
+    framework: copilot-cli
+    path: .copilot/mcp-config.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://code.visualstudio.com/docs/agents/reference/mcp-configuration", accessed: "2026-12-05"}
+  - id: codex
+    framework: codex
+    path: .codex/config.toml
+    format: toml
+    servers_key: mcp_servers
+    disabled_field: enabled
+    disabled_value: false
+    source: {url: "https://learn.chatgpt.com/docs/config-file/config-reference", accessed: "2026-12-05"}
+  - id: gemini-cli
+    framework: gemini-cli
+    path: .gemini/settings.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://geminicli.com/docs/tools/mcp-server/", accessed: "2026-12-05"}
+  - id: antigravity-global
+    framework: antigravity
+    path: .gemini/config/mcp_config.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://antigravity.google/docs/mcp", accessed: "2026-12-06"}
+  - id: antigravity-workspace
+    framework: antigravity
+    path: .agents/mcp_config.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://antigravity.google/docs/mcp", accessed: "2026-12-06"}
+  - id: kiro
+    framework: kiro
+    path: .kiro/settings/mcp.json
+    format: jsonc
+    servers_key: mcpServers
+    disabled_field: disabled
+    disabled_value: true
+    source: {url: "https://kiro.dev/docs/mcp/configuration/", accessed: "2026-12-05"}
+  - id: cline
+    framework: cline
+    path: cline_mcp_settings.json
+    format: jsonc
+    servers_key: mcpServers
+    disabled_field: disabled
+    disabled_value: true
+    source: {url: "https://docs.cline.bot/mcp/configuring-mcp-servers", accessed: "2026-12-05"}

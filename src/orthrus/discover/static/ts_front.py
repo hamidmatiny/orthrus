@@ -1,0 +1,514 @@
+"""tree-sitter front-end for TS/JS, Go, Java and C# to the shared IR (ADR-0010 O1, O2).
+
+One walker with a small per-language table of node and field names. Comments and string
+contents never become calls, imports or keys.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass
+from functools import cache
+
+import tree_sitter as ts
+import tree_sitter_c_sharp
+import tree_sitter_go
+import tree_sitter_java
+import tree_sitter_javascript
+import tree_sitter_typescript
+
+from orthrus.discover.static.ir import Call, FileIR, Value, resolve
+
+Node = ts.Node
+
+_ENV_CALL_LAST = ("getenv", "Getenv", "LookupEnv", "GetEnvironmentVariable")
+
+
+@dataclass(frozen=True)
+class Lang:
+    name: str  # IR language stratum
+    calls: frozenset[str]  # call node types
+    loops: frozenset[str]
+    member: frozenset[str]  # member access node types (object.name)
+    lists: frozenset[str]  # list/array literal node types
+    strings: frozenset[str]
+
+
+TS = Lang(
+    "ts_js",
+    frozenset({"call_expression", "new_expression"}),
+    frozenset({"for_statement", "for_in_statement", "while_statement", "do_statement"}),
+    frozenset({"member_expression"}),
+    frozenset({"array"}),
+    frozenset({"string", "template_string"}),
+)
+GO = Lang(
+    "go",
+    frozenset({"call_expression"}),
+    frozenset({"for_statement"}),
+    frozenset({"selector_expression"}),
+    frozenset({"literal_value"}),
+    frozenset({"interpreted_string_literal", "raw_string_literal"}),
+)
+JAVA = Lang(
+    "java",
+    frozenset({"method_invocation", "object_creation_expression"}),
+    frozenset({"for_statement", "enhanced_for_statement", "while_statement", "do_statement"}),
+    frozenset({"field_access"}),
+    frozenset({"array_initializer"}),
+    frozenset({"string_literal"}),
+)
+CSHARP = Lang(
+    "csharp",
+    frozenset({"invocation_expression", "object_creation_expression"}),
+    frozenset({"for_statement", "foreach_statement", "while_statement", "do_statement"}),
+    frozenset({"member_access_expression"}),
+    frozenset({"collection_expression", "initializer_expression"}),
+    frozenset({"string_literal", "verbatim_string_literal", "raw_string_literal"}),
+)
+
+_BY_SUFFIX = {
+    ".ts": "typescript",
+    ".mts": "typescript",
+    ".cts": "typescript",
+    ".tsx": "tsx",
+    ".js": "javascript",
+    ".mjs": "javascript",
+    ".cjs": "javascript",
+    ".jsx": "javascript",
+    ".go": "go",
+    ".java": "java",
+    ".cs": "csharp",
+}
+_LANG = {"typescript": TS, "tsx": TS, "javascript": TS, "go": GO, "java": JAVA, "csharp": CSHARP}
+
+
+@cache
+def _parser(grammar: str) -> ts.Parser:
+    lang = {
+        "typescript": tree_sitter_typescript.language_typescript,
+        "tsx": tree_sitter_typescript.language_tsx,
+        "javascript": tree_sitter_javascript.language,
+        "go": tree_sitter_go.language,
+        "java": tree_sitter_java.language,
+        "csharp": tree_sitter_c_sharp.language,
+    }[grammar]()
+    return ts.Parser(ts.Language(lang))
+
+
+def grammar_for(path: str) -> str | None:
+    dot = path.rfind(".")
+    return _BY_SUFFIX.get(path[dot:].lower()) if dot >= 0 else None
+
+
+def go_package_name(path: str) -> str:
+    """Go's default package name for an import path.
+
+    The last element, skipping a major-version suffix (``/v2``), without a ``go-`` prefix or
+    ``-go`` suffix (``openai-go`` -> ``openai``).
+    """
+    parts = [p for p in path.split("/") if p]
+    name = parts[-1] if parts else path
+    if len(parts) > 1 and name.startswith("v") and name[1:].isdigit():
+        name = parts[-2]
+    return name.removeprefix("go-").removesuffix("-go")
+
+
+def _text(node: Node | None) -> str:
+    return (
+        node.text.decode("utf-8", "replace") if node is not None and node.text is not None else ""
+    )
+
+
+def _walk(node: Node) -> Iterator[Node]:
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        yield n
+        stack.extend(reversed(n.children))
+
+
+class _Front:
+    def __init__(self, lang: Lang, ir: FileIR) -> None:
+        self.lang = lang
+        self.ir = ir
+
+    # ------------------------------------------------------------------ helpers
+    def string_value(self, node: Node) -> str | None:
+        if node.type not in self.lang.strings:
+            return None
+        parts = [c for c in node.children if c.type.endswith(("fragment", "content"))]
+        if parts:
+            return "".join(_text(p) for p in parts)
+        raw = _text(node)
+        return raw[1:-1] if len(raw) >= 2 else None
+
+    def dotted(self, node: Node | None) -> str | None:
+        if node is None:
+            return None
+        t = node.type
+        if t in (
+            "identifier",
+            "property_identifier",
+            "field_identifier",
+            "type_identifier",
+            "package_identifier",
+            "this",
+            "predefined_type",
+        ):
+            return _text(node)
+        if t in ("scoped_identifier", "qualified_name", "qualified_type", "generic_name"):
+            return _text(node).split("<", 1)[0]
+        if t == "member_expression":
+            base, name = (
+                self.dotted(node.child_by_field_name("object")),
+                node.child_by_field_name("property"),
+            )
+        elif t == "selector_expression":
+            base, name = (
+                self.dotted(node.child_by_field_name("operand")),
+                node.child_by_field_name("field"),
+            )
+        elif t == "field_access":
+            base, name = (
+                self.dotted(node.child_by_field_name("object")),
+                node.child_by_field_name("field"),
+            )
+        elif t == "member_access_expression":
+            base, name = (
+                self.dotted(node.child_by_field_name("expression")),
+                node.child_by_field_name("name"),
+            )
+        else:
+            return None
+        return f"{base}.{_text(name).split('<', 1)[0]}" if base and name is not None else None
+
+    def value_of(self, node: Node) -> Value:
+        s = self.string_value(node)
+        if s is not None:
+            return Value(strings=(s,))
+        if node.type in ("object", "literal_value") and any(
+            c.type in ("pair", "shorthand_property_identifier", "keyed_element")
+            for c in node.named_children
+        ):
+            keys = []
+            for c in node.named_children:
+                if c.type == "pair" or c.type == "keyed_element":
+                    k = c.child_by_field_name("key") or (
+                        c.named_children[0] if c.named_children else None
+                    )
+                    keys.append(
+                        (
+                            self.string_value(k)
+                            if k is not None and k.type in self.lang.strings
+                            else None
+                        )
+                        or _text(k).strip("\"'")
+                    )
+                elif c.type == "shorthand_property_identifier":
+                    keys.append(_text(c))
+            return Value(keys=tuple(keys))
+        if node.type in self.lang.lists or node.type in (
+            "array",
+            "composite_literal",
+            "array_creation_expression",
+            "implicit_array_creation_expression",
+            "collection_expression",
+        ):
+            body = node.child_by_field_name("body") if node.type == "composite_literal" else node
+            elements = [
+                c for c in (body.named_children if body is not None else []) if c.type != "comment"
+            ]
+            if node.type == "composite_literal" and body is not None:
+                elements = [
+                    e.named_children[0] if e.type == "literal_element" and e.named_children else e
+                    for e in elements
+                ]
+            if not elements:
+                return Value(empty=True)
+            idents: list[str] = []
+            strings: list[str] = []
+            for e in elements:
+                sub = self.value_of(e)
+                idents += sub.identifiers
+                strings += sub.strings
+            return Value(identifiers=tuple(idents), strings=tuple(strings))
+        if node.type in self.lang.calls:
+            inner = [self.value_of(a) for a in self.arg_nodes(node)]
+            call_idents = tuple(i for v in inner for i in v.identifiers)
+            callee = self.dotted(self.callee_node(node))
+            return Value(identifiers=call_idents or ((callee,) if callee else ()))
+        if node.type in (
+            "literal_element",
+            "expression_element",
+            "collection_element",
+            "argument",
+            "parenthesized_expression",
+            "await_expression",
+            "unary_expression",
+        ):
+            kids = [
+                c
+                for c in node.named_children
+                if c.type not in ("identifier",) or node.type != "argument"
+            ]
+            if node.type == "argument":
+                kids = [c for c in node.named_children if c != node.child_by_field_name("name")]
+            return self.value_of(kids[-1]) if kids else Value()
+        name = self.dotted(node)
+        return Value(identifiers=(name,) if name else ())
+
+    def callee_node(self, node: Node) -> Node | None:
+        for field_name in ("function", "constructor", "type"):
+            c = node.child_by_field_name(field_name)
+            if c is not None:
+                return c
+        return None
+
+    def arg_nodes(self, node: Node) -> list[Node]:
+        args = node.child_by_field_name("arguments")
+        return [c for c in (args.named_children if args is not None else []) if c.type != "comment"]
+
+    def callee_text(self, node: Node) -> str | None:
+        if node.type == "method_invocation":  # Java: object?.name(args)
+            name = _text(node.child_by_field_name("name"))
+            obj = node.child_by_field_name("object")
+            if obj is None:
+                return name
+            base = self.dotted(obj)
+            return f"{base}.{name}" if base else f"<expr>.{name}"
+        target = self.callee_node(node)
+        if target is None:
+            return None
+        text = self.dotted(target)
+        if text is not None:
+            return text
+        member = (
+            target.child_by_field_name("property")
+            or target.child_by_field_name("name")
+            or target.child_by_field_name("field")
+        )
+        return f"<expr>.{_text(member)}" if member is not None else None
+
+    def receiver_call(self, node: Node) -> Node | None:
+        """The call this call is chained on (a.b().c() -> a.b()), if any."""
+        if node.type == "method_invocation":
+            obj = node.child_by_field_name("object")
+        else:
+            target = self.callee_node(node)
+            if target is None or target.type not in self.lang.member:
+                return None
+            obj = (
+                target.child_by_field_name("object")
+                or target.child_by_field_name("operand")
+                or target.child_by_field_name("expression")
+            )
+        return obj if obj is not None and obj.type in self.lang.calls else None
+
+    def keys_of(self, node: Node) -> dict[str, Value]:
+        keys: dict[str, Value] = {}
+        for a in self.arg_nodes(node):
+            if a.type == "argument" and a.child_by_field_name("name") is not None:  # C# named arg
+                keys[_text(a.child_by_field_name("name"))] = self.value_of(a)
+            elif a.type == "object" or (a.type == "composite_literal"):
+                obj = a.child_by_field_name("body") if a.type == "composite_literal" else a
+                for c in obj.named_children if obj is not None else []:
+                    if c.type in ("pair", "keyed_element"):
+                        k = c.child_by_field_name("key") or (
+                            c.named_children[0] if c.named_children else None
+                        )
+                        v = c.child_by_field_name("value") or (
+                            c.named_children[-1] if c.named_children else None
+                        )
+                        if k is not None and v is not None:
+                            keys[_text(k).strip("\"'")] = self.value_of(v)
+                    elif c.type == "shorthand_property_identifier":
+                        keys[_text(c)] = Value(identifiers=(_text(c),))
+            elif (
+                a.type == "unary_expression"
+                and a.named_children
+                and a.named_children[0].type == "composite_literal"
+            ):
+                keys.update(self.keys_of_literal(a.named_children[0]))
+        init = node.child_by_field_name("initializer")
+        if init is not None:  # C# object initializer { Name = "x", Kernel = k }
+            for c in init.named_children:
+                right = c.child_by_field_name("right")
+                if c.type == "assignment_expression" and right is not None:
+                    keys[_text(c.child_by_field_name("left"))] = self.value_of(right)
+        return keys
+
+    def keys_of_literal(self, lit: Node) -> dict[str, Value]:
+        out: dict[str, Value] = {}
+        body = lit.child_by_field_name("body")
+        for c in body.named_children if body is not None else []:
+            if c.type == "keyed_element" and len(c.named_children) >= 2:
+                out[_text(c.named_children[0])] = self.value_of(c.named_children[-1])
+        return out
+
+    def assigned_name(self, node: Node) -> str | None:
+        p = node.parent
+        while p is not None and p.type in (
+            "await_expression",
+            "parenthesized_expression",
+            "expression_list",
+            "cast_expression",
+            "as_expression",
+            "non_null_expression",
+        ):
+            node, p = p, p.parent
+        if p is None:
+            return None
+        if p.type in ("variable_declarator", "assignment_expression", "assignment_statement"):
+            name = p.child_by_field_name("name") or p.child_by_field_name("left")
+            if name is None and p.named_children:
+                name = p.named_children[0]
+            return self.dotted(name)
+        if p.type == "short_var_declaration":
+            left = p.child_by_field_name("left")
+            first = left.named_children[0] if left is not None and left.named_children else None
+            return _text(first) or None
+        return None
+
+    # ------------------------------------------------------------------ passes
+    def imports(self, root: Node) -> None:
+        for n in _walk(root):
+            t = n.type
+            if t == "import_statement":  # TS/JS
+                src = n.child_by_field_name("source")
+                module = self.string_value(src) if src is not None else None
+                if not module:
+                    continue
+                self.ir.modules.add(module)
+                for c in _walk(n):
+                    if c.type == "import_specifier":
+                        name, alias = c.child_by_field_name("name"), c.child_by_field_name("alias")
+                        self.ir.imports[_text(alias or name)] = f"{module}.{_text(name)}"
+                    elif c.type == "namespace_import":
+                        ident = next((x for x in c.named_children if x.type == "identifier"), None)
+                        if ident is not None:
+                            self.ir.imports[_text(ident)] = module
+                    elif c.type == "import_clause":
+                        first = c.named_children[0] if c.named_children else None
+                        if first is not None and first.type == "identifier":
+                            self.ir.imports[_text(first)] = module
+            elif t == "import_spec":  # Go
+                path_node = n.child_by_field_name("path")
+                path = (self.string_value(path_node) if path_node is not None else None) or ""
+                if not path:
+                    continue
+                self.ir.modules.add(path)
+                alias = n.child_by_field_name("name")
+                local = _text(alias) if alias is not None else go_package_name(path)
+                if local in ("_", "."):
+                    continue
+                self.ir.imports[local] = path
+            elif t == "import_declaration" and self.lang is JAVA:
+                target = next(
+                    (c for c in n.named_children if c.type in ("scoped_identifier", "identifier")),
+                    None,
+                )
+                if target is None:
+                    continue
+                full = _text(target)
+                self.ir.modules.add(full)
+                self.ir.modules.add(full.rsplit(".", 1)[0])
+                self.ir.imports[full.rsplit(".", 1)[-1]] = full
+            elif t == "using_directive":  # C#
+                target = next(
+                    (c for c in n.named_children if c.type in ("qualified_name", "identifier")),
+                    None,
+                )
+                if target is not None:
+                    self.ir.modules.add(_text(target))
+            elif t == "call_expression" and self.lang is TS:  # require("x")
+                fn = n.child_by_field_name("function")
+                if fn is not None and _text(fn) == "require":
+                    args = self.arg_nodes(n)
+                    module = self.string_value(args[0]) if args else None
+                    if module:
+                        self.ir.modules.add(module)
+                        bound = self.assigned_name(n)
+                        if bound:
+                            self.ir.imports[bound] = module
+
+    def calls(self, root: Node) -> None:
+        inner: set[int] = set()
+        for n in _walk(root):
+            if n.type in self.lang.calls:
+                r = self.receiver_call(n)
+                if r is not None:
+                    inner.add(r.id)
+        loop_ids: set[int] = set()
+        for n in _walk(root):
+            if n.type in self.lang.loops:
+                loop_ids.update(c.id for c in _walk(n) if c.id != n.id)
+            if n.type == "member_expression" and self.lang is TS:  # process.env.X
+                obj = n.child_by_field_name("object")
+                if obj is not None and _text(obj) == "process.env":
+                    self.ir.env_reads.add(_text(n.child_by_field_name("property")))
+        for n in _walk(root):
+            if n.type not in self.lang.calls:
+                continue
+            callee = self.callee_text(n)
+            if not callee:
+                continue
+            args = self.arg_nodes(n)
+            if callee.rsplit(".", 1)[-1] in _ENV_CALL_LAST and args:
+                first = args[0]
+                if first.type == "argument" and first.named_children:  # C# wraps arguments
+                    first = first.named_children[-1]
+                s = self.string_value(first)
+                if s:
+                    self.ir.env_reads.add(s)
+            chain: tuple[str, ...] = ()
+            chain_args: dict[str, Value] = {}
+            chain_root = ""
+            if n.id not in inner:
+                links = []
+                cur: Node | None = n
+                while cur is not None:
+                    links.append(cur)
+                    cur = self.receiver_call(cur)
+                if len(links) > 1:
+                    links.reverse()
+                    names = [self.callee_text(x) or "" for x in links]
+                    chain = tuple(nm.rsplit(".", 1)[-1] for nm in names)
+                    root_text = names[0].rsplit(".", 1)[0] if "." in names[0] else ""
+                    chain_root = resolve(root_text, self.ir.imports) if root_text else ""
+                    for x, m in zip(links, chain, strict=True):
+                        xa = self.arg_nodes(x)
+                        chain_args.setdefault(m, self.value_of(xa[0]) if xa else Value(empty=True))
+            self.ir.calls.append(
+                Call(
+                    callee=callee,
+                    qualname=resolve(callee, self.ir.imports),
+                    line_start=n.start_point[0] + 1,
+                    line_end=n.end_point[0] + 1,
+                    keys=self.keys_of(n),
+                    args=tuple(
+                        self.value_of(a)
+                        for a in args
+                        if not (a.type == "argument" and a.child_by_field_name("name"))
+                    ),
+                    chain=chain,
+                    chain_root=chain_root,
+                    chain_args=chain_args,
+                    outermost=n.id not in inner,
+                    assigned=self.assigned_name(n),
+                    in_loop=n.id in loop_ids,
+                )
+            )
+
+
+def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
+    grammar = grammar_for(path)
+    if grammar is None:
+        return None
+    lang = _LANG[grammar]
+    tree = _parser(grammar).parse(source)
+    ir = FileIR(language=lang.name, path=path)
+    front = _Front(lang, ir)
+    front.imports(tree.root_node)
+    front.calls(tree.root_node)
+    return ir

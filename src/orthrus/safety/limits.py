@@ -224,6 +224,34 @@ def load_yaml(data: bytes, limits: Limits) -> Any:
         raise ParseError(f"invalid YAML: {exc}") from exc
 
 
+def load_yaml_documents_with_lines(data: bytes, limits: Limits) -> list[Any]:
+    """Parse untrusted multi-document YAML keeping line information (ADR-0010 O5).
+
+    Same size, alias and expansion guards as ``load_yaml``. Every explicit tag (``!!python/...``,
+    ``!custom``, even ``!!str``) is refused before construction, so the round-trip constructor
+    only ever builds plain mappings, sequences and scalars, with ``.lc`` positions.
+    """
+    check_file_size(len(data), limits)
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ParseError("YAML is not valid UTF-8") from exc
+    yaml_expansion_guard(text, limits)
+    try:
+        for event in _yaml().parse(io.StringIO(text)):
+            tag = getattr(event, "tag", None)
+            if tag is not None:
+                raise ParseError(f"explicit YAML tags are not allowed here ({tag})")
+    except YAMLError as exc:
+        raise ParseError(f"invalid YAML: {exc}") from exc
+    y = YAML(typ="rt", pure=True)
+    y.allow_duplicate_keys = False
+    try:
+        return [d for d in y.load_all(text) if d is not None]
+    except YAMLError as exc:
+        raise ParseError(f"invalid YAML: {exc}") from exc
+
+
 # ---------------------------------------------------------------- logs
 
 

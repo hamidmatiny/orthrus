@@ -5,15 +5,18 @@ This module and the log sidecar entry point are the only callers of ``orthrus.cl
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
 from orthrus import __version__
-from orthrus.errors import EXIT_CLEAN, EXIT_USAGE, OrthrusError
+from orthrus.errors import EXIT_CLEAN, EXIT_LIMIT, EXIT_USAGE, OrthrusError, UsageError
 from orthrus.policy.loader import PolicySet, load_policy
 from orthrus.resources import default_policy_dir
+
+_DATE = re.compile(r"^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
 
 app = typer.Typer(
     add_completion=False,
@@ -48,6 +51,60 @@ def root(
     if ctx.invoked_subcommand is None:
         typer.echo(ctx.get_help())
         raise typer.Exit(EXIT_USAGE)
+
+
+@app.command()
+def scan(
+    path: Annotated[Path, typer.Argument(help="Directory to scan (read only).")],
+    out: Annotated[
+        Path, typer.Option("--out", help="Output directory for inventory.json.")
+    ] = Path(),
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+    as_of: Annotated[
+        str | None, typer.Option("--as-of", help="Inventory date YYYY-MM-DD (default: today, UTC).")
+    ] = None,
+    repo: Annotated[
+        str, typer.Option("--repo", help="Repository name used in agent IDs (ADR-0010 O6).")
+    ] = "local",
+    continue_on_limit: Annotated[
+        bool,
+        typer.Option(
+            "--continue-on-limit",
+            help="Skip a file that hits a parse limit; still write the inventory; exit 3 "
+            "(ADR-0011).",
+        ),
+    ] = False,
+) -> None:
+    """Static discovery: write a schema-valid, deterministic inventory.json (ADR-0010)."""
+    from orthrus import clock
+    from orthrus.discover.static.scan import build_inventory, validate_inventory
+    from orthrus.discover.static.scan import scan as run_scan
+    from orthrus.resources import schemas_dir
+
+    if not path.is_dir():
+        raise UsageError(f"not a directory: {path}")
+    if as_of is None:
+        as_of = clock.today_utc().isoformat()
+    elif not _DATE.match(as_of):
+        raise UsageError("--as-of must be YYYY-MM-DD")
+    policy_set = _load(policy)
+    result = run_scan(path, policy_set, continue_on_limit=continue_on_limit)
+    inventory = build_inventory(result, policy_set, repo, as_of)
+    doc = inventory.to_dict()
+    validate_inventory(doc, schemas_dir() / "inventory-v1.schema.json")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "inventory.json").write_bytes(inventory.to_canonical_bytes() + b"\n")
+    typer.echo(f"agents: {len(inventory.agents)}; files skipped: {len(result.skipped)}")
+    if result.limit_skipped:
+        # ADR-0011: the inventory is incomplete, so the run still ends with the limit exit code.
+        typer.echo(
+            f"orthrus: {result.limit_skipped} file(s) skipped by safety limits; "
+            "inventory written but incomplete",
+            err=True,
+        )
+        raise typer.Exit(EXIT_LIMIT)
 
 
 def main(argv: list[str] | None = None) -> int:

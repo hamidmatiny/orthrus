@@ -234,6 +234,7 @@ def score(
     findings: Sequence[Finding],
     *,
     findings_sha256: str,
+    files_skipped_limit: int,
     window: int = WINDOW,
     totals_only: bool = False,
 ) -> dict[str, Any]:
@@ -316,6 +317,7 @@ def score(
         "totals_only": totals_only,
         "label_file_sha256": lf.sha256,
         "findings_sha256": findings_sha256,
+        "files_skipped_limit": files_skipped_limit,
         "totals": totals.to_dict(),
         "attributes": {
             name: {
@@ -361,7 +363,13 @@ def score_paths(
     lf = load_label_file(labels_path)
     guard_holdout(lf.corpus, totals_only, environ)
     findings = parse_findings(findings_doc)
-    return score(lf, findings, findings_sha256=sha256_of(findings_doc), totals_only=totals_only)
+    return score(
+        lf,
+        findings,
+        findings_sha256=sha256_of(findings_doc),
+        files_skipped_limit=findings_doc["files_skipped_limit"],
+        totals_only=totals_only,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

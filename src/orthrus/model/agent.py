@@ -221,12 +221,24 @@ class Agent:
         )
 
 
+@dataclass(frozen=True, order=True)
+class Skipped:
+    """A file the scan did not read, with a fixed-text reason (ADR-0011). Never file content."""
+
+    path: str
+    reason: str
+
+    def to_dict(self) -> JSON:
+        return {"path": self.path, "reason": self.reason}
+
+
 @dataclass(frozen=True)
 class Inventory:
     tool_version: str
     as_of: str  # YYYY-MM-DD, supplied by the caller (never read from the clock here)
     policy_versions: Mapping[str, str]
     agents: Sequence[Agent] = ()
+    skipped: Sequence[Skipped] = ()
 
     def __post_init__(self) -> None:
         ids = [a.id for a in self.agents]
@@ -241,6 +253,7 @@ class Inventory:
             "as_of": self.as_of,
             "policy_versions": {k: self.policy_versions[k] for k in sorted(self.policy_versions)},
             "agents": [a.to_dict() for a in sorted(self.agents, key=lambda a: a.id)],
+            "skipped": [s.to_dict() for s in sorted(set(self.skipped))],
         }
 
     def to_canonical_bytes(self) -> bytes:
@@ -253,4 +266,5 @@ class Inventory:
             as_of=d["as_of"],
             policy_versions=dict(d["policy_versions"]),
             agents=tuple(Agent.from_dict(a) for a in d["agents"]),
+            skipped=tuple(Skipped(s["path"], s["reason"]) for s in d["skipped"]),
         )

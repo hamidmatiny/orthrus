@@ -155,11 +155,11 @@
   find: |-
     "type": "object",
       "additionalProperties": false,
-      "required": ["schema_version", "tool_version", "as_of", "policy_versions", "agents"],
+      "required": ["schema_version", "tool_version", "as_of", "policy_versions", "agents", "skipped"],
   replace: |-
     "type": "objekt",
       "additionalProperties": false,
-      "required": ["schema_version", "tool_version", "as_of", "policy_versions", "agents"],
+      "required": ["schema_version", "tool_version", "as_of", "policy_versions", "agents", "skipped"],
   tests: [tests]
 
 # ---- policy loader
@@ -305,8 +305,8 @@
 - id: E44
   description: YAML duplicate keys allowed
   file: src/orthrus/safety/limits.py
-  find: "y.allow_duplicate_keys = False"
-  replace: "y.allow_duplicate_keys = True"
+  find: "y = YAML(typ=\"safe\", pure=True)\n    y.allow_duplicate_keys = False"
+  replace: "y = YAML(typ=\"safe\", pure=True)\n    y.allow_duplicate_keys = True"
   tests: [tests]
 - id: E45
   description: YAML alias limit refuses a document exactly at the limit
@@ -1082,4 +1082,448 @@
   file: tests/bench/test_history.py
   find: "        env={**os.environ, **FIXED_DATES},\n"
   replace: ""
+  tests: [tests]
+- id: E171
+  description: python from-import not resolved
+  file: src/orthrus/discover/static/python_front.py
+  find: "self.ir.imports[alias.asname or alias.name] = f\"{node.module}.{alias.name}\""
+  replace: "self.ir.imports[alias.asname or alias.name] = alias.name"
+  tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
+- id: E172
+  description: python import-as alias not resolved
+  file: src/orthrus/discover/static/python_front.py
+  find: "self.ir.imports[local] = alias.name if alias.asname else alias.name.split(\".\")[0]"
+  replace: "self.ir.imports[local] = local"
+  tests: [tests/discover/test_frontends.py]
+- id: E173
+  description: python keyword arguments dropped
+  file: src/orthrus/discover/static/python_front.py
+  find: "keys = {kw.arg: value_of(kw.value) for kw in node.keywords if kw.arg}"
+  replace: "keys = {}"
+  tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
+- id: E174
+  description: python loop context lost
+  file: src/orthrus/discover/static/python_front.py
+  find: "in_loop=self.loop_depth > 0,"
+  replace: "in_loop=False,"
+  tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
+- id: E175
+  description: python assigned variable lost
+  file: src/orthrus/discover/static/python_front.py
+  find: "                    assigned=assigned,\n"
+  replace: "                    assigned=None,\n"
+  tests: [tests/discover/test_frontends.py]
+- id: E176
+  description: python decorators not recorded
+  file: src/orthrus/discover/static/python_front.py
+  find: "self.ir.decorators.append(Decorator(node.name, name, dec.lineno))"
+  replace: "pass"
+  tests: [tests/discover/test_frontends.py]
+- id: E177
+  description: python os.environ[...] reads ignored
+  file: src/orthrus/discover/static/python_front.py
+  find: "if base in (\"os.environ\", \"environ\") and isinstance(key, str):"
+  replace: "if False:"
+  tests: [tests/discover/test_frontends.py]
+- id: E178
+  description: python comments and string literals parsed as code
+  file: src/orthrus/discover/static/python_front.py
+  find: "    tree = ast.parse(source, filename=path)\n    ir = FileIR"
+  replace: "    tree = ast.parse(source.replace('\"\"\"', \"\").replace(\"#\", \"\").replace(\"'\", \"\"), filename=path)\n    ir = FileIR"
+  tests: [tests/discover/test_frontends.py]
+- id: E179
+  description: python syntax errors swallowed
+  file: src/orthrus/discover/static/python_front.py
+  find: "    tree = ast.parse(source, filename=path)\n    ir = FileIR"
+  replace: "    try:\n        tree = ast.parse(source, filename=path)\n    except SyntaxError:\n        tree = ast.parse(\"\")\n    ir = FileIR"
+  tests: [tests/discover/test_frontends.py]
+- id: E180
+  description: TS named import resolves to the module only
+  file: src/orthrus/discover/static/ts_front.py
+  find: "self.ir.imports[_text(alias or name)] = f\"{module}.{_text(name)}\""
+  replace: "self.ir.imports[_text(alias or name)] = module"
+  tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
+- id: E181
+  description: TS namespace import not bound
+  file: src/orthrus/discover/static/ts_front.py
+  find: "self.ir.imports[_text(ident)] = module"
+  replace: "self.ir.modules.add(module)"
+  tests: [tests/discover/test_frontends.py]
+- id: E182
+  description: JS require() not bound
+  file: src/orthrus/discover/static/ts_front.py
+  find: "self.ir.imports[bound] = module"
+  replace: "self.ir.modules.add(module)"
+  tests: [tests/discover/test_frontends.py]
+- id: E183
+  description: Go import alias ignored
+  file: src/orthrus/discover/static/ts_front.py
+  find: "local = _text(alias) if alias is not None else go_package_name(path)"
+  replace: "local = go_package_name(path)"
+  tests: [tests/discover/test_frontends.py]
+- id: E184
+  description: Go major-version suffix taken as the package name
+  file: src/orthrus/discover/static/ts_front.py
+  find: "if len(parts) > 1 and name.startswith(\"v\") and name[1:].isdigit():"
+  replace: "if False:"
+  tests: [tests/discover/test_frontends.py]
+- id: E185
+  description: Java single-type import not bound
+  file: src/orthrus/discover/static/ts_front.py
+  find: "self.ir.imports[full.rsplit(\".\", 1)[-1]] = full"
+  replace: "self.ir.modules.add(full)"
+  tests: [tests/discover/test_frontends.py]
+- id: E186
+  description: TS object keys / Go composite literal fields dropped
+  file: src/orthrus/discover/static/ts_front.py
+  find: "keys[_text(k).strip(\"\\\"'\")] = self.value_of(v)"
+  replace: "pass"
+  tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
+- id: E187
+  description: C# named arguments dropped
+  file: src/orthrus/discover/static/ts_front.py
+  find: "keys[_text(a.child_by_field_name(\"name\"))] = self.value_of(a)"
+  replace: "continue"
+  tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
+- id: E188
+  description: tree-sitter loop context lost
+  file: src/orthrus/discover/static/ts_front.py
+  find: "loop_ids.update(c.id for c in _walk(n) if c.id != n.id)"
+  replace: "pass"
+  tests: [tests/discover/test_frontends.py]
+- id: E189
+  description: tree-sitter assigned variable lost
+  file: src/orthrus/discover/static/ts_front.py
+  find: "if p.type in (\"variable_declarator\", \"assignment_expression\", \"assignment_statement\"):"
+  replace: "if False:"
+  tests: [tests/discover/test_frontends.py]
+- id: E190
+  description: Go short variable declaration not assigned
+  file: src/orthrus/discover/static/ts_front.py
+  find: "if p.type == \"short_var_declaration\":"
+  replace: "if False:"
+  tests: [tests/discover/test_frontends.py]
+- id: E191
+  description: tree-sitter line comments parsed as code
+  file: src/orthrus/discover/static/ts_front.py
+  find: "tree = _parser(grammar).parse(source)"
+  replace: "tree = _parser(grammar).parse(source.replace(b\"//\", b\"\"))"
+  tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
+- id: E192
+  description: process.env reads ignored
+  file: src/orthrus/discover/static/ts_front.py
+  find: "if obj is not None and _text(obj) == \"process.env\":"
+  replace: "if False:"
+  tests: [tests/discover/test_frontends.py]
+- id: E193
+  description: Go/Java/C# env reads ignored
+  file: src/orthrus/discover/static/ts_front.py
+  find: "_ENV_CALL_LAST = (\"getenv\", \"Getenv\", \"LookupEnv\", \"GetEnvironmentVariable\")"
+  replace: "_ENV_CALL_LAST: tuple[str, ...] = ()"
+  tests: [tests/discover/test_frontends.py]
+- id: E194
+  description: fluent chains not collected
+  file: src/orthrus/discover/static/ts_front.py
+  find: "chain = tuple(nm.rsplit(\".\", 1)[-1] for nm in names)"
+  replace: "chain = ()"
+  tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
+- id: E195
+  description: unknown suffixes parsed as TypeScript
+  file: src/orthrus/discover/static/ts_front.py
+  find: "return _BY_SUFFIX.get(path[dot:].lower()) if dot >= 0 else None"
+  replace: "return _BY_SUFFIX.get(path[dot:].lower(), \"typescript\") if dot >= 0 else None"
+  tests: [tests/discover/test_frontends.py]
+- id: E196
+  description: model string ignored for provider inference
+  file: src/orthrus/discover/static/frameworks.py
+  find: "(scope.provider_for_model(model) if model else None)"
+  replace: "None"
+  tests: [tests/discover/test_frameworks.py]
+- id: E197
+  description: every env read reported as a credential
+  file: src/orthrus/discover/static/frameworks.py
+  find: "for n in sorted(ir.env_reads) if scope.is_credential(n))"
+  replace: "for n in sorted(ir.env_reads))"
+  tests: [tests/discover/test_frameworks.py]
+- id: E198
+  description: tool names keep their module prefix
+  file: src/orthrus/discover/static/frameworks.py
+  find: "names.update(i.rsplit(\".\", 1)[-1] for i in v.identifiers)"
+  replace: "names.update(v.identifiers)"
+  tests: [tests/discover/test_frameworks.py]
+- id: E199
+  description: unnamed agents all numbered 1
+  file: src/orthrus/discover/static/frameworks.py
+  find: "unnamed += 1"
+  replace: "unnamed = 1"
+  tests: [tests/discover/test_frameworks.py]
+- id: E200
+  description: an empty tools list counts as tools bound
+  file: src/orthrus/discover/static/frameworks.py
+  find: "        if v is not None and v.is_nonempty:\n            found = True\n            source"
+  replace: "        if v is not None:\n            found = True\n            source"
+  tests: [tests/discover/test_frameworks.py]
+- id: E201
+  description: framework import gate skipped
+  file: src/orthrus/discover/static/frameworks.py
+  find: "if sig.language != ir.language or not ir.imports_any(sig.imports):"
+  replace: "if sig.language != ir.language:"
+  tests: [tests/discover/test_frameworks.py]
+- id: E202
+  description: required keys ignored
+  file: src/orthrus/discover/static/frameworks.py
+  find: "if any(k not in call.keys for k in sig.required_keys):"
+  replace: "if False:"
+  tests: [tests/discover/test_frameworks.py]
+- id: E203
+  description: chain accepted without a tool method
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    return any(\n        m in call.chain and"
+  replace: "    return True or any(\n        m in call.chain and"
+  tests: [tests/discover/test_frameworks.py]
+- id: E204
+  description: constructors never treated as loops
+  file: src/orthrus/discover/static/frameworks.py
+  find: "if sig.kind != \"raw_loop\" and not sig.implies_loop:"
+  replace: "if sig.kind != \"raw_loop\":"
+  tests: [tests/discover/test_frameworks.py]
+- id: E205
+  description: anchor falls back to the whole line when the token is absent
+  file: src/orthrus/discover/static/finding.py
+  find: "        return token.strip()[:120]"
+  replace: "        return text.strip()[:120]"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E206
+  description: JSONC stripper ignores string boundaries
+  file: src/orthrus/discover/static/mcp.py
+  find: "        elif c == '\"':\n            in_str = True"
+  replace: "        elif False:\n            in_str = True"
+  tests: [tests/discover/test_mcp.py]
+- id: E207
+  description: MCP disabled check fires whenever the field is defined
+  file: src/orthrus/discover/static/mcp.py
+  find: "            and server.get(spec.disabled_field) == spec.disabled_value\n"
+  replace: "            or server.get(spec.disabled_field) == spec.disabled_value\n"
+  tests: [tests/discover/test_mcp.py]
+- id: E208
+  description: invalid MCP JSON treated as empty
+  file: src/orthrus/discover/static/mcp.py
+  find: "    data = load_json(stripped.encode(\"utf-8\"), limits)\n"
+  replace: "    data: Any = {}\n"
+  tests: [tests/discover/test_mcp.py]
+- id: E209
+  description: key path keeps only the innermost key
+  file: src/orthrus/discover/static/mcp.py
+  find: "path = tuple(str(s[1]) for s in stack if s[0] == \"{\" and s[1] is not None)"
+  replace: "path = (str(stack[-1][1]),)"
+  tests: [tests/discover/test_mcp.py]
+- id: E210
+  description: JSONC trailing commas kept
+  file: src/orthrus/discover/static/mcp.py
+  find: "            if j < n and out[j] in \"}]\":\n                out[i] = \" \""
+  replace: "            if j < n and out[j] in \"}]\":\n                pass"
+  tests: [tests/discover/test_mcp.py]
+- id: E211
+  description: URL userinfo kept in the transport note
+  file: src/orthrus/discover/static/mcp.py
+  find: ".split(\"/\", 1)[0].split(\"@\")[-1]"
+  replace: ".split(\"/\", 1)[0]"
+  tests: [tests/discover/test_mcp.py]
+- id: E212
+  description: MCP paths matched by file name alone
+  file: src/orthrus/discover/static/mcp.py
+  find: "return relpath == self.path or relpath.endswith(\"/\" + self.path)"
+  replace: "return relpath.endswith(self.path.rsplit(\"/\", 1)[-1])"
+  tests: [tests/discover/test_mcp.py]
+- id: E213
+  description: MCP paths matched only at the scan root
+  file: src/orthrus/discover/static/mcp.py
+  find: "return relpath == self.path or relpath.endswith(\"/\" + self.path)"
+  replace: "return relpath == self.path"
+  tests: [tests/discover/test_mcp.py]
+- id: E214
+  description: any YAML file treated as a workflow
+  file: src/orthrus/discover/static/ci.py
+  find: "p.parts[-3:-1] == (\".github\", \"workflows\")"
+  replace: "True"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E215
+  description: agent CLI invocations never matched
+  file: src/orthrus/discover/static/ci.py
+  find: "            return True\n    return False"
+  replace: "            return False\n    return False"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E216
+  description: agent CLI matched without its non-interactive flag
+  file: src/orthrus/discover/static/ci.py
+  find: "                t in spec.flags\n"
+  replace: "                True\n"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E217
+  description: agent CLI matched by executable prefix
+  file: src/orthrus/discover/static/ci.py
+  find: "and PurePosixPath(tokens[0]).name == spec.executable"
+  replace: "and PurePosixPath(tokens[0]).name.startswith(spec.executable)"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E218
+  description: echo treated as a command wrapper
+  file: src/orthrus/discover/static/ci.py
+  find: "if tokens and tokens[0] in (\"npx\", \"sudo\", \"exec\"):"
+  replace: "if tokens and tokens[0] in (\"npx\", \"sudo\", \"exec\", \"echo\"):"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E219
+  description: Copilot setup-steps job not detected
+  file: src/orthrus/discover/static/ci.py
+  find: "if spec.type == \"copilot_job\" and name == spec.workflow and str(job_id) == spec.job:"
+  replace: "if False:"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E220
+  description: invalid HCL treated as empty
+  file: src/orthrus/discover/static/iac.py
+  find: "        raise ParseError(f\"invalid HCL: {type(exc).__name__}\") from exc"
+  replace: "        return []"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E221
+  description: CronJob pod spec not unwrapped
+  file: src/orthrus/discover/static/k8s.py
+  find: "if doc.get(\"kind\") == \"CronJob\":"
+  replace: "if False:"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E222
+  description: k8s command never linked to a K1 file
+  file: src/orthrus/discover/static/k8s.py
+  find: "if path == t or path.endswith(\"/\" + t):"
+  replace: "if False:"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E223
+  description: k8s workload reported without a linked agent
+  file: src/orthrus/discover/static/k8s.py
+  find: "if linked is None and framework is None:"
+  replace: "if False:"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E224
+  description: line-aware YAML loader skips the expansion guard
+  file: src/orthrus/safety/limits.py
+  find: "    yaml_expansion_guard(text, limits)\n    try:\n        for event in _yaml().parse"
+  replace: "    try:\n        for event in _yaml().parse"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E225
+  description: line-aware YAML loader keeps only the last document
+  file: src/orthrus/safety/limits.py
+  find: "return [d for d in y.load_all(text) if d is not None]"
+  replace: "return [d for d in y.load_all(text) if d is not None][-1:]"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E226
+  description: line-aware YAML loader allows duplicate keys
+  file: src/orthrus/safety/limits.py
+  find: "    y = YAML(typ=\"rt\", pure=True)\n    y.allow_duplicate_keys = False"
+  replace: "    y = YAML(typ=\"rt\", pure=True)\n    y.allow_duplicate_keys = True"
+  tests: [tests/discover/test_config_detectors.py]
+- id: E227
+  description: agent IDs ignore --repo
+  file: src/orthrus/discover/static/scan.py
+  find: "agent_id(\"static\", f.kind, repo, f.file, f.declared_name)"
+  replace: "agent_id(\"static\", f.kind, \"local\", f.file, f.declared_name)"
+  tests: [tests/discover/test_scan.py]
+- id: E228
+  description: merged agents lose locations
+  file: src/orthrus/discover/static/scan.py
+  find: "locations=tuple(dict.fromkeys(prev.locations + a.locations)),"
+  replace: "locations=prev.locations,"
+  tests: [tests/discover/test_scan.py]
+- id: E229
+  description: schema errors ignored
+  file: src/orthrus/discover/static/scan.py
+  find: "    if errors:\n        loc ="
+  replace: "    if False:\n        loc ="
+  tests: [tests/discover/test_scan.py]
+- id: E230
+  description: bench finding kind replaced
+  file: bench/scorer/run_dev.py
+  find: "        \"kind\": f.kind,\n"
+  replace: "        \"kind\": \"ci_agent\",\n"
+  tests: [tests/bench/test_run_dev.py]
+- id: E231
+  description: dev report differs between runs
+  file: bench/scorer/run_dev.py
+  find: "        \"detector\": \"static-v1\",\n"
+  replace: "        \"detector\": \"static-v1-\" + str(build.__dict__.setdefault(\"n\", []).append(0) or len(build.__dict__[\"n\"])),\n"
+  tests: [tests/bench/test_run_dev.py]
+- id: E232
+  description: providers outside the label enum passed through
+  file: bench/scorer/run_dev.py
+  find: "    if f.provider in PROVIDERS:"
+  replace: "    if True:"
+  tests: [tests/bench/test_run_dev.py]
+- id: E233
+  description: Go -go suffix kept in the package name
+  file: src/orthrus/discover/static/ts_front.py
+  find: "return name.removeprefix(\"go-\").removesuffix(\"-go\")"
+  replace: "return name.removeprefix(\"go-\")"
+  tests: [tests/discover/test_frontends.py]
+- id: E234
+  description: Go go- prefix kept in the package name
+  file: src/orthrus/discover/static/ts_front.py
+  find: "return name.removeprefix(\"go-\").removesuffix(\"-go\")"
+  replace: "return name.removesuffix(\"-go\")"
+  tests: [tests/discover/test_frontends.py]
+- id: E235
+  description: evidence messages keep run-specific hashes
+  file: scripts/test_evidence.py
+  find: "    message = HEX_RUN.sub(\"<hex>\", message)\n"
+  replace: ""
+  tests: [tests]
+- id: E236
+  description: ruff formats docs/ when a path there is named explicitly
+  file: pyproject.toml
+  find: "force-exclude = true\n"
+  replace: ""
+  tests: [tests]
+- id: E237
+  description: docs/ dropped from ruff's exclude list
+  file: pyproject.toml
+  find: "\"bench/synthetic_holdout/corpus\", \"docs\"]"
+  replace: "\"bench/synthetic_holdout/corpus\"]"
+  tests: [tests]
+- id: E238
+  description: BUILD_PROMPT.md edited in the working tree (outside the CLAUDE.md copy)
+  file: docs/BUILD_PROMPT.md
+  find: "def breadth(x: dict[str, F], w: dict[str, F]) -> F:"
+  replace: "def breadth(x: dict[str, F], w: dict[str, F]) -> F:  # reformatted"
+  tests: [tests]
+- id: E239
+  description: inventory skipped entries serialised in construction order
+  file: src/orthrus/model/agent.py
+  find: "[s.to_dict() for s in sorted(set(self.skipped))]"
+  replace: "[s.to_dict() for s in self.skipped]"
+  tests: [tests]
+- id: E240
+  description: inventory schema no longer requires the skipped section
+  file: schemas/inventory-v1.schema.json
+  find: "\"policy_versions\", \"agents\", \"skipped\"],"
+  replace: "\"policy_versions\", \"agents\"],"
+  tests: [tests]
+- id: E241
+  description: inventory from_dict drops skipped entries
+  file: src/orthrus/model/agent.py
+  find: "            skipped=tuple(Skipped(s[\"path\"], s[\"reason\"]) for s in d[\"skipped\"]),\n"
+  replace: ""
+  tests: [tests]
+- id: E242
+  description: findings schema no longer requires files_skipped_limit
+  file: bench/scorer/findings.schema.json
+  find: "\"required\": [\"findings\", \"files_skipped_limit\"],"
+  replace: "\"required\": [\"findings\"],"
+  tests: [tests]
+- id: E243
+  description: scorer report omits files_skipped_limit
+  file: bench/scorer/score.py
+  find: "        \"files_skipped_limit\": files_skipped_limit,\n"
+  replace: ""
+  tests: [tests]
+- id: E244
+  description: every skipped file counts as a limit skip
+  file: src/orthrus/discover/static/scan.py
+  find: " for _, reason in self.skipped if reason.startswith(LIMIT_REASON))"
+  replace: " for _, reason in self.skipped)"
   tests: [tests]

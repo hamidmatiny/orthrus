@@ -1,0 +1,193 @@
+"""K3 CI agent detector for GitHub Actions workflows (ADR-0010 O5)."""
+
+from __future__ import annotations
+
+import re
+import shlex
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import PurePosixPath
+from typing import Any
+
+from orthrus.discover.static.finding import CredentialRef, StaticFinding, anchor_text
+from orthrus.policy.loader import PolicySet
+from orthrus.safety.limits import Limits, load_yaml_documents_with_lines
+
+_SECRET = re.compile(r"secrets\.([A-Za-z_][A-Za-z0-9_]*)")
+_SEPARATORS = re.compile(r"&&|\|\||;|\||\n")
+
+
+@dataclass(frozen=True)
+class CiSpec:
+    id: str
+    type: str
+    framework: str
+    uses: str = ""
+    executable: str = ""
+    flags: tuple[str, ...] = ()
+    workflow: str = ""
+    job: str = ""
+    provider: str = "unknown"
+
+
+def load_ci(policy: PolicySet) -> tuple[CiSpec, ...]:
+    return tuple(
+        CiSpec(
+            id=e["id"],
+            type=e["type"],
+            framework=e["framework"],
+            uses=e.get("uses", ""),
+            executable=e.get("executable", ""),
+            flags=tuple(e.get("flags", ())),
+            workflow=e.get("workflow", ""),
+            job=e.get("job", ""),
+            provider=e.get("provider", "unknown"),
+        )
+        for e in policy.get("surfaces/ci.yaml").entries
+    )
+
+
+def is_workflow(relpath: str) -> bool:
+    p = PurePosixPath(relpath)
+    return (
+        len(p.parts) >= 3
+        and p.parts[-3:-1] == (".github", "workflows")
+        and p.suffix in (".yml", ".yaml")
+    )
+
+
+def cli_match(run: str, spec: CiSpec) -> bool:
+    for segment in _SEPARATORS.split(run):
+        try:
+            tokens = shlex.split(segment, comments=True)
+        except ValueError:
+            tokens = segment.split()
+        while tokens and ("=" in tokens[0] and not tokens[0].startswith("-")):  # VAR=value prefixes
+            tokens = tokens[1:]
+        if tokens and tokens[0] in ("npx", "sudo", "exec"):
+            tokens = tokens[1:]
+        if (
+            tokens
+            and PurePosixPath(tokens[0]).name == spec.executable
+            and any(
+                t in spec.flags
+                or any(t.startswith(f + "=") for f in spec.flags if f.startswith("--"))
+                for t in tokens[1:]
+            )
+        ):
+            return True
+    return False
+
+
+def _line_of_key(mapping: Any, key: str) -> int:
+    try:
+        return int(mapping.lc.key(key)[0]) + 1
+    except (AttributeError, KeyError, TypeError):
+        return 1
+
+
+def _secrets(obj: Any) -> tuple[CredentialRef, ...]:
+    names: set[str] = set()
+
+    def visit(v: Any) -> None:
+        if isinstance(v, str):
+            names.update(_SECRET.findall(v))
+        elif isinstance(v, Mapping):
+            for x in v.values():
+                visit(x)
+        elif isinstance(v, list):
+            for x in v:
+                visit(x)
+
+    visit(obj)
+    return tuple(CredentialRef(n, "ci_secret") for n in sorted(names))
+
+
+def _permissions(job: Any, workflow: Any) -> str:
+    perms = (
+        job.get("permissions", workflow.get("permissions")) if isinstance(job, Mapping) else None
+    )
+    if isinstance(perms, Mapping):
+        return "permissions: " + ", ".join(f"{k}={perms[k]}" for k in sorted(perms))
+    return f"permissions: {perms}" if perms is not None else "permissions: default"
+
+
+def detect_ci(
+    relpath: str, data: bytes, specs: Sequence[CiSpec], limits: Limits
+) -> list[StaticFinding]:
+    if not is_workflow(relpath):
+        return []
+    docs = load_yaml_documents_with_lines(data, limits)
+    if not docs or not isinstance(docs[0], Mapping):
+        return []
+    wf = docs[0]
+    jobs = wf.get("jobs")
+    if not isinstance(jobs, Mapping):
+        return []
+    src = data.decode("utf-8").split("\n")
+    name = PurePosixPath(relpath).name
+    out: list[StaticFinding] = []
+    for job_id in jobs:
+        job = jobs[job_id]
+        if not isinstance(job, Mapping):
+            continue
+        perms = _permissions(job, wf)
+        for spec in specs:
+            if spec.type == "copilot_job" and name == spec.workflow and str(job_id) == spec.job:
+                line = _line_of_key(jobs, job_id)
+                out.append(
+                    StaticFinding(
+                        kind="ci_agent",
+                        file=relpath,
+                        line_start=line,
+                        line_end=line,
+                        anchor=anchor_text(src, line, str(job_id)),
+                        declared_name=str(job_id),
+                        framework=spec.framework,
+                        credentials=_secrets(job),
+                        autonomy="triggered",
+                        signature=spec.id,
+                        notes=(perms,),
+                    )
+                )
+        steps = job.get("steps")
+        for idx, step in enumerate(steps if isinstance(steps, list) else []):
+            if not isinstance(step, Mapping):
+                continue
+            uses, run = step.get("uses"), step.get("run")
+            for spec in specs:
+                hit_key = None
+                if (
+                    spec.type == "action"
+                    and isinstance(uses, str)
+                    and (uses == spec.uses or uses.startswith(spec.uses + "@"))
+                ):
+                    hit_key = "uses"
+                elif spec.type == "cli" and isinstance(run, str) and cli_match(run, spec):
+                    hit_key = "run"
+                if hit_key is None:
+                    continue
+                line = _line_of_key(step, hit_key)
+                step_name = step.get("id") or step.get("name") or str(idx)
+                out.append(
+                    StaticFinding(
+                        kind="ci_agent",
+                        file=relpath,
+                        line_start=line,
+                        line_end=line,
+                        anchor=anchor_text(
+                            src,
+                            line,
+                            uses if hit_key == "uses" and isinstance(uses, str) else "run:",
+                        ),
+                        declared_name=f"{job_id}/{step_name}",
+                        framework=spec.framework,
+                        provider=spec.provider,
+                        credentials=_secrets(step),
+                        autonomy="triggered",
+                        signature=spec.id,
+                        notes=(perms,),
+                    )
+                )
+                break
+    return out

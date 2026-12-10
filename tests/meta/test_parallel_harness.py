@@ -237,3 +237,19 @@ def test_evidence_messages_carry_no_run_specific_paths(tmp_path: Path) -> None:
         for c, t in zip(copies, pytest_tmp, strict=True)
     }
     assert seen == {"LabelError: <repo>/bench/dev/ci/labels.yaml and <tmp>/test_a0/f.json"}
+
+
+def test_evidence_messages_mask_run_specific_hashes() -> None:
+    """ADR-0009 O3: a break that injects nondeterminism yields the same row on every run.
+
+    The two messages are E18's first failure from two real phase-3 runs.
+    """
+    runs = [
+        "AssertionError: assert '78196c056798...ec969579278f6' == '181e258ce5a1...317b833d963d5'",
+        "AssertionError: assert '23efb408e47f...a43c04f3eed3c' == 'b329e9a15953...4dd5b4d16bd2a'",
+    ]
+    assert {evidence.normalise(m) for m in runs} == {
+        "AssertionError: assert '<hex>...<hex>' == '<hex>...<hex>'"
+    }
+    kept = "assert 'deadbeef' == 'facade' and 56 == 0xff"
+    assert evidence.normalise(kept) == kept

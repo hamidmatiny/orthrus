@@ -31,7 +31,10 @@ def _edit(policy_dir: Path, old: str, new: str, count: int = 1) -> None:
 
 def test_bundled_policy_loads_and_yields_limits(policy_dir: Path) -> None:
     policy = load_policy(policy_dir)
-    assert set(policy.versions()) == {LIMITS}
+    surfaces = {
+        f"surfaces/{n}.yaml" for n in ("ci", "frameworks", "iac", "k8s", "mcp_clients", "scope")
+    }
+    assert set(policy.versions()) == {LIMITS} | surfaces
     assert policy.limits().max_json_depth == 64
 
 
@@ -94,7 +97,7 @@ def test_duplicate_entry_id_rejected(policy_dir: Path) -> None:
 
 
 def test_policy_file_without_schema_rejected(policy_dir: Path) -> None:
-    (policy_dir / "surfaces").mkdir()
+    (policy_dir / "surfaces").mkdir(exist_ok=True)
     (policy_dir / "surfaces" / "extra.yaml").write_text(
         'policy_version: "2026.12.06-1"\nentries:\n  - id: a\n    source: {adr: ADR-0005}\n',
         encoding="utf-8",

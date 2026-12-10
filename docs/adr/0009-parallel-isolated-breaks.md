@@ -35,6 +35,7 @@ The operator asked (2026-12-06) for:
 
 ### O3. Determinism
 - **Results are collected, then printed and written in natural ID order** (`M01 … M10`, then `E01 …`), whatever order they finish in. `docs/test-evidence/phase-N.md` contains no timings, worker numbers or paths, so it is byte-identical however many jobs ran. **Chosen.**
+  - Amended 2026-12-10: failure messages are also normalised. Run-specific paths become `<repo>` and `<tmp>/`, and hex runs of 12 or more characters become `<hex>`. A break that injects nondeterminism (E18) makes its test quote fresh hashes, and these differ on every run. Before this, two phase-3 runs differed on that one line.
 - (b) Stream results as they finish. Rejected, because the order would depend on scheduling.
 
 ### O4. Guarantees kept

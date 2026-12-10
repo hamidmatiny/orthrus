@@ -1,0 +1,31 @@
+# K5 managed cloud agents in Terraform (ADR-0010 O5). role agent: the resource is an agent;
+# role tool: the resource is a tool of the agent it references through agent_ref.
+policy_version: "2026.12.06-1"
+entries:
+  - id: aws-bedrockagent-agent
+    resource_type: aws_bedrockagent_agent
+    role: agent
+    framework: bedrock-agents
+    provider: aws
+    name_field: agent_name
+    source: {url: "https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/bedrockagent_agent.html.markdown", accessed: "2026-12-05"}
+  - id: aws-bedrockagent-action-group
+    resource_type: aws_bedrockagent_agent_action_group
+    role: tool
+    name_field: action_group_name
+    agent_ref: agent_id
+    source: {url: "https://github.com/hashicorp/terraform-provider-aws/tree/main/website/docs/r", accessed: "2026-12-05"}
+  - id: aws-bedrockagentcore-agent-runtime
+    resource_type: aws_bedrockagentcore_agent_runtime
+    role: agent
+    framework: bedrock-agentcore
+    provider: aws
+    name_field: agent_runtime_name
+    source: {url: "https://github.com/hashicorp/terraform-provider-aws/tree/main/website/docs/r", accessed: "2026-12-05"}
+  - id: google-vertex-ai-reasoning-engine
+    resource_type: google_vertex_ai_reasoning_engine
+    role: agent
+    framework: vertex-agent-engine
+    provider: google
+    name_field: display_name
+    source: {url: "https://github.com/hashicorp/terraform-provider-google/blob/main/website/docs/r/vertex_ai_reasoning_engine.html.markdown", accessed: "2026-12-05"}

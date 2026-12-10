@@ -4,8 +4,9 @@
   "title": "ORTHRUS benchmark findings (ADR-0007 O6)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["findings"],
+  "required": ["findings", "files_skipped_limit"],
   "properties": {
+    "files_skipped_limit": {"type": "integer", "minimum": 0, "description": "Files the detector skipped under a safety limit (ADR-0011). Required so no report hides an incomplete scan."},
     "findings": {
       "type": "array",
       "items": {

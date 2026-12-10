@@ -1,0 +1,13 @@
+# K4 Kubernetes workloads (ADR-0010 O5). An LLM key alone is never enough (ADR-0002 K4).
+# type workload_kinds: which kinds are workloads; type command_links_k1: a container command/args
+# naming a file with a K1 finding makes the workload an agent. No agent-runtime image is listed
+# until one is verified from a vendor source.
+policy_version: "2026.12.06-1"
+entries:
+  - id: workload-kinds
+    type: workload_kinds
+    kinds: [Deployment, StatefulSet, DaemonSet, Job, CronJob]
+    source: {adr: ADR-0002}
+  - id: command-links-k1
+    type: command_links_k1
+    source: {adr: ADR-0002}

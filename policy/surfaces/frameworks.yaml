@@ -1,0 +1,282 @@
+# K1 framework_agent signatures (ADR-0010 O3). Data only: the matcher is shared by every entry.
+# Fields: language, framework (ADR-0007 vocabulary), kind (constructor | chain | raw_loop),
+# imports (module prefixes; one must be imported), constructors (callee last segment(s), resolved
+# through imports), chain_methods (chain kind: method names that bind tools on a fluent chain),
+# tool_keys / tool_arg_index / tool_method_decorators / tool_registration_calls (tool binding),
+# model_keys, implies_loop, builtin_actions (tools not required), provider (framework default).
+# Only APIs verified in ADR-0001 Appendix A (A.2, A.10) appear here.
+policy_version: "2026.12.06-1"
+entries:
+  # ---------------------------------------------------------------- Python (stdlib ast)
+  - id: py-openai-agents
+    language: python
+    framework: openai-agents
+    kind: constructor
+    imports: [agents]
+    constructors: [Agent]
+    tool_keys: [tools, handoffs, mcp_servers]
+    model_keys: [model]
+    implies_loop: true
+    provider: openai
+    source: {url: "https://openai.github.io/openai-agents-python/tools/", accessed: "2026-12-06"}
+  - id: py-langchain-create-agent
+    language: python
+    framework: langchain
+    kind: constructor
+    imports: [langchain.agents, langchain]
+    constructors: [create_agent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://docs.langchain.com/oss/python/langchain/agents", accessed: "2026-12-06"}
+  - id: py-crewai
+    language: python
+    framework: crewai
+    kind: constructor
+    imports: [crewai]
+    constructors: [Agent]
+    tool_keys: [tools]
+    model_keys: [llm]
+    implies_loop: true
+    source: {url: "https://docs.crewai.com/en/concepts/agents", accessed: "2026-12-06"}
+  - id: py-llamaindex
+    language: python
+    framework: llamaindex
+    kind: constructor
+    imports: [llama_index.core.agent]
+    constructors: [FunctionAgent, ReActAgent]
+    tool_keys: [tools]
+    model_keys: [llm]
+    implies_loop: true
+    source: {url: "https://developers.llamaindex.ai/python/framework/", accessed: "2026-12-06"}
+  - id: py-google-adk
+    language: python
+    framework: google-adk
+    kind: constructor
+    imports: [google.adk]
+    constructors: [Agent, LlmAgent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    provider: google
+    source: {url: "https://adk.dev/", accessed: "2026-12-06"}
+  - id: py-agent-framework
+    language: python
+    framework: agent-framework
+    kind: constructor
+    imports: [agent_framework]
+    constructors: [Agent]
+    tool_keys: [tools]
+    model_keys: [client, chat_client]
+    implies_loop: true
+    source: {url: "https://learn.microsoft.com/en-us/agent-framework/overview/", accessed: "2026-12-06"}
+  - id: py-claude-agent-sdk
+    language: python
+    framework: claude-agent-sdk
+    kind: constructor
+    imports: [claude_agent_sdk]
+    constructors: [query, ClaudeSDKClient]
+    tool_keys: [options]
+    implies_loop: true
+    builtin_actions: true
+    provider: anthropic
+    source: {url: "https://code.claude.com/docs/en/agent-sdk/python", accessed: "2026-12-06"}
+  - id: py-pydantic-ai
+    language: python
+    framework: pydantic-ai
+    kind: constructor
+    imports: [pydantic_ai]
+    constructors: [Agent]
+    tool_keys: [tools, toolsets]
+    tool_method_decorators: [tool, tool_plain]
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://pypi.org/project/pydantic-ai/", accessed: "2026-12-06"}
+  - id: py-smolagents
+    language: python
+    framework: smolagents
+    kind: constructor
+    imports: [smolagents]
+    constructors: [CodeAgent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    builtin_actions: true
+    source: {url: "https://pypi.org/project/smolagents/", accessed: "2026-12-06"}
+  - id: py-strands
+    language: python
+    framework: strands
+    kind: constructor
+    imports: [strands]
+    constructors: [Agent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://pypi.org/project/strands-agents/", accessed: "2026-12-06"}
+  - id: py-anthropic-raw-loop
+    language: python
+    framework: anthropic-sdk
+    kind: raw_loop
+    imports: [anthropic]
+    constructors: [messages.create]
+    tool_keys: [tools]
+    model_keys: [model]
+    provider: anthropic
+    source: {url: "https://pypi.org/project/anthropic/", accessed: "2026-12-06"}
+  # ---------------------------------------------------------------- TypeScript / JavaScript
+  - id: ts-openai-agents
+    language: ts_js
+    framework: openai-agents
+    kind: constructor
+    imports: ["@openai/agents"]
+    constructors: [Agent]
+    tool_keys: [tools, handoffs, mcpServers]
+    model_keys: [model]
+    implies_loop: true
+    provider: openai
+    source: {url: "https://openai.github.io/openai-agents-js/guides/tools/", accessed: "2026-12-06"}
+  - id: ts-langchain-create-agent
+    language: ts_js
+    framework: langchain
+    kind: constructor
+    imports: [langchain]
+    constructors: [createAgent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://docs.langchain.com/oss/javascript/langchain/agents", accessed: "2026-12-06"}
+  - id: ts-vercel-ai-agent
+    language: ts_js
+    framework: vercel-ai
+    kind: constructor
+    imports: [ai]
+    constructors: [ToolLoopAgent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://ai-sdk.dev/docs/agents/overview", accessed: "2026-12-06"}
+  - id: ts-vercel-ai-generate-text-loop
+    language: ts_js
+    framework: vercel-ai
+    kind: constructor
+    imports: [ai]
+    constructors: [generateText, streamText]
+    tool_keys: [tools]
+    required_keys: [stopWhen]
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://ai-sdk.dev/docs/foundations/tools", accessed: "2026-12-06"}
+  - id: ts-mastra
+    language: ts_js
+    framework: mastra
+    kind: constructor
+    imports: ["@mastra/core/agent", "@mastra/core"]
+    constructors: [Agent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://mastra.ai/docs/agents/overview", accessed: "2026-12-06"}
+  - id: ts-google-adk
+    language: ts_js
+    framework: google-adk
+    kind: constructor
+    imports: ["@google/adk"]
+    constructors: [LlmAgent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    provider: google
+    source: {url: "https://adk.dev/", accessed: "2026-12-06"}
+  - id: ts-anthropic-raw-loop
+    language: ts_js
+    framework: anthropic-sdk
+    kind: raw_loop
+    imports: ["@anthropic-ai/sdk"]
+    constructors: [messages.create]
+    tool_keys: [tools]
+    model_keys: [model]
+    provider: anthropic
+    source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-06"}
+  # ---------------------------------------------------------------- Go
+  - id: go-adk-llmagent
+    language: go
+    framework: google-adk
+    kind: constructor
+    imports: [google.golang.org/adk]
+    constructors: [llmagent.New]
+    tool_keys: [Tools]
+    model_keys: [Model]
+    implies_loop: true
+    provider: google
+    source: {url: "https://pkg.go.dev/google.golang.org/adk/v2/agent/llmagent", accessed: "2026-12-06"}
+  - id: go-langchaingo-agents
+    language: go
+    framework: langchaingo
+    kind: constructor
+    imports: [github.com/tmc/langchaingo/agents]
+    constructors: [agents.NewOneShotAgent, agents.NewConversationalAgent, agents.NewOpenAIFunctionsAgent]
+    tool_arg_index: 1
+    implies_loop: true
+    source: {url: "https://pkg.go.dev/github.com/tmc/langchaingo/agents", accessed: "2026-12-06"}
+  - id: go-openai-responses-loop
+    language: go
+    framework: openai-sdk
+    kind: raw_loop
+    imports: [github.com/openai/openai-go]
+    constructors: [Responses.New]
+    tool_keys: [Tools]
+    model_keys: [Model]
+    provider: openai
+    source: {url: "https://github.com/openai/openai-go", accessed: "2026-12-06"}
+  # ---------------------------------------------------------------- Java
+  - id: java-langchain4j-aiservices
+    language: java
+    framework: langchain4j
+    kind: chain
+    imports: [dev.langchain4j]
+    constructors: [AiServices.builder]
+    chain_methods: [tools]
+    model_keys: [chatModel]
+    implies_loop: true
+    source: {url: "https://docs.langchain4j.dev/tutorials/ai-services", accessed: "2026-12-06"}
+  - id: java-spring-ai-chatclient
+    language: java
+    framework: spring-ai
+    kind: chain
+    imports: [org.springframework.ai]
+    constructors: []
+    chain_methods: [tools, defaultTools]
+    implies_loop: true
+    source: {url: "https://docs.spring.io/spring-ai/reference/api/tools.html", accessed: "2026-12-06"}
+  - id: java-google-adk
+    language: java
+    framework: google-adk
+    kind: chain
+    imports: [com.google.adk]
+    constructors: [LlmAgent.builder]
+    chain_methods: [tools]
+    model_keys: [model]
+    implies_loop: true
+    provider: google
+    source: {url: "https://adk.dev/", accessed: "2026-12-06"}
+  # ---------------------------------------------------------------- C# / .NET
+  - id: cs-agent-framework
+    language: csharp
+    framework: agent-framework
+    kind: constructor
+    imports: [Microsoft.Agents.AI]
+    constructors: [AsAIAgent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://learn.microsoft.com/en-us/agent-framework/agents/tools/", accessed: "2026-12-06"}
+  - id: cs-semantic-kernel-agent
+    language: csharp
+    framework: semantic-kernel
+    kind: constructor
+    imports: [Microsoft.SemanticKernel]
+    constructors: [ChatCompletionAgent]
+    tool_registration_calls: [Plugins.AddFromType, Plugins.AddFromObject, Plugins.AddFromFunctions]
+    model_keys: [Kernel]
+    implies_loop: true
+    source: {url: "https://learn.microsoft.com/en-us/semantic-kernel/frameworks/agent/agent-types/chat-completion-agent", accessed: "2026-12-06"}

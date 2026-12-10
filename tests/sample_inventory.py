@@ -17,6 +17,7 @@ from orthrus.model.agent import (
     PermissionClass,
     Risk,
     RuntimeLocation,
+    Skipped,
     StaticLocation,
     Tool,
 )
@@ -77,4 +78,9 @@ def sample_inventory() -> Inventory:
             "limits.yaml": "2026.12.06-1",
         },
         agents=tuple(sample_agents()),
+        # Out of order on purpose: serialisation must sort them (ADR-0011).
+        skipped=(
+            Skipped("vendor/deep.json", "safety limit exceeded: max_json_depth"),
+            Skipped("src/big.py", "file larger than max_file_bytes"),
+        ),
     )

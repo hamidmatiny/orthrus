@@ -25,8 +25,21 @@ def build(bench: Path = BENCH) -> dict[str, Any]:
         if lf.corpus in HOLDOUT_CORPORA or not lf.corpus.startswith("dev/"):
             raise SystemExit(f"run_null: refusing non-dev corpus {lf.corpus}")
         doc = detect(lf.root)
-        reports.append(score(lf, parse_findings(doc), findings_sha256=sha256_of(doc)))
-    return {"corpus_set": "dev", "detector": "null", "micro": micro(reports), "reports": reports}
+        reports.append(
+            score(
+                lf,
+                parse_findings(doc),
+                findings_sha256=sha256_of(doc),
+                files_skipped_limit=doc["files_skipped_limit"],
+            )
+        )
+    return {
+        "corpus_set": "dev",
+        "detector": "null",
+        "files_skipped_limit": sum(r["files_skipped_limit"] for r in reports),
+        "micro": micro(reports),
+        "reports": reports,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:

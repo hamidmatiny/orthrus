@@ -1,0 +1,51 @@
+# What static discovery skips, and small inference tables (ADR-0010 O3, O6).
+# type test_path: ADR-0002 D2 test locations (agents there are negatives, never reported);
+# type vendored_dir: dependency/vendored directories (framework sources, ADR-0002 D2);
+# type credential_name: env var name suffixes treated as credential references (ADR-0007 O7);
+# type provider_module / provider_model_prefix: model provider inference.
+policy_version: "2026.12.06-1"
+entries:
+  - {id: test-dir-test, type: test_path, dir: test, source: {adr: ADR-0002}}
+  - {id: test-dir-tests, type: test_path, dir: tests, source: {adr: ADR-0002}}
+  - {id: test-dir-dunder, type: test_path, dir: __tests__, source: {adr: ADR-0002}}
+  - {id: test-file-go, type: test_path, suffix: _test.go, source: {adr: ADR-0002}}
+  - {id: test-file-java, type: test_path, suffix: Test.java, source: {adr: ADR-0002}}
+  - {id: test-file-ts, type: test_path, suffix: .test.ts, source: {adr: ADR-0002}}
+  - {id: test-file-spec-ts, type: test_path, suffix: .spec.ts, source: {adr: ADR-0002}}
+  - {id: test-file-py-prefix, type: test_path, prefix: test_, ext: .py, source: {adr: ADR-0002}}
+  - {id: test-file-py-suffix, type: test_path, suffix: _test.py, source: {adr: ADR-0002}}
+  - {id: test-file-conftest, type: test_path, name: conftest.py, source: {adr: ADR-0002}}
+  - {id: vendored-node-modules, type: vendored_dir, dir: node_modules, source: {adr: ADR-0002}}
+  - {id: vendored-vendor, type: vendored_dir, dir: vendor, source: {adr: ADR-0002}}
+  - {id: vendored-site-packages, type: vendored_dir, dir: site-packages, source: {adr: ADR-0002}}
+  - {id: vendored-venv, type: vendored_dir, dir: .venv, source: {adr: ADR-0002}}
+  - {id: vendored-git, type: vendored_dir, dir: .git, source: {adr: ADR-0010}}
+  - {id: cred-api-key, type: credential_name, suffix: _API_KEY, source: {adr: ADR-0007}}
+  - {id: cred-token, type: credential_name, suffix: _TOKEN, source: {adr: ADR-0007}}
+  - {id: cred-secret, type: credential_name, suffix: _SECRET, source: {adr: ADR-0007}}
+  - {id: cred-key, type: credential_name, suffix: _KEY, source: {adr: ADR-0007}}
+  - {id: cred-password, type: credential_name, suffix: _PASSWORD, source: {adr: ADR-0007}}
+  - {id: prov-mod-openai, type: provider_module, module: openai, provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-mod-lc-openai, type: provider_module, module: langchain_openai, provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-mod-anthropic, type: provider_module, module: anthropic, provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-mod-lc-anthropic, type: provider_module, module: langchain_anthropic, provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-mod-ai-openai, type: provider_module, module: "@ai-sdk/openai", provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-mod-ai-anthropic, type: provider_module, module: "@ai-sdk/anthropic", provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-mod-ai-google, type: provider_module, module: "@ai-sdk/google", provider: google, source: {adr: ADR-0010}}
+  - {id: prov-mod-anthropic-ts, type: provider_module, module: "@anthropic-ai/sdk", provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-mod-openai-go, type: provider_module, module: github.com/openai/openai-go, provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-mod-anthropic-go, type: provider_module, module: github.com/anthropics/anthropic-sdk-go, provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-mod-google-genai, type: provider_module, module: google.genai, provider: google, source: {adr: ADR-0010}}
+  - {id: prov-mod-sk-openai, type: provider_module, module: Microsoft.SemanticKernel.Connectors.OpenAI, provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-mod-azure-openai, type: provider_module, module: Azure.AI.OpenAI, provider: azure, source: {adr: ADR-0010}}
+  - {id: prov-mod-lc4j-openai, type: provider_module, module: dev.langchain4j.model.openai, provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-mod-lc4j-anthropic, type: provider_module, module: dev.langchain4j.model.anthropic, provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-pfx-openai-colon, type: provider_model_prefix, prefix: "openai:", provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-pfx-openai-slash, type: provider_model_prefix, prefix: "openai/", provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-pfx-anthropic-colon, type: provider_model_prefix, prefix: "anthropic:", provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-pfx-anthropic-slash, type: provider_model_prefix, prefix: "anthropic/", provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-pfx-google-colon, type: provider_model_prefix, prefix: "google:", provider: google, source: {adr: ADR-0010}}
+  - {id: prov-pfx-google-slash, type: provider_model_prefix, prefix: "google/", provider: google, source: {adr: ADR-0010}}
+  - {id: prov-pfx-gpt, type: provider_model_prefix, prefix: "gpt-", provider: openai, source: {adr: ADR-0010}}
+  - {id: prov-pfx-claude, type: provider_model_prefix, prefix: "claude-", provider: anthropic, source: {adr: ADR-0010}}
+  - {id: prov-pfx-gemini, type: provider_model_prefix, prefix: "gemini-", provider: google, source: {adr: ADR-0010}}

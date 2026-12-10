@@ -6,7 +6,7 @@ PHASE ?= 1
 JOBS ?=
 JOBS_FLAG = $(if $(JOBS),--jobs $(JOBS),)
 
-.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed metrics bench-null
+.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed metrics bench-null bench-dev
 
 setup:
 	$(UV) sync --locked
@@ -44,3 +44,6 @@ metrics:
 # P2-A6 / ADR-0007 O12: null detector on the dev set only (never a holdout).
 bench-null:
 	$(UV) run python -m bench.scorer.run_null
+
+bench-dev:
+	$(UV) run python -m bench.scorer.run_dev

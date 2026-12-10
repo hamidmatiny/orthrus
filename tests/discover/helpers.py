@@ -1,0 +1,40 @@
+"""Shared helpers for static-discovery tests: the bundled policy and a tiny repo writer."""
+
+from __future__ import annotations
+
+from functools import cache
+from pathlib import Path
+
+from orthrus.discover.static.finding import StaticFinding
+from orthrus.discover.static.frameworks import detect_frameworks, load_signatures
+from orthrus.discover.static.python_front import parse_python
+from orthrus.discover.static.scope import Scope
+from orthrus.discover.static.ts_front import parse_tree_sitter
+from orthrus.policy.loader import PolicySet, load_policy
+from tests.conftest import REPO
+
+
+@cache
+def policy() -> PolicySet:
+    return load_policy(REPO / "policy")
+
+
+def k1(path: str, source: str) -> list[StaticFinding]:
+    """Run the K1 matcher on one in-memory file."""
+    ir = (
+        parse_python(source, path)
+        if path.endswith(".py")
+        else parse_tree_sitter(source.encode(), path)
+    )
+    assert ir is not None
+    return detect_frameworks(
+        ir, source.split("\n"), load_signatures(policy()), Scope.from_policy(policy())
+    )
+
+
+def write_tree(root: Path, files: dict[str, str]) -> Path:
+    for rel, text in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    return root

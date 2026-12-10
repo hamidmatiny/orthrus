@@ -90,13 +90,14 @@ def _finding(
 
 
 FINDINGS = {
+    "files_skipped_limit": 0,
     "findings": [
         _finding("F1", 6, framework="openai-agents", tools=["b", "a"], model_provider="anthropic"),
         _finding("F2", 18, framework="langchain"),  # window edge: anchor 15 in [15, 21]
         _finding("F3", 30),  # on a negative label: FP
         _finding("F4", 40),  # on the uncertain label: neutral
         _finding("F5", 50, file="b.py"),  # nothing there: FP
-    ]
+    ],
 }
 
 
@@ -114,7 +115,7 @@ def make_corpus(
 @pytest.fixture
 def report(tmp_path: Path) -> dict[str, Any]:
     lf = load_label_file(make_corpus(tmp_path))
-    return score(lf, parse_findings(FINDINGS), findings_sha256="x")
+    return score(lf, parse_findings(FINDINGS), findings_sha256="x", files_skipped_limit=0)
 
 
 # ---------------------------------------------------------------- metrics by hand
@@ -176,7 +177,12 @@ def test_dev_report_lists_details(report: dict[str, Any]) -> None:
 # ---------------------------------------------------------------- matching
 def _match(tmp_path: Path, findings: list[dict[str, Any]]) -> dict[str, str]:
     lf = load_label_file(make_corpus(tmp_path))
-    got = match(lf.labels, resolved_anchors(lf), parse_findings({"findings": findings}), 3)
+    got = match(
+        lf.labels,
+        resolved_anchors(lf),
+        parse_findings({"files_skipped_limit": 0, "findings": findings}),
+        3,
+    )
     return {fid: lab.id for fid, lab in sorted(got.items())}
 
 
@@ -205,8 +211,8 @@ def test_tie_break_by_finding_id(tmp_path: Path) -> None:
 
 def test_duplicate_finding_is_a_false_positive(tmp_path: Path) -> None:
     lf = load_label_file(make_corpus(tmp_path))
-    doc = {"findings": [_finding("F1", 15), _finding("F2", 16)]}
-    t = score(lf, parse_findings(doc), findings_sha256="x")["totals"]
+    doc = {"files_skipped_limit": 0, "findings": [_finding("F1", 15), _finding("F2", 16)]}
+    t = score(lf, parse_findings(doc), findings_sha256="x", files_skipped_limit=0)["totals"]
     assert (t["tp"], t["fp"]) == (1, 1)
 
 
@@ -239,18 +245,18 @@ def test_findings_schema_rejects(mutate: Any) -> None:
 
 def test_findings_semantic_checks() -> None:
     with pytest.raises(ScoreError, match="duplicate"):
-        parse_findings({"findings": [_finding("F", 1), _finding("F", 2)]})
+        parse_findings({"files_skipped_limit": 0, "findings": [_finding("F", 1), _finding("F", 2)]})
     bad = _finding("F", 9)
     bad["line_end"] = 3
     with pytest.raises(ScoreError, match="line_end before line_start"):
-        parse_findings({"findings": [bad]})
+        parse_findings({"files_skipped_limit": 0, "findings": [bad]})
 
 
 def test_unresolvable_anchor_refuses_to_score(tmp_path: Path) -> None:
     lf = load_label_file(make_corpus(tmp_path))
     (tmp_path / "a.py").write_text("nothing here\n", encoding="utf-8")
     with pytest.raises(ScoreError, match="does not resolve"):
-        score(lf, [], findings_sha256="x")
+        score(lf, [], findings_sha256="x", files_skipped_limit=0)
 
 
 # ---------------------------------------------------------------- holdouts
@@ -269,7 +275,7 @@ def test_synthetic_holdout_is_refused_without_unseal() -> None:
     with pytest.raises(ScoreError, match="holdout"):
         score_paths(
             BENCH / "synthetic_holdout" / "labels.yaml",
-            {"findings": []},
+            {"files_skipped_limit": 0, "findings": []},
             totals_only=True,
             environ={},
         )
@@ -277,7 +283,9 @@ def test_synthetic_holdout_is_refused_without_unseal() -> None:
 
 def test_totals_only_drops_details_and_merges_small_strata(tmp_path: Path) -> None:
     lf = load_label_file(make_corpus(tmp_path))
-    rep = score(lf, parse_findings(FINDINGS), findings_sha256="x", totals_only=True)
+    rep = score(
+        lf, parse_findings(FINDINGS), findings_sha256="x", files_skipped_limit=0, totals_only=True
+    )
     assert "details" not in rep
     assert rep["totals_only"] is True
     # Every stratum here has < 10 positives: all merged, names hidden.
@@ -303,7 +311,7 @@ def test_totals_only_keeps_strata_with_ten_positives(tmp_path: Path) -> None:
     finally:
         ANCHORS.clear()
         ANCHORS.update(saved)
-    rep = score(lf, [], findings_sha256="x", totals_only=True)
+    rep = score(lf, [], findings_sha256="x", files_skipped_limit=0, totals_only=True)
     assert sorted(rep["by_framework"]) == ["mastra"]
     assert rep["by_framework"]["mastra"]["fn"] == 10
 
@@ -338,7 +346,7 @@ def test_cli_output_is_byte_identical_in_process_and_fresh_process(tmp_path: Pat
 
 def test_cli_refuses_holdout(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     findings = tmp_path / "f.json"
-    findings.write_text('{"findings": []}', encoding="utf-8")
+    findings.write_text('{"files_skipped_limit": 0, "findings": []}', encoding="utf-8")
     labels = str(BENCH / "synthetic_holdout" / "labels.yaml")
     assert main(["--labels", labels, "--findings", str(findings), "--totals-only"]) == 2
     assert "holdout" in capsys.readouterr().err
@@ -371,9 +379,9 @@ def test_cli_holdout_guard_runs_before_findings_are_read(
 
 def test_finding_order_does_not_change_output(tmp_path: Path) -> None:
     lf = load_label_file(make_corpus(tmp_path))
-    a = score(lf, parse_findings(FINDINGS), findings_sha256="x")
-    rev = {"findings": list(reversed(FINDINGS["findings"]))}
-    b = score(lf, parse_findings(rev), findings_sha256="x")
+    a = score(lf, parse_findings(FINDINGS), findings_sha256="x", files_skipped_limit=0)
+    rev = {"files_skipped_limit": 0, "findings": list(reversed(FINDINGS["findings"]))}
+    b = score(lf, parse_findings(rev), findings_sha256="x", files_skipped_limit=0)
     assert canonicalize(a) == canonicalize(b)
 
 
@@ -397,3 +405,16 @@ def test_committed_null_result_matches_a_fresh_run() -> None:
 
 def test_null_finding_type_is_empty() -> None:
     assert Finding("F", "a.py", 1, 1, "framework_agent").attributes == {}
+
+
+def test_findings_without_a_limit_skip_count_are_refused() -> None:
+    """ADR-0011: a report can never omit how many files the detector skipped under a limit."""
+    with pytest.raises(ScoreError, match="files_skipped_limit"):
+        parse_findings({"findings": []})
+
+
+def test_report_carries_the_limit_skip_count(tmp_path: Path) -> None:
+    lf = load_label_file(make_corpus(tmp_path))
+    for totals_only in (False, True):
+        rep = score(lf, [], findings_sha256="x", files_skipped_limit=4, totals_only=totals_only)
+        assert rep["files_skipped_limit"] == 4

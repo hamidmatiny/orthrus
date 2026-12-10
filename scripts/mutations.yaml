@@ -382,3 +382,150 @@
   find: "if not subject(repo, label_commit).startswith(LABEL_PREFIX):"
   replace: "if False:"
   tests: [tests/bench/test_history.py]
+- id: M01
+  check: S1
+  description: MCP env parser emits the value with the name (redaction off)
+  file: src/orthrus/discover/static/mcp.py
+  find: "creds[str(name)] = CredentialRef(str(name), \"env\", literal)"
+  replace: "creds[str(name)] = CredentialRef(f\"{name}={value}\", \"env\", literal)"
+  tests: [tests/discover/test_mcp.py, tests/discover/test_scan.py]
+- id: M56
+  check: S1
+  description: anchor is the whole line, not a prefix ending at the token
+  file: src/orthrus/discover/static/finding.py
+  find: "return text[: at + len(token)].strip()[-120:]"
+  replace: "return text.strip()[:120]"
+  tests: [tests/discover/test_mcp.py, tests/discover/test_frameworks.py, tests/discover/test_config_detectors.py, tests/discover/test_scan.py]
+- id: M57
+  check: S1
+  description: anchor keeps a prefix that holds a string literal
+  file: src/orthrus/discover/static/finding.py
+  find: "if at < 0 or any(q in text[:at] for q in _QUOTES):"
+  replace: "if at < 0:"
+  tests: [tests/discover/test_config_detectors.py]
+- id: M58
+  check: S1
+  description: skip reason copies the parser message (can quote file content)
+  file: src/orthrus/discover/static/scan.py
+  find: "            result.skipped.append((rel, f\"unparseable: {type(exc).__name__}\"))\n    k1 ="
+  replace: "            result.skipped.append((rel, f\"unparseable: {exc}\"))\n    k1 ="
+  tests: [tests/discover/test_scan.py]
+- id: M59
+  check: P3-A1
+  description: literal env/header values never flagged inline_secret_present
+  file: src/orthrus/discover/static/mcp.py
+  find: "return rest == \"\" or rest.lower() in (\"bearer\", \"token\")"
+  replace: "return True"
+  tests: [tests/discover/test_mcp.py]
+- id: M60
+  check: P3-A1
+  description: MCP disabled field ignored
+  file: src/orthrus/discover/static/mcp.py
+  find: "enabled = False\n"
+  replace: "enabled = True\n"
+  tests: [tests/discover/test_mcp.py]
+- id: M61
+  check: S5
+  description: explicit YAML tags accepted by the line-aware loader
+  file: src/orthrus/safety/limits.py
+  find: "            if tag is not None:\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_config_detectors.py]
+- id: M62
+  check: S5
+  description: per-file parse limit skipped instead of stopping the scan
+  file: src/orthrus/discover/static/scan.py
+  find: "            _limit_hit(result, rel, exc, continue_on_limit)\n        except (SyntaxError,"
+  replace: "            result.skipped.append((rel, \"limit\"))\n        except (SyntaxError,"
+  tests: [tests/discover/test_scan.py]
+- id: M63
+  check: S5
+  description: per-file YAML limit in a k8s candidate skipped instead of stopping the scan
+  file: src/orthrus/discover/static/scan.py
+  find: "            _limit_hit(result, rel, exc, continue_on_limit)\n        except (ParseError,"
+  replace: "            result.skipped.append((rel, \"limit\"))\n        except (ParseError,"
+  tests: [tests/discover/test_scan.py]
+- id: M64
+  check: P3-A2
+  description: test paths scanned for framework agents (ADR-0002 D2)
+  file: src/orthrus/discover/static/scan.py
+  find: "if scope.is_test(rel):"
+  replace: "if False:"
+  tests: [tests/discover/test_scan.py]
+- id: M65
+  check: P3-A2
+  description: vendored directories scanned
+  file: src/orthrus/discover/static/scan.py
+  find: "if scope.is_vendored(rel):"
+  replace: "if False:"
+  tests: [tests/discover/test_scan.py]
+- id: M66
+  check: P3-A2
+  description: bare constructor name accepted without resolving to the framework import
+  file: src/orthrus/discover/static/frameworks.py
+  find: "if bare and not any("
+  replace: "if False and not any("
+  tests: [tests/discover/test_frameworks.py]
+- id: M67
+  check: P3-A2
+  description: raw SDK call accepted outside a loop
+  file: src/orthrus/discover/static/frameworks.py
+  find: "if sig.kind == \"raw_loop\" and not call.in_loop:"
+  replace: "if False:"
+  tests: [tests/discover/test_frameworks.py]
+- id: M68
+  check: P3-A2
+  description: agent accepted with no tools bound
+  file: src/orthrus/discover/static/frameworks.py
+  find: "if not has_tools and not sig.builtin_actions:"
+  replace: "if False:"
+  tests: [tests/discover/test_frameworks.py]
+- id: M69
+  check: P3-A4
+  description: CLI writes the inventory without schema validation
+  file: src/orthrus/cli.py
+  find: "    validate_inventory(doc, schemas_dir() / \"inventory-v1.schema.json\")\n"
+  replace: "    pass\n"
+  tests: [tests/discover/test_scan.py]
+- id: M70
+  check: P3-A5
+  description: dev runner accepts a holdout corpus
+  file: bench/scorer/run_dev.py
+  find: "if lf.corpus in HOLDOUT_CORPORA or not lf.corpus.startswith(\"dev/\"):"
+  replace: "if False:"
+  tests: [tests/bench/test_run_dev.py]
+- id: M71
+  check: S5
+  description: scan --continue-on-limit exits 0 after skipping a file at a parse limit
+  file: src/orthrus/cli.py
+  find: "        raise typer.Exit(EXIT_LIMIT)\n"
+  replace: "        raise typer.Exit(EXIT_CLEAN)\n"
+  tests: [tests/discover/test_scan.py]
+- id: M72
+  check: S5
+  description: a file skipped at a parse limit is not listed in the inventory
+  file: src/orthrus/discover/static/scan.py
+  find: "    result.skipped.append((rel, LIMIT_REASON + exc.limit_id))\n"
+  replace: "    return\n"
+  tests: [tests/discover/test_scan.py]
+- id: M73
+  check: S5
+  description: --continue-on-limit is ignored and the scan still stops
+  file: src/orthrus/discover/static/scan.py
+  find: "    if not keep_going:\n"
+  replace: "    if True:\n"
+  tests: [tests/discover/test_scan.py]
+- id: M74
+  check: S5
+  description: without the flag a parse-limit hit no longer stops the scan
+  file: src/orthrus/discover/static/scan.py
+  find: "    if not keep_going:\n"
+  replace: "    if False:\n"
+  tests: [tests/discover/test_scan.py]
+- id: M75
+  check: S5
+  description: benchmark findings report zero limit-skipped files whatever the scan skipped
+  file: bench/scorer/run_dev.py
+  find: "        \"files_skipped_limit\": result.limit_skipped,\n"
+  replace: "        \"files_skipped_limit\": 0,\n"
+  tests: [tests/bench/test_run_dev.py]

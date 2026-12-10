@@ -7,7 +7,14 @@ license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
     "jsonschema>=4.23",
+    "python-hcl2==8.2.0",
     "ruamel.yaml>=0.18",
+    "tree-sitter==0.27.0",
+    "tree-sitter-c-sharp==0.24.0",
+    "tree-sitter-go==0.25.0",
+    "tree-sitter-java==0.23.5",
+    "tree-sitter-javascript==0.25.0",
+    "tree-sitter-typescript==0.23.2",
     "typer>=0.15",
 ]
 
@@ -39,8 +46,11 @@ packages = ["src/orthrus"]
 line-length = 100
 target-version = "py312"
 src = ["src", "tests", "scripts", "."]
-# Corpora are hostile test input, not project code (ADR-0007).
-extend-exclude = ["bench/dev", "bench/synthetic_holdout/corpus"]
+# Corpora are hostile test input, not project code (ADR-0007). docs/ is prose: ruff format once
+# rewrote code blocks inside docs/BUILD_PROMPT.md, so it is excluded even when named on the
+# command line (force-exclude). tests/meta/test_docs_guard.py checks both.
+extend-exclude = ["bench/dev", "bench/synthetic_holdout/corpus", "docs"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PTH"]
@@ -51,6 +61,7 @@ ignore = ["S101"]  # assert is how pytest works
 "scripts/**" = ["S603", "S607"]
 "bench/history.py" = ["S603", "S607"]  # git with argument lists, never a shell
 "bench/synthetic_holdout/templates.py" = ["E501"]  # template text is emitted verbatim
+"tests/discover/**" = ["E501"]  # one-line source snippets are fixtures; line numbers matter
 
 [tool.mypy]
 strict = true
