@@ -109,10 +109,14 @@
    "line_end": 13,
    "anchor_line": 13,
    "anchor": "return \"/opt/homebrew/bin/gemini\";",
-   "polarity": "uncertain",
+   "polarity": "positive",
    "kind": "framework_agent",
-   "rule": "D3",
-   "note": "prompt piped on stdin with no agent-mode flag; whether gemini then runs non-interactively depends on the CLI (K1 agent-CLI rule, D3)"
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "gemini-cli",
+    "model_provider": "google"
+   },
+   "note": "prompt piped on stdin (writePrompt); Gemini CLI docs: piped input runs headless (https://geminicli.com/docs/cli/tutorials/automation, accessed 2026-12-10) (K1 agent-CLI rule)"
   },
   {
    "id": "L0009",
@@ -121,10 +125,13 @@
    "line_end": 18,
    "anchor_line": 18,
    "anchor": "return \"/opt/homebrew/bin/copilot\";",
-   "polarity": "uncertain",
+   "polarity": "positive",
    "kind": "framework_agent",
-   "rule": "D3",
-   "note": "prompt piped on stdin with --allow-all but no -p; whether copilot then runs non-interactively depends on the CLI (K1 agent-CLI rule, D3)"
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "copilot-cli"
+   },
+   "note": "prompt piped on stdin with --allow-all; Copilot CLI docs: \"non-interactive session (-p or piped standard input)\" (https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference, accessed 2026-12-10) (K1 agent-CLI rule)"
   },
   {
    "id": "L0010",
