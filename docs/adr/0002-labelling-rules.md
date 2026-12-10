@@ -42,7 +42,7 @@ A construction site is **positive** when it matches one of the following kinds a
 
 1. **Model client** (bill condition A): a client or model object from an LLM SDK or agent framework (for example an OpenAI, Anthropic, Gemini, Bedrock or local-model client, or a framework `model=`/`llm=` argument).
 2. **Tool binding** (condition B): one or more tools the model can cause to be executed: functions passed as `tools=`, decorated with a framework tool decorator, registered on an agent, or MCP servers attached to the agent.
-3. **Autonomous loop** (condition C): something that repeatedly calls the model and executes the tools it selects without a human step between iterations: a framework runner (`Runner.run`, `crew.kickoff`, `agent.run`, graph `invoke`), or a hand-written loop that sends tool results back to the model.
+3. **Autonomous loop** (condition C): something that repeatedly calls the model and executes the tools it selects without a human step between iterations: a framework runner (`Runner.run`, `crew.kickoff`, `agent.run`, graph `invoke`), or a hand-written loop that sends tool results back to the model. *Clarification after the independence review (operator, 2026-12-10):* calling the model again with the result of a tool it chose satisfies condition C, even if this happens only once (one tool round). Code that runs a tool the model chose but never sends the result back to the model does not satisfy C, and neither does a model whose choice is carried out with no further model call on its result.
 
 A framework constructor whose documented semantics include all three (for example `create_agent(model, tools)`, `Agent(..., tools=[...])` in the OpenAI Agents SDK, CrewAI `Agent(..., tools=[...])`, ADK `LlmAgent(..., tools=[...])`) is positive at the constructor even if the runner call is in another file. The anchor is the constructor call.
 
@@ -52,7 +52,8 @@ A **raw SDK tool-use loop** (for example `anthropic` `messages.create(..., tools
 
 - **One label per agent-mode command written in the repo:** a subprocess argument list, a command template, a default-argument string or a configuration value that names the agent-mode flag or subcommand. The anchor is the line that names that flag or subcommand.
 - **Negative** when the invocation turns off every tool (for example `--tools ""`): D2's single call with no tools.
-- **Uncertain** (D3) when the corpus cannot settle the mode: for example, the prompt is piped on stdin with no agent-mode flag, and whether the CLI runs non-interactively depends on the CLI itself.
+- **Mode settled by the vendor's documentation** (clarification after the independence review, operator, 2026-12-10). Whether an invocation runs in an agent mode is decided by the CLI vendor's documentation where it covers the case. The label note cites the page. For example, Gemini CLI documents that input piped to it runs headless, and GitHub Copilot CLI documents a "non-interactive session (`-p` or piped standard input)". So a prompt piped on stdin to either is an agent mode even without `-p`. With no flag to anchor on, the anchor is the line that names the CLI executable. (The example first given here, "prompt piped on stdin with no agent-mode flag" as uncertain, was wrong for Gemini CLI: review item #13.)
+- **Uncertain** (D3) only when neither the corpus nor the vendor's documentation settles the mode.
 - **Not covered:** launches of a CLI's interactive session, which the user drives, and non-agent subcommands (`--version`, `doctor`, usage or rate-limit queries). They are not labelled by this rule.
 
 A framework agent constructed **without any tools** is positive only if the framework's runner gives it built-in actions (for example handoffs to other agents, code execution, or built-in search tools). Otherwise it is a chat wrapper and negative (see D2).
@@ -161,6 +162,7 @@ labels:
 3. The operator reviews each sample and marks it *correct* or *wrong*. A label is **wrong** if its polarity is wrong, its kind is wrong, or its location/anchor does not identify the construction site. Attribute errors are recorded separately.
 4. If **2 or more** of the 20 are wrong: revise this ADR (the rule that produced the error), relabel the **whole** holdout, commit, and repeat the review with a new committed seed. No scoring happens until a review passes.
 5. Limitation: sampling labels cannot reveal agents the labeller missed entirely (label FNs). As a partial check, the operator may additionally pick any one file per stratum and look for unlabelled agents; findings are reported in the review record.
+6. **Review record, phase 4 (2026-12-10).** Sample drawn with seed `3c252c78ead14810f6859c65dfda6e59f9c4cf44` (accepted attempt 6, output SHA-256 `c45e51bd584ef9ad46bdff18762c1c18075896a159839f47184bd205bf85179c`). Result: 19 correct, 1 wrong (#13, DevoxxGenie L0008: labelled uncertain under the agent-CLI rule's uncertain branch, but Gemini CLI's documentation settles that piped input runs non-interactively). That is below the threshold of 2, so the review passes. **The review was done by the operator together with a separate Claude session that had no part in labelling and read the pinned source for every row. It was not a purely human review.** After the review, two clarifications were written into this ADR (D1 K1 condition C and the agent-CLI rule's documentation clause), and the labels they settle were relabelled in their own `bench(labels)` commit before any scoring.
 
 ## Consequences
 
@@ -175,6 +177,8 @@ labels:
 - H.R. 10362 (119th) IH, §2(c)(4) and §2(c)(7), accessed 2026-12-05: https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr10362ih.xml
 - ADR-0001 Appendix A (surface locations and framework signatures, accessed 2026-12-05/06).
 - Spec `docs/BUILD_PROMPT.md` §0.11, §8.
+- Gemini CLI, "Automation" tutorial ("Positional arguments without the flag default to interactive mode, unless the input or output is piped or redirected") and "Headless mode" reference ("Headless mode is triggered when the CLI is run in a non-TTY environment"), accessed 2026-12-10: https://geminicli.com/docs/cli/tutorials/automation, https://geminicli.com/docs/cli/headless
+- GitHub Copilot CLI programmatic reference (`--trust-folder`: "for a single new non-interactive session (`-p` or piped standard input)"; `-p`: "Execute a prompt in non-interactive mode"), accessed 2026-12-10: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference
 
 ## Status
 
