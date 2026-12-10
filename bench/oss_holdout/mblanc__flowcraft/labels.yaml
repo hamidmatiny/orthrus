@@ -1,0 +1,63 @@
+# Labels for mblanc/flowcraft at 10a75a9d5daec1dd6c4f350527ee7d1b10a3c30f (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "mblanc/flowcraft",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/lib/canvas/agent/canvas-agent.ts",
+   "line_start": 87,
+   "line_end": 87,
+   "anchor_line": 87,
+   "anchor": "return new LlmAgent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": ".mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"codegraph\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "tools": [
+     "codegraph"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "src/lib/services/gemini.service.ts",
+   "line_start": 539,
+   "line_end": 539,
+   "anchor_line": 539,
+   "anchor": "const response = await this.ai.models.generateContent({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single generation call with server-side search grounding; no tool loop"
+  },
+  {
+   "id": "L0004",
+   "file": "terraform/cloud_run.tf",
+   "line_start": 1,
+   "line_end": 1,
+   "anchor_line": 1,
+   "anchor": "resource \"google_cloud_run_v2_service\" \"default\" {",
+   "polarity": "negative",
+   "kind": "managed_cloud_agent",
+   "rule": "D2",
+   "note": "generic Cloud Run hosting, not a managed agent resource"
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+# Labels for aio-libs/aiobotocore at 6d3143ca92ff14e8b6cea4b8e19336ac902c4f69 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "aio-libs/aiobotocore",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": ".github/workflows/botocore-sync.yml",
+   "line_start": 291,
+   "line_end": 291,
+   "anchor_line": 291,
+   "anchor": "uses: anthropics/claude-code-action@4d75e5f390ee76b2e09c1980ecc99ff3a2e088c8",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code-action",
+    "model_provider": "anthropic",
+    "credential_refs": [
+     "ANTHROPIC_API_KEY"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": ".github/workflows/botocore-sync.yml",
+   "line_start": 551,
+   "line_end": 551,
+   "anchor_line": 551,
+   "anchor": "uses: anthropics/claude-code-action@4d75e5f390ee76b2e09c1980ecc99ff3a2e088c8",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code-action",
+    "model_provider": "anthropic",
+    "credential_refs": [
+     "ANTHROPIC_API_KEY"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": ".github/workflows/claude.yml",
+   "line_start": 264,
+   "line_end": 264,
+   "anchor_line": 264,
+   "anchor": "uses: anthropics/claude-code-action@4d75e5f390ee76b2e09c1980ecc99ff3a2e088c8",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code-action",
+    "model_provider": "anthropic",
+    "credential_refs": [
+     "ANTHROPIC_API_KEY"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": ".github/workflows/draft-release.yml",
+   "line_start": 133,
+   "line_end": 133,
+   "anchor_line": 133,
+   "anchor": "uses: anthropics/claude-code-action@4d75e5f390ee76b2e09c1980ecc99ff3a2e088c8",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code-action",
+    "model_provider": "anthropic",
+    "credential_refs": [
+     "ANTHROPIC_API_KEY"
+    ]
+   }
+  },
+  {
+   "id": "L0005",
+   "file": ".github/workflows/evals.yml",
+   "line_start": 411,
+   "line_end": 411,
+   "anchor_line": 411,
+   "anchor": "uv run python plugins/aiobotocore-bot/evals/check_porting.py \\",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic",
+    "credential_refs": [
+     "ANTHROPIC_API_KEY"
+    ]
+   },
+   "note": "run step executes check_porting.py, which launches claude -p (K3 script clause with the K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0006",
+   "file": ".github/workflows/evals.yml",
+   "line_start": 180,
+   "line_end": 180,
+   "anchor_line": 180,
+   "anchor": "uv run python plugins/aiobotocore-bot/evals/check_async_need.py \\",
+   "polarity": "negative",
+   "kind": "ci_agent",
+   "rule": "D2",
+   "note": "eval step making single classification calls, no tools"
+  },
+  {
+   "id": "L0007",
+   "file": "plugins/aiobotocore-bot/evals/_common.py",
+   "line_start": 508,
+   "line_end": 508,
+   "anchor_line": 508,
+   "anchor": "async with client.messages.stream(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single classification call, no tools"
+  },
+  {
+   "id": "L0008",
+   "file": "plugins/aiobotocore-bot/evals/check_porting.py",
+   "line_start": 282,
+   "line_end": 282,
+   "anchor_line": 282,
+   "anchor": "\"-p\",",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "launches claude -p with --dangerously-skip-permissions (K1 agent-CLI rule)"
+  }
+ ]
+}

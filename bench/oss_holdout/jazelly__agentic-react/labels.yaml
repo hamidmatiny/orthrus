@@ -1,0 +1,101 @@
+# Labels for jazelly/agentic-react at 1180478b5a65103bc9ca7a3d4ca4baf75a966775 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "jazelly/agentic-react",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": ".cursor/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"vite-react-app\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "cursor",
+    "tools": [
+     "vite-react-app"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "packages/core/src/mcp/index.ts",
+   "line_start": 792,
+   "line_end": 792,
+   "anchor_line": 792,
+   "anchor": "const server = new Server(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  },
+  {
+   "id": "L0003",
+   "file": "benchmark/scripts/run.mjs",
+   "line_start": 19,
+   "line_end": 19,
+   "anchor_line": 19,
+   "anchor": "claude: (p) => `claude -p \"$(cat ${p.prompt_file})\"",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "claude -p command template (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0004",
+   "file": "benchmark/scripts/run.mjs",
+   "line_start": 20,
+   "line_end": 20,
+   "anchor_line": 20,
+   "anchor": "codex: (p) => `codex exec --json",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "codex",
+    "model_provider": "openai"
+   },
+   "note": "codex exec command template (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0005",
+   "file": "benchmark/xstack/harness/run.mjs",
+   "line_start": 53,
+   "line_end": 53,
+   "anchor_line": 53,
+   "anchor": "argv = ['-p', text, '--output-format', 'stream-json'",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "spawns claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0006",
+   "file": "benchmark/xstack/harness/run.mjs",
+   "line_start": 58,
+   "line_end": 58,
+   "anchor_line": 58,
+   "anchor": "argv = ['exec', '--json', '--ephemeral'",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "codex",
+    "model_provider": "openai"
+   },
+   "note": "spawns codex exec (K1 agent-CLI rule)"
+  }
+ ]
+}

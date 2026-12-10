@@ -1,0 +1,65 @@
+# Labels for LingyiChen-AI/JadeAI at 02388edf65e0eed01a14fe3a6c4b6be52664b6db (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "LingyiChen-AI/JadeAI",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/app/api/ai/chat/route.ts",
+   "line_start": 63,
+   "line_end": 63,
+   "anchor_line": 63,
+   "anchor": "const result = streamText({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "vercel-ai",
+    "tools": [
+     "addSection",
+     "analyzeJdMatch",
+     "rewriteText",
+     "suggestSkills",
+     "translateResume",
+     "updateSection"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/app/api/interview/[id]/chat/route.ts",
+   "line_start": 72,
+   "line_end": 72,
+   "anchor_line": 72,
+   "anchor": "const result = streamText({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "interview chat: human supplies every turn, no tools"
+  },
+  {
+   "id": "L0003",
+   "file": "src/app/api/ai/cover-letter/route.ts",
+   "line_start": 99,
+   "line_end": 99,
+   "anchor_line": 99,
+   "anchor": "const result = await generateText({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call, no tools"
+  },
+  {
+   "id": "L0004",
+   "file": "src/lib/ai/tools.ts",
+   "line_start": 242,
+   "line_end": 242,
+   "anchor_line": 242,
+   "anchor": "const result = await generateText({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call inside a tool implementation, no tools"
+  }
+ ]
+}

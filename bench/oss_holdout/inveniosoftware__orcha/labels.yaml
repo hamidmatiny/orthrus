@@ -1,0 +1,43 @@
+# Labels for inveniosoftware/orcha at 2ad72d20bfd9c7740d8df97caf9a6134f2fc7741 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "inveniosoftware/orcha",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "app/agent.py",
+   "line_start": 63,
+   "line_end": 63,
+   "anchor_line": 63,
+   "anchor": "return Agent[None, T](",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "pydantic-ai Agent with output_type only: no tools, structured extraction"
+  },
+  {
+   "id": "L0002",
+   "file": "app/agent.py",
+   "line_start": 69,
+   "line_end": 69,
+   "anchor_line": 69,
+   "anchor": "return Agent[None, T](",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "pydantic-ai Agent with output_type only: no tools, structured extraction"
+  },
+  {
+   "id": "L0003",
+   "file": "charts/orcha/templates/deployment-worker.yaml",
+   "line_start": 4,
+   "line_end": 4,
+   "anchor_line": 4,
+   "anchor": "name: {{ include \"orcha.fullname\" . }}-worker",
+   "polarity": "negative",
+   "kind": "k8s_workload",
+   "rule": "D2",
+   "note": "Temporal worker running structured-extraction calls with no tools; not an agent"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+# Labels for jianshuo/ccglass at aebfed32d1e9e36425f3c99fcfd6218aebe3eed7 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "jianshuo/ccglass",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/mcp.js",
+   "line_start": 40,
+   "line_end": 40,
+   "anchor_line": 40,
+   "anchor": "const server = new McpServer({ name: \"ccglass\", version: \"0.1.0\" });",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation exposing log queries"
+  },
+  {
+   "id": "L0002",
+   "file": "src/proxy.js",
+   "line_start": 8,
+   "line_end": 8,
+   "anchor_line": 8,
+   "anchor": "export function createProxy({ upstream, store }) {",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "logging reverse proxy between a coding agent and its model API; runs no loop"
+  },
+  {
+   "id": "L0003",
+   "file": "src/cli.js",
+   "line_start": 163,
+   "line_end": 163,
+   "anchor_line": 163,
+   "anchor": "    mcpServers: {",
+   "polarity": "negative",
+   "kind": "mcp_server_config",
+   "rule": "D2",
+   "note": "MCP config built in code at runtime and passed to a launched client, not a config file entry"
+  }
+ ]
+}

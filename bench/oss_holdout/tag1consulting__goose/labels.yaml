@@ -1,0 +1,83 @@
+# Labels for tag1consulting/goose at 43728d1bb78334876f64a8ead682b362390bc1f0 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "tag1consulting/goose",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": ".github/workflows/gemini-cli.yml",
+   "line_start": 191,
+   "line_end": 191,
+   "anchor_line": 191,
+   "anchor": "uses: 'google-github-actions/run-gemini-cli@v0'",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "run-gemini-cli",
+    "model_provider": "google",
+    "credential_refs": [
+     "GEMINI_API_KEY",
+     "GITHUB_TOKEN"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": ".github/workflows/gemini-issue-automated-triage.yml",
+   "line_start": 59,
+   "line_end": 59,
+   "anchor_line": 59,
+   "anchor": "uses: 'google-github-actions/run-gemini-cli@v0'",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "run-gemini-cli",
+    "model_provider": "google",
+    "credential_refs": [
+     "GEMINI_API_KEY",
+     "GITHUB_TOKEN"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": ".github/workflows/gemini-issue-scheduled-triage.yml",
+   "line_start": 69,
+   "line_end": 69,
+   "anchor_line": 69,
+   "anchor": "uses: 'google-github-actions/run-gemini-cli@v0'",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "run-gemini-cli",
+    "model_provider": "google",
+    "credential_refs": [
+     "GEMINI_API_KEY",
+     "GITHUB_TOKEN"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": ".github/workflows/gemini-pr-review.yml",
+   "line_start": 135,
+   "line_end": 135,
+   "anchor_line": 135,
+   "anchor": "uses: 'google-github-actions/run-gemini-cli@v0'",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "run-gemini-cli",
+    "model_provider": "google",
+    "credential_refs": [
+     "GEMINI_API_KEY",
+     "GITHUB_TOKEN"
+    ]
+   }
+  }
+ ]
+}

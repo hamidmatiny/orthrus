@@ -1,0 +1,55 @@
+# Labels for jlangch/venice at 940cf783b1806c9e4dc76d8341984e52d879f991 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "jlangch/venice",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/main/java/com/github/jlangch/venice/examples/openai/FunctionCall_1_Demo.java",
+   "line_start": 87,
+   "line_end": 87,
+   "anchor_line": 87,
+   "anchor": "Response response = client.responses().create(params);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openai",
+    "tools": [
+     "GetWeather"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/main/java/com/github/jlangch/venice/examples/openai/FunctionCall_2_Demo.java",
+   "line_start": 78,
+   "line_end": 78,
+   "anchor_line": 78,
+   "anchor": "Response response = client.responses().create(params);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openai",
+    "tools": [
+     "GetWeather"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "src/main/resources/com/github/jlangch/venice/openai.venice",
+   "line_start": 359,
+   "line_end": 359,
+   "anchor_line": 359,
+   "anchor": "  chat-completion [prompt & options]",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "library module wrapping the chat completion API; no loop of its own"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+# Labels for alibaba/loongsuite-go at 9576e3840ff9cbf58f593fef8dd01a3439d61cc8 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "alibaba/loongsuite-go",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "example/eino/eino/einoagent/flow.go",
+   "line_start": 39,
+   "line_end": 39,
+   "anchor_line": 39,
+   "anchor": "ins, err := react.NewAgent(ctx, config)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "example/genai-demo/genai-tool/main.go",
+   "line_start": 182,
+   "line_end": 182,
+   "anchor_line": 182,
+   "anchor": "resp, err := client.CreateChatCompletion(ctx, openai.ChatCompletionRequest{",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "openai",
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "example/openai-demo/main.go",
+   "line_start": 56,
+   "line_end": 56,
+   "anchor_line": 56,
+   "anchor": "resp, err := client.CreateChatCompletion(ctx, openai.ChatCompletionRequest{",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call, no tools"
+  },
+  {
+   "id": "L0004",
+   "file": "pkg/rules/go-openai/openai_otel_instrumenter.go",
+   "line_start": 30,
+   "line_end": 30,
+   "anchor_line": 30,
+   "anchor": "func (openaiCommonRequest) GetAIOperationName(request openaiRequest) string {",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tracing instrumentation for an SDK, not an agent"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+# Labels for mbeps/llama-vscode-chat at 6f9baddaab39fa1c23519c9265582a3dc6d94d02 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "mbeps/llama-vscode-chat",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/llama-provider.ts",
+   "line_start": 188,
+   "line_end": 188,
+   "anchor_line": 188,
+   "anchor": "const response = await fetch(`${serverUrl}/v1/chat/completions`, {",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "model provider adapter for VS Code chat: forwards tool definitions, the host runs any loop"
+  }
+ ]
+}

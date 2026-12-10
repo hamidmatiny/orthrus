@@ -1,0 +1,37 @@
+# Labels for Jannchie/liora at ee9212574cab4ef445cd22775ca3af8683e06fab (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "Jannchie/liora",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": ".vscode/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"Sentry\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "vscode",
+    "tools": [
+     "Sentry"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "server/utils/ai-classifier.ts",
+   "line_start": 115,
+   "line_end": 115,
+   "anchor_line": 115,
+   "anchor": "const result = await generateText({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single classification call, no tools"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+# Labels for lrx0014/ResumeGPT at ea21e959926426da3dd76f93538c5f59bd0ca5ab (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "lrx0014/ResumeGPT",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "internal/generation/agents.go",
+   "line_start": 39,
+   "line_end": 39,
+   "anchor_line": 39,
+   "anchor": "agent := agents.NewOneShotAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchaingo"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "internal/hunter/agent.go",
+   "line_start": 75,
+   "line_end": 75,
+   "anchor_line": 75,
+   "anchor": "agent := agents.NewOneShotAgent(model, agentTools,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchaingo",
+    "tools": [
+     "finish_job_hunt",
+     "search_web"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "internal/job/agent_fetcher.go",
+   "line_start": 66,
+   "line_end": 66,
+   "anchor_line": 66,
+   "anchor": "agent := agents.NewOneShotAgent(model, agentTools,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchaingo",
+    "tools": [
+     "expand_element",
+     "finish_job_extraction",
+     "inspect_page",
+     "read_structured_metadata",
+     "read_visible_content",
+     "run_heuristic_parser",
+     "scroll_page"
+    ]
+   }
+  }
+ ]
+}

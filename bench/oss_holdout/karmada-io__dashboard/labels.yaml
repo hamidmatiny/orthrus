@@ -1,0 +1,46 @@
+# Labels for karmada-io/dashboard at 77037de7d973a362f90933f17f55b30647cfb0a6 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "karmada-io/dashboard",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "cmd/api/app/routes/assistant/chat_handler.go",
+   "line_start": 104,
+   "line_end": 104,
+   "anchor_line": 104,
+   "anchor": "resp, err := client.CreateChatCompletionStream(c.Request.Context(), chatReq)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "ui/packages/translators/src/openai.ts",
+   "line_start": 79,
+   "line_end": 79,
+   "anchor_line": 79,
+   "anchor": "const chatCompletion = await this.client.chat.completions.create({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "i18n translation helper: single call, no tools"
+  },
+  {
+   "id": "L0003",
+   "file": "artifacts/agent/karmada-agent.yaml",
+   "line_start": 4,
+   "line_end": 4,
+   "anchor_line": 4,
+   "anchor": "name: karmada-agent",
+   "polarity": "negative",
+   "kind": "k8s_workload",
+   "rule": "D2",
+   "note": "Karmada cluster agent (cluster-federation component), not an AI agent"
+  }
+ ]
+}

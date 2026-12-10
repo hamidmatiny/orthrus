@@ -1,0 +1,131 @@
+# Labels for cohen-liel/hivemind at 918dd9b5aa7e4eca42979882bb34967c184a044e (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "cohen-liel/hivemind",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "isolated_query.py",
+   "line_start": 264,
+   "line_end": 264,
+   "anchor_line": 264,
+   "anchor": "client = ClaudeSDKClient(options)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-agent-sdk",
+    "model_provider": "anthropic"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "sdk_client.py",
+   "line_start": 1443,
+   "line_end": 1443,
+   "anchor_line": 1443,
+   "anchor": "client = ClaudeSDKClient(options)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-agent-sdk",
+    "model_provider": "anthropic"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "benchmarks/oss_benchmark.py",
+   "line_start": 448,
+   "line_end": 448,
+   "anchor_line": 448,
+   "anchor": "response = llm_with_tools.invoke(messages)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain",
+    "model_provider": "openai",
+    "tools": [
+     "bash",
+     "edit_file",
+     "glob_files",
+     "grep_search",
+     "read_file",
+     "write_file"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": ".claude/skills/mcp-builder/scripts/evaluation.py",
+   "line_start": 138,
+   "line_end": 138,
+   "anchor_line": 138,
+   "anchor": "client.messages.create,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "anthropic-sdk",
+    "model_provider": "anthropic"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "benchmarks/code_quality_scorer.py",
+   "line_start": 82,
+   "line_end": 82,
+   "anchor_line": 82,
+   "anchor": "response = client.chat.completions.create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single scoring call, no tools"
+  },
+  {
+   "id": "L0006",
+   "file": "dag_executor_langgraph.py",
+   "line_start": 2412,
+   "line_end": 2412,
+   "anchor_line": 2412,
+   "anchor": "compiled = workflow.compile()",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "orchestration graph; its nodes call the SDK agents labelled in isolated_query.py/sdk_client.py"
+  },
+  {
+   "id": "L0007",
+   "file": ".claude/skills/skill-creator/scripts/run_eval.py",
+   "line_start": 72,
+   "line_end": 72,
+   "anchor_line": 72,
+   "anchor": "\"-p\", query,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "launches claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0008",
+   "file": ".claude/skills/skill-creator/scripts/improve_description.py",
+   "line_start": 26,
+   "line_end": 26,
+   "anchor_line": 26,
+   "anchor": "cmd = [\"claude\", \"-p\", \"--output-format\", \"text\"]",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "launches claude -p, tools not turned off (K1 agent-CLI rule)"
+  }
+ ]
+}

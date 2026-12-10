@@ -1,0 +1,138 @@
+# Labels for jdubois/jdubois-langchain4j-demo at 61d4707e63e1362f52db7c0bc275cd48bde992d7 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "jdubois/jdubois-langchain4j-demo",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/main/java/com/example/demo/controller/AgenticController.java",
+   "line_start": 69,
+   "line_end": 69,
+   "anchor_line": 69,
+   "anchor": "GitHubAuthorsAgent gitHubAuthorsAgent = AgenticServices",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/main/java/com/example/demo/controller/AgenticController.java",
+   "line_start": 83,
+   "line_end": 83,
+   "anchor_line": 83,
+   "anchor": "ShoppingListAgent shoppingListAgent = AgenticServices",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "tools": [
+     "toMarkDown"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "src/main/java/com/example/demo/controller/AgenticController.java",
+   "line_start": 91,
+   "line_end": 91,
+   "anchor_line": 91,
+   "anchor": "GistAgent gistAgent = AgenticServices",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "tools": [
+     "writeGist"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "src/main/java/com/example/demo/controller/AgenticController.java",
+   "line_start": 62,
+   "line_end": 62,
+   "anchor_line": 62,
+   "anchor": "RecipeAgent recipeAgent = AgenticServices",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0005",
+   "file": "src/main/java/com/example/demo/controller/AgenticController.java",
+   "line_start": 99,
+   "line_end": 99,
+   "anchor_line": 99,
+   "anchor": "UntypedAgent supervisorAgent = AgenticServices",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "fixed sequence of sub-agents: deterministic workflow, no model-driven tool choice"
+  },
+  {
+   "id": "L0006",
+   "file": "src/main/java/com/example/demo/controller/StructuredOutputsController.java",
+   "line_start": 68,
+   "line_end": 68,
+   "anchor_line": 68,
+   "anchor": "ApplePieService applePieAgent = AiServices.builder(ApplePieService.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured output, no tools"
+  },
+  {
+   "id": "L0007",
+   "file": "src/main/java/com/example/demo/controller/StructuredOutputsController.java",
+   "line_start": 81,
+   "line_end": 81,
+   "anchor_line": 81,
+   "anchor": "ApplePieService applePieService = AiServices.builder(ApplePieService.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "tools": [
+     "writeGist"
+    ]
+   }
+  },
+  {
+   "id": "L0008",
+   "file": "src/main/java/com/example/demo/controller/StructuredOutputsController.java",
+   "line_start": 95,
+   "line_end": 95,
+   "anchor_line": 95,
+   "anchor": "ApplePieService applePieService = AiServices.builder(ApplePieService.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "tools": [
+     "transformItemsToMarkdown",
+     "writeGist"
+    ]
+   }
+  },
+  {
+   "id": "L0009",
+   "file": "src/main/java/com/example/demo/controller/RagController.java",
+   "line_start": 124,
+   "line_end": 124,
+   "anchor_line": 124,
+   "anchor": "RagAssistant ragAssistant = AiServices.builder(RagAssistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "RAG assistant, retriever only, no tools"
+  }
+ ]
+}

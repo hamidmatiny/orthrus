@@ -1,0 +1,33 @@
+# Labels for sympozium-ai/sympozium at 3cce398802b2f27c3c972d50f254d53c78dcdeda (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "sympozium-ai/sympozium",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "cmd/agent-runner/provider.go",
+   "line_start": 164,
+   "line_end": 164,
+   "anchor_line": 164,
+   "anchor": "func runAgentLoop(ctx context.Context, p LLMProvider, tools []ToolDef)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "charts/sympozium/templates/controller-deployment.yaml",
+   "line_start": 10,
+   "line_end": 10,
+   "anchor_line": 10,
+   "anchor": "name: sympozium-controller-manager",
+   "polarity": "negative",
+   "kind": "k8s_workload",
+   "rule": "D2",
+   "note": "operator that creates agent pods at runtime; the controller itself runs no agent"
+  }
+ ]
+}

@@ -1,0 +1,1477 @@
+# Labels for cladius/agentic-ai at ba30e71d903b0960897f30ab387de6611828fb87 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "cladius/agentic-ai",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "adk/level1/agent.py",
+   "line_start": 22,
+   "line_end": 22,
+   "anchor_line": 22,
+   "anchor": "root_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0002",
+   "file": "adk/level2/agent.py",
+   "line_start": 23,
+   "line_end": 23,
+   "anchor_line": 23,
+   "anchor": "root_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0003",
+   "file": "adk/level3/agent.py",
+   "line_start": 45,
+   "line_end": 45,
+   "anchor_line": 45,
+   "anchor": "root_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "adk/level4/agent.py",
+   "line_start": 50,
+   "line_end": 50,
+   "anchor_line": 50,
+   "anchor": "root_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "adk/level4/deployment.py",
+   "line_start": 65,
+   "line_end": 65,
+   "anchor_line": 65,
+   "anchor": "root_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "adk/level5/agents/llm_agents.py",
+   "line_start": 479,
+   "line_end": 479,
+   "anchor_line": 479,
+   "anchor": "enhanced_router_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LlmAgent with no tools; called by custom orchestration code"
+  },
+  {
+   "id": "L0007",
+   "file": "adk/level5/agents/llm_agents.py",
+   "line_start": 487,
+   "line_end": 487,
+   "anchor_line": 487,
+   "anchor": "text_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LlmAgent with no tools; called by custom orchestration code"
+  },
+  {
+   "id": "L0008",
+   "file": "adk/level5/agents/llm_agents.py",
+   "line_start": 495,
+   "line_end": 495,
+   "anchor_line": 495,
+   "anchor": "image_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LlmAgent with no tools; called by custom orchestration code"
+  },
+  {
+   "id": "L0009",
+   "file": "adk/level5/agents/llm_agents.py",
+   "line_start": 503,
+   "line_end": 503,
+   "anchor_line": 503,
+   "anchor": "video_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LlmAgent with no tools; called by custom orchestration code"
+  },
+  {
+   "id": "L0010",
+   "file": "adk/level5/agents/llm_agents.py",
+   "line_start": 511,
+   "line_end": 511,
+   "anchor_line": 511,
+   "anchor": "audio_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LlmAgent with no tools; called by custom orchestration code"
+  },
+  {
+   "id": "L0011",
+   "file": "adk/level5/agent_setup.py",
+   "line_start": 33,
+   "line_end": 33,
+   "anchor_line": 33,
+   "anchor": "multimodal_orchestrator = MultimodalOrchestratorAgent(",
+   "polarity": "uncertain",
+   "kind": "framework_agent",
+   "rule": "D3",
+   "note": "custom BaseAgent: a router LLM picks one sub-agent and code runs it once; sub-agents bind no tools, so model-selected action vs fixed workflow is ambiguous"
+  },
+  {
+   "id": "L0012",
+   "file": "strands/Level1/agent.py",
+   "line_start": 65,
+   "line_end": 65,
+   "anchor_line": 65,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0013",
+   "file": "strands/Level2/agent.py",
+   "line_start": 81,
+   "line_end": 81,
+   "anchor_line": 81,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0014",
+   "file": "strands/Level3/agent.py",
+   "line_start": 119,
+   "line_end": 119,
+   "anchor_line": 119,
+   "anchor": "return Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "model_provider": "aws"
+   }
+  },
+  {
+   "id": "L0015",
+   "file": "strands/Level4/agent.py",
+   "line_start": 131,
+   "line_end": 131,
+   "anchor_line": 131,
+   "anchor": "return Agent(",
+   "polarity": "uncertain",
+   "kind": "framework_agent",
+   "rule": "D3",
+   "note": "no tools= argument; a Bedrock Knowledge Base MemoryManager is attached, and whether it exposes retrieval as a model-callable tool is not visible in the repository"
+  },
+  {
+   "id": "L0016",
+   "file": "strands/marketing-assistant/agent.py",
+   "line_start": 965,
+   "line_end": 965,
+   "anchor_line": 965,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "model_provider": "aws",
+    "tools": [
+     "content_analyzer",
+     "current_time",
+     "generate_social_post",
+     "pdf_processor",
+     "post_generator",
+     "python_repl",
+     "use_aws"
+    ]
+   }
+  },
+  {
+   "id": "L0017",
+   "file": "pydantic/Level1/gemini_agent.py",
+   "line_start": 48,
+   "line_end": 48,
+   "anchor_line": 48,
+   "anchor": "super().__init__(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0018",
+   "file": "pydantic/Level2/main.py",
+   "line_start": 52,
+   "line_end": 52,
+   "anchor_line": 52,
+   "anchor": "super().__init__(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0019",
+   "file": "pydantic/Level3/main.py",
+   "line_start": 153,
+   "line_end": 153,
+   "anchor_line": 153,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai"
+   }
+  },
+  {
+   "id": "L0020",
+   "file": "pydantic/Level4/agent.py",
+   "line_start": 45,
+   "line_end": 45,
+   "anchor_line": 45,
+   "anchor": "self.agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0021",
+   "file": "pydantic/Level4/agent.py",
+   "line_start": 280,
+   "line_end": 280,
+   "anchor_line": 280,
+   "anchor": "self.agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0022",
+   "file": "pydantic/Level5/Agents/image.py",
+   "line_start": 330,
+   "line_end": 330,
+   "anchor_line": 330,
+   "anchor": "super().__init__(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0023",
+   "file": "pydantic/Level5/Agents/Pdf.py",
+   "line_start": 270,
+   "line_end": 270,
+   "anchor_line": 270,
+   "anchor": "super().__init__(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0024",
+   "file": "pydantic/Level5/Agents/youtube.py",
+   "line_start": 216,
+   "line_end": 216,
+   "anchor_line": 216,
+   "anchor": "super().__init__(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0025",
+   "file": "pydantic/Level5/Agents/mindmap.py",
+   "line_start": 399,
+   "line_end": 399,
+   "anchor_line": 399,
+   "anchor": "super().__init__(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0026",
+   "file": "pydantic/Level5/Agents/web.py",
+   "line_start": 176,
+   "line_end": 176,
+   "anchor_line": 176,
+   "anchor": "super().__init__(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0027",
+   "file": "pydantic/Level5/main.py",
+   "line_start": 269,
+   "line_end": 269,
+   "anchor_line": 269,
+   "anchor": "return Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "pydantic-ai",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0028",
+   "file": "pydantic/Level5/Agents/podcast.py",
+   "line_start": 30,
+   "line_end": 30,
+   "anchor_line": 30,
+   "anchor": "agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0029",
+   "file": "langgraph/Level3/react_agent.py",
+   "line_start": 57,
+   "line_end": 57,
+   "anchor_line": 57,
+   "anchor": "graph = create_react_agent(llm, tools)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0030",
+   "file": "langgraph/Level3/tool_as_node.py",
+   "line_start": 51,
+   "line_end": 51,
+   "anchor_line": 51,
+   "anchor": "llm_with_tools = llm.bind_tools(tools)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0031",
+   "file": "langgraph/Level3/manual_definition.py",
+   "line_start": 51,
+   "line_end": 51,
+   "anchor_line": 51,
+   "anchor": "llm_with_tools = llm.bind_tools(tools)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0032",
+   "file": "langgraph/Level4/app.py",
+   "line_start": 107,
+   "line_end": 107,
+   "anchor_line": 107,
+   "anchor": "self.model = model.bind_tools(tools, tool_choice=\"auto\")",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0033",
+   "file": "langgraph/Misc/Tools_Agent/tool_calling_agent.py",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "agent = initialize_agent(tools=[search_tool],llm=llm",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain",
+    "model_provider": "groq"
+   }
+  },
+  {
+   "id": "L0034",
+   "file": "langgraph/Level1/agent.py",
+   "line_start": 34,
+   "line_end": 34,
+   "anchor_line": 34,
+   "anchor": "builder = StateGraph(AgentState)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "graph of single LLM calls, no tools"
+  },
+  {
+   "id": "L0035",
+   "file": "langgraph/Level5/level5.py",
+   "line_start": 692,
+   "line_end": 692,
+   "anchor_line": 692,
+   "anchor": "workflow = StateGraph(AgentState)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "fixed workflow of single LLM calls, no tools"
+  },
+  {
+   "id": "L0036",
+   "file": "langchain/chat_app_with_system_prompt.py",
+   "line_start": 47,
+   "line_end": 47,
+   "anchor_line": 47,
+   "anchor": "conversational_chain = RunnableWithMessageHistory(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "human-driven chat loop, no tools"
+  },
+  {
+   "id": "L0037",
+   "file": "langGraph.js/Agent-3/index.js",
+   "line_start": 56,
+   "line_end": 56,
+   "anchor_line": 56,
+   "anchor": "const llmWithTools = llm.bindTools([searchTool]);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0038",
+   "file": "langGraph.js/Agent-5/index.js",
+   "line_start": 62,
+   "line_end": 62,
+   "anchor_line": 62,
+   "anchor": "const llmWithIngestionTools = llm.bindTools(ingestionTools);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0039",
+   "file": "langGraph.js/Agent-5/index.js",
+   "line_start": 68,
+   "line_end": 68,
+   "anchor_line": 68,
+   "anchor": "const llmWithProcessingTools = llm.bindTools(processingTools);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0040",
+   "file": "langGraph.js/Agent-1/index.js",
+   "line_start": 20,
+   "line_end": 20,
+   "anchor_line": 20,
+   "anchor": "const graph = new Graph()",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "graph wrapping a single call, no tools"
+  },
+  {
+   "id": "L0041",
+   "file": "langGraph.js/Agent-2/index.js",
+   "line_start": 40,
+   "line_end": 40,
+   "anchor_line": 40,
+   "anchor": "const response = await model.invoke(messages);",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "human-driven chat loop, no tools"
+  },
+  {
+   "id": "L0042",
+   "file": "mastra/LEVEL1/src/mastra/agents/base-agent.ts",
+   "line_start": 4,
+   "line_end": 4,
+   "anchor_line": 4,
+   "anchor": "export const baseAgent = new Agent({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0043",
+   "file": "mastra/LEVEL2/src/mastra/agents/base-agent.ts",
+   "line_start": 10,
+   "line_end": 10,
+   "anchor_line": 10,
+   "anchor": "export const baseAgent = new Agent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "mastra",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0044",
+   "file": "mastra/LEVEL3/src/mastra/agents/base-agent.ts",
+   "line_start": 10,
+   "line_end": 10,
+   "anchor_line": 10,
+   "anchor": "export const baseAgent = new Agent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "mastra",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0045",
+   "file": "mastra/LEVEL4/src/mastra/agents/base-agent.ts",
+   "line_start": 12,
+   "line_end": 12,
+   "anchor_line": 12,
+   "anchor": "export const baseAgent = new Agent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "mastra",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0046",
+   "file": "mastra/LEVEL5/src/mastra/agents/base-agent.ts",
+   "line_start": 13,
+   "line_end": 13,
+   "anchor_line": 13,
+   "anchor": "export const baseAgent = new Agent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "mastra",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0047",
+   "file": "langchain4j/practise/src/main/java/com/langchain4j/practise/Main.java",
+   "line_start": 58,
+   "line_end": 58,
+   "anchor_line": 58,
+   "anchor": "Assistant assistant = AiServices.builder(Assistant.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0048",
+   "file": "langchain4j/practise/src/main/java/com/langchain4j/practise/Http.java",
+   "line_start": 57,
+   "line_end": 57,
+   "anchor_line": 57,
+   "anchor": "Assistant assistant = AiServices.builder(Assistant.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0049",
+   "file": "langchain4j/level4/src/main/java/com/langchain4j/level4/core/DocumentService.java",
+   "line_start": 40,
+   "line_end": 40,
+   "anchor_line": 40,
+   "anchor": "assistant = AiServices.builder(Assistant.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0050",
+   "file": "langchain4j/Level3/src/main/java/com/langchain4j/level3/Main.java",
+   "line_start": 70,
+   "line_end": 70,
+   "anchor_line": 70,
+   "anchor": "Assistant assistant = AiServices.builder(Assistant.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0051",
+   "file": "langchain4j/Level2/src/main/java/com/langchain4j/level2/Main.java",
+   "line_start": 31,
+   "line_end": 31,
+   "anchor_line": 31,
+   "anchor": "Assistant assistant = AiServices.builder(Assistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "chat assistant with memory, no tools"
+  },
+  {
+   "id": "L0052",
+   "file": "langchain4j/Level5/src/main/java/com/langchain4j/level5/core/QAService.java",
+   "line_start": 64,
+   "line_end": 64,
+   "anchor_line": 64,
+   "anchor": "this.assistant = AiServices.builder(Assistant.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0053",
+   "file": "langchain4j/Level5/src/main/java/com/langchain4j/level5/core/QAService.java",
+   "line_start": 74,
+   "line_end": 74,
+   "anchor_line": 74,
+   "anchor": "this.queryTransformer = AiServices.builder(QueryTransformer.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "query rewriter, no tools"
+  },
+  {
+   "id": "L0054",
+   "file": "mcp/mcp_streamable_http.py",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "mcp = FastMCP(\"Sample Streanable MCP\")",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  },
+  {
+   "id": "L0055",
+   "file": "Bedrock-Agents/Level3/lambda_function.py",
+   "line_start": 8,
+   "line_end": 8,
+   "anchor_line": 8,
+   "anchor": "def lambda_handler(event, _):",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: Bedrock action-group Lambda"
+  },
+  {
+   "id": "L0056",
+   "file": "Bedrock-Agents/Level1/simple-agent.json",
+   "line_start": 6,
+   "line_end": 6,
+   "anchor_line": 6,
+   "anchor": "\"agentName\": \"HelloWorldAgent\",",
+   "polarity": "uncertain",
+   "kind": "managed_cloud_agent",
+   "rule": "D3",
+   "note": "Bedrock agent definition as a CLI create-agent payload, not an IaC resource; K5 covers IaC only"
+  },
+  {
+   "id": "L0057",
+   "file": "Bedrock-Agents/Level2/memory-agent.json",
+   "line_start": 6,
+   "line_end": 6,
+   "anchor_line": 6,
+   "anchor": "\"agentName\": \"memory-agent\",",
+   "polarity": "uncertain",
+   "kind": "managed_cloud_agent",
+   "rule": "D3",
+   "note": "Bedrock agent definition as a CLI create-agent payload, not an IaC resource; K5 covers IaC only"
+  },
+  {
+   "id": "L0058",
+   "file": "Bedrock-Agents/Level3/web-search-agent.json",
+   "line_start": 6,
+   "line_end": 6,
+   "anchor_line": 6,
+   "anchor": "\"agentName\": \"WebSearch-Agent\",",
+   "polarity": "uncertain",
+   "kind": "managed_cloud_agent",
+   "rule": "D3",
+   "note": "Bedrock agent definition as a CLI create-agent payload, not an IaC resource; K5 covers IaC only"
+  },
+  {
+   "id": "L0059",
+   "file": "agno/Eval/web-teams.py",
+   "line_start": 17,
+   "line_end": 17,
+   "anchor_line": 17,
+   "anchor": "query_reformulator = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0060",
+   "file": "agno/Eval/web-teams.py",
+   "line_start": 29,
+   "line_end": 29,
+   "anchor_line": 29,
+   "anchor": "web_searcher = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0061",
+   "file": "agno/Eval/web-teams.py",
+   "line_start": 43,
+   "line_end": 43,
+   "anchor_line": 43,
+   "anchor": "ans_synthesis_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0062",
+   "file": "agno/Eval/web-teams.py",
+   "line_start": 57,
+   "line_end": 57,
+   "anchor_line": 57,
+   "anchor": "web_searcher_team = Team(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0063",
+   "file": "agno/Level1/l1-config.py",
+   "line_start": 13,
+   "line_end": 13,
+   "anchor_line": 13,
+   "anchor": "agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0064",
+   "file": "agno/Level1/l1.py",
+   "line_start": 14,
+   "line_end": 14,
+   "anchor_line": 14,
+   "anchor": "gemini_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0065",
+   "file": "agno/Level2/built-in-cli.py",
+   "line_start": 13,
+   "line_end": 13,
+   "anchor_line": 13,
+   "anchor": "agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0066",
+   "file": "agno/Level2/built-in.py",
+   "line_start": 14,
+   "line_end": 14,
+   "anchor_line": 14,
+   "anchor": "agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0067",
+   "file": "agno/Level2/session-storage-cli.py",
+   "line_start": 14,
+   "line_end": 14,
+   "anchor_line": 14,
+   "anchor": "agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0068",
+   "file": "agno/Level2/session-storage.py",
+   "line_start": 14,
+   "line_end": 14,
+   "anchor_line": 14,
+   "anchor": "agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0069",
+   "file": "agno/Level2/user-memory-cli.py",
+   "line_start": 27,
+   "line_end": 27,
+   "anchor_line": 27,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0070",
+   "file": "agno/Level2/user-memory.py",
+   "line_start": 26,
+   "line_end": 26,
+   "anchor_line": 26,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0071",
+   "file": "agno/Level3/web-teams.py",
+   "line_start": 16,
+   "line_end": 16,
+   "anchor_line": 16,
+   "anchor": "query_reformulator = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0072",
+   "file": "agno/Level3/web-teams.py",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": "web_searcher = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0073",
+   "file": "agno/Level3/web-teams.py",
+   "line_start": 42,
+   "line_end": 42,
+   "anchor_line": 42,
+   "anchor": "ans_synthesis_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0074",
+   "file": "agno/Level3/web-teams.py",
+   "line_start": 56,
+   "line_end": 56,
+   "anchor_line": 56,
+   "anchor": "web_searcher_team = Team(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0075",
+   "file": "agno/Level3/websearch.py",
+   "line_start": 14,
+   "line_end": 14,
+   "anchor_line": 14,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0076",
+   "file": "agno/Level4/l4-w.py",
+   "line_start": 71,
+   "line_end": 71,
+   "anchor_line": 71,
+   "anchor": "question_agent: Agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0077",
+   "file": "agno/Level5/MultiSource Application/agents/json_corrector.py",
+   "line_start": 9,
+   "line_end": 9,
+   "anchor_line": 9,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0078",
+   "file": "agno/Level5/MultiSource Application/agents/mindmap_agent.py",
+   "line_start": 12,
+   "line_end": 12,
+   "anchor_line": 12,
+   "anchor": "return Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0079",
+   "file": "agno/Level5/MultiSource Application/agents/pdf_processor.py",
+   "line_start": 10,
+   "line_end": 10,
+   "anchor_line": 10,
+   "anchor": "return Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0080",
+   "file": "agno/Level5/MultiSource Application/agents/podcast_agent.py",
+   "line_start": 75,
+   "line_end": 75,
+   "anchor_line": 75,
+   "anchor": "return Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0081",
+   "file": "agno/Level5/MultiSource Application/agents/podcast_speakers.py",
+   "line_start": 8,
+   "line_end": 8,
+   "anchor_line": 8,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0082",
+   "file": "agno/Level5/MultiSource Application/agents/podcast_speakers.py",
+   "line_start": 21,
+   "line_end": 21,
+   "anchor_line": 21,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0083",
+   "file": "agno/Level5/MultiSource Application/agents/scraper.py",
+   "line_start": 10,
+   "line_end": 10,
+   "anchor_line": 10,
+   "anchor": "return Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0084",
+   "file": "agno/Level5/MultiSource Application/agents/text_processor.py",
+   "line_start": 9,
+   "line_end": 9,
+   "anchor_line": 9,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0085",
+   "file": "agno/Level5/MultiSource Application/agents/url_handler.py",
+   "line_start": 10,
+   "line_end": 10,
+   "anchor_line": 10,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0086",
+   "file": "agno/Level5/MultiSource Application/agents/web_processor.py",
+   "line_start": 7,
+   "line_end": 7,
+   "anchor_line": 7,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0087",
+   "file": "agno/Level5/MultiSource Application/agents/youtube_processor.py",
+   "line_start": 8,
+   "line_end": 8,
+   "anchor_line": 8,
+   "anchor": "return Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0088",
+   "file": "agno/Level5/MultiSource Application/teams/multi_source_team.py",
+   "line_start": 32,
+   "line_end": 32,
+   "anchor_line": 32,
+   "anchor": "return Team(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0089",
+   "file": "agno/Level5/MultiSource Application/teams/podcast_team.py",
+   "line_start": 12,
+   "line_end": 12,
+   "anchor_line": 12,
+   "anchor": "return Team(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0090",
+   "file": "agno/Level5/MultiSource Application/utils/audio_utils.py",
+   "line_start": 48,
+   "line_end": 48,
+   "anchor_line": 48,
+   "anchor": "self.audio_agents[speaker] = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0091",
+   "file": "agno/Level5/l5-1.py",
+   "line_start": 106,
+   "line_end": 106,
+   "anchor_line": 106,
+   "anchor": "scraper_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0092",
+   "file": "agno/Level5/l5-1.py",
+   "line_start": 118,
+   "line_end": 118,
+   "anchor_line": 118,
+   "anchor": "pdf_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0093",
+   "file": "agno/Level5/l5-1.py",
+   "line_start": 137,
+   "line_end": 137,
+   "anchor_line": 137,
+   "anchor": "youtube_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0094",
+   "file": "agno/Level5/l5-1.py",
+   "line_start": 154,
+   "line_end": 154,
+   "anchor_line": 154,
+   "anchor": "web_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0095",
+   "file": "agno/Level5/l5-1.py",
+   "line_start": 171,
+   "line_end": 171,
+   "anchor_line": 171,
+   "anchor": "text_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0096",
+   "file": "agno/Level5/l5-1.py",
+   "line_start": 187,
+   "line_end": 187,
+   "anchor_line": 187,
+   "anchor": "podcast_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0097",
+   "file": "agno/Level5/l5-1.py",
+   "line_start": 212,
+   "line_end": 212,
+   "anchor_line": 212,
+   "anchor": "team = Team(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0098",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 73,
+   "line_end": 73,
+   "anchor_line": 73,
+   "anchor": "url_handler_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0099",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 112,
+   "line_end": 112,
+   "anchor_line": 112,
+   "anchor": "json_corrector_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0100",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 151,
+   "line_end": 151,
+   "anchor_line": 151,
+   "anchor": "scraper_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0101",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 163,
+   "line_end": 163,
+   "anchor_line": 163,
+   "anchor": "pdf_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0102",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 178,
+   "line_end": 178,
+   "anchor_line": 178,
+   "anchor": "youtube_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0103",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 191,
+   "line_end": 191,
+   "anchor_line": 191,
+   "anchor": "web_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0104",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 202,
+   "line_end": 202,
+   "anchor_line": 202,
+   "anchor": "text_agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0105",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 215,
+   "line_end": 215,
+   "anchor_line": 215,
+   "anchor": "speaker_a = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0106",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 227,
+   "line_end": 227,
+   "anchor_line": 227,
+   "anchor": "speaker_b = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0107",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 240,
+   "line_end": 240,
+   "anchor_line": 240,
+   "anchor": "podcast_conversation_team = Team(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0108",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 256,
+   "line_end": 256,
+   "anchor_line": 256,
+   "anchor": "team = Team(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0109",
+   "file": "agno/Level5/l5-2.py",
+   "line_start": 386,
+   "line_end": 386,
+   "anchor_line": 386,
+   "anchor": "audio_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0110",
+   "file": "agno/Observability/langfuse.py",
+   "line_start": 34,
+   "line_end": 34,
+   "anchor_line": 34,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "google"
+   }
+  }
+ ]
+}

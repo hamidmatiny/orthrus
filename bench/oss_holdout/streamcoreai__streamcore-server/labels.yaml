@@ -1,0 +1,52 @@
+# Labels for streamcoreai/streamcore-server at 02bae4414830bcae50c3ea3d53c93424ee776bd0 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "streamcoreai/streamcore-server",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "internal/llm/openai.go",
+   "line_start": 175,
+   "line_end": 175,
+   "anchor_line": 175,
+   "anchor": "result, toolCalls, err := c.streamCompletion(ctx, onChunk, onSentence)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "internal/llm/ollama.go",
+   "line_start": 130,
+   "line_end": 130,
+   "anchor_line": 130,
+   "anchor": "result, toolCalls, err := c.streamCompletion(ctx, onChunk, onSentence)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "ollama"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "internal/realtime/grok.go",
+   "line_start": 66,
+   "line_end": 66,
+   "anchor_line": 66,
+   "anchor": "func NewGrokClient(ctx context.Context, cfg config.GrokConfig",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "xai"
+   }
+  }
+ ]
+}

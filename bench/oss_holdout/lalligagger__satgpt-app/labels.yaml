@@ -1,0 +1,41 @@
+# Labels for lalligagger/satgpt-app at 6c26dc36be7b79308fe4fe67610c686124dae522 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "lalligagger/satgpt-app",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "app.py",
+   "line_start": 65,
+   "line_end": 65,
+   "anchor_line": 65,
+   "anchor": "agent = initialize_agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain",
+    "model_provider": "openai",
+    "tools": [
+     "plot_metadata",
+     "set_basemap",
+     "show_datacube",
+     "stac_search",
+     "view_footprints"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "satgpt-debug.ipynb",
+   "line_start": 68,
+   "line_end": 68,
+   "anchor_line": 68,
+   "anchor": "agent = initialize_agent(",
+   "polarity": "uncertain",
+   "kind": "framework_agent",
+   "rule": "D3",
+   "note": "notebook agent (D2: notebooks are code) whose `tools` import no longer exists in modules.chat_utils at this commit, so it cannot run as written"
+  }
+ ]
+}

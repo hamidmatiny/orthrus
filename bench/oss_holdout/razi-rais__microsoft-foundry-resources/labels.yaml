@@ -1,0 +1,156 @@
+# Labels for razi-rais/microsoft-foundry-resources at 918e20f74c6da9e99731bd7a8fec79f212ead535 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "razi-rais/microsoft-foundry-resources",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "01-basic-agent/01-basic-agent.py",
+   "line_start": 112,
+   "line_end": 112,
+   "anchor_line": 112,
+   "anchor": "async with Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0002",
+   "file": "04-tracing-agent/04-tracing-agent.py",
+   "line_start": 124,
+   "line_end": 124,
+   "anchor_line": 124,
+   "anchor": "async with Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0003",
+   "file": "02-mcp-tool-agent/02-mcp-tool-agent.py",
+   "line_start": 112,
+   "line_end": 112,
+   "anchor_line": 112,
+   "anchor": "async with Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "azure",
+    "tools": [
+     "MicrosoftLearn"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "03-custom-function-tool-agent/03-custom-function-tool-agent.py",
+   "line_start": 124,
+   "line_end": 124,
+   "anchor_line": 124,
+   "anchor": "async with Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "azure",
+    "tools": [
+     "get_time"
+    ]
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "06-weather-mcp-agent/06-weather-mcp-agent.py",
+   "line_start": 196,
+   "line_end": 196,
+   "anchor_line": 196,
+   "anchor": "async with Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "azure",
+    "tools": [
+     "weather-mcp-azure-functions"
+    ]
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "02-mcp-tool-agent/02c-hybrid-agent.py",
+   "line_start": 96,
+   "line_end": 96,
+   "anchor_line": 96,
+   "anchor": "AGENT_DEFINITION = PromptAgentDefinition(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "model_provider": "azure",
+    "tools": [
+     "MicrosoftLearn"
+    ]
+   }
+  },
+  {
+   "id": "L0007",
+   "file": "05-end-to-end-agent/sidecar/foundry/app.py",
+   "line_start": 512,
+   "line_end": 512,
+   "anchor_line": 512,
+   "anchor": "agent = create_agent(llm, tools)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain",
+    "model_provider": "azure",
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "id": "L0008",
+   "file": "02-mcp-tool-agent/02b-portal-agent.py",
+   "line_start": 109,
+   "line_end": 109,
+   "anchor_line": 109,
+   "anchor": "agent = FoundryAgent(",
+   "polarity": "uncertain",
+   "kind": "framework_agent",
+   "rule": "D3",
+   "note": "client for an agent defined in the Foundry portal; its tools are not in the repository"
+  },
+  {
+   "id": "L0009",
+   "file": "07-red-teaming/07a-local-pyrit/07a-local-pyrit.py",
+   "line_start": 136,
+   "line_end": 136,
+   "anchor_line": 136,
+   "anchor": "resp = await client.chat.completions.create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "red-team target: single call, no tools"
+  },
+  {
+   "id": "L0010",
+   "file": "07-red-teaming/07b-cloud-foundry/07b-cloud-foundry.py",
+   "line_start": 147,
+   "line_end": 147,
+   "anchor_line": 147,
+   "anchor": "response = _aoai_client.chat.completions.create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "red-team target: single call, no tools"
+  }
+ ]
+}

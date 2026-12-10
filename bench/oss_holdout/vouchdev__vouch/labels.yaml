@@ -1,0 +1,165 @@
+# Labels for vouchdev/vouch at 0530942a91bc53858038a53903e6963f5efe758e (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "vouchdev/vouch",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": ".github/workflows/codex.yml",
+   "line_start": 26,
+   "line_end": 26,
+   "anchor_line": 26,
+   "anchor": "uses: openai/codex-action@v1",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "codex-action",
+    "model_provider": "openai",
+    "credential_refs": [
+     "OPENAI_API_KEY"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "adapters/claude-code/.mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"vouch\": {",
+   "polarity": "negative",
+   "kind": "mcp_server_config",
+   "rule": "D2",
+   "note": "adapter template to copy into a client's config; not at a location the client reads"
+  },
+  {
+   "id": "L0003",
+   "file": "adapters/claude-desktop/claude_desktop_config.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"vouch\": {",
+   "polarity": "negative",
+   "kind": "mcp_server_config",
+   "rule": "D2",
+   "note": "adapter template to copy into a client's config; not at a location the client reads"
+  },
+  {
+   "id": "L0004",
+   "file": "adapters/cursor/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"vouch\": {",
+   "polarity": "negative",
+   "kind": "mcp_server_config",
+   "rule": "D2",
+   "note": "adapter template to copy into a client's config; not at a location the client reads"
+  },
+  {
+   "id": "L0005",
+   "file": "src/vouch/server.py",
+   "line_start": 65,
+   "line_end": 65,
+   "anchor_line": 65,
+   "anchor": "mcp = FastMCP(\"vouch\")",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  },
+  {
+   "id": "L0006",
+   "file": "demo/vouch-llm.py",
+   "line_start": 70,
+   "line_end": 70,
+   "anchor_line": 70,
+   "anchor": "with urllib.request.urlopen(req, timeout=timeout) as resp:",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "demo shim forwarding single Messages API calls, no tools"
+  },
+  {
+   "id": "L0007",
+   "file": "webapp/plugins/claude-bridge.ts",
+   "line_start": 80,
+   "line_end": 80,
+   "anchor_line": 80,
+   "anchor": "const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose']",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "spawns claude -p headless (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0008",
+   "file": "src/vouch/pr_cache.py",
+   "line_start": 314,
+   "line_end": 314,
+   "anchor_line": 314,
+   "anchor": "[\"claude\", \"--print\"],",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "runs claude --print, tools not turned off (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0009",
+   "file": "src/vouch/auto_pr.py",
+   "line_start": 198,
+   "line_end": 198,
+   "anchor_line": 198,
+   "anchor": "argv = [\"claude\", \"-p\", prompt, \"--permission-mode\", mode,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0010",
+   "file": "src/vouch/auto_pr.py",
+   "line_start": 202,
+   "line_end": 202,
+   "anchor_line": 202,
+   "anchor": "argv = [\"codex\", \"exec\", prompt, \"--sandbox\", sandbox, \"--cd\", cwd,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "codex",
+    "model_provider": "openai"
+   },
+   "note": "runs codex exec (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0011",
+   "file": "demo/entrypoint.sh",
+   "line_start": 29,
+   "line_end": 29,
+   "anchor_line": 29,
+   "anchor": "LLM_CMD=\"claude -p --model sonnet-4-5\"",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "demo config sets compile.llm_cmd to claude -p (K1 agent-CLI rule)"
+  }
+ ]
+}

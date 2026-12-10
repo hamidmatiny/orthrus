@@ -1,0 +1,163 @@
+# Labels for error505/AgentCon-Cloud-Repo at 6352d49d7a532f88ef50f6f6432c9cbd83e758ce (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "error505/AgentCon-Cloud-Repo",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "agentcon_demo.py",
+   "line_start": 86,
+   "line_end": 86,
+   "anchor_line": 86,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "openai",
+    "tools": [
+     "microsoft_learn"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "refactored/agentcon_demo_refactored.py",
+   "line_start": 152,
+   "line_end": 152,
+   "anchor_line": 152,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "openai",
+    "tools": [
+     "microsoft_learn"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "workshop/step4_mcp_grounding/agentcon_demo.py",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "openai",
+    "tools": [
+     "microsoft_learn"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "workshop/step5_visualizer/agentcon_demo.py",
+   "line_start": 52,
+   "line_end": 52,
+   "anchor_line": 52,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "openai",
+    "tools": [
+     "microsoft_learn"
+    ]
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "workshop/step6_iac_generator/agentcon_demo.py",
+   "line_start": 55,
+   "line_end": 55,
+   "anchor_line": 55,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "openai",
+    "tools": [
+     "microsoft_learn"
+    ]
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "workshop/step7_image_mode/agentcon_demo.py",
+   "line_start": 61,
+   "line_end": 61,
+   "anchor_line": 61,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "openai",
+    "tools": [
+     "microsoft_learn"
+    ]
+   }
+  },
+  {
+   "id": "L0007",
+   "file": "workshop/step1_single_agent/agentcon_demo.py",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "critic = ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "no tools: chat wrapper"
+  },
+  {
+   "id": "L0008",
+   "file": "workshop/step2_two_agents/agentcon_demo.py",
+   "line_start": 56,
+   "line_end": 56,
+   "anchor_line": 56,
+   "anchor": "critic = ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "no tools: chat wrapper"
+  },
+  {
+   "id": "L0009",
+   "file": "workshop/step2_two_agents/agentcon_demo.py",
+   "line_start": 72,
+   "line_end": 72,
+   "anchor_line": 72,
+   "anchor": "fixer = ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "no tools: chat wrapper"
+  },
+  {
+   "id": "L0010",
+   "file": "workshop/step3_factory_pattern/agentcon_demo.py",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "return ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "no tools: chat wrapper"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+# Labels for temporalio/ai-integrations at ee0bbe0adb4b25fad113a5e7f7c6f299ecc2d804 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "temporalio/ai-integrations",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "dotnet/microsoft-agent-framework/src/Temporalio.Extensions.MicrosoftAgentFramework/Internal/AgentLoop.cs",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "internal sealed class AgentLoop",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "framework source: durable-execution integration library"
+  },
+  {
+   "id": "L0002",
+   "file": "python/openai_agents/src/temporalio/openai_agents/_openai_runner.py",
+   "line_start": 62,
+   "line_end": 62,
+   "anchor_line": 62,
+   "anchor": "class _AgentRun:",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "framework source: durable-execution integration library"
+  },
+  {
+   "id": "L0003",
+   "file": "typescript/vercel-ai-sdk/src/provider.ts",
+   "line_start": 117,
+   "line_end": 117,
+   "anchor_line": 117,
+   "anchor": "export class TemporalLanguageModel implements LanguageModelV4 {",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "framework source: model provider wrapper"
+  },
+  {
+   "id": "L0004",
+   "file": "python/openai_agents/tests/test_openai.py",
+   "line_start": 2720,
+   "line_end": 2720,
+   "anchor_line": 2720,
+   "anchor": "agent = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "test fixture"
+  }
+ ]
+}

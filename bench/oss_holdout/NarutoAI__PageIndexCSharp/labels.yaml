@@ -1,0 +1,39 @@
+# Labels for NarutoAI/PageIndexCSharp at b8cf3349bef5409ad0d7a55c5f47ac2ed2f9379b (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "NarutoAI/PageIndexCSharp",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "PageIndexCSharp/PageIndexSearchAgentFactory.cs",
+   "line_start": 29,
+   "line_end": 29,
+   "anchor_line": 29,
+   "anchor": "return llm.CreateAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "openai",
+    "tools": [
+     "GetAllDocumentAsync",
+     "GetDocumentStructureAsync",
+     "GetPageContentAsync"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "PageIndexCSharp/Llm/OpenAIPageIndexLlm.cs",
+   "line_start": 27,
+   "line_end": 27,
+   "anchor_line": 27,
+   "anchor": "_indexAgent = _chatClient.AsAIAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "indexing agent with no tools: structured generation calls"
+  }
+ ]
+}

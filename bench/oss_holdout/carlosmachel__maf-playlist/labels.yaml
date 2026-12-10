@@ -1,0 +1,169 @@
+# Labels for carlosmachel/maf-playlist at e77ce44788f985bdc438df50309c9aa44bb95070 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "carlosmachel/maf-playlist",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/UsingMiddlewares/Application/Service.cs",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": ".BuildAIAgent(instructions: \"You are an AI assistant that helps people find information.\",",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "azure",
+    "tools": [
+     "GetWeather"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/Streaming/Application/Service.cs",
+   "line_start": 25,
+   "line_end": 25,
+   "anchor_line": 25,
+   "anchor": ".AsAIAgent(instructions: \"You are an AI assistant that helps people find information.\",",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "azure",
+    "tools": [
+     "GetWeather"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "src/MAF.03.Functions.Api/Program.cs",
+   "line_start": 60,
+   "line_end": 60,
+   "anchor_line": 60,
+   "anchor": ".AsIChatClient().AsAIAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "model_provider": "azure",
+    "tools": [
+     "GetWeather"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "Memory/Application/Service.cs",
+   "line_start": 30,
+   "line_end": 30,
+   "anchor_line": 30,
+   "anchor": ".AsAIAgent(new ChatClientAgentOptions()",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0005",
+   "file": "Memory/Application/Service.cs",
+   "line_start": 62,
+   "line_end": 62,
+   "anchor_line": 62,
+   "anchor": ".AsAIAgent(new ChatClientAgentOptions()",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0006",
+   "file": "Memory/Application/Service.cs",
+   "line_start": 105,
+   "line_end": 105,
+   "anchor_line": 105,
+   "anchor": ".AsAIAgent(new ChatClientAgentOptions()",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0007",
+   "file": "Memory/Application/Service.cs",
+   "line_start": 155,
+   "line_end": 155,
+   "anchor_line": 155,
+   "anchor": ".AsAIAgent(new ChatClientAgentOptions()",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0008",
+   "file": "src/StructuredOutput/Application/Service.cs",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": ".BuildAIAgent(instructions: instructions);",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured output, no tools"
+  },
+  {
+   "id": "L0009",
+   "file": "src/StructuredOutput/Application/Service.cs",
+   "line_start": 85,
+   "line_end": 85,
+   "anchor_line": 85,
+   "anchor": ".AsAIAgent(new ChatClientAgentOptions()",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured output, no tools"
+  },
+  {
+   "id": "L0010",
+   "file": "src/MAF.01.Console/Program.cs",
+   "line_start": 22,
+   "line_end": 22,
+   "anchor_line": 22,
+   "anchor": ".CreateAIAgent(instructions: instructions, name: \"LearnBuddy\");",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0011",
+   "file": "src/MAF.02.Console/Program.cs",
+   "line_start": 23,
+   "line_end": 23,
+   "anchor_line": 23,
+   "anchor": ".CreateAIAgent(instructions: instructions, name: \"LearnBuddy\");",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0012",
+   "file": "src/MAF.02.AzureAiAgentPersistent.Console/Program.cs",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "AIAgent agent = await persistentAgentsClient.CreateAIAgentAsync(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "hosted agent created with no tools: chat wrapper"
+  }
+ ]
+}

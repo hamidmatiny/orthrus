@@ -1,0 +1,108 @@
+# Labels for Kpoiut/ruleblast at d826c90a911749651ecb299fe67a896cf4b7eb74 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "Kpoiut/ruleblast",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": ".codex/config.toml",
+   "line_start": 1,
+   "line_end": 1,
+   "anchor_line": 1,
+   "anchor": "[mcp_servers.ruleblast]",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "codex",
+    "tools": [
+     "ruleblast"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0002",
+   "file": ".cursor/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"ruleblast\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "cursor",
+    "tools": [
+     "ruleblast"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0003",
+   "file": ".kiro/settings/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"ruleblast\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "kiro",
+    "tools": [
+     "ruleblast"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0004",
+   "file": ".mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"ruleblast\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "tools": [
+     "ruleblast"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0005",
+   "file": ".vscode/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"ruleblast\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "vscode",
+    "tools": [
+     "ruleblast"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "src/mcp-stdio.ts",
+   "line_start": 362,
+   "line_end": 362,
+   "anchor_line": 362,
+   "anchor": "export async function serveMcpStdio(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  }
+ ]
+}

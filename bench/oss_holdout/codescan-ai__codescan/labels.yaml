@@ -1,0 +1,43 @@
+# Labels for codescan-ai/codescan at 30abf27a3ba6cd4039d31d79a933b3c329279607 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "codescan-ai/codescan",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "core/agent.py",
+   "line_start": 58,
+   "line_end": 58,
+   "anchor_line": 58,
+   "anchor": "return Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "pydantic-ai Agent with output_type only: no tools, structured output"
+  },
+  {
+   "id": "L0002",
+   "file": "core/providers/open_ai_provider.py",
+   "line_start": 29,
+   "line_end": 29,
+   "anchor_line": 29,
+   "anchor": "response = self.client.chat.completions.create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call, no tools"
+  },
+  {
+   "id": "L0003",
+   "file": "core/providers/google_gemini_ai_provider.py",
+   "line_start": 27,
+   "line_end": 27,
+   "anchor_line": 27,
+   "anchor": "response = self.model.generate_content(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call, no tools"
+  }
+ ]
+}

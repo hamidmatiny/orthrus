@@ -1,0 +1,51 @@
+# Labels for quantfive/codepress-review at 537f1618e49761ab03ca086fac327376ba96d5a8 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "quantfive/codepress-review",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/agent/index.ts",
+   "line_start": 233,
+   "line_end": 233,
+   "anchor_line": 233,
+   "anchor": "const agent = new Agent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-agents",
+    "tools": [
+     "bash",
+     "dep_graph",
+     "fetch_files",
+     "fetch_snippet",
+     "search_repo",
+     "todo",
+     "web_fetch",
+     "web_search"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": ".github/workflows/codepress-review.yml",
+   "line_start": 52,
+   "line_end": 52,
+   "anchor_line": 52,
+   "anchor": "uses: ./ # When published",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "model_provider": "openai",
+    "credential_refs": [
+     "ANTHROPIC_API_KEY",
+     "GEMINI_API_KEY",
+     "GITHUB_TOKEN",
+     "OPENAI_API_KEY"
+    ]
+   }
+  }
+ ]
+}

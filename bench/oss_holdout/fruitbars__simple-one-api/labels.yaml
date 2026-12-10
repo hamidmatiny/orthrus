@@ -1,0 +1,19 @@
+# Labels for fruitbars/simple-one-api at f2abd4d1227126b248bb7d685c3fe170a28e2616 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "fruitbars/simple-one-api",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "pkg/adapter/claude_openai.go",
+   "line_start": 12,
+   "line_end": 12,
+   "anchor_line": 12,
+   "anchor": "func OpenAIRequestToClaudeRequest(oaiReq *openai.ChatCompletionRequest) *claude.RequestBody {",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "API-format gateway: translates requests including tool definitions; runs no loop"
+  }
+ ]
+}

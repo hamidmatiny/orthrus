@@ -1,0 +1,88 @@
+# Labels for dokimos-dev/dokimos at 951e1df92c643cd96ab038fd2aa22b16eb78a8d1 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "dokimos-dev/dokimos",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "dokimos-examples/src/main/java/dev/dokimos/examples/basic/OpenAIAgentEvaluationExample.java",
+   "line_start": 155,
+   "line_end": 155,
+   "anchor_line": 155,
+   "anchor": "var completion = client.chat().completions().create(paramsBuilder.build());",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "dokimos-examples/src/main/java/dev/dokimos/examples/adk/AdkAgentEvaluationExample.java",
+   "line_start": 154,
+   "line_end": 154,
+   "anchor_line": 154,
+   "anchor": "LlmAgent.Builder builder = LlmAgent.builder()",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "tools": [
+     "get_weather",
+     "search_policy"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "dokimos-examples/src/main/java/dev/dokimos/examples/springai/alibaba/SpringAiAlibabaAgentEvalExample.java",
+   "line_start": 76,
+   "line_end": 76,
+   "anchor_line": 76,
+   "anchor": "ReactAgent agent = ReactAgent.builder()",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {}
+  },
+  {
+   "id": "L0004",
+   "file": "dokimos-examples/src/main/java/dev/dokimos/examples/springai/agent/WhiskyAgentExample.java",
+   "line_start": 66,
+   "line_end": 66,
+   "anchor_line": 66,
+   "anchor": "ChatClient client = ChatClient.builder(chatModel)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "one model call; the code runs the requested tool but never sends the result back, so there is no loop"
+  },
+  {
+   "id": "L0005",
+   "file": "dokimos-examples/src/main/java/dev/dokimos/examples/langchain4j/LangChain4jRAGExample.java",
+   "line_start": 56,
+   "line_end": 56,
+   "anchor_line": 56,
+   "anchor": "Assistant assistant = AiServices.builder(Assistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "RAG assistant, no tools"
+  },
+  {
+   "id": "L0006",
+   "file": "dokimos-examples/src/main/java/dev/dokimos/examples/conversation/goldens/SupportDesk.java",
+   "line_start": 77,
+   "line_end": 77,
+   "anchor_line": 77,
+   "anchor": "return Message.assistant(model.chat(history).aiMessage().text());",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "chat turn, no tools"
+  }
+ ]
+}

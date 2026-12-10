@@ -1,0 +1,55 @@
+# Labels for NTHU-SA/NTHU-Data-API at 58c00a1c9803bcae3f071fc98983548f76be9b04 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "NTHU-SA/NTHU-Data-API",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": ".vscode/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"NTHU-Data-API-Local\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "vscode",
+    "tools": [
+     "NTHU-Data-API-Local"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0002",
+   "file": ".vscode/mcp.json",
+   "line_start": 7,
+   "line_end": 7,
+   "anchor_line": 7,
+   "anchor": "\"NTHU-Data-API-Prod\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "vscode",
+    "tools": [
+     "NTHU-Data-API-Prod"
+    ],
+    "enabled": true
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "src/data_api/mcp/server.py",
+   "line_start": 40,
+   "line_end": 40,
+   "anchor_line": 40,
+   "anchor": "mcp = FastMCP(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  }
+ ]
+}

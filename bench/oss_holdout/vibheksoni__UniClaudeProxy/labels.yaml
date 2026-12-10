@@ -1,0 +1,31 @@
+# Labels for vibheksoni/UniClaudeProxy at 2f512a3626a25d24cee4e2387db5007802928d4c (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "vibheksoni/UniClaudeProxy",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "app/react/transform.py",
+   "line_start": 16,
+   "line_end": 16,
+   "anchor_line": 16,
+   "anchor": "def transform_request(body: dict[str, Any])",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "API-format proxy: rewrites tool calls for the calling client, executes no tools"
+  },
+  {
+   "id": "L0002",
+   "file": "app/providers/anthropic_provider.py",
+   "line_start": 91,
+   "line_end": 91,
+   "anchor_line": 91,
+   "anchor": "resp = await client.post(url, json=body, headers=headers)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "request forwarding, single call, no tool execution"
+  }
+ ]
+}

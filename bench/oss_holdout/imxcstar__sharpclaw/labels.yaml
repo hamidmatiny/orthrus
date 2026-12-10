@@ -1,0 +1,47 @@
+# Labels for imxcstar/sharpclaw at c8f34ec30105b1f7d91355bb442234799e17624b (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "imxcstar/sharpclaw",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "sharpclaw/Agents/MainAgent.cs",
+   "line_start": 164,
+   "line_end": 164,
+   "anchor_line": 164,
+   "anchor": ".BuildAIAgent(new ChatClientAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "sharpclaw/Agents/MemorySaver.cs",
+   "line_start": 209,
+   "line_end": 209,
+   "anchor_line": 209,
+   "anchor": "var agent = _client.AsBuilder().UseFunctionInvocation().BuildAIAgent(new ChatClientAgentOptions()",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "sharpclaw/Agents/ConversationArchiver.cs",
+   "line_start": 188,
+   "line_end": 188,
+   "anchor_line": 188,
+   "anchor": "var ret = await _client.AsAIAgent(_summarizerPrompt).RunAsync(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "summariser agent with no tools: single call"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+# Labels for lilepeeps/Azure-DrawIO-MCP at 684c991ba7f5b0ec4db35211da17faf634a8df51 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "lilepeeps/Azure-DrawIO-MCP",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "azure_drawio_mcp_server/server.py",
+   "line_start": 27,
+   "line_end": 27,
+   "anchor_line": 27,
+   "anchor": "mcp = FastMCP(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  },
+  {
+   "id": "L0002",
+   "file": ".vscode/mcp.json.sample",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": "// \"azure-drawio\": {",
+   "polarity": "negative",
+   "kind": "mcp_server_config",
+   "rule": "D2",
+   "note": "commented-out entry in a sample file that VS Code does not read"
+  },
+  {
+   "id": "L0003",
+   "file": ".vscode/mcp.json.sample",
+   "line_start": 47,
+   "line_end": 47,
+   "anchor_line": 47,
+   "anchor": "// \"azure-drawio\": {",
+   "polarity": "negative",
+   "kind": "mcp_server_config",
+   "rule": "D2",
+   "note": "commented-out entry in a sample file that VS Code does not read"
+  },
+  {
+   "id": "L0004",
+   "file": ".vscode/mcp.json.sample",
+   "line_start": 66,
+   "line_end": 66,
+   "anchor_line": 66,
+   "anchor": "// \"azure-drawio\": {",
+   "polarity": "negative",
+   "kind": "mcp_server_config",
+   "rule": "D2",
+   "note": "commented-out entry in a sample file that VS Code does not read"
+  }
+ ]
+}

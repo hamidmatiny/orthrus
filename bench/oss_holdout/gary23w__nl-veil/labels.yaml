@@ -1,0 +1,77 @@
+# Labels for gary23w/nl-veil at a5f47e3d299fea944a0d502d3ef3d2a1b613d7e6 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "gary23w/nl-veil",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/worker/chat/engine.zig",
+   "line_start": 2838,
+   "line_end": 2838,
+   "anchor_line": 2838,
+   "anchor": "pub fn runTurn(app: *App, uid: u64, conv: []const u8",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "desk/src/chat.zig",
+   "line_start": 7144,
+   "line_end": 7144,
+   "anchor_line": 7144,
+   "anchor": "llm.start(&self.stream, self.io, self.gpa, scratch, prov, msgs.items, tb.max_tokens, self.nowS())",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "cloud/tot.js",
+   "line_start": 2819,
+   "line_end": 2819,
+   "anchor_line": 2819,
+   "anchor": "async alarm() {",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "cloud/veil-web/veil-web.js",
+   "line_start": 1592,
+   "line_end": 1592,
+   "anchor_line": 1592,
+   "anchor": "async alarm() {",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "docs/chat/app.js",
+   "line_start": 6468,
+   "line_end": 6468,
+   "anchor_line": 6468,
+   "anchor": "async function runTurn(text, images = []) {",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  }
+ ]
+}

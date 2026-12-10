@@ -1,0 +1,19 @@
+# Labels for aigw-project/aigw at 89a2ad8b0f4f9862bfaa7768df94a62f1c0e2e2b (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "aigw-project/aigw",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "plugins/llmproxy/filter.go",
+   "line_start": 52,
+   "line_end": 52,
+   "anchor_line": 52,
+   "anchor": "type filter struct {",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "inference-gateway proxy filter: routes model requests, runs no loop"
+  }
+ ]
+}

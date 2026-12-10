@@ -1,0 +1,19 @@
+# Labels for brian901106/FoodKcalNotes at 1e2a496f996268893f84c1cbb630f2c48987c4c6 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "brian901106/FoodKcalNotes",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "server/claude.js",
+   "line_start": 32,
+   "line_end": 32,
+   "anchor_line": 32,
+   "anchor": "try { response = await client.beta.messages.create({ ...params, messages }, { signal }); }",
+   "polarity": "uncertain",
+   "kind": "framework_agent",
+   "rule": "D3",
+   "note": "model chooses server-side web searches across pause_turn continuations, but the code executes no tools itself; K1's tool-execution element is ambiguous"
+  }
+ ]
+}

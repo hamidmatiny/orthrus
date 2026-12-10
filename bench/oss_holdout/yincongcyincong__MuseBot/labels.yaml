@@ -1,0 +1,37 @@
+# Labels for yincongcyincong/MuseBot at 46663c720e6f2679024f5c982474ebeb62f320fe (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "yincongcyincong/MuseBot",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "llm/openai.go",
+   "line_start": 53,
+   "line_end": 53,
+   "anchor_line": 53,
+   "anchor": "func (d *OpenAIReq) Send(ctx context.Context, l *LLM) error {",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "llm/ollama.go",
+   "line_start": 46,
+   "line_end": 46,
+   "anchor_line": 46,
+   "anchor": "func (o *OllamaReq) Send(ctx context.Context, l *LLM) error {",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "ollama"
+   }
+  }
+ ]
+}

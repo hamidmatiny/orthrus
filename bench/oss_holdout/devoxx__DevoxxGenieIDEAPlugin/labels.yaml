@@ -1,0 +1,203 @@
+# Labels for devoxx/DevoxxGenieIDEAPlugin at ea807953f1c91fb444f9420e38da0ba16b600f09 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "devoxx/DevoxxGenieIDEAPlugin",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/main/java/com/devoxx/genie/service/prompt/response/nonstreaming/NonStreamingPromptExecutionService.java",
+   "line_start": 235,
+   "line_end": 235,
+   "anchor_line": 235,
+   "anchor": "var assistantBuilder = AiServices.builder(Assistant.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/main/java/com/devoxx/genie/service/prompt/strategy/StreamingPromptStrategy.java",
+   "line_start": 236,
+   "line_end": 236,
+   "anchor_line": 236,
+   "anchor": "var builder = AiServices.builder(Assistant.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "src/main/java/com/devoxx/genie/service/agent/SubAgentRunner.java",
+   "line_start": 106,
+   "line_end": 106,
+   "anchor_line": 106,
+   "anchor": "AiServices.builder(SubAssistant.class), parentTraceKey, subAgentLabel)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j"
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "src/main/java/com/devoxx/genie/service/prompt/response/nonstreaming/NonStreamingPromptExecutionService.java",
+   "line_start": 307,
+   "line_end": 307,
+   "anchor_line": 307,
+   "anchor": "return AiServices.builder(Assistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "chat assistant with memory, no tools"
+  },
+  {
+   "id": "L0005",
+   "file": "src/main/java/com/devoxx/genie/service/cli/command/ClaudeCliCommand.java",
+   "line_start": 20,
+   "line_end": 20,
+   "anchor_line": 20,
+   "anchor": "return \"-p --verbose --dangerously-skip-permissions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "CLI runner default args claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0006",
+   "file": "src/main/java/com/devoxx/genie/service/cli/command/CodexCliCommand.java",
+   "line_start": 41,
+   "line_end": 41,
+   "anchor_line": 41,
+   "anchor": "return \"exec --model gpt-5.3-codex --full-auto\";",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "codex",
+    "model_provider": "openai"
+   },
+   "note": "CLI runner default args codex exec (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0007",
+   "file": "src/main/java/com/devoxx/genie/service/cli/command/KimiCliCommand.java",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "command.add(\"--print\");",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {},
+   "note": "CLI runner adds kimi --print (K1 agent-CLI rule); kimi has no framework or provider enum value"
+  },
+  {
+   "id": "L0008",
+   "file": "src/main/java/com/devoxx/genie/service/cli/command/GeminiCliCommand.java",
+   "line_start": 13,
+   "line_end": 13,
+   "anchor_line": 13,
+   "anchor": "return \"/opt/homebrew/bin/gemini\";",
+   "polarity": "uncertain",
+   "kind": "framework_agent",
+   "rule": "D3",
+   "note": "prompt piped on stdin with no agent-mode flag; whether gemini then runs non-interactively depends on the CLI (K1 agent-CLI rule, D3)"
+  },
+  {
+   "id": "L0009",
+   "file": "src/main/java/com/devoxx/genie/service/cli/command/CopilotCliCommand.java",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "return \"/opt/homebrew/bin/copilot\";",
+   "polarity": "uncertain",
+   "kind": "framework_agent",
+   "rule": "D3",
+   "note": "prompt piped on stdin with --allow-all but no -p; whether copilot then runs non-interactively depends on the CLI (K1 agent-CLI rule, D3)"
+  },
+  {
+   "id": "L0010",
+   "file": "src/main/java/com/devoxx/genie/model/spec/AcpToolConfig.java",
+   "line_start": 17,
+   "line_end": 17,
+   "anchor_line": 17,
+   "anchor": "CLAUDE(\"Claude\", \"claude-code-acp\", \"acp\"),",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code",
+    "model_provider": "anthropic"
+   },
+   "note": "ACP agent session default (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0011",
+   "file": "src/main/java/com/devoxx/genie/model/spec/AcpToolConfig.java",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "COPILOT(\"Copilot\", \"copilot\", \"--acp\"),",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "copilot-cli"
+   },
+   "note": "ACP agent session default (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0012",
+   "file": "src/main/java/com/devoxx/genie/model/spec/AcpToolConfig.java",
+   "line_start": 19,
+   "line_end": 19,
+   "anchor_line": 19,
+   "anchor": "KIMI(\"Kimi\", \"kimi\", \"acp\"),",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {},
+   "note": "ACP agent session default (K1 agent-CLI rule); kimi has no framework or provider enum value"
+  },
+  {
+   "id": "L0013",
+   "file": "src/main/java/com/devoxx/genie/model/spec/AcpToolConfig.java",
+   "line_start": 20,
+   "line_end": 20,
+   "anchor_line": 20,
+   "anchor": "GEMINI(\"Gemini\", \"gemini\", \"acp\"),",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "gemini-cli",
+    "model_provider": "google"
+   },
+   "note": "ACP agent session default (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0014",
+   "file": "src/main/java/com/devoxx/genie/model/spec/AcpToolConfig.java",
+   "line_start": 21,
+   "line_end": 21,
+   "anchor_line": 21,
+   "anchor": "KILOCODE(\"Kilocode\", \"kilocode\", \"acp\"),",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {},
+   "note": "ACP agent session default (K1 agent-CLI rule); kilocode has no framework enum value"
+  }
+ ]
+}

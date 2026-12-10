@@ -1,0 +1,106 @@
+# Labels for HabitGraylight/NanoHarness at d0de50508ae14a6170c8d4b5297bb80b8b003232 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "oss_holdout",
+ "repo": "HabitGraylight/NanoHarness",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "main.py",
+   "line_start": 89,
+   "line_end": 89,
+   "anchor_line": 89,
+   "anchor": "return NanoEngine(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "examples/nano_claude_code/app/builder.py",
+   "line_start": 179,
+   "line_end": 179,
+   "anchor_line": 179,
+   "anchor": "engine = NanoEngine(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "examples/nano_loop/app/builder.py",
+   "line_start": 48,
+   "line_end": 48,
+   "anchor_line": 48,
+   "anchor": "return NanoEngine(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "examples/nano_codex/app/host.py",
+   "line_start": 213,
+   "line_end": 213,
+   "anchor_line": 213,
+   "anchor": "build = HarnessBuilder().build(bound, context=context)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "examples/nano_hermes/app/host.py",
+   "line_start": 250,
+   "line_end": 250,
+   "anchor_line": 250,
+   "anchor": "build = HarnessBuilder().build(bound, context=context)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "examples/nano_openclaw/app/host.py",
+   "line_start": 552,
+   "line_end": 552,
+   "anchor_line": 552,
+   "anchor": "build = HarnessBuilder().build(runtime_spec, context=context)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0007",
+   "file": "examples/nano_openclaw/app/host.py",
+   "line_start": 884,
+   "line_end": 884,
+   "anchor_line": 884,
+   "anchor": "build = HarnessBuilder().build(extension_spec, context=extension_context)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "extension build with engine set to None: channels and scheduler only, no model loop"
+  }
+ ]
+}
