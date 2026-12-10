@@ -29,6 +29,8 @@ reserves:
   go: ["nsqio/nsq", "nektos/act", "spf13/cobra"]
   jvm_dotnet: ["ChangemakerStudios/Papercut-SMTP", "serilog/serilog", "ReversecLabs/drozer-agent"]
   config_only: ["cisco-open/forge", "terraform-aws-modules/terraform-aws-autoscaling", "mirceanton/mikrotik-terraform"]
+swaps:
+  - {stratum: "config_only", removed: "hcloud-talos/terraform-hcloud-talos", added: "cisco-open/forge", reason: ".codex/config.toml: active MCP server entry [mcp_servers.context7] (ADR-0002 D1.K2)"}
 repos:
   - repo: "Zeyi-Lin/HivisionIDPhotos"
     stratum: "python"
@@ -111,12 +113,12 @@ repos:
     tarball_url: "https://codeload.github.com/Jamonygr/aks-landing-zone-lab/tar.gz/ec51d959b996eadc7230733c7a75ddc0e94448b8"
     tarball_sha256: "806a9b77f41bc30bc421dd55cf5ebd1b16485241de27d9b3ce899bfb94864093"
     tarball_bytes: 171772
-  - repo: "hcloud-talos/terraform-hcloud-talos"
+  - repo: "cisco-open/forge"
     stratum: "config_only"
-    commit: "df0212a7e978424b8261f89b3c52384856661105"
-    licence: "MIT"
-    stars: 364
-    files: 281
-    tarball_url: "https://codeload.github.com/hcloud-talos/terraform-hcloud-talos/tar.gz/df0212a7e978424b8261f89b3c52384856661105"
-    tarball_sha256: "ecd6bd2bf01664672e72bb9f95105c607e7cc33533a44b65dddd0ebe2d426119"
-    tarball_bytes: 7693987
+    commit: "2a3a2a583ab6088c75ca2b7f5db2f57a38404e09"
+    licence: "Apache-2.0"
+    stars: 216
+    files: 1319
+    tarball_url: "https://codeload.github.com/cisco-open/forge/tar.gz/2a3a2a583ab6088c75ca2b7f5db2f57a38404e09"
+    tarball_sha256: "2e1ea6904e2fefdb9b9944f15e93934e6acdb8e22c68d31bbded42f149c59af3"
+    tarball_bytes: 3144651
