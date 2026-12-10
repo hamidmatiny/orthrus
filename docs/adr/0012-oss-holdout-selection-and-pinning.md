@@ -1,0 +1,175 @@
+# ADR-0012: OSS holdout and clean corpus: selection, pinning, fetching and the sealed ledger
+
+## Context
+
+Phase 4 builds the headline holdout from real open-source repositories (BUILD_PROMPT §8.2, §8.3), plus a clean corpus of real repositories with no agents. ADR-0002 D6 fixes the selection criteria, quotas and procedure. D7 covers labelling and D8 the independence review.
+
+This ADR records the mechanics that ADR-0002 leaves open:
+
+- how the seed is fixed before the draw;
+- what the candidate queries are;
+- how candidates are checked and drawn;
+- how each repo is pinned;
+- where fetched code lives;
+- how the sealed baseline is recorded.
+
+It also proposes two additions to D6, which the operator approves or rejects at the selection stop before anything is committed:
+
+- a size cap;
+- pre-drawn reserves for the clean corpus.
+
+**Operator constraint (2026-12-10):** no ORTHRUS detector, scanner or scorer runs on any selected repository at any point before the sealed baseline. Selection and labelling use only the GitHub API, `tar` (through `fetch_corpus.py`), and reading the code.
+
+## Options considered
+
+### O1. Fixing the seed before the draw
+ADR-0002 D6.6 says the seed is committed in `bench/oss_holdout/seed.txt` before the draw. The operator also requires that nothing is committed before they approve the selection. These conflict if the seed must be committed in its own commit first.
+- (a) Commit `seed.txt` alone before running the draw. Rejected, because it is a commit before the operator's confirmation (§0.1).
+- **(b) The seed is the full SHA of the commit that was `HEAD` when selection started.** That is `1823451f1c21061be37610c833d56031c9007ff2`, the Phase 3 metrics commit, pushed before `select_holdout.py` or any candidate existed. The integer seed is that SHA read as hexadecimal. `seed.txt` holds the SHA, and the script refuses to draw unless `seed.txt` names a commit that is an ancestor of `HEAD`. The value was fixed in public history before any candidate was seen, so it cannot have been chosen to favour a sample. **Chosen.**
+- (c) Pick a number by hand. Rejected: nobody can check that it was not chosen after looking at the candidates.
+
+### O2. Candidate queries
+- **(a) Fixed GitHub code-search queries, written into `scripts/select_holdout.py`, for every stratum.**
+  - The language strata (`python`, `ts_js`, `go`, `jvm_dotnet`) search for the import of each supported framework, one query each, plus **framework-agnostic** queries for raw SDK tool use, such as `tool_calls` together with an OpenAI or Anthropic client. The agnostic queries keep hand-written agents (ADR-0002 D1 condition C) in the pool, so the holdout does not only contain what the framework signatures already know.
+  - `config_only` searches for MCP client config file names, agent CI actions and IaC agent resources.
+  - Every query returns at most the first 100 results, which is one page. The query list does not change after the first run (D6.8). **Chosen.**
+- (b) Repository search by topic, such as `topic:ai-agents`. Rejected: topics are self-applied, and they favour showcase repositories over ordinary code.
+
+### O3. Candidate data and checks
+- **(a) The script records every candidate's metadata in `candidates.json`**:
+  - the queries that found it;
+  - stars;
+  - SPDX licence;
+  - fork and archived flags;
+  - owner;
+  - size;
+  - default branch;
+  - description and topics.
+
+  It then applies the D6 criteria in two passes.
+  - **The cheap pass** uses that metadata only: licence, stars of at least 10, not a fork, not archived, not owned by a framework vendor (the organisations listed in the script), not an awesome-list, not the operator's and not ORTHRUS.
+  - **The expensive pass** runs only while walking the drawn order (O5). It checks:
+    - the latest commit on the default branch, which must be within 365 days before the selection date;
+    - the recursive tree, which must not be truncated: it gives the file count (O4), the share of documentation files (no more than half), and no vendored framework source (`site-packages/`, `node_modules/`, or a framework's package directory copied in);
+    - the README head, which must not describe the repo as a tutorial, course or workshop.
+
+  Each result is stored back in `candidates.json` with its reason. Because every input is recorded, the draw can be re-run offline from `candidates.json` and the seed, and it gives the same sample. **Chosen.**
+- (b) Run every check on every candidate up front. Rejected: it needs several thousand API calls for candidates that are never reached.
+
+### O4. Size cap (addition to D6.3, approved by the operator 2026-12-10)
+ADR-0002 D7 requires labelling **every** agent and hard negative in each repository by reading the code. Doing that by hand in a monorepo with many thousands of files would miss agents, and those misses would be label false negatives that the D8 review cannot detect (D8.5).
+- **(a) Exclude repositories whose tree has more than 2,000 files.** This is stated as an exclusion before the draw, so it applies to every stratum alike. **Chosen** (operator approval, 2026-12-10). Limitation: the holdout then favours small and medium projects, and the score says nothing about very large monorepos. The README's limitations will say so.
+- (b) No cap. Rejected: labels on large repos would not be exhaustive, so recall on the holdout would be overstated.
+- (c) Label only a subtree of large repos. Rejected: the choice of subtree is a new place for bias.
+
+### O5. Draw
+- **(a) Draw the strata in a fixed order: `python`, `ts_js`, `go`, `jvm_dotnet`, `config_only`.**
+  - For each stratum, sort its cheap-eligible candidates by name, shuffle them with `random.Random(seed)`, and walk them in that order.
+  - Skip a candidate if:
+    - it fails the expensive pass;
+    - its owner already has a repository in that stratum (D6.4);
+    - it was already drawn for an earlier stratum.
+  - Take the first 8 that pass. A stratum with fewer than 8 records its shortfall and its eligible-candidate count in the manifest (D6.5).
+  - **Reserves:** for the clean corpus, the next 3 candidates in each walk that pass are recorded as reserves (O6). **Chosen.**
+
+### O6. Clean corpus
+- **(a) Repository search with fixed queries per language stratum.** Each query is `language:X`, a permissive licence, at least 10 stars, and a push within the last 12 months, taking the first 100 results. The cheap and expensive passes of O3 and O4 apply. Any repository that any agent query from O2 also found is excluded.
+  - 2 repositories are drawn per stratum, which gives 10 (D6.5 asks for at least 10).
+  - `config_only` uses HCL repositories.
+  - Only reading the code can show that a repository has no agent (ADR-0002 D1). If labelling finds an agent in a drawn clean repository, that repository is replaced by the stratum's first reserve, in recorded order. The replacement is noted in `bench/clean/manifest.yaml` before the labels commit. Reserves are recorded before labelling, so a replacement cannot be picked by hand. **Chosen.**
+
+### O7. Pinning
+- **(a) Each manifest entry records:**
+  - `repo`;
+  - `stratum`;
+  - `commit`, the full SHA of the default-branch head at selection time;
+  - `licence`, the SPDX id that GitHub's licence API reports for that commit;
+  - `tarball_url`, `https://codeload.github.com/<repo>/tar.gz/<commit>`;
+  - `tarball_sha256`;
+  - `tarball_bytes`.
+
+  `select_holdout.py` downloads each tarball once to hash it. It stops reading at `max_total_bytes` from `policy/limits.yaml`, and a repository over that size is excluded (D6.3). **Chosen.**
+- Risk: GitHub has changed how its archives are compressed before (2023, then reverted). If a tarball's hash changes, `fetch_corpus.py` refuses it (O8). Re-pinning would then need a new ADR, an operator decision, and a re-check that the extracted tree is unchanged. The tool never accepts a changed tarball silently.
+
+### O8. Fetching, cache and corpus layout (P4-A2)
+- **(a) `scripts/fetch_corpus.py` fetches every manifest entry.**
+  - **Download:** each tarball goes into a cache outside the repository: `$ORTHRUS_CACHE`, or `~/.cache/orthrus` by default.
+  - **Verify:** it checks the size and SHA-256 against the manifest before extracting, and on a mismatch it refuses and deletes the download.
+  - **Extract** under the §0.8 limits: archive nesting, decompression ratio, file count, total bytes and file size. It rejects absolute paths, `..`, links and device files, and writes only regular files and directories.
+  - **Mark:** extraction goes to `corpora/<tarball_sha256>/`. A completion marker is written last, so a partly extracted tree is never used.
+- Layout in the repository: `bench/oss_holdout/<owner>__<repo>/labels.yaml` and `bench/clean/<owner>__<repo>/labels.yaml`, with `corpus: oss_holdout` or `corpus: clean` and `repo: <owner>/<repo>`. Each label file's corpus root is the extracted tree found through the manifest. No corpus code is vendored. **Chosen.**
+
+### O9. Sealed baseline and the ledger (P4-A5)
+- **(a) `make bench-holdout` (`bench/scorer/run_holdout.py`) works as follows.**
+  - **Refusals:** it refuses to run unless `ORTHRUS_HOLDOUT_UNSEAL=<phase-id>` is set. It also refuses if `bench/results/holdout_ledger.jsonl` already has a line for that phase id.
+  - **Scoring:**
+    - It scans every fetched OSS-holdout and clean repository with `continue_on_limit` (ADR-0011).
+    - It also scans the synthetic holdout.
+    - It scores everything with `--totals-only` semantics.
+  - **The single ledger line it appends records:**
+    - the phase id and the commit SHA of `HEAD`;
+    - the detector, scorer version and policy versions;
+    - totals per corpus set;
+    - per-stratum totals with small strata merged into `other` (ADR-0007);
+    - `files_skipped_limit`.
+  - **What it never writes:** per-file or per-label results, to disk, to logs or to the terminal (§0.11). It prints only the ledger line.
+- The Phase 4 baseline runs once, before any accuracy fix. Its commit SHA is recorded in ADR-0003's Baseline appendix. **Chosen.**
+
+### O10. Amendment after the first draw (operator decision, 2026-12-10)
+The first draw (seed commit `1823451f…`, same candidates) put several repositories into the sample that D6.3 meant to exclude, but that the first-pass checks missed. The first-pass checks read only the description, the topics and the first README heading, and a list of vendor organisations:
+- `PacktPublishing/Building-Data-Driven-Applications-with-LlamaIndex-Second-Edition`, a book's companion code;
+- `gopl-zh/gopl-zh.github.com` (clean), a translated book;
+- `google-github-actions/run-gemini-cli`, the vendor's own action for a supported surface;
+- `autodesk-platform-services/aps-dotnet-blazor-samples` and `dotnetdev-kr/dotnet-fba-examples`, sample and example collections.
+
+**No ORTHRUS detector, scanner or scorer had touched any candidate repository** when this amendment was made. The only inputs were the GitHub API metadata and the tarball hashes.
+
+The operator approved one amendment. It is applied in the cheap pass, to every candidate, and the draw was then re-run with the same seed:
+- `google-github-actions` joins the vendor-organisation list.
+- **Tutorial, sample and book rule.** A repository is excluded when either of these holds:
+  - **Its name** contains `sample(s)`, `example(s)`, `tutorial(s)`, `course(s)` or `book(s)` as a word. Words are split on separators and camelCase: `MicrosoftAutoGenTutorial` matches, but `notebooks` and `examplesmith` do not.
+  - **Its description presents it** as samples, examples, a tutorial, a course, a book or companion code. That means either an explicit phrase (`published by`, `companion code`, `code for the book`, `sample collection`), or the noun among the first six words of the description without "with", "including", "includes", "see", "and", "plus" or "has" just before it.
+
+  A description that only mentions examples ("comes with examples") does not count. Emoji shortcodes such as `:books:` are not words. A hyphenated compound such as "example-driven guide" does not present the repository as examples.
+
+  These last two refinements were made before the redraw, after the rule's first pass removed `aalhour/C-Sharp-Algorithms` (a class library with a `:books:` emoji) and `luongnv89/claude-howto` (a guide). They are interpretations of "as a word" in the approved rule. As a result, `gopl-zh/gopl-zh.github.com` is not excluded by the description rule, but it was not redrawn either.
+- **Framework and SDK repositories stay eligible.** Under ADR-0002, a framework's own class definitions are not agents, and agent instances built in its `examples/` are.
+
+**Effect on the eligible pools.** The amendment removed these numbers of repositories from the whole pool, not only from the drawn set:
+
+| Set | python | ts_js | go | jvm_dotnet | config_only | Distinct repos |
+|---|---|---|---|---|---|---|
+| OSS | 14 | 4 | 4 | 14 | 7 | 41 |
+| clean | 6 | 12 | 2 | 12 | 16 | 48 |
+
+The redraw changed every stratum's sample, not only the strata where a repository was removed. This is because one seeded generator shuffles all the strata in turn, so any change in pool size changes every later permutation.
+
+**No further rule changes are allowed after this redraw, whatever it produces.** If a drawn repository later turns out to break a criterion, the only remedy is the reserve procedure in O6 (clean corpus) or a recorded exception decided by the operator. The rules themselves stay fixed.
+
+### O11. Known properties of the draw, and fixed rules for labelling (operator decision, 2026-12-10)
+- **Demo and conference material.** Several drawn repositories look like demos or conference material: `jdubois/jdubois-langchain4j-demo`, `error505/AgentCon-Cloud-Repo`, `carlosmachel/maf-playlist` and `razi-rais/microsoft-foundry-resources`. They stay in, because the O10 no-further-changes rule applies and they contain real agent code. They are labelled like any other repository.
+- **Clean-corpus contamination rule, fixed before labelling.** Labelling may find a real agent, under ADR-0002 D1, in a clean repository. That repository is then replaced by the next reserve of its stratum, in the order listed in `bench/clean/manifest.yaml`. The swap is recorded in the clean manifest under `swaps`, with the repository removed, the reserve that replaces it, and the reason: the file and the D1 clause that makes it an agent. A reserve is labelled the same way, and if it is also contaminated the next reserve is used. If a stratum runs out of reserves, it keeps fewer clean repositories, and the shortfall is recorded.
+- **`config_only` repositories with no agent.** If a `config_only` OSS holdout repository turns out to contain no agent, it stays in with zero positive labels. Its labels file records that (`labels` holds only negatives or is empty, and the file is not marked `clean`). It is not replaced.
+
+## Decision
+
+Adopt O1(b), O2(a), O3(a), O4(a), O5(a), O6(a), O7(a), O8(a), O9(a), the O10 amendment and the O11 rules.
+
+## Consequences
+
+- Anyone can repeat the sample: `candidates.json`, the seed commit and the script reproduce the draw offline.
+- The holdout measures detectors on code nobody chose by hand. The agnostic queries keep hand-written agents in it.
+- With the size cap, results describe repositories of up to 2,000 files.
+- Fetching needs network access at bench time. If a pinned tarball changes, the benchmark stops rather than scoring different code.
+
+## Sources
+
+- GitHub REST API, search code and search repositories, https://docs.github.com/en/rest/search/search (accessed 2026-12-10).
+- GitHub REST API, repository licence, https://docs.github.com/en/rest/licenses/licenses#get-the-license-for-a-repository (accessed 2026-12-10).
+- GitHub REST API, Git trees (`recursive`, `truncated`), https://docs.github.com/en/rest/git/trees (accessed 2026-12-10).
+- GitHub changelog on archive checksums, https://github.blog/changelog/2023-01-30-git-archive-checksums-may-change/ (accessed 2026-12-10).
+- BUILD_PROMPT §0.11, §8.2, §8.3 and Phase 4; ADR-0002 D6 to D8; ADR-0003; ADR-0007 O8 to O10; ADR-0011.
+
+## Status
+
+Accepted, 2026-12-10, with the selection commit. Operator decisions at the selection stop: O4 approved, and the O10 amendment approved with a single redraw.

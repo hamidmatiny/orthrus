@@ -1527,3 +1527,255 @@
   find: " for _, reason in self.skipped if reason.startswith(LIMIT_REASON))"
   replace: " for _, reason in self.skipped)"
   tests: [tests]
+- id: E245
+  description: holdout selection accepts non-permissive licences
+  file: scripts/select_holdout.py
+  find: "    if meta.get(\"licence\") not in LICENCES:\n        return \"licence\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E246
+  description: holdout selection star threshold off by one
+  file: scripts/select_holdout.py
+  find: "if int(meta.get(\"stars\", 0)) < MIN_STARS:"
+  replace: "if int(meta.get(\"stars\", 0)) <= MIN_STARS:"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E247
+  description: holdout selection keeps forks
+  file: scripts/select_holdout.py
+  find: "    if meta.get(\"fork\"):\n        return \"fork\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E248
+  description: holdout selection keeps archived repos
+  file: scripts/select_holdout.py
+  find: "    if meta.get(\"archived\"):\n        return \"archived\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E249
+  description: framework vendor owners compared case-sensitively
+  file: scripts/select_holdout.py
+  find: "    owner = repo.split(\"/\")[0].lower()\n"
+  replace: "    owner = repo.split(\"/\")[0]\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E250
+  description: awesome-lists kept
+  file: scripts/select_holdout.py
+  find: "    if name.startswith(\"awesome\"):\n        return \"awesome-list\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E251
+  description: ORTHRUS-named repos kept
+  file: scripts/select_holdout.py
+  find: "if owner in OPERATOR_OWNERS or \"orthrus\" in name:"
+  replace: "if owner in OPERATOR_OWNERS:"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E252
+  description: activity window boundary inclusive of the day before
+  file: scripts/select_holdout.py
+  find: "if str(checks[\"last_commit_date\"])[:10] < _PUSHED:"
+  replace: "if str(checks[\"last_commit_date\"])[:10] <= _PUSHED:"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E253
+  description: truncated trees accepted
+  file: scripts/select_holdout.py
+  find: "    if checks[\"tree_truncated\"]:\n        return \"tree truncated\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E254
+  description: size cap off by one
+  file: scripts/select_holdout.py
+  find: "if int(checks[\"files\"]) > MAX_FILES:"
+  replace: "if int(checks[\"files\"]) >= MAX_FILES:"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E255
+  description: docs-share limit inclusive
+  file: scripts/select_holdout.py
+  find: "if float(checks[\"docs_share\"]) > MAX_DOCS_SHARE:"
+  replace: "if float(checks[\"docs_share\"]) >= MAX_DOCS_SHARE:"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E256
+  description: vendored framework source accepted
+  file: scripts/select_holdout.py
+  find: "    if checks[\"vendored\"]:\n        return \"vendors a framework\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E257
+  description: tutorial repos accepted
+  file: scripts/select_holdout.py
+  find: "    if checks[\"tutorial\"]:\n        return \"tutorial\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E258
+  description: docs share ignores the docs/ directory
+  file: scripts/select_holdout.py
+  find: " or p.lower().startswith(\"docs/\")"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E259
+  description: Go vendor directories of frameworks not treated as vendored
+  file: scripts/select_holdout.py
+  find: "    r\"|(^|/)vendor/(github\\.com/tmc/langchaingo|"
+  replace: "    r\"|(^|/)vendorx/(github\\.com/tmc/langchaingo|"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E260
+  description: tutorial check reads the whole README, not just the first heading
+  file: scripts/select_holdout.py
+  find: "for text in (description, \" \".join(topics), heading))"
+  replace: "for text in (description, \" \".join(topics), readme_head))"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E261
+  description: draw does not sort the pool before shuffling
+  file: scripts/select_holdout.py
+  find: "        pool = sorted(set(pools.get(stratum, ())))\n"
+  replace: "        pool = list(dict.fromkeys(pools.get(stratum, ())))\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E262
+  description: draw ignores the seed
+  file: scripts/select_holdout.py
+  find: "    rng = random.Random(seed)  # noqa: S311"
+  replace: "    rng = random.Random(0)  # noqa: S311"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E263
+  description: draw allows two repos per owner per stratum
+  file: scripts/select_holdout.py
+  find: "            seen_owners.add(owner)\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E264
+  description: draw can pick a repo for two strata
+  file: scripts/select_holdout.py
+  find: "        taken.update(chosen)\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E265
+  description: draw skips the expensive check
+  file: scripts/select_holdout.py
+  find: "                else check(repo)\n"
+  replace: "                else None\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E266
+  description: draw records no reserves
+  file: scripts/select_holdout.py
+  find: "            (chosen if len(chosen) < quota else spare).append(repo)"
+  replace: "            (chosen if len(chosen) < quota else []).append(repo)"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E267
+  description: seed accepted without the ancestor check
+  file: scripts/select_holdout.py
+  find: "    if not is_ancestor(sha):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E268
+  description: seed accepted when not a full SHA
+  file: scripts/select_holdout.py
+  find: "    if not re.fullmatch(r\"[0-9a-f]{40}\", sha):\n"
+  replace: "    if not re.fullmatch(r\"[0-9a-f]+\", sha):\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E269
+  description: committed seed changed
+  file: bench/oss_holdout/seed.txt
+  find: "1823451f1c21061be37610c833d56031c9007ff2"
+  replace: "0000000000000000000000000000000000000000"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E270
+  description: manifest renders integers as quoted strings
+  file: scripts/select_holdout.py
+  find: "return str(v) if isinstance(v, int) and not isinstance(v, bool) else json.dumps(v)"
+  replace: "return json.dumps(str(v)) if isinstance(v, int) else json.dumps(v)"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E271
+  description: manifest drops list values in the header
+  file: scripts/select_holdout.py
+  find: "                    lines.append(f\"  {k}: [{', '.join(scalar(i) for i in v)}]\")"
+  replace: "                    lines.append(f\"  {k}: []\")"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E272
+  description: star threshold not checked at all
+  file: scripts/select_holdout.py
+  find: "    if int(meta.get(\"stars\", 0)) < MIN_STARS:\n        return \"stars\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E273
+  description: activity not checked at all
+  file: scripts/select_holdout.py
+  find: "    if str(checks[\"last_commit_date\"])[:10] < _PUSHED:\n        return \"inactive\"\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E274
+  description: site-packages and node_modules not treated as vendored
+  file: scripts/select_holdout.py
+  find: "r\"(^|/)(site-packages|node_modules)/\""
+  replace: "r\"(^|/)(site-packagesx|node_modulesx)/\""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E275
+  description: vendored-directory match without the path separator
+  file: scripts/select_holdout.py
+  find: "r\"(^|/)(site-packages|node_modules)/\""
+  replace: "r\"(^|/)(site-packages|node_modules)\""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E276
+  description: every Go vendor directory treated as a vendored framework
+  file: scripts/select_holdout.py
+  find: "vendor/(github\\.com/tmc/langchaingo|"
+  replace: "vendor/(github\\.com|github\\.com/tmc/langchaingo|"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E277
+  description: teaching rule ignores repo-name words
+  file: scripts/select_holdout.py
+  find: "    if TEACHING_WORDS.intersection(name_words(name)):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E278
+  description: teaching rule matches name substrings, not words
+  file: scripts/select_holdout.py
+  find: "    if TEACHING_WORDS.intersection(name_words(name)):\n"
+  replace: "    if any(w in name.lower() for w in TEACHING_WORDS):\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E279
+  description: repo names not split on camelCase
+  file: scripts/select_holdout.py
+  find: "re.findall(r\"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+\", name)"
+  replace: "re.findall(r\"[A-Za-z]+|[0-9]+\", name)"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E280
+  description: explicit book and companion-code phrases ignored
+  file: scripts/select_holdout.py
+  find: "    if TEACHING_PHRASES.search(description):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E281
+  description: descriptions that present the repo as samples or examples ignored
+  file: scripts/select_holdout.py
+  find: "    return bool(m) and (m.group(\"prev\") or \"\").lower() not in _MENTION_ONLY"
+  replace: "    return False"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E282
+  description: a mention after "with", "see" and similar counts as presenting
+  file: scripts/select_holdout.py
+  find: "    return bool(m) and (m.group(\"prev\") or \"\").lower() not in _MENTION_ONLY"
+  replace: "    return bool(m)"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E283
+  description: emoji shortcodes read as words
+  file: scripts/select_holdout.py
+  find: "    m = _PRESENTS.match(_EMOJI_SHORTCODE.sub(\" \", description))"
+  replace: "    m = _PRESENTS.match(description)"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E284
+  description: hyphenated compounds such as example-driven count as the noun
+  file: scripts/select_holdout.py
+  find: "_TEACHING_NOUN + r\"(?![\\w-])\""
+  replace: "_TEACHING_NOUN + r\"\\b\""
+  tests: [tests/bench/test_select_holdout.py]
+- id: E285
+  description: presenting window widened beyond the first six words
+  file: scripts/select_holdout.py
+  find: "\\W+){0,5}?\" + _TEACHING_NOUN"
+  replace: "\\W+){0,6}?\" + _TEACHING_NOUN"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E286
+  description: google-github-actions not treated as a vendor organisation
+  file: scripts/select_holdout.py
+  find: "        \"google-github-actions\",  # amendment 2026-12-10 (ADR-0012 O10)\n"
+  replace: ""
+  tests: [tests/bench/test_select_holdout.py]

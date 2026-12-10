@@ -45,6 +45,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
 - Well-known and DNS discovery rely on draft or experimental conventions.
 - Evaluation before and after deployment (bill §2(a)(1)(E)) is not addressed.
 - Benchmark limits: corpus size, labeller (Claude Code) with one human sample review, and stratum shortfalls.
+- The real-code holdout leans towards small and medium repositories: repositories with more than two thousand files are excluded so that every agent in a holdout repository can be labelled by hand (ADR-0012 O4). Its scores say nothing about very large monorepos.
 
 ## Roadmap
 
