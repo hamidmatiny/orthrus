@@ -1,0 +1,7 @@
+# Labels for VerbalExpressions/JavaVerbalExpressions at 8d6daac81427f7bc6854fbd4e492457ec5d691db (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "clean",
+ "repo": "VerbalExpressions/JavaVerbalExpressions",
+ "clean": true,
+ "labels": []
+}

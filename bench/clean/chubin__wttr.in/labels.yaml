@@ -1,0 +1,7 @@
+# Labels for chubin/wttr.in at 8ff2ef6053ef3778acc88ae77a8d94eca17ec5bc (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "clean",
+ "repo": "chubin/wttr.in",
+ "clean": true,
+ "labels": []
+}

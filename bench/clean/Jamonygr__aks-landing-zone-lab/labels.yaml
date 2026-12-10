@@ -1,0 +1,20 @@
+# Labels for Jamonygr/aks-landing-zone-lab at ec51d959b996eadc7230733c7a75ddc0e94448b8 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "clean",
+ "repo": "Jamonygr/aks-landing-zone-lab",
+ "clean": true,
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "k8s/apps/hello-web.yaml",
+   "line_start": 8,
+   "line_end": 8,
+   "anchor_line": 8,
+   "anchor": "name: hello-web",
+   "polarity": "negative",
+   "kind": "k8s_workload",
+   "rule": "D2",
+   "note": "sample web workload, not an agent"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+# Labels for salesforce/sloop at eccfa3a532c8ef93b8aeefd8cfe6a040f056a133 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "clean",
+ "repo": "salesforce/sloop",
+ "clean": true,
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "helm/sloop/templates/statefulset.yaml",
+   "line_start": 9,
+   "line_end": 9,
+   "anchor_line": 9,
+   "anchor": "name: {{ .Values.name }}",
+   "polarity": "negative",
+   "kind": "k8s_workload",
+   "rule": "D2",
+   "note": "Kubernetes history visualiser workload, not an agent"
+  }
+ ]
+}

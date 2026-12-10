@@ -1,0 +1,7 @@
+# Labels for shapely/shapely at ba031f999b5f1d4b10a16b874d037a1dd7bbff58 (ADR-0002 D1-D3, ADR-0012). Written by reading the code.
+{
+ "corpus": "clean",
+ "repo": "shapely/shapely",
+ "clean": true,
+ "labels": []
+}
