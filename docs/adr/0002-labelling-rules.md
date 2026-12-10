@@ -150,8 +150,14 @@ labels:
 
 ### D8. Independence review
 
-1. The review seed is committed in `bench/oss_holdout/review_seed.txt` together with the labels.
-2. `scripts/sample_labels.py --seed <committed seed>` draws 20 labels from the OSS holdout, stratified by stratum in proportion to label counts (largest-remainder rounding), drawing from positives and negatives. It prints, for each: file, line range, anchor, polarity, kind, attributes and a GitHub permalink at the pinned SHA.
+1. **Seed** (operator decision, 2026-12-10): the review seed is the full commit SHA of the OSS holdout label commit (`bench(labels): OSS holdout ground truth`). It is written to `bench/oss_holdout/review_seed.txt` and committed with this procedure, before any draw. A seed fixed by the labels themselves cannot be chosen after seeing a sample.
+2. **Sampling procedure** (operator decision, 2026-12-10; replaces the proportional draw first written here, before any review). `scripts/sample_labels.py --seed <committed seed>` draws 20 labels from `bench/oss_holdout/*/labels.yaml`. Each label's stratum is its repository's stratum in `bench/oss_holdout/manifest.yaml`.
+   - **4 labels from each of the 5 strata** (`python`, `ts_js`, `go`, `jvm_dotnet`, `config_only`).
+   - In each stratum, **at least 1 negative**, and **an uncertain label wherever the stratum has one**.
+   - **At most 2 labels from any one repository.**
+   - **At least 3 labels made by the agent-CLI rule** (D1 K1 "Agent CLI launches" and the K3 script clause), because that rule is new. They are the labels whose `note` cites "agent-CLI rule": the 22 labels added under the rule and the 1 label it changed from uncertain to positive.
+   - **Draw.** Attempt *n* = 0, 1, 2, … orders each stratum's labels by SHA-256 of `"<seed>:<n>:<repo>:<label id>"`, which needs no random-number library and gives the same result on every platform and Python version. In that order, take the first uncertain label (if the stratum has any), then the first negative not yet taken, then the next labels until the stratum has 4. The first attempt that also meets the repository cap and the agent-CLI minimum is the sample. If no attempt below 100,000 meets them, the script fails and nothing is drawn.
+   - **Output.** For each label: number, label id, repository, stratum, polarity, kind, file and line range, a GitHub permalink at the pinned commit (`https://github.com/<repo>/blob/<sha>/<path>#L<start>-L<end>`), anchor, attributes and note. The last line gives the accepted attempt number. The output is deterministic, so its SHA-256 lets the operator confirm the sample.
 3. The operator reviews each sample and marks it *correct* or *wrong*. A label is **wrong** if its polarity is wrong, its kind is wrong, or its location/anchor does not identify the construction site. Attribute errors are recorded separately.
 4. If **2 or more** of the 20 are wrong: revise this ADR (the rule that produced the error), relabel the **whole** holdout, commit, and repeat the review with a new committed seed. No scoring happens until a review passes.
 5. Limitation: sampling labels cannot reveal agents the labeller missed entirely (label FNs). As a partial check, the operator may additionally pick any one file per stratum and look for unlabelled agents; findings are reported in the review record.

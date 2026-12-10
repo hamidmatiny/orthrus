@@ -2121,3 +2121,59 @@
   find: "        for d in sorted(have - want)\n"
   replace: "        for d in sorted(have - want - have)\n"
   tests: [tests/bench/test_label_stats.py]
+
+# ---- independence-review sampling (scripts/sample_labels.py, ADR-0002 D8)
+- id: E343
+  description: uncertain labels are not forced into the sample
+  file: scripts/sample_labels.py
+  find: "    if unc:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E344
+  description: no negative is forced into each stratum
+  file: scripts/sample_labels.py
+  find: "    chosen.append(neg[0])\n"
+  replace: "    pass\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E345
+  description: the per-repository cap is not enforced
+  file: scripts/sample_labels.py
+  find: "max(per_repo.values()) <= PER_REPO and"
+  replace: "max(per_repo.values()) <= 99 and"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E346
+  description: the agent-CLI minimum is not enforced
+  file: scripts/sample_labels.py
+  find: "sum(it.new_rule for it in sample) >= MIN_NEW_RULE"
+  replace: "sum(it.new_rule for it in sample) >= 0"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E347
+  description: the order ignores the seed
+  file: scripts/sample_labels.py
+  find: "f\"{seed}:{attempt}:{item.repo}:{item.id}\""
+  replace: "f\"{attempt}:{item.repo}:{item.id}\""
+  tests: [tests/bench/test_sample_labels.py]
+- id: E348
+  description: an empty seed is accepted
+  file: scripts/sample_labels.py
+  find: "    if not seed:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E349
+  description: permalinks point at the start line only
+  file: scripts/sample_labels.py
+  find: "#L{lab['line_start']}-L{lab['line_end']}"
+  replace: "#L{lab['line_start']}"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E350
+  description: a later acceptable attempt is taken instead of the first
+  file: scripts/sample_labels.py
+  find: "        if acceptable(sample):\n"
+  replace: "        if acceptable(sample) and attempt > 0 and acceptable([it for s in STRATA for it in _stratum_pick(by_stratum[s], seed, attempt - 1)]):\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E351
+  description: a stratum without negatives is sampled anyway
+  file: scripts/sample_labels.py
+  find: "    if not neg:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_sample_labels.py]
