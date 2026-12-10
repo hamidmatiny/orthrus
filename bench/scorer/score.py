@@ -345,6 +345,42 @@ def micro(reports: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     return total.to_dict()
 
 
+def _mean(values: Sequence[Fraction]) -> Fraction | None:
+    return sum(values, Fraction(0)) / len(values) if values else None
+
+
+def per_repo_average(reports: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    """ADR-0003 A1: P, R and F1 per repository, then averaged with equal weight per repository.
+
+    Recall and F1 average over repositories with at least one positive label; precision over
+    repositories with at least one scored finding (TP or FP). Only the means and the number of
+    repositories in each are returned, never per-repository values (ADR-0007 O9).
+    """
+    precisions: list[Fraction] = []
+    recalls: list[Fraction] = []
+    f1s: list[Fraction] = []
+    for rep in reports:
+        t = rep["totals"]
+        p, r, f1 = prf(t["tp"], t["fp"], t["fn"])
+        if p is not None:
+            precisions.append(p)
+        if t["labels_positive"] and r is not None and f1 is not None:
+            recalls.append(r)
+            f1s.append(f1)
+    return {
+        "precision": fmt(_mean(precisions)),
+        "recall": fmt(_mean(recalls)),
+        "f1": fmt(_mean(f1s)),
+        "repos_in_precision": len(precisions),
+        "repos_in_recall": len(recalls),
+    }
+
+
+def holdout_summary(reports: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Both averages side by side, as every holdout report shows them (ADR-0003 A1)."""
+    return {"micro": micro(reports), "per_repo_average": per_repo_average(reports)}
+
+
 def guard_holdout(corpus: str, totals_only: bool, environ: Mapping[str, str]) -> None:
     """ADR-0007 O10: refuse holdout corpora unless --totals-only and the unseal variable is set."""
     if corpus in HOLDOUT_CORPORA and not (totals_only and environ.get(UNSEAL_ENV)):

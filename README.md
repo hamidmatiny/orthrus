@@ -53,6 +53,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
 - OpenTelemetry export.
 - GitLab CI.
 - More clients and frameworks.
+- Label and finding enums: add Cloudflare (Workers AI) and Moonshot (Kimi) to `model_provider`, and Eino, Agno, Kimi CLI and Kilo Code to `framework`. Until then, holdout labels on those sites leave the attribute unassessed (ADR-0012).
 - MCP server implementations as a separate finding kind, outside agent metrics and the release gate.
 - Merkle proofs (if not chosen).
 - DNS discovery when a standard emerges.

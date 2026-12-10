@@ -1,0 +1,71 @@
+"""Per-stratum label counts and integrity for the remote sets (bench/label_stats.py)."""
+
+from __future__ import annotations
+
+from fractions import Fraction
+from pathlib import Path
+
+from bench.label_stats import membership_problems, percent, set_report
+from bench.labels import Label, LabelFile
+
+
+def _lab(i: int, polarity: str) -> Label:
+    return Label(
+        id=f"L{i:04d}",
+        file="a.py",
+        line_start=1,
+        line_end=1,
+        anchor_line=1,
+        anchor="x",
+        polarity=polarity,
+        kind="framework_agent",
+        rule="D1.K1",
+        attributes={},
+        note="",
+    )
+
+
+def _lf(*polarities: str) -> LabelFile:
+    labels = tuple(_lab(i, p) for i, p in enumerate(polarities, 1))
+    return LabelFile(Path("x"), Path(), "oss_holdout", False, labels, "0" * 64)
+
+
+def test_percent_rounds_half_to_even_to_one_place() -> None:
+    assert percent(Fraction(1, 3)) == "33.3%"
+    assert percent(Fraction(1, 16)) == "6.2%"  # 6.25 -> 6.2
+    assert percent(Fraction(0)) == "0.0%"
+
+
+def test_counts_land_in_their_stratum_and_the_total() -> None:
+    files = {
+        "a__x": _lf("positive", "negative"),
+        "b__y": _lf("positive", "uncertain", *["negative"] * 6),
+    }
+    lines, problems = set_report("oss_holdout", {"a__x": "python", "b__y": "go"}, files)
+    assert problems == []
+    assert lines[0] == "oss_holdout: 2 repositories"
+    python = next(line for line in lines if line.strip().startswith("python"))
+    go = next(line for line in lines if line.strip().startswith("go "))
+    total = next(line for line in lines if line.strip().startswith("TOTAL"))
+    assert "positive    1  negative    1  uncertain   0  total    2  uncertain 0.0%" in python
+    assert "positive    1  negative    6  uncertain   1  total    8  uncertain 12.5%" in go
+    assert "positive    2  negative    7  uncertain   1  total   10  uncertain 10.0%" in total
+    assert lines[-1] == "  uncertain cap 10%: ok"
+
+
+def test_set_over_the_uncertain_cap_is_a_problem_but_exactly_ten_percent_is_not() -> None:
+    ok = {"a__x": _lf("uncertain", *["positive"] * 9)}
+    _, problems = set_report("oss_holdout", {"a__x": "python"}, ok)
+    assert problems == []
+    over = {"a__x": _lf("uncertain", "uncertain", *["positive"] * 9)}
+    lines, problems = set_report("oss_holdout", {"a__x": "python"}, over)
+    assert problems == ["oss_holdout: uncertain share is over the 10% cap (ADR-0002 D3)"]
+    assert lines[-1] == "  uncertain cap 10%: over"
+
+
+def test_missing_and_left_over_label_files_are_reported() -> None:
+    assert membership_problems("clean", ["a/x", "b/y"], ["a__x", "b__y"]) == []
+    assert membership_problems("clean", ["a/x", "c/z"], ["a__x", "old__swapped"]) == [
+        "clean: no labels file for c__z",
+        "clean: labels file for old__swapped, which is not in the manifest",
+    ]

@@ -66,7 +66,7 @@ ignore = ["S101"]  # assert is how pytest works
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "bench"]
+files = ["src", "bench", "scripts"]
 exclude = ["^bench/dev/", "^bench/synthetic_holdout/corpus/"]
 
 [[tool.mypy.overrides]]

@@ -48,13 +48,20 @@ A framework constructor whose documented semantics include all three (for exampl
 
 A **raw SDK tool-use loop** (for example `anthropic` `messages.create(..., tools=...)` inside a loop that executes `tool_use` blocks and appends `tool_result`) is positive. The anchor is the `create` call inside the loop.
 
+**Agent CLI launches** (operator decision, 2026-12-10, making code consistent with K3): code that launches a packaged agent CLI in an agent mode is **positive** as `framework_agent`. Agent modes are the non-interactive print or exec modes (for example `claude -p` / `--print`, `codex exec`, `gemini -p`, `kimi --print`) and agent-protocol sessions (for example ACP, `--acp` / `acp`). The CLI supplies the model client, the tools and the loop, which is why K3 already counts a `run:` step that invokes such a CLI. This rule applies the same reading to code and scripts.
+
+- **One label per agent-mode command written in the repo:** a subprocess argument list, a command template, a default-argument string or a configuration value that names the agent-mode flag or subcommand. The anchor is the line that names that flag or subcommand.
+- **Negative** when the invocation turns off every tool (for example `--tools ""`): D2's single call with no tools.
+- **Uncertain** (D3) when the corpus cannot settle the mode: for example, the prompt is piped on stdin with no agent-mode flag, and whether the CLI runs non-interactively depends on the CLI itself.
+- **Not covered:** launches of a CLI's interactive session, which the user drives, and non-agent subcommands (`--version`, `doctor`, usage or rate-limit queries). They are not labelled by this rule.
+
 A framework agent constructed **without any tools** is positive only if the framework's runner gives it built-in actions (for example handoffs to other agents, code execution, or built-in search tools). Otherwise it is a chat wrapper and negative (see D2).
 
 **K2. `mcp_server_config`**: each server entry in an MCP client configuration file at a location listed in ADR-0001 Appendix A.1 (or a location documented by the client vendor). One label per server entry. The anchor is the server's key line (for example `"filesystem": {`). Rationale: the entry grants a tool to an agent harness; the harness itself is an agent and the entry is its tool binding, so the entry is the inventory unit that an operator would disable.
 
 Entries that are explicitly disabled in the file (`"disabled": true`, `enabled = false`) are still **positive** (they exist and can be re-enabled), with attribute `enabled: false`.
 
-**K3. `ci_agent`**: a CI job step that runs an agent: a step using a known agent action (for example `anthropics/claude-code-action`, `openai/codex-action`, `google-github-actions/run-gemini-cli`), a `run:` step that invokes an agent CLI in non-interactive agent mode, or a `run:` step that executes a script that is itself a K1 agent in the same repo. The `copilot-setup-steps` job in `.github/workflows/copilot-setup-steps.yml` is positive (it provisions the Copilot coding agent). One label per step (per job for Copilot). The anchor is the `uses:` or `run:` line.
+**K3. `ci_agent`**: a CI job step that runs an agent: a step using a known agent action (for example `anthropics/claude-code-action`, `openai/codex-action`, `google-github-actions/run-gemini-cli`), a `run:` step that invokes an agent CLI in non-interactive agent mode, or a `run:` step that executes a script that is itself a K1 agent in the same repo (including a script that launches an agent CLI under the K1 agent-CLI rule). The `copilot-setup-steps` job in `.github/workflows/copilot-setup-steps.yml` is positive (it provisions the Copilot coding agent). One label per step (per job for Copilot). The anchor is the `uses:` or `run:` line.
 
 **K4. `k8s_workload`**: a Deployment, StatefulSet, DaemonSet, Job or CronJob whose container runs an agent: its image is a known agent runtime, or its command/entrypoint runs a K1 agent from the same repo, or it is documented in the repo as running an agent. Holding an LLM API key alone is **not** enough. One label per workload. The anchor is the `kind:` line's `metadata.name` value line.
 

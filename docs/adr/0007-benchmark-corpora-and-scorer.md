@@ -110,6 +110,7 @@ Dev reports also list unmatched positives and false positives by file and line. 
 - A stratum with only a handful of labels could otherwise reveal per-file results.
 - 10 is the ADR-0003 transfer-floor threshold, so every stratum the gate judges is still reported on its own.
 - The merged bucket lists how many strata it contains, but not their names.
+- Since ADR-0003 Amendment A1, a holdout report over several repositories also carries `per_repo_average` (precision, recall and F1 averaged with equal weight per repository, plus the number of repositories in each mean) next to the micro `totals`. It reports no per-repository values.
 - Dev reports are not merged. FPs are stratified by the matched negative label's framework if there is one, otherwise by the finding's framework, otherwise `none`. TPs and FNs are stratified by the label's framework.
 
 ### O10. Holdout guard in the scorer

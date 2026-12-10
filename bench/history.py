@@ -33,6 +33,21 @@ def git(repo: Path, *args: str) -> str:
     return proc.stdout
 
 
+REMOTE_SETS = ("oss_holdout", "clean")
+
+
+def labels_paths_for(corpus: str, tracked: set[str]) -> list[Path]:
+    """ADR-0012 O8: a remote set has one labels file per repository; all of them count."""
+    if corpus in REMOTE_SETS:
+        prefix = f"bench/{corpus}/"
+        return sorted(
+            Path(t)
+            for t in tracked
+            if t.startswith(prefix) and t.endswith("/labels.yaml") and t.count("/") == 3
+        )
+    return [labels_path_for(corpus)]
+
+
 def labels_path_for(corpus: str) -> Path:
     """dev/python -> bench/dev/python/labels.yaml (corpus names never leave bench/)."""
     if not corpus or ".." in corpus.split("/") or corpus.startswith("/"):
@@ -118,21 +133,30 @@ def check(repo: Path) -> list[str]:
         rel = path.relative_to(repo)
         result_commit = first_adding_commit(repo, rel) if rel.as_posix() in tracked else None
         for corpus in corpora_in_result(path):
-            labels = labels_path_for(corpus)
-            if labels.as_posix() not in tracked:
-                problems.append(f"{rel}: corpus {corpus} has no tracked {labels}")
-                continue
-            label_commit = first_adding_commit(repo, labels)
-            if label_commit is None:
-                problems.append(f"{rel}: no commit adds {labels}")
-                continue
-            if not subject(repo, label_commit).startswith(LABEL_PREFIX):
-                problems.append(f"{labels}: first added by a non-label commit {label_commit[:7]}")
-            if result_commit is not None and not is_strict_ancestor(
-                repo, label_commit, result_commit
-            ):
-                problems.append(
-                    f"{rel}: results for {corpus} added in {result_commit[:7]}, not after "
-                    f"label commit {label_commit[:7]}"
-                )
+            paths = labels_paths_for(corpus, tracked)
+            if not paths:
+                problems.append(f"{rel}: corpus {corpus} has no tracked labels")
+            for labels in paths:
+                problems += _label_problems(repo, rel, corpus, labels, tracked, result_commit)
+    return problems
+
+
+def _label_problems(
+    repo: Path, rel: Path, corpus: str, labels: Path, tracked: set[str], result_commit: str | None
+) -> list[str]:
+    problems: list[str] = []
+    if labels.as_posix() not in tracked:
+        problems.append(f"{rel}: corpus {corpus} has no tracked {labels}")
+        return problems
+    label_commit = first_adding_commit(repo, labels)
+    if label_commit is None:
+        problems.append(f"{rel}: no commit adds {labels}")
+        return problems
+    if not subject(repo, label_commit).startswith(LABEL_PREFIX):
+        problems.append(f"{labels}: first added by a non-label commit {label_commit[:7]}")
+    if result_commit is not None and not is_strict_ancestor(repo, label_commit, result_commit):
+        problems.append(
+            f"{rel}: results for {corpus} added in {result_commit[:7]}, not after "
+            f"label commit {label_commit[:7]}"
+        )
     return problems

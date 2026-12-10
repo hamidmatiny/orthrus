@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import re
 import shutil
 from fractions import Fraction
 from pathlib import Path
@@ -11,6 +12,8 @@ from typing import Any
 import pytest
 
 from bench.labels import (
+    CORPUS_LIMITS,
+    REMOTE_SETS,
     UNCERTAIN_CAP,
     WINDOW,
     Label,
@@ -33,13 +36,17 @@ FILES = label_files()
 
 def test_label_files_discovered() -> None:
     names = [p.relative_to(REPO / "bench").as_posix() for p in FILES]
-    assert names == [f"dev/{s}/labels.yaml" for s in DEV_STRATA] + ["synthetic_holdout/labels.yaml"]
+    remote = re.compile(r"(oss_holdout|clean)/[^/]+__[^/]+/labels\.yaml")
+    local = [n for n in names if not remote.fullmatch(n)]
+    assert local == [f"dev/{s}/labels.yaml" for s in DEV_STRATA] + ["synthetic_holdout/labels.yaml"]
+    assert all(n.split("/")[0] in REMOTE_SETS for n in names if n not in local)
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.parent.name)
 def test_label_file_is_valid(path: Path) -> None:
     lf = load_label_file(path)
-    assert lf.labels
+    # ADR-0012 O11: a remote repository may have no labels (a clean repo with no hard negatives).
+    assert lf.labels or lf.corpus in REMOTE_SETS
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.parent.name)
@@ -143,6 +150,29 @@ def test_missing_corpus_file_is_reported(tmp_path: Path) -> None:
     problems = check_anchors(load_label_file(tmp_path / "go" / "labels.yaml"))
     assert len(problems) == 1
     assert "cannot read cmd/mcpserver/main.go" in problems[0]
+
+
+def _pad_go_main(tmp_path: Path, size: int) -> Path:
+    shutil.copytree(DEV / "go", tmp_path / "go")
+    target = tmp_path / "go" / "cmd" / "mcpserver" / "main.go"
+    body = target.read_bytes()
+    target.write_bytes(body + b"// pad\n" * ((size - len(body)) // 7 + 1))
+    return tmp_path / "go" / "labels.yaml"
+
+
+def test_anchor_in_file_over_scan_limit_is_checked(tmp_path: Path) -> None:
+    # ADR-0012 O8: a label may sit in a file larger than the scanner's max_file_bytes.
+    labels = _pad_go_main(tmp_path, CORPUS_LIMITS.max_file_bytes + 1)
+    assert check_anchors(load_label_file(labels)) == []
+
+
+def test_anchor_file_over_anchor_cap_is_refused(tmp_path: Path) -> None:
+    # ADR-0012 O8 fixes the cap at 16 MiB; a fixed size keeps a broken cap from padding forever.
+    labels = _pad_go_main(tmp_path, 16 * 1024 * 1024 + 1)
+    problems = check_anchors(load_label_file(labels))
+    assert len(problems) == 1
+    assert "cannot read cmd/mcpserver/main.go" in problems[0]
+    assert "max_file_bytes" in problems[0]
 
 
 # ---------------------------------------------------------------- schema and semantics

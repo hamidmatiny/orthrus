@@ -1746,14 +1746,14 @@
 - id: E281
   description: descriptions that present the repo as samples or examples ignored
   file: scripts/select_holdout.py
-  find: "    return bool(m) and (m.group(\"prev\") or \"\").lower() not in _MENTION_ONLY"
-  replace: "    return False"
+  find: "    return (m.group(\"prev\") or \"\").lower() not in _MENTION_ONLY\n"
+  replace: "    return False\n"
   tests: [tests/bench/test_select_holdout.py]
 - id: E282
   description: a mention after "with", "see" and similar counts as presenting
   file: scripts/select_holdout.py
-  find: "    return bool(m) and (m.group(\"prev\") or \"\").lower() not in _MENTION_ONLY"
-  replace: "    return bool(m)"
+  find: "    return (m.group(\"prev\") or \"\").lower() not in _MENTION_ONLY\n"
+  replace: "    return True\n"
   tests: [tests/bench/test_select_holdout.py]
 - id: E283
   description: emoji shortcodes read as words
@@ -1779,6 +1779,216 @@
   find: "        \"google-github-actions\",  # amendment 2026-12-10 (ADR-0012 O10)\n"
   replace: ""
   tests: [tests/bench/test_select_holdout.py]
+- id: E287
+  description: fetch accepts a tarball of the wrong size
+  file: bench/corpora.py
+  find: "    if size != entry.tarball_bytes:\n"
+  replace: "    if False:\n"
+  tests: [tests]
+- id: E288
+  description: a failed download leaves its partial file behind
+  file: bench/corpora.py
+  find: "            part.unlink(missing_ok=True)\n            raise\n"
+  replace: "            raise\n"
+  tests: [tests]
+- id: E289
+  description: a failed extraction leaves its staging tree behind
+  file: bench/corpora.py
+  find: "        shutil.rmtree(staging, ignore_errors=True)\n        raise\n"
+  replace: "        raise\n"
+  tests: [tests]
+- id: E290
+  description: a tarball with several top directories is accepted
+  file: bench/corpora.py
+  find: "        if len(tops) != 1 or not (staging / tops[0]).is_dir():\n"
+  replace: "        if not tops:\n"
+  tests: [tests]
+- id: E291
+  description: fetched trees are not cached (always re-downloaded)
+  file: bench/corpora.py
+  find: "    if done.is_dir():\n        return done\n"
+  replace: ""
+  tests: [tests]
+- id: E292
+  description: downloads accepted from any URL
+  file: bench/corpora.py
+  find: "    if not url.startswith(ALLOWED_URL_PREFIX):\n        raise FetchError(f\"refusing to download from {url}\")\n"
+  replace: ""
+  tests: [tests]
+- id: E293
+  description: manifest URLs not checked against the pinned commit
+  file: bench/corpora.py
+  find: " or e.commit not in e.tarball_url:"
+  replace: ":"
+  tests: [tests]
+- id: E294
+  description: completion marker names a fixed directory
+  file: bench/corpora.py
+  find: "        (staging / MARKER).write_text(tops[0] + \"\\n\", encoding=\"utf-8\")\n"
+  replace: "        (staging / MARKER).write_text(\"repo\\n\", encoding=\"utf-8\")\n"
+  tests: [tests]
+- id: E295
+  description: extracted_root ignores the completion marker
+  file: bench/corpora.py
+  find: "    if not marker.is_file():\n        return tree / \"NOT-FETCHED-run-make-fetch-corpora\"\n"
+  replace: "    if not marker.exists() and not tree.exists():\n        return tree / \"NOT-FETCHED-run-make-fetch-corpora\"\n"
+  tests: [tests]
+- id: E296
+  description: ORTHRUS_CACHE ignored
+  file: bench/corpora.py
+  find: "    path = Path(base) if base else Path.home() / \".cache\" / \"orthrus\"\n"
+  replace: "    path = Path.home() / \".cache\" / \"orthrus\"\n"
+  tests: [tests]
+- id: E297
+  description: remote label files resolve to the labels directory, not the fetched tree
+  file: bench/labels.py
+  find: "    if corpus in REMOTE_SETS:\n        from bench.corpora import"
+  replace: "    if False:\n        from bench.corpora import"
+  tests: [tests]
+- id: E298
+  description: remote labels need not name their repo
+  file: bench/labels.py
+  find: "        if not repo:\n            problems.append(f\"{where}: {corpus} labels must name their repo\")\n        elif"
+  replace: "        if False:\n            pass\n        elif"
+  tests: [tests]
+- id: E299
+  description: remote label directory not checked against the repo
+  file: bench/labels.py
+  find: "        elif path is not None and path.parent.name != repo.replace(\"/\", \"__\"):\n"
+  replace: "        elif False:\n"
+  tests: [tests]
+- id: E300
+  description: clean flag not tied to the clean set
+  file: bench/labels.py
+  find: "        if bool(raw.get(\"clean\", False)) != (corpus == \"clean\"):\n"
+  replace: "        if False:\n"
+  tests: [tests]
+- id: E301
+  description: a repo missing from the manifest is not a label error
+  file: bench/labels.py
+  find: "            raise LabelError(f\"{labels_path}: {exc}\") from None\n"
+  replace: "            return labels_path.parent\n"
+  tests: [tests]
+- id: E302
+  description: set-level uncertain cap never reports
+  file: bench/labels.py
+  find: "        if share > UNCERTAIN_CAP:\n            problems.append(\n"
+  replace: "        if False:\n            problems.append(\n"
+  tests: [tests]
+- id: E303
+  description: set-level uncertain cap inclusive at exactly 10%
+  file: bench/labels.py
+  find: "        if share > UNCERTAIN_CAP:\n            problems.append(\n"
+  replace: "        if share >= UNCERTAIN_CAP:\n            problems.append(\n"
+  tests: [tests]
+- id: E304
+  description: per-repo OSS label files capped singly
+  file: bench/labels.py
+  find: "    if raw[\"corpus\"] not in REMOTE_SETS and share > UNCERTAIN_CAP:"
+  replace: "    if share > UNCERTAIN_CAP:"
+  tests: [tests]
+- id: E305
+  description: label_files omits the remote sets
+  file: bench/labels.py
+  find: "        files += sorted((bench / set_name).glob(\"*/labels.yaml\"))\n"
+  replace: "        pass\n"
+  tests: [tests]
+- id: E306
+  description: unfetched corpus reported per label instead of once
+  file: bench/labels.py
+  find: "    if lf.labels and not lf.root.is_dir():\n"
+  replace: "    if False:\n"
+  tests: [tests]
+- id: E307
+  description: history only checks the first labels file of a remote set
+  file: bench/history.py
+  find: "            for labels in paths:\n"
+  replace: "            for labels in paths[:1]:\n"
+  tests: [tests]
+- id: E308
+  description: history treats a remote set as one labels.yaml
+  file: bench/history.py
+  find: "    if corpus in REMOTE_SETS:\n        prefix"
+  replace: "    if False:\n        prefix"
+  tests: [tests]
+- id: E309
+  description: history silent when a remote set has no labels at all
+  file: bench/history.py
+  find: "            if not paths:\n                problems.append(f\"{rel}: corpus {corpus} has no tracked labels\")\n"
+  replace: ""
+  tests: [tests]
+- id: E310
+  description: a committed manifest pins a truncated tarball hash
+  file: bench/clean/manifest.yaml
+  find: "tarball_sha256: \"9e6179cdaa62a18626116875a4bed95861086d25748eb4d5d55e5bbded0fd96f\""
+  replace: "tarball_sha256: \"9e6179cdaa62a18626116875a4bed95861086d25748eb4d5d55e5bbded0fd96\""
+  tests: [tests]
+- id: E311
+  description: anchor checker bound by the scan's file-size limit
+  file: bench/labels.py
+  find: "read_lines(lf.root, label.file, ANCHOR_LIMITS)"
+  replace: "read_lines(lf.root, label.file)"
+  tests: [tests]
+- id: E312
+  description: anchor checker cap raised above 16 MiB
+  file: bench/labels.py
+  find: "ANCHOR_LIMITS = replace(CORPUS_LIMITS, max_file_bytes=16 * 1024 * 1024)"
+  replace: "ANCHOR_LIMITS = replace(CORPUS_LIMITS, max_file_bytes=32 * 1024 * 1024)"
+  tests: [tests]
+- id: E313
+  description: a swap takes the last reserve instead of the first
+  file: scripts/select_holdout.py
+  find: "        added = spare[0]\n"
+  replace: "        added = spare[-1]\n"
+  tests: [tests]
+- id: E314
+  description: a removed repository can be swapped back in
+  file: scripts/select_holdout.py
+  find: "    used = {e[\"repo\"] for e in entries} | {s[\"removed\"] for s in swaps}\n"
+  replace: "    used = {e[\"repo\"] for e in entries}\n"
+  tests: [tests]
+- id: E315
+  description: exhausted reserves leave the shortfall unrecorded
+  file: scripts/select_holdout.py
+  find: "        strata[stratum][\"shortfall\"] += 1\n"
+  replace: "        strata[stratum][\"shortfall\"] += 0\n"
+  tests: [tests]
+- id: E316
+  description: a swap without a reason is accepted
+  file: scripts/select_holdout.py
+  find: "    if not reason.strip():\n"
+  replace: "    if False:\n"
+  tests: [tests]
+- id: E317
+  description: swapping a repository that was never drawn is accepted
+  file: scripts/select_holdout.py
+  find: "        raise SelectionError(f\"{repo} is not a drawn repository of this set\")\n"
+  replace: "        return {**manifest}\n"
+  tests: [tests]
+- id: E318
+  description: the swap record drops its reason
+  file: scripts/select_holdout.py
+  find: "    record[\"reason\"] = reason\n"
+  replace: "    record[\"reason\"] = \"\"\n"
+  tests: [tests]
+- id: E319
+  description: swap records are not rendered into the manifest
+  file: scripts/select_holdout.py
+  find: "                lines.append(f\"  - {{{inner}}}\")\n"
+  replace: "                pass\n"
+  tests: [tests]
+- id: E320
+  description: exhausted reserves leave the drawn count unchanged
+  file: scripts/select_holdout.py
+  find: "        strata[stratum][\"drawn\"] -= 1\n"
+  replace: "        strata[stratum][\"drawn\"] -= 0\n"
+  tests: [tests]
+- id: E321
+  description: the swapped-in entry keeps no commit pin
+  file: scripts/select_holdout.py
+  find: "            \"commit\": m[\"checks\"][\"head_commit\"],\n            \"licence\": m[\"pin\"][\"licence_at_commit\"],\n            \"stars\": m[\"stars\"],\n            \"files\": m[\"checks\"][\"files\"],\n            \"tarball_url\": m[\"pin\"][\"tarball_url\"],\n            \"tarball_sha256\": m[\"pin\"][\"tarball_sha256\"],\n"
+  replace: "            \"commit\": \"\",\n            \"licence\": m[\"pin\"][\"licence_at_commit\"],\n            \"stars\": m[\"stars\"],\n            \"files\": m[\"checks\"][\"files\"],\n            \"tarball_url\": m[\"pin\"][\"tarball_url\"],\n            \"tarball_sha256\": \"\",\n"
+  tests: [tests]
 
 # ---- CHANGELOG generation (scripts/changelog.py)
 - id: E322
@@ -1829,3 +2039,85 @@
   find: "[0.1.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.1.0\n"
   replace: ""
   tests: [tests/meta/test_changelog.py]
+
+# ---- per-repository average and the amended gate (ADR-0003 A1)
+- id: E330
+  description: repositories without findings enter the precision average as zero
+  file: bench/scorer/score.py
+  find: "        if p is not None:\n            precisions.append(p)\n"
+  replace: "        precisions.append(p or Fraction(0))\n"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: E331
+  description: averaged F1 is the F1 of the averaged precision and recall
+  file: bench/scorer/score.py
+  find: "        \"f1\": fmt(_mean(f1s)),\n"
+  replace: "        \"f1\": fmt(prf(0, 0, 1)[2] if not recalls else 2 * _mean(precisions) * _mean(recalls) / (_mean(precisions) + _mean(recalls))),\n"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: E332
+  description: an empty average is zero instead of undefined
+  file: bench/scorer/score.py
+  find: "    return sum(values, Fraction(0)) / len(values) if values else None\n"
+  replace: "    return sum(values, Fraction(0)) / len(values) if values else Fraction(0)\n"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: E333
+  description: the holdout summary reports the repository average in place of the micro totals
+  file: bench/scorer/score.py
+  find: "    return {\"micro\": micro(reports), \"per_repo_average\": per_repo_average(reports)}\n"
+  replace: "    return {\"micro\": per_repo_average(reports), \"per_repo_average\": per_repo_average(reports)}\n"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: E334
+  description: the recall bar takes the larger of the two targets
+  file: bench/gate.py
+  find: "    return min(2 * r_base, r_base + (1 - r_base) / 2)\n"
+  replace: "    return max(2 * r_base, r_base + (1 - r_base) / 2)\n"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: E335
+  description: the precision floor is lowered
+  file: bench/gate.py
+  find: "PRECISION_FLOOR = Fraction(4, 5)\n"
+  replace: "PRECISION_FLOOR = Fraction(3, 4)\n"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: E336
+  description: an undefined precision passes the gate
+  file: bench/gate.py
+  find: "p_hold is not None and p_hold >= PRECISION_FLOOR"
+  replace: "p_hold is None or p_hold >= PRECISION_FLOOR"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: E337
+  description: the gate passes when any one condition holds
+  file: bench/gate.py
+  find: "    return all(ok for _, ok in precision_recall_conditions(final, baseline))\n"
+  replace: "    return any(ok for _, ok in precision_recall_conditions(final, baseline))\n"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: E338
+  description: recall exactly at the bar fails
+  file: bench/gate.py
+  find: "r_hold >= recall_bar(r_base)"
+  replace: "r_hold > recall_bar(r_base)"
+  tests: [tests/bench/test_per_repo_average.py]
+
+# ---- remote-set label stats (bench/label_stats.py)
+- id: E339
+  description: percentages round half up
+  file: bench/label_stats.py
+  find: "rounding=ROUND_HALF_EVEN)}%\""
+  replace: "rounding=\"ROUND_HALF_UP\")}%\""
+  tests: [tests/bench/test_label_stats.py]
+- id: E340
+  description: labels are not counted in their stratum
+  file: bench/label_stats.py
+  find: "        per[strata[d]] += c\n"
+  replace: "        pass\n"
+  tests: [tests/bench/test_label_stats.py]
+- id: E341
+  description: exactly ten percent uncertain counts as over the cap
+  file: bench/label_stats.py
+  find: "Fraction(total[\"uncertain\"], n) > UNCERTAIN_CAP"
+  replace: "Fraction(total[\"uncertain\"], n) >= UNCERTAIN_CAP"
+  tests: [tests/bench/test_label_stats.py]
+- id: E342
+  description: a labels file left over after a swap is not reported
+  file: bench/label_stats.py
+  find: "        for d in sorted(have - want)\n"
+  replace: "        for d in sorted(have - want - have)\n"
+  tests: [tests/bench/test_label_stats.py]

@@ -6,7 +6,7 @@ PHASE ?= 1
 JOBS ?=
 JOBS_FLAG = $(if $(JOBS),--jobs $(JOBS),)
 
-.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed metrics bench-null bench-dev
+.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed metrics bench-null bench-dev fetch-corpora label-stats
 
 setup:
 	$(UV) sync --locked
@@ -47,3 +47,10 @@ bench-null:
 
 bench-dev:
 	$(UV) run python -m bench.scorer.run_dev
+
+# ADR-0012 O8: verified, extracted OSS holdout and clean corpora in $ORTHRUS_CACHE (not vendored).
+fetch-corpora:
+	$(UV) run python scripts/fetch_corpus.py
+
+label-stats:
+	$(UV) run python -m bench.label_stats --anchors

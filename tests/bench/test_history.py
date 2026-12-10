@@ -154,3 +154,47 @@ def test_corpus_names_and_paths(tmp_path: Path) -> None:
     for bad in ("../x", "/abs", ""):
         with pytest.raises(HistoryError):
             labels_path_for(bad)
+
+
+# ---------------------------------------------------------------- remote sets (ADR-0012 O8)
+LEDGER = {"bench/results/holdout_ledger.jsonl": json.dumps({"corpus": "oss_holdout"}) + "\n"}
+
+
+def test_remote_set_needs_every_repo_labelled_before_results(repo: Path) -> None:
+    _commit(
+        repo,
+        "bench(labels): oss a",
+        {"bench/oss_holdout/a__x/labels.yaml": "corpus: oss_holdout\n"},
+    )
+    _commit(
+        repo,
+        "bench(labels): oss b",
+        {"bench/oss_holdout/b__y/labels.yaml": "corpus: oss_holdout\n"},
+    )
+    _commit(repo, "feat: ledger", LEDGER)
+    assert check(repo) == []
+
+
+def test_remote_set_repo_labelled_after_results_is_caught(repo: Path) -> None:
+    _commit(
+        repo,
+        "bench(labels): oss a",
+        {"bench/oss_holdout/a__x/labels.yaml": "corpus: oss_holdout\n"},
+    )
+    _commit(repo, "feat: ledger", LEDGER)
+    _commit(
+        repo,
+        "bench(labels): oss b",
+        {"bench/oss_holdout/b__y/labels.yaml": "corpus: oss_holdout\n"},
+    )
+    problems = check(repo)
+    assert len(problems) == 1
+    assert "results for oss_holdout added in" in problems[0]
+    assert problems[0].endswith("not after label commit " + problems[0].split()[-1])
+
+
+def test_remote_set_with_no_labels_is_caught(repo: Path) -> None:
+    _commit(repo, "feat: ledger", LEDGER)
+    assert check(repo) == [
+        "bench/results/holdout_ledger.jsonl: corpus oss_holdout has no tracked labels"
+    ]

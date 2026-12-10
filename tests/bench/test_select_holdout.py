@@ -211,3 +211,77 @@ def test_google_github_actions_is_a_vendor_org() -> None:
     assert sel.cheap_reason({**META, "repo": "google-github-actions/run-gemini-cli"}) == (
         "framework vendor"
     )
+
+
+# ---------------------------------------------------------------- O11 clean-corpus swaps
+def _cand(sha: str) -> dict[str, Any]:
+    return {
+        "stars": 11,
+        "checks": {"head_commit": sha, "files": 12},
+        "pin": {
+            "licence_at_commit": "MIT",
+            "tarball_url": f"https://codeload.github.com/x/y/tar.gz/{sha}",
+            "tarball_sha256": sha * 2,
+            "tarball_bytes": 99,
+        },
+    }
+
+
+def _manifest() -> dict[str, Any]:
+    return {
+        "set": "clean",
+        "strata": {"go": {"eligible": 9, "walked": 5, "drawn": 2, "shortfall": 0}},
+        "reserves": {"go": ["r/one", "r/two"]},
+        "repos": [
+            {"repo": "a/drawn", "stratum": "go", "commit": "a" * 40},
+            {"repo": "b/drawn", "stratum": "go", "commit": "b" * 40},
+        ],
+    }
+
+
+CANDS = {"r/one": _cand("1" * 32), "r/two": _cand("2" * 32)}
+
+
+def test_swap_takes_the_first_reserve_in_place_and_records_why() -> None:
+    doc = sel.apply_swap(_manifest(), CANDS, "b/drawn", "x.toml: D1.K2")
+    assert [e["repo"] for e in doc["repos"]] == ["a/drawn", "r/one"]
+    assert doc["repos"][1]["commit"] == "1" * 32
+    assert doc["repos"][1]["tarball_sha256"] == "1" * 64
+    assert doc["swaps"] == [
+        {"stratum": "go", "removed": "b/drawn", "added": "r/one", "reason": "x.toml: D1.K2"}
+    ]
+    assert doc["strata"]["go"]["shortfall"] == 0
+
+
+def test_second_swap_uses_the_next_reserve_never_a_removed_one() -> None:
+    once = sel.apply_swap(_manifest(), CANDS, "b/drawn", "first")
+    twice = sel.apply_swap(once, CANDS, "r/one", "second")
+    assert [e["repo"] for e in twice["repos"]] == ["a/drawn", "r/two"]
+    assert [s["added"] for s in twice["swaps"]] == ["r/one", "r/two"]
+
+
+def test_exhausted_reserves_drop_the_repo_and_record_the_shortfall() -> None:
+    doc = _manifest()
+    for repo in ("b/drawn", "r/one", "r/two"):
+        doc = sel.apply_swap(doc, CANDS, repo, "contaminated")
+    assert [e["repo"] for e in doc["repos"]] == ["a/drawn"]
+    assert doc["strata"]["go"] == {"eligible": 9, "walked": 5, "drawn": 1, "shortfall": 1}
+    assert doc["swaps"][-1]["added"] == "none: reserves exhausted"
+
+
+@pytest.mark.parametrize(("repo", "reason"), [("z/not-drawn", "why"), ("a/drawn", "  ")])
+def test_swap_refuses_unknown_repo_or_missing_reason(repo: str, reason: str) -> None:
+    with pytest.raises(sel.SelectionError):
+        sel.apply_swap(_manifest(), CANDS, repo, reason)
+
+
+def test_swaps_render_and_the_committed_manifest_round_trips() -> None:
+    from orthrus.safety.limits import BOOTSTRAP, load_yaml
+
+    text = (REPO / "bench" / "clean" / "manifest.yaml").read_bytes()
+    doc = load_yaml(text, BOOTSTRAP)
+    header = {k: v for k, v in doc.items() if k != "repos"}
+    assert sel.render_manifest(header, doc["repos"]).encode() == text
+    swapped = sel.apply_swap(_manifest(), CANDS, "b/drawn", "x.toml: D1.K2")
+    rendered = sel.render_manifest({k: v for k, v in swapped.items() if k != "repos"}, [])
+    assert load_yaml(rendered.encode(), BOOTSTRAP)["swaps"] == swapped["swaps"]

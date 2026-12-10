@@ -26,6 +26,8 @@ SCHEMA_PATH = BENCH / "scorer" / "labels.schema.json"
 WINDOW = 3  # ADR-0002 O3 / ADR-0007 O3: anchor within anchor_line ± 3 lines
 UNCERTAIN_CAP = Fraction(1, 10)  # ADR-0002 D3: more than 10% uncertain means revise the rules
 CORPUS_LIMITS = replace(BOOTSTRAP, max_yaml_expanded_nodes=1_000_000)
+# ADR-0012 O8: labels record ground truth, so anchors may sit in files larger than the scan limit.
+ANCHOR_LIMITS = replace(CORPUS_LIMITS, max_file_bytes=16 * 1024 * 1024)
 
 KIND_RULE = {
     "framework_agent": "D1.K1",
@@ -97,17 +99,41 @@ def _schema_validator() -> Draft202012Validator:
     return Draft202012Validator(schema)
 
 
-def corpus_root(labels_path: Path, corpus: str) -> Path:
-    """ADR-0008: synthetic paths are relative to corpus/; others to the labels' directory."""
+REMOTE_SETS = ("oss_holdout", "clean")
+
+
+def corpus_root(labels_path: Path, corpus: str, repo: str | None = None) -> Path:
+    """ADR-0008: synthetic paths are relative to corpus/; others to the labels' directory.
+
+    ADR-0012 O8: OSS holdout and clean paths are relative to the fetched, verified tree in the
+    cache (``make fetch-corpora``), found through the set's manifest.
+    """
     if corpus == "synthetic_holdout":
         return labels_path.parent / "corpus"
+    if corpus in REMOTE_SETS:
+        from bench.corpora import FetchError, cache_dir, entry_for, extracted_root
+
+        try:
+            entry = entry_for(corpus, str(repo), labels_path.parent.parent.parent)
+        except FetchError as exc:
+            raise LabelError(f"{labels_path}: {exc}") from None
+        return extracted_root(entry, cache_dir())
     return labels_path.parent
 
 
-def check_semantics(raw: Mapping[str, Any], where: str) -> list[str]:
+def check_semantics(raw: Mapping[str, Any], where: str, path: Path | None = None) -> list[str]:
     """Rules the JSON Schema cannot express. Returns a list of problems (empty when valid)."""
     problems: list[str] = []
     seen: set[str] = set()
+    corpus = raw.get("corpus")
+    if corpus in REMOTE_SETS:
+        repo = raw.get("repo")
+        if not repo:
+            problems.append(f"{where}: {corpus} labels must name their repo")
+        elif path is not None and path.parent.name != repo.replace("/", "__"):
+            problems.append(f"{where}: directory must be {repo.replace('/', '__')}")
+        if bool(raw.get("clean", False)) != (corpus == "clean"):
+            problems.append(f"{where}: clean: true is required in clean and only there")
     for item in raw.get("labels", []):
         lid = item.get("id", "?")
         here = f"{where}:{lid}"
@@ -172,12 +198,14 @@ def read_lines(root: Path, relpath: str, limits: Limits = CORPUS_LIMITS) -> list
 
 def check_anchors(lf: LabelFile, window: int = WINDOW) -> list[str]:
     """ADR-0002 D4 / ADR-0007 O3: each anchor occurs exactly once within anchor_line ± window."""
+    if lf.labels and not lf.root.is_dir():
+        return [f"{lf.corpus}: corpus tree not found at {lf.root} (run make fetch-corpora)"]
     problems: list[str] = []
     cache: dict[str, list[str]] = {}
     for label in lf.labels:
         if label.file not in cache:
             try:
-                cache[label.file] = read_lines(lf.root, label.file)
+                cache[label.file] = read_lines(lf.root, label.file, ANCHOR_LIMITS)
             except (OSError, OrthrusError, UnicodeDecodeError) as exc:
                 problems.append(f"{lf.corpus}:{label.id}: cannot read {label.file}: {exc}")
                 cache[label.file] = []
@@ -214,7 +242,7 @@ def load_label_file(path: Path) -> LabelFile:
         first = errors[0]
         loc = "/".join(str(p) for p in first.absolute_path) or "(root)"
         raise LabelError(f"{path}: schema violation at {loc}: {first.message}")
-    problems = check_semantics(raw, raw["corpus"])
+    problems = check_semantics(raw, raw["corpus"], path)
     if problems:
         raise LabelError(f"{path}: " + "; ".join(problems))
     labels = tuple(
@@ -234,14 +262,15 @@ def load_label_file(path: Path) -> LabelFile:
         for item in raw["labels"]
     )
     share = uncertain_share(labels)
-    if share > UNCERTAIN_CAP:
+    # ADR-0012 O8: per-repo OSS files are capped as a set (set_uncertain_problems), not singly.
+    if raw["corpus"] not in REMOTE_SETS and share > UNCERTAIN_CAP:
         raise LabelError(
             f"{path}: {share.numerator}/{share.denominator} uncertain is over the 10% cap "
             "(ADR-0002 D3): revise the rules before scoring"
         )
     return LabelFile(
         path=path,
-        root=corpus_root(path, raw["corpus"]),
+        root=corpus_root(path, raw["corpus"], raw.get("repo")),
         corpus=raw["corpus"],
         clean=bool(raw.get("clean", False)),
         labels=labels,
@@ -253,4 +282,19 @@ def label_files(bench: Path = BENCH) -> list[Path]:
     """Every committed corpus labels file, in a fixed order."""
     files = sorted((bench / "dev").glob("*/labels.yaml"))
     files += sorted(p for p in [bench / "synthetic_holdout" / "labels.yaml"] if p.exists())
+    for set_name in REMOTE_SETS:
+        files += sorted((bench / set_name).glob("*/labels.yaml"))
     return files
+
+
+def set_uncertain_problems(files: Sequence[LabelFile]) -> list[str]:
+    """ADR-0002 D3 / ADR-0012 O8: the 10% uncertain cap over each remote set as a whole."""
+    problems = []
+    for set_name in REMOTE_SETS:
+        labels = [lab for lf in files if lf.corpus == set_name for lab in lf.labels]
+        share = uncertain_share(labels)
+        if share > UNCERTAIN_CAP:
+            problems.append(
+                f"{set_name}: {share.numerator}/{share.denominator} uncertain is over the 10% cap"
+            )
+    return problems

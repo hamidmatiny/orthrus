@@ -262,8 +262,8 @@
   check: P2-A1
   description: uncertain cap doubled
   file: bench/labels.py
-  find: "if share > UNCERTAIN_CAP:"
-  replace: "if share > UNCERTAIN_CAP * 2:"
+  find: "and share > UNCERTAIN_CAP:"
+  replace: "and share > UNCERTAIN_CAP * 2:"
   tests: [tests/bench/test_labels.py]
 
 - id: M40
@@ -529,3 +529,45 @@
   find: "        \"files_skipped_limit\": result.limit_skipped,\n"
   replace: "        \"files_skipped_limit\": 0,\n"
   tests: [tests/bench/test_run_dev.py]
+- id: M76
+  check: P4-A2
+  description: fetch accepts a tarball whose SHA-256 does not match the manifest
+  file: bench/corpora.py
+  find: "    if digest != entry.tarball_sha256:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_corpora.py]
+- id: M77
+  check: P4-A2
+  description: fetch skips verification of a cached tarball
+  file: bench/corpora.py
+  find: "        part.replace(tarball)\n    _verify(entry, tarball)  # also re-checks a cached tarball before every extraction\n"
+  replace: "        part.replace(tarball)\n        _verify(entry, tarball)\n"
+  tests: [tests/bench/test_corpora.py]
+- id: M78
+  check: P4-A2
+  description: corpora cache allowed inside the repository (vendoring)
+  file: bench/corpora.py
+  find: "    if resolved == repo or repo in resolved.parents:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_corpora.py]
+- id: M79
+  check: S5
+  description: repository tarballs extract nested archives into the corpus
+  file: bench/corpora.py
+  find: "safe_extract(tarball, staging, limits, nested=False)"
+  replace: "safe_extract(tarball, staging, limits, nested=True)"
+  tests: [tests/bench/test_corpora.py]
+- id: M80
+  check: P4-A5
+  description: repositories with zero positives enter the per-repository recall average as zero
+  file: bench/scorer/score.py
+  find: "        if t[\"labels_positive\"] and r is not None and f1 is not None:\n            recalls.append(r)\n            f1s.append(f1)\n"
+  replace: "        if True:\n            recalls.append(r or Fraction(0))\n            f1s.append(f1 or Fraction(0))\n"
+  tests: [tests/bench/test_per_repo_average.py]
+- id: M81
+  check: P4-A5
+  description: the gate checks precision and recall on the micro totals only
+  file: bench/gate.py
+  find: "AVERAGES = (\"micro\", \"per_repo_average\")\n"
+  replace: "AVERAGES = (\"micro\",)\n"
+  tests: [tests/bench/test_per_repo_average.py]

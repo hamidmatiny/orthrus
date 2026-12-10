@@ -22,9 +22,23 @@ A release is `1.0.0` only if **every** condition below holds. Otherwise it is `0
 - Mutation score 100% of named mutations, 0 open code-scanning alerts, all §9 tests green.
 - If any condition fails, the release is `0.x`.
 
+### Amendment A1: per-repository average (operator decision, 2026-12-10)
+
+Added **before any holdout scoring**: no holdout ledger line exists, and no detector, scanner or scorer has run on `bench/oss_holdout/` or `bench/clean/`. It was prompted by the committed label distribution, not by any result: one repository (`cladius/agentic-ai`) holds more than a third of the holdout's positive labels, so a micro average can pass or fail on that repository alone. **The amendment only adds conditions, so it can only make the gate stricter.**
+
+- Every holdout report shows two averages side by side: the **micro** totals (pooled over all labels, as before) and the **per-repository average**.
+- **Per-repository average:** precision, recall and F1 are computed for each holdout repository from its own TP, FP and FN, then averaged with each repository weighted equally (arithmetic mean of exact fractions).
+  - Recall and F1 are averaged over repositories with at least one positive label; repositories with zero positives are left out, because their recall is undefined.
+  - Precision is averaged over repositories with at least one scored finding (TP or FP); a repository with no findings has undefined precision and is left out. A repository with zero positives but some findings has precision 0 and is included.
+  - The report gives the number of repositories in each average. Per-repository values themselves are never reported (totals only, ADR-0007 O9).
+- **The holdout recall and precision conditions above must each be met by both averages:**
+  - $R^{\text{micro}}_{\text{hold}} \ge \min\big(2R^{\text{micro}}_{\text{base}},\; R^{\text{micro}}_{\text{base}} + \tfrac12(1 - R^{\text{micro}}_{\text{base}})\big)$ **and** $R^{\text{repo}}_{\text{hold}} \ge \min\big(2R^{\text{repo}}_{\text{base}},\; R^{\text{repo}}_{\text{base}} + \tfrac12(1 - R^{\text{repo}}_{\text{base}})\big)$, each against its own sealed baseline.
+  - $P^{\text{micro}}_{\text{hold}} \ge 0.80$ **and** $P^{\text{repo}}_{\text{hold}} \ge 0.80$. A precision that is undefined (no findings at all) fails.
+- The sealed baseline records both $R^{\text{micro}}_{\text{base}}$ and $R^{\text{repo}}_{\text{base}}$ in its single ledger line. The other conditions (dev regression, clean corpus, transfer floor, quality) are unchanged; the transfer floor stays on micro recall per language stratum.
+
 ### Terms (interpretation only; the conditions above are unchanged)
 
-- "Holdout" is the real-OSS holdout (`bench/oss_holdout/`), scored micro-averaged over positive labels per ADR-0002 D5.
+- "Holdout" is the real-OSS holdout (`bench/oss_holdout/`), scored micro-averaged over positive labels per ADR-0002 D5 and, since Amendment A1, also as a per-repository average.
 - $R_{\text{base}}$ is the holdout recall from the sealed baseline (`ORTHRUS_HOLDOUT_UNSEAL=phase-4`), recorded once in the ledger and never re-scored.
 - $R_{\text{hold}}$ and $P_{\text{hold}}$ come from the final scoring (`ORTHRUS_HOLDOUT_UNSEAL=phase-13`).
 - "Clean corpus" is `bench/clean/`.
@@ -35,16 +49,18 @@ A release is `1.0.0` only if **every** condition below holds. Otherwise it is `0
 
 - The gate can fail. If it does, ORTHRUS ships as `0.x` and the README says which condition failed.
 - Because the recall bar is relative, a low baseline makes the bar easier to reach in absolute terms; the precision floor, transfer floor and clean-corpus condition stop that from rewarding a weak detector set.
-- This ADR's Decision section must not be edited after any result exists. Only the Baseline appendix below may be filled in.
+- This ADR's Decision section must not be edited after any result exists. Only the Baseline appendix below may be filled in. Amendment A1 was made before any holdout result existed and only adds conditions.
+- With A1, a detector set that does well on one dominant repository and poorly on the rest fails the gate, even if its micro totals pass.
 
 ## Sources
 
 - Build spec `docs/BUILD_PROMPT.md`, §0.11, §8.4 and §10 Phase 0 A4 (gate text approved by the operator).
 - JANUS outcome figures as stated by the operator in the build spec §0.11.
+- Amendment A1: operator instruction at the Phase 4 label-commit stop, 2026-12-10, after reviewing the per-repository label counts (`bench/oss_holdout/*/labels.yaml`, uncommitted at the time).
 
 ## Status
 
-Accepted (gate text approved by the operator before Phase 0; recorded 2026-12-06).
+Accepted (gate text approved by the operator before Phase 0; recorded 2026-12-06). Amended by A1 on 2026-12-10, before any holdout scoring.
 
 ## Appendix: Baseline
 

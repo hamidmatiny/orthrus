@@ -70,12 +70,15 @@ def _is_archive_name(name: str) -> bool:
     return name.lower().endswith(_ARCHIVE_SUFFIXES)
 
 
-def safe_extract(archive: Path, dest: Path, limits: Limits, _depth: int = 1) -> list[str]:
+def safe_extract(
+    archive: Path, dest: Path, limits: Limits, _depth: int = 1, *, nested: bool = True
+) -> list[str]:
     """Extract ``archive`` into ``dest`` (created if missing). Returns extracted relpaths, sorted.
 
     Links, devices and FIFOs are never extracted; a link whose target escapes ``dest`` raises
     PathEscape. Archives inside the archive are extracted into ``<member>.d/`` while the
-    nesting stays within ``max_archive_nesting``.
+    nesting stays within ``max_archive_nesting``. With ``nested=False`` (a repository tarball,
+    ADR-0012 O8) inner archives stay ordinary files, exactly as in the repository.
     """
     if _depth > limits.max_archive_nesting:
         raise LimitExceeded("max_archive_nesting", f"nesting depth {_depth}")
@@ -120,9 +123,9 @@ def safe_extract(archive: Path, dest: Path, limits: Limits, _depth: int = 1) -> 
     else:
         raise ParseError(f"not a zip or tar archive: {archive.name}")
 
-    for rel in list(extracted):
+    for rel in list(extracted) if nested else []:
         if _is_archive_name(rel):
             inner = dest.resolve() / rel
-            nested = safe_extract(inner, inner.with_name(inner.name + ".d"), limits, _depth + 1)
-            extracted.extend(f"{rel}.d/{n}" for n in nested)
+            inner_rels = safe_extract(inner, inner.with_name(inner.name + ".d"), limits, _depth + 1)
+            extracted.extend(f"{rel}.d/{n}" for n in inner_rels)
     return sorted(extracted)

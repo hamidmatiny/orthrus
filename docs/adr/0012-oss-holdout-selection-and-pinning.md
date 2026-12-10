@@ -99,6 +99,15 @@ ADR-0002 D7 requires labelling **every** agent and hard negative in each reposit
   - **Mark:** extraction goes to `corpora/<tarball_sha256>/`. A completion marker is written last, so a partly extracted tree is never used.
 - Layout in the repository: `bench/oss_holdout/<owner>__<repo>/labels.yaml` and `bench/clean/<owner>__<repo>/labels.yaml`, with `corpus: oss_holdout` or `corpus: clean` and `repo: <owner>/<repo>`. Each label file's corpus root is the extracted tree found through the manifest. No corpus code is vendored. **Chosen.**
 
+- **Implementation notes (P4-A2, 2026-12-10).** These follow from O8; no selection rule changes.
+  - **Nested archives.** A repository tarball is extracted with `safe_extract(..., nested=False)`. Archives inside the repository, such as test fixtures, stay ordinary files, exactly as in the repository, so the corpus holds what the repository holds. Nesting depth is therefore 1.
+  - **Re-verification.** The cached tarball is checked against the manifest again before every extraction. A tampered cache is refused and deleted, like a tampered download.
+  - **Label files.** A label file must name its `repo`, sit in `<owner>__<repo>/`, and name a repository in its set's manifest. `clean: true` is required in `bench/clean/` and only there.
+  - **The 10% uncertain cap (ADR-0002 D3)** applies to each remote set as a whole, because a single small repository would otherwise breach it with one uncertain label. Per-stratum shares are reported at the label-commit stop.
+  - **Anchor reads are not bound by the scan's file-size limit.** Labelling found real agents in source files over the 1 MiB `max_file_bytes` limit (`gary23w/nl-veil`: `src/worker/chat/engine.zig` and `desk/src/chat.zig`). Labels record ground truth (ADR-0002), not what the tool can parse, so the anchor checker reads label files with its own cap of 16 MiB (`ANCHOR_LIMITS` in `bench/labels.py`). That cap is still bounded, and the trees are SHA-256-verified pinned tarballs. The scanner keeps the policy limit (ADR-0011): when the tool skips such a file, the agent in it counts as a miss, and the file appears in `files_skipped_limit`.
+  - **Labels-before-results (ADR-0007 O8)** for a remote set requires that every tracked `bench/<set>/*/labels.yaml` is first added by a `bench(labels):` commit before the result.
+  - **CI** caches the verified tarballs (`actions/cache`, keyed on the two manifests) and runs `make fetch-corpora` before the tests. The label anchor checks therefore run against the real pinned code, and they fail rather than skip when a tree is missing.
+
 ### O9. Sealed baseline and the ledger (P4-A5)
 - **(a) `make bench-holdout` (`bench/scorer/run_holdout.py`) works as follows.**
   - **Refusals:** it refuses to run unless `ORTHRUS_HOLDOUT_UNSEAL=<phase-id>` is set. It also refuses if `bench/results/holdout_ledger.jsonl` already has a line for that phase id.
@@ -161,6 +170,7 @@ Adopt O1(b), O2(a), O3(a), O4(a), O5(a), O6(a), O7(a), O8(a), O9(a), the O10 ame
 - The holdout measures detectors on code nobody chose by hand. The agnostic queries keep hand-written agents in it.
 - With the size cap, results describe repositories of up to 2,000 files.
 - Fetching needs network access at bench time. If a pinned tarball changes, the benchmark stops rather than scoring different code.
+- **Enum gaps found while labelling.** Some labelled sites use a provider or framework that the label schema has no value for: Cloudflare Workers AI and Moonshot (Kimi) as `model_provider`; Eino, Agno, the Kimi CLI and Kilo Code as `framework`. Those attributes are left out of the labels (not assessed, ADR-0007 O7) rather than forced into a wrong value. Adding the values is on the README roadmap; the holdout labels are not changed when that happens.
 
 ## Sources
 
