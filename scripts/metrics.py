@@ -107,7 +107,10 @@ def main() -> int:
         print("README metrics updated")
     else:
         print("README metrics unchanged")
-    return 0
+    # CHANGELOG numbers come from the metrics committed at each tag (scripts/changelog.py).
+    proc = run([sys.executable, "scripts/changelog.py", "fill"])
+    print(proc.stdout.strip() or proc.stderr.strip())
+    return proc.returncode
 
 
 if __name__ == "__main__":

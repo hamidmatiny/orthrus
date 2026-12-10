@@ -144,3 +144,13 @@
   `bench(labels): …` commit, show the label diff stats and the label-integrity results, then wait
   for "go". A label commit touches only paths inside one corpus set directory, `bench/<set>/`.
   No scorer or detector code runs on a corpus before its labels are committed.
+- **Release routine (operator, 2026-12-10), after every phase once CI is green:** update the README
+  Status section; add the phase's entry to `CHANGELOG.md` (Keep a Changelog; prose without numbers,
+  then `uv run python scripts/changelog.py fill` copies the `make metrics` table, date and link from
+  the tag); bump `version` in `pyproject.toml` to `0.<phase>.0` (`uv lock`); create an annotated tag
+  `v0.<phase>.0` at the final commit (the metrics commit after green CI) and push it; create the
+  GitHub release with `gh release create <tag> --notes-file <(uv run python scripts/changelog.py
+  notes <tag>)`, source only (no binaries or images until Phase 12); check that the GitHub About
+  section (`gh repo view --json description,repositoryTopics`) is still accurate. Show each
+  command's output in the report. Tags, releases and repo settings are pre-approved; PyPI, ghcr and
+  the Marketplace still need a yes first.

@@ -1,6 +1,6 @@
 [project]
 name = "orthrus"
-version = "0.1.0.dev0"
+version = "0.3.0"
 description = "Discover, verify, log and cut off AI agents. Aligned with H.R. 10362 (119th), as introduced."
 readme = "README.md"
 license = "Apache-2.0"

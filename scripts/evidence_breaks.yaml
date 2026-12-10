@@ -1779,3 +1779,53 @@
   find: "        \"google-github-actions\",  # amendment 2026-12-10 (ADR-0012 O10)\n"
   replace: ""
   tests: [tests/bench/test_select_holdout.py]
+
+# ---- CHANGELOG generation (scripts/changelog.py)
+- id: E322
+  description: typed digits in CHANGELOG prose are not flagged
+  file: scripts/changelog.py
+  find: "        if re.search(r\"\\d\", ALLOWED.sub(\"\", line)):\n"
+  replace: "        if False:\n"
+  tests: [tests/meta/test_changelog.py]
+- id: E323
+  description: CHANGELOG version order is not checked
+  file: scripts/changelog.py
+  find: "for p in v.split(\".\")), reverse=True):\n"
+  replace: "for p in v.split(\".\")), reverse=True) and False:\n"
+  tests: [tests/meta/test_changelog.py]
+- id: E324
+  description: heading dates are not taken from the tag
+  file: scripts/changelog.py
+  find: "            f\"## [{v}] - {date('v' + v)}\",\n"
+  replace: "            f\"## [{v}] - date\",\n"
+  tests: [tests/meta/test_changelog.py]
+- id: E325
+  description: release links are not generated
+  file: scripts/changelog.py
+  find: "    links = \"\\n\".join(f\"[{v}]: {RELEASES_URL}v{v}\" for v in vs)\n"
+  replace: "    links = \"\"\n"
+  tests: [tests/meta/test_changelog.py]
+- id: E326
+  description: release notes run on into the next section
+  file: scripts/changelog.py
+  find: "(nxt.start() if nxt else len(text), stop, len(text))"
+  replace: "(len(text), stop, len(text))"
+  tests: [tests/meta/test_changelog.py]
+- id: E327
+  description: release notes count no breaks
+  file: scripts/changelog.py
+  find: "if re.match(r\"\\| [ME]\\d+ \\|\", line))"
+  replace: "if re.match(r\"\\| X\\d+ \\|\", line))"
+  tests: [tests/meta/test_changelog.py]
+- id: E328
+  description: a number is typed into CHANGELOG prose
+  file: CHANGELOG.md
+  find: "- Phase 4 (in progress): the real"
+  replace: "- Phase 4 (in progress, 40 repositories): the real"
+  tests: [tests/meta/test_changelog.py]
+- id: E329
+  description: a released version loses its link reference
+  file: CHANGELOG.md
+  find: "[0.1.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.1.0\n"
+  replace: ""
+  tests: [tests/meta/test_changelog.py]
