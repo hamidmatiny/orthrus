@@ -114,7 +114,7 @@ def _dev2_files(bench: Path) -> list[tuple[LabelFile, str]]:
         if not (lf.root.is_dir() and (lf.root.parent / MARKER).is_file()):
             raise SystemExit(f"run_dev: dev2 repository {entry.repo} is not fetched")
         out.append((lf, entry.stratum))
-    return out  # each report's label_file_sha256 and the sorted order identify the repository
+    return out
 
 
 def by_stratum(reports: Sequence[dict[str, Any]], strata: Sequence[str]) -> dict[str, Any]:
@@ -133,6 +133,9 @@ def build(
     policy = load_policy(policy_dir or default_policy_dir())
     files = _dev_files(bench) if corpus_set == "dev" else _dev2_files(bench)
     reports = [_score_one(lf, policy) for lf, _ in files]
+    if corpus_set == "dev2":  # ADR-0014 O7: a dev set may name its repositories
+        for rep, (lf, _) in zip(reports, files, strict=True):
+            rep["repo"] = lf.path.parent.name.replace("__", "/", 1)
     out: dict[str, Any] = {
         "corpus_set": corpus_set,
         "detector": DETECTOR,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +42,13 @@ BASE_DEV2 = {"python": (20, 10, 0, 10), "jvm_dotnet": (30, 3, 0, 27), "config_on
 
 
 def _counts(dev: Any = None, dev2: Any = None) -> deltas.Counts:
-    return deltas.strata_counts(*_reports(dev or BASE_DEV, dev2 or BASE_DEV2))
+    """Strata, plus one dev-2 repository per stratum (``acme/<stratum>``)."""
+    d, d2 = _reports(dev or BASE_DEV, dev2 or BASE_DEV2)
+    counts = deltas.strata_counts(d, d2)
+    counts[deltas.REPOS] = {
+        f"acme/{k}": {n: v[n] for n in deltas.COUNTS} for k, v in d2["by_stratum"].items()
+    }
+    return counts
 
 
 def test_pooled_groups_join_the_two_sets_by_language_family() -> None:
@@ -106,7 +113,7 @@ def test_helps_only_dev2_flags_a_fix_that_leaves_dev_unchanged() -> None:
 
 def test_fix_ids_are_checked() -> None:
     c = _counts()
-    with pytest.raises(DeltaError, match="fix id must look like F01"):
+    with pytest.raises(DeltaError, match=r"fix id must look like F01 \(a fix\) or R01"):
         deltas.make_line("fix-1", "t", c, c, "static-v2")
 
 
@@ -156,16 +163,62 @@ def test_previous_counts_chain_from_the_last_line() -> None:
 
 # ---------------------------------------------------------------- the committed ledger
 def test_committed_ledger_chains_and_matches_a_fresh_run() -> None:
-    """Each line's before is the previous after (the starting points for the first line), and the
-    last after is what the current detectors score now (ADR-0014 O4)."""
+    """Each line's before is the previous after (the starting points for the first line), no fix
+    line breaks the 0.02 rule, and the last after, per stratum and per dev-2 repository, is what
+    the current detectors score on the current labels (ADR-0014 O4, O7)."""
     lines = deltas.read_ledger()
     expected = deltas.starting_counts()
     for line in lines:
-        before = {
-            g: {n: dict(r["before"]) for n, r in line["strata"][g].items()} for g in deltas.GROUPS
-        }
+        before = deltas.before_of(line, expected)
         assert before == expected, line["fix"]
-        assert deltas.violations(before, deltas.after_of(line)) == [], line["fix"]
-        expected = deltas.after_of(line)
+        after = deltas.after_of(line)
+        if not line["relabel"]:
+            assert deltas.violations(before, after) == [], line["fix"]
+        assert line["dev2_per_repo_average"] == deltas.per_repo_row(
+            before[deltas.REPOS], after[deltas.REPOS]
+        ), line["fix"]
+        expected = after
     now, _detector = deltas.current_counts()
     assert now == expected
+
+
+# ---------------------------------------------------------------- ADR-0014 O7
+def test_per_repo_average_weights_each_repository_once() -> None:
+    repos = {
+        "a/big": {"labels_positive": 20, "tp": 20, "fp": 0, "fn": 0},
+        "b/none": {"labels_positive": 4, "tp": 0, "fp": 0, "fn": 4},
+        "c/negatives-only": {"labels_positive": 0, "tp": 0, "fp": 1, "fn": 0},
+    }
+    avg = deltas.per_repo_average(repos)
+    # R and F1 over the two repositories with positives; P over the two with findings.
+    assert (avg["R"], avg["F1"], avg["P"]) == (Fraction(1, 2), Fraction(1, 2), Fraction(1, 2))
+
+
+def test_each_line_carries_the_per_repo_average_and_repo_counts() -> None:
+    before = _counts()
+    after = _counts(dev2={**BASE_DEV2, "jvm_dotnet": (30, 30, 0, 0)})
+    line = deltas.make_line("F01", "t", before, after, "static-v2")
+    assert line["dev2_per_repo_average"]["dR"] == "+0.3000"
+    assert line[deltas.REPOS]["acme/jvm_dotnet"]["tp"] == 30
+    assert deltas.after_of(line)[deltas.REPOS] == after[deltas.REPOS]
+
+
+def test_repo_counts_need_names_or_the_manifest_order() -> None:
+    d2 = {"reports": [{"totals": _totals(1, 1, 0, 0)}, {"totals": _totals(2, 0, 0, 2)}]}
+    assert sorted(deltas.repo_counts(d2, ["b/y", "a/x"])) == ["a/x", "b/y"]
+    assert deltas.repo_counts(d2, ["b/y", "a/x"])["b/y"]["tp"] == 1
+    with pytest.raises(DeltaError, match="do not name their repositories"):
+        deltas.repo_counts(d2)
+    named = {"reports": [{"repo": "z/q", "totals": _totals(1, 1, 0, 0)}]}
+    assert list(deltas.repo_counts(named)) == ["z/q"]
+
+
+def test_a_relabel_line_is_recorded_without_the_002_rule(
+    ledger: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    worse = _counts(dev={**BASE_DEV, "csharp": (6, 1, 0, 5)})
+    monkeypatch.setattr(deltas, "current_counts", lambda: (worse, "static-v2"))
+    assert deltas.main(["--fix", "R01", "--title", "labels", "--append"]) == 0
+    line = json.loads(ledger.read_text(encoding="utf-8"))
+    assert (line["fix"], line["relabel"]) == ("R01", True)
+    assert deltas.main(["--fix", "F09", "--title", "a fix", "--append"]) == 1

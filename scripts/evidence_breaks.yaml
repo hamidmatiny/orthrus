@@ -2671,7 +2671,7 @@
 - id: E433
   description: any fix id is accepted
   file: bench/scorer/deltas.py
-  find: "    if not FIX_RE.fullmatch(fix):\n"
+  find: "    if not FIX_RE.fullmatch(fix) and not relabel:\n"
   replace: "    if False:\n"
   tests: [tests/bench/test_deltas.py]
 - id: E434
@@ -3024,3 +3024,46 @@
   find: "    for cli, literal in exes:\n"
   replace: "    for cli, literal in exes or [(c, None) for c in clis]:\n"
   tests: [tests/discover/test_agent_cli.py]
+# ---- ADR-0014 O7: per-repository average and relabel lines
+- id: E492
+  description: the per-repository mean counts repositories with no positive label in recall
+  file: bench/scorer/deltas.py
+  find: "        if c[\"labels_positive\"] and r is not None and f1 is not None:\n"
+  replace: "        if r is not None and f1 is not None:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E493
+  description: precision is averaged over repositories without findings too
+  file: bench/scorer/deltas.py
+  find: "        if p is not None:\n            ps.append(p)\n"
+  replace: "        ps.append(p if p is not None else Fraction(0))\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E494
+  description: the line drops its per-repository counts
+  file: bench/scorer/deltas.py
+  find: "        REPOS: after[REPOS],\n"
+  replace: "        REPOS: {},\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E495
+  description: frozen reports without names are accepted in any order
+  file: bench/scorer/deltas.py
+  find: "        if repos is None or len(repos) != len(names):\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E496
+  description: relabel ids are refused
+  file: bench/scorer/deltas.py
+  find: "    relabel = bool(RELABEL_RE.fullmatch(fix))\n"
+  replace: "    relabel = False\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E497
+  description: dev-2 reports do not name their repository
+  file: bench/scorer/run_dev.py
+  find: "            rep[\"repo\"] = lf.path.parent.name.replace(\"__\", \"/\", 1)\n"
+  replace: "            pass\n"
+  tests: [tests/bench/test_run_dev.py, tests/bench/test_deltas.py]
+- id: E498
+  description: the per-repository delta compares the wrong side
+  file: bench/scorer/deltas.py
+  find: "    b, a = per_repo_average(before), per_repo_average(after)\n"
+  replace: "    a, b = per_repo_average(before), per_repo_average(after)\n"
+  tests: [tests/bench/test_deltas.py]

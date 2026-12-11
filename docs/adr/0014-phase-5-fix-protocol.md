@@ -64,9 +64,20 @@ The operator's instruction for Phase 5 Step 2 (2026-12-11) asks for dev-2 to be 
 - **(a) `static-v1` until the first Phase 5 fix lands, then `static-v2` for the rest of the phase.** The Phase 5 holdout line (`phase-5`) records `static-v2`. **Chosen.**
 - (b) A new name per fix. Rejected: the fix id in the ledger already identifies each step.
 
+### O7. Per-repository view and label corrections (operator, 2026-12-11, after the first stop)
+- **Per-repository average.** Each line also carries the dev-2 per-repository average, in the ADR-0003 A1 style: P, R and F1 per repository, then the plain mean. Recall and F1 are averaged over repositories with a positive label, and precision over repositories with a finding. The line keeps every dev-2 repository's counts (`dev2_repos`) so the average can be recomputed. A dev set may name its repositories (ADR-0013 O8). Micro totals weight a repository by its number of labels, so a fix that helps one large repository can move micro F1 a lot and the per-repository mean a little. Showing both makes that visible.
+  - **Backfill.** F01 and F02 were backfilled with values from real runs. For F01: dev-2 scored at commit `5512d72` in a separate worktree. For F02: the code at `d09f1ff`, on the labels of that commit. Both runs reproduce the totals already in their lines.
+  - **Repository names.** dev-2 reports now name their repository. The frozen `dev2_v1.json` predates this, so its reports are matched to repositories in manifest order (sorted by repository), the order the scorer used.
+- **Label corrections.** A `bench(labels)` commit that changes dev or dev-2 labels changes the scores without any detector change. It is followed by a **relabel line** with id `R01`, `R02`, … and `relabel: true`, so that the chain from the starting points to the current state stays unbroken.
+  - The 0.02 rule does not apply to a relabel line, because no fix is being judged.
+  - The next fix's deltas start from the relabelled state.
+  - The ledger test checks a relabel line's chain exactly as it checks a fix line.
+
+  **Chosen**, over (b) editing earlier lines to the new labels, which would rewrite a measured history.
+
 ## Decision
 
-Adopt O1(a), O2(a), O3(b), O4(a), O5(a) and O6(a).
+Adopt O1(a), O2(a), O3(b), O4(a), O5(a), O6(a) and O7.
 
 The 0.02 rule is enforced by the tool that writes the ledger, and re-checked by a test over the committed ledger. No holdout corpus is read by any part of this protocol.
 

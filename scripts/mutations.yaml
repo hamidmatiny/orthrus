@@ -631,7 +631,7 @@
   check: P5-A1
   description: a fix that breaks the 0.02 F1 rule is still appended to the ledger
   file: bench/scorer/deltas.py
-  find: "    bad = violations(before, after)\n"
+  find: "    bad = [] if line[\"relabel\"] else violations(before, after)\n"
   replace: "    bad: list[str] = []\n"
   tests: [tests/bench/test_deltas.py]
 - id: M91
@@ -718,3 +718,10 @@
   find: "        if c == \"#\" and not in_word:\n"
   replace: "        if False:\n"
   tests: [tests/discover/test_agent_cli.py]
+- id: M103
+  check: P5-A1
+  description: a fix line skips the 0.02 rule as if it were a relabel
+  file: bench/scorer/deltas.py
+  find: "    bad = [] if line[\"relabel\"] else violations(before, after)\n"
+  replace: "    bad = [] if True else violations(before, after)\n"
+  tests: [tests/bench/test_deltas.py]

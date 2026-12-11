@@ -187,6 +187,7 @@ def test_dev2_scores_every_repository_by_stratum(
     report = run_dev.build(_dev2_bench(tmp_path, monkeypatch), REPO / "policy", "dev2")
     assert report["corpus_set"] == "dev2"
     assert [r["corpus"] for r in report["reports"]] == ["dev2", "dev2"]
+    assert [r["repo"] for r in report["reports"]] == ["acme/bot", "zeta/cfg"]
     strata = report["by_stratum"]
     assert sorted(strata) == ["config_only", "python"]
     assert (strata["python"]["tp"], strata["python"]["fn"]) == (1, 0)

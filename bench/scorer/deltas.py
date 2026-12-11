@@ -21,6 +21,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from bench.corpora import load_manifest
 from bench.labels import BENCH
 from bench.scorer import run_dev
 from bench.scorer.score import Counter, _counter_of, fmt, prf
@@ -31,6 +32,7 @@ LEDGER = RESULTS / "dev_deltas.jsonl"
 START = {"dev": RESULTS / "dev_v1.json", "dev2": RESULTS / "dev2_v1.json"}
 MAX_F1_LOSS = Fraction(2, 100)
 FIX_RE = re.compile(r"F[0-9]{2}")
+RELABEL_RE = re.compile(r"R[0-9]{2}")  # ADR-0014 O7: a label correction, not a fix
 COUNTS = ("labels_positive", "tp", "fp", "fn")
 # ADR-0014 O3: each dev stratum and each dev-2 stratum pooled into one group per language family.
 POOL = {
@@ -61,10 +63,27 @@ class DeltaError(Exception):
 
 
 Counts = dict[str, dict[str, dict[str, int]]]  # group -> stratum -> count name -> value
+REPOS = "dev2_repos"  # ADR-0014 O7: per-repository dev-2 counts, kept beside the strata
 
 
 def _counts(c: Counter) -> dict[str, int]:
     return {k: getattr(c, k) for k in COUNTS}
+
+
+def repo_counts(
+    dev2: Mapping[str, Any], repos: list[str] | None = None
+) -> dict[str, dict[str, int]]:
+    """Per-repository dev-2 counts. Reports name their repository; the frozen static-v1 file
+    predates that, and its reports follow the manifest's repository order (``repos``)."""
+    names = [str(r["repo"]) if "repo" in r else "" for r in dev2["reports"]]
+    if not all(names):
+        if repos is None or len(repos) != len(names):
+            raise DeltaError("dev-2 reports do not name their repositories")
+        names = repos
+    return {
+        n: _counts(_counter_of(r["totals"]))
+        for n, r in sorted(zip(names, dev2["reports"], strict=True))
+    }
 
 
 def strata_counts(dev: Mapping[str, Any], dev2: Mapping[str, Any]) -> Counts:
@@ -133,6 +152,36 @@ def delta_rows(before: Counts, after: Counts) -> dict[str, Any]:
     return rows
 
 
+def per_repo_average(repos: Mapping[str, Mapping[str, int]]) -> dict[str, Fraction | None]:
+    """ADR-0003 A1 style: P, R and F1 per repository, then the plain mean. Recall and F1 over
+    repositories with a positive label; precision over repositories with a finding."""
+    ps, rs, fs = [], [], []
+    for c in repos.values():
+        p, r, f1 = _metrics(c)
+        if p is not None:
+            ps.append(p)
+        if c["labels_positive"] and r is not None and f1 is not None:
+            rs.append(r)
+            fs.append(f1)
+
+    def mean(xs: list[Fraction]) -> Fraction | None:
+        return sum(xs, Fraction(0)) / len(xs) if xs else None
+
+    return {"P": mean(ps), "R": mean(rs), "F1": mean(fs)}
+
+
+def per_repo_row(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, Any]:
+    b, a = per_repo_average(before), per_repo_average(after)
+    return {
+        "P": fmt(a["P"]),
+        "R": fmt(a["R"]),
+        "F1": fmt(a["F1"]),
+        "dP": _signed(_diff(b["P"], a["P"])),
+        "dR": _signed(_diff(b["R"], a["R"])),
+        "dF1": _signed(_diff(b["F1"], a["F1"])),
+    }
+
+
 def violations(before: Counts, after: Counts) -> list[str]:
     """Every stratum, in any group, whose F1 fell by more than 0.02 (ADR-0013 O8)."""
     out = []
@@ -162,14 +211,32 @@ def _load(path: Path) -> dict[str, Any]:
     return doc
 
 
-def starting_counts(results: Path = RESULTS) -> Counts:
-    return strata_counts(_load(results / "dev_v1.json"), _load(results / "dev2_v1.json"))
+def manifest_repos(bench: Path = BENCH) -> list[str]:
+    return sorted(e.repo for e in load_manifest("dev2", bench))
+
+
+def starting_counts(results: Path = RESULTS, bench: Path = BENCH) -> Counts:
+    dev2 = _load(results / "dev2_v1.json")
+    counts = strata_counts(_load(results / "dev_v1.json"), dev2)
+    counts[REPOS] = repo_counts(dev2, manifest_repos(bench))
+    return counts
 
 
 def after_of(line: Mapping[str, Any]) -> Counts:
-    return {
+    out: Counts = {
         g: {name: dict(row["after"]) for name, row in line["strata"][g].items()} for g in GROUPS
     }
+    out[REPOS] = {name: dict(c) for name, c in line[REPOS].items()}
+    return out
+
+
+def before_of(line: Mapping[str, Any], previous: Counts) -> Counts:
+    """The line's own "before" strata; per-repository counts carry over from ``previous``."""
+    out: Counts = {
+        g: {name: dict(row["before"]) for name, row in line["strata"][g].items()} for g in GROUPS
+    }
+    out[REPOS] = previous[REPOS]
+    return out
 
 
 def previous_counts(ledger: list[dict[str, Any]], results: Path = RESULTS) -> Counts:
@@ -179,19 +246,25 @@ def previous_counts(ledger: list[dict[str, Any]], results: Path = RESULTS) -> Co
 def current_counts(bench: Path = BENCH) -> tuple[Counts, str]:
     dev = run_dev.build(bench, corpus_set="dev")
     dev2 = run_dev.build(bench, corpus_set="dev2")
-    return strata_counts(dev, dev2), str(dev["detector"])
+    counts = strata_counts(dev, dev2)
+    counts[REPOS] = repo_counts(dev2)
+    return counts, str(dev["detector"])
 
 
 def make_line(fix: str, title: str, before: Counts, after: Counts, detector: str) -> dict[str, Any]:
-    if not FIX_RE.fullmatch(fix):
-        raise DeltaError(f"fix id must look like F01, got {fix!r}")
+    relabel = bool(RELABEL_RE.fullmatch(fix))
+    if not FIX_RE.fullmatch(fix) and not relabel:
+        raise DeltaError(f"fix id must look like F01 (a fix) or R01 (a relabel), got {fix!r}")
     return {
         "fix": fix,
         "title": title,
         "detector": detector,
+        "relabel": relabel,
         "max_f1_loss": fmt(MAX_F1_LOSS),
         "helps_only_dev2": helps_only_dev2(before, after),
         "strata": delta_rows(before, after),
+        "dev2_per_repo_average": per_repo_row(before[REPOS], after[REPOS]),
+        REPOS: after[REPOS],
     }
 
 
@@ -206,13 +279,24 @@ def table(line: Mapping[str, Any]) -> str:
                 + "".join(f"{c:>8}" for c in cells[:3])
                 + "".join(f"{c:>9}" for c in cells[3:])
             )
+    pr = line["dev2_per_repo_average"]
+    cells = [pr[k] or "-" for k in ("P", "R", "F1", "dP", "dR", "dF1")]
+    rows.append(
+        f"{'dev2/per-repo avg':<22}"
+        + "".join(f"{c:>8}" for c in cells[:3])
+        + "".join(f"{c:>9}" for c in cells[3:])
+    )
     rows.append(f"helps only dev-2: {'yes' if line['helps_only_dev2'] else 'no'}")
+    if line["relabel"]:
+        rows.append("relabel: labels changed, detectors did not; the 0.02 rule does not apply")
     return "\n".join(rows)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fix", required=True, help="fix id, F01, F02, ...")
+    parser.add_argument(
+        "--fix", required=True, help="F01, F02, ... (a fix) or R01, ... (a relabel)"
+    )
     parser.add_argument("--title", required=True)
     parser.add_argument("--append", action="store_true", help="append the line to the ledger")
     args = parser.parse_args(argv)
@@ -227,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"deltas: {exc}", file=sys.stderr)
         return 2
     print(table(line))
-    bad = violations(before, after)
+    bad = [] if line["relabel"] else violations(before, after)
     if bad:
         print("deltas: refused, F1 loss over 0.02: " + "; ".join(bad), file=sys.stderr)
         return 1
