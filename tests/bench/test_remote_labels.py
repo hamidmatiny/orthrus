@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -50,7 +51,7 @@ def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A bench/ with one fetched OSS repo, `acme/bot`, in a private cache."""
     blob = gz_tarball({"bot-bbbb/app.py": b"from agents import Agent\nbot = Agent(name='b')\n"})
     bench = tmp_path / "bench"
-    for set_name in ("oss_holdout", "clean"):
+    for set_name in ("oss_holdout", "clean", "dev2"):
         (bench / set_name).mkdir(parents=True)
         (bench / set_name / "manifest.yaml").write_text(
             f'repos:\n  - repo: "acme/bot"\n    stratum: "python"\n    commit: "{COMMIT}"\n'
@@ -73,12 +74,13 @@ def _write(bench: Path, set_name: str, dirname: str, doc: dict[str, object]) -> 
     return path
 
 
-def test_remote_labels_read_the_fetched_tree(bench: Path) -> None:
+@pytest.mark.parametrize("set_name", ["oss_holdout", "dev2"])
+def test_remote_labels_read_the_fetched_tree(bench: Path, set_name: str) -> None:
     path = _write(
         bench,
-        "oss_holdout",
+        set_name,
         "acme__bot",
-        {"corpus": "oss_holdout", "repo": "acme/bot", "labels": [_label("L0001", "positive")]},
+        {"corpus": set_name, "repo": "acme/bot", "labels": [_label("L0001", "positive")]},
     )
     lf = load_label_file(path)
     assert lf.root.name == "bot-bbbb"
@@ -178,3 +180,17 @@ def test_label_files_lists_remote_sets(bench: Path) -> None:
     )
     rels = [p.relative_to(bench).as_posix() for p in labels_mod.label_files(bench)]
     assert rels[-2:] == ["oss_holdout/acme__bot/labels.yaml", "clean/acme__bot/labels.yaml"]
+
+
+def test_every_module_agrees_on_the_remote_sets() -> None:
+    from bench import corpora, history
+
+    assert labels_mod.REMOTE_SETS == corpora.REMOTE_SETS == history.REMOTE_SETS
+    assert labels_mod.REMOTE_SETS == ("oss_holdout", "clean", "dev2")
+
+
+def test_dev2_corpus_name_is_in_the_schema() -> None:
+    schema = json.loads((REPO / "bench" / "scorer" / "labels.schema.json").read_text("utf-8"))
+    pattern = re.compile(schema["properties"]["corpus"]["pattern"])
+    assert pattern.match("dev2")
+    assert not pattern.match("dev3")

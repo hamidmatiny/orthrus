@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["corpus", "labels"],
   "properties": {
-    "corpus": {"type": "string", "pattern": "^(dev/(python|ts_js|go|java|csharp|mcp_config|ci|k8s|iac)|synthetic_holdout|oss_holdout|clean|runtime/(dev|holdout))$"},
+    "corpus": {"type": "string", "pattern": "^(dev/(python|ts_js|go|java|csharp|mcp_config|ci|k8s|iac)|synthetic_holdout|oss_holdout|clean|dev2|runtime/(dev|holdout))$"},
     "repo": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
     "clean": {"type": "boolean"},
     "labels": {"type": "array", "items": {"$ref": "#/$defs/label"}}

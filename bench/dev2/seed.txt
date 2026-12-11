@@ -1,0 +1,3 @@
+d4c30462f3644d76f2b8de643307db2c37649495
+# ADR-0013 O2: HEAD (chore(release): changelog, version 0.4.0 and the whole-suite cross-check) when
+# dev-2 selection started, pushed before any dev-2 code existed. The integer seed is this SHA as hex.

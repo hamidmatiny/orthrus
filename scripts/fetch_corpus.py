@@ -1,6 +1,6 @@
 """Fetch the pinned OSS holdout and clean corpora into the cache (P4-A2, ADR-0012 O8).
 
-    uv run python scripts/fetch_corpus.py [--set oss_holdout|clean]
+    uv run python scripts/fetch_corpus.py [--set oss_holdout|clean|dev2]
 
 Downloads each manifest tarball, verifies its size and SHA-256, refuses and deletes it on any
 mismatch, and extracts it under the policy/limits.yaml limits into $ORTHRUS_CACHE (default

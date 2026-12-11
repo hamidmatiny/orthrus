@@ -285,3 +285,21 @@ def test_swaps_render_and_the_committed_manifest_round_trips() -> None:
     swapped = sel.apply_swap(_manifest(), CANDS, "b/drawn", "x.toml: D1.K2")
     rendered = sel.render_manifest({k: v for k, v in swapped.items() if k != "repos"}, [])
     assert load_yaml(rendered.encode(), BOOTSTRAP)["swaps"] == swapped["swaps"]
+
+
+def test_draw_takes_a_quota_per_stratum_and_walks_in_the_given_order() -> None:
+    pools, owners = _pools()
+    order = ("go", "python")
+    result = sel.draw(pools, owners, 7, {"go": 13, "python": 2}, 0, lambda _r: None, order)
+    assert list(result.selected) == ["go", "python"]
+    # go walks first, so the repo found by both queries lands in go and python skips it
+    assert "python-o0/r0" in result.selected["go"]
+    assert len(result.selected["go"]) == 13 and len(result.selected["python"]) == 2
+    assert "python-o0/r0" not in result.selected["python"]
+    assert set(result.eligible) == {"go", "python"}
+
+
+def test_expensive_pass_takes_the_activity_cutoff() -> None:
+    checks = {**CHECKS, "last_commit_date": "2025-12-10T00:00:00Z"}
+    assert sel.expensive_reason(checks, "2025-12-10") is None
+    assert sel.expensive_reason(checks, "2025-12-11") == "inactive"

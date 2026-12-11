@@ -36,7 +36,7 @@ FILES = label_files()
 
 def test_label_files_discovered() -> None:
     names = [p.relative_to(REPO / "bench").as_posix() for p in FILES]
-    remote = re.compile(r"(oss_holdout|clean)/[^/]+__[^/]+/labels\.yaml")
+    remote = re.compile(r"(oss_holdout|clean|dev2)/[^/]+__[^/]+/labels\.yaml")
     local = [n for n in names if not remote.fullmatch(n)]
     assert local == [f"dev/{s}/labels.yaml" for s in DEV_STRATA] + ["synthetic_holdout/labels.yaml"]
     assert all(n.split("/")[0] in REMOTE_SETS for n in names if n not in local)

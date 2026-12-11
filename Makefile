@@ -56,7 +56,7 @@ bench-dev:
 bench-holdout:
 	$(UV) run python -m bench.scorer.run_holdout
 
-# ADR-0012 O8: verified, extracted OSS holdout and clean corpora in $ORTHRUS_CACHE (not vendored).
+# ADR-0012 O8, ADR-0013: verified, extracted OSS holdout, clean and dev-2 corpora in $ORTHRUS_CACHE (not vendored).
 fetch-corpora:
 	$(UV) run python scripts/fetch_corpus.py
 

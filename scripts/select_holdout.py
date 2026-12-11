@@ -243,9 +243,12 @@ def is_tutorial(description: str, topics: Iterable[str], readme_head: str) -> bo
     return any(TUTORIAL.search(text) for text in (description, " ".join(topics), heading))
 
 
-def expensive_reason(checks: Mapping[str, Any]) -> str | None:
-    """D6.2, D6.3 and ADR-0012 O4 from the lazily fetched checks."""
-    if str(checks["last_commit_date"])[:10] < _PUSHED:
+def expensive_reason(checks: Mapping[str, Any], pushed: str = _PUSHED) -> str | None:
+    """D6.2, D6.3 and ADR-0012 O4 from the lazily fetched checks.
+
+    ``pushed`` is the earliest accepted last-commit date (selection date minus 365 days).
+    """
+    if str(checks["last_commit_date"])[:10] < pushed:
         return "inactive"
     if checks["tree_truncated"]:
         return "tree truncated"
@@ -273,18 +276,21 @@ def draw(
     pools: Mapping[str, Sequence[str]],
     owners: Mapping[str, str],
     seed: int,
-    quota: int,
+    quota: int | Mapping[str, int],
     reserves: int,
     check: Callable[[str], str | None],
+    strata: Sequence[str] = STRATA,
 ) -> Draw:
     """ADR-0012 O5: fixed stratum order, sorted then seeded shuffle, walk until quota (+reserves).
 
-    ``check(repo)`` returns the expensive-pass rejection reason, or None.
+    ``check(repo)`` returns the expensive-pass rejection reason, or None. ``quota`` is one number
+    for every stratum, or a quota per stratum (ADR-0013 O4); ``strata`` is the walk order.
     """
     rng = random.Random(seed)  # noqa: S311 - a reproducible sample, not a secret
     out = Draw()
     taken: set[str] = set()
-    for stratum in STRATA:
+    for stratum in strata:
+        want = quota if isinstance(quota, int) else quota[stratum]
         pool = sorted(set(pools.get(stratum, ())))
         rng.shuffle(pool)
         out.eligible[stratum] = len(pool)
@@ -294,7 +300,7 @@ def draw(
         rejected: dict[str, int] = {}
         walked = 0
         for repo in pool:
-            if len(chosen) >= quota and len(spare) >= reserves:
+            if len(chosen) >= want and len(spare) >= reserves:
                 break
             walked += 1
             owner = owners[repo].lower()
@@ -309,7 +315,7 @@ def draw(
                 rejected[reason] = rejected.get(reason, 0) + 1
                 continue
             seen_owners.add(owner)
-            (chosen if len(chosen) < quota else spare).append(repo)
+            (chosen if len(chosen) < want else spare).append(repo)
         taken.update(chosen)
         out.selected[stratum] = chosen
         out.reserves[stratum] = spare

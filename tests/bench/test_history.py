@@ -198,3 +198,16 @@ def test_remote_set_with_no_labels_is_caught(repo: Path) -> None:
     assert check(repo) == [
         "bench/results/holdout_ledger.jsonl: corpus oss_holdout has no tracked labels"
     ]
+
+
+def test_dev2_is_a_remote_set_and_its_labels_must_precede_its_results(repo: Path) -> None:
+    deltas = {"bench/results/dev_deltas.jsonl": json.dumps({"corpus": "dev2"}) + "\n"}
+    _commit(repo, "feat: deltas", deltas)
+    assert check(repo) == ["bench/results/dev_deltas.jsonl: corpus dev2 has no tracked labels"]
+
+
+def test_dev2_labels_then_results_is_clean(repo: Path) -> None:
+    _commit(repo, "bench(labels): dev2", {"bench/dev2/a__x/labels.yaml": "corpus: dev2\n"})
+    deltas = {"bench/results/dev_deltas.jsonl": json.dumps({"corpus": "dev2"}) + "\n"}
+    _commit(repo, "feat: deltas", deltas)
+    assert check(repo) == []

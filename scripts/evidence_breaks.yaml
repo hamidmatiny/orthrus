@@ -1572,8 +1572,8 @@
 - id: E252
   description: activity window boundary inclusive of the day before
   file: scripts/select_holdout.py
-  find: "if str(checks[\"last_commit_date\"])[:10] < _PUSHED:"
-  replace: "if str(checks[\"last_commit_date\"])[:10] <= _PUSHED:"
+  find: "if str(checks[\"last_commit_date\"])[:10] < pushed:"
+  replace: "if str(checks[\"last_commit_date\"])[:10] <= pushed:"
   tests: [tests/bench/test_select_holdout.py]
 - id: E253
   description: truncated trees accepted
@@ -1656,8 +1656,8 @@
 - id: E266
   description: draw records no reserves
   file: scripts/select_holdout.py
-  find: "            (chosen if len(chosen) < quota else spare).append(repo)"
-  replace: "            (chosen if len(chosen) < quota else []).append(repo)"
+  find: "            (chosen if len(chosen) < want else spare).append(repo)"
+  replace: "            (chosen if len(chosen) < want else []).append(repo)"
   tests: [tests/bench/test_select_holdout.py]
 - id: E267
   description: seed accepted without the ancestor check
@@ -1698,7 +1698,7 @@
 - id: E273
   description: activity not checked at all
   file: scripts/select_holdout.py
-  find: "    if str(checks[\"last_commit_date\"])[:10] < _PUSHED:\n        return \"inactive\"\n"
+  find: "    if str(checks[\"last_commit_date\"])[:10] < pushed:\n        return \"inactive\"\n"
   replace: ""
   tests: [tests/bench/test_select_holdout.py]
 - id: E274
@@ -2335,3 +2335,177 @@
   find: "    if not entries:\n        return \"No holdout has been scored yet.\"\n"
   replace: ""
   tests: [tests/meta/test_metrics_holdout.py]
+
+# ---- dev-2 selection (scripts/select_dev2.py, ADR-0013)
+- id: E377
+  description: swapped-out clean repos are not excluded from dev-2
+  file: scripts/select_dev2.py
+  find: "        repos.update(str(s[\"removed\"]) for s in m.get(\"swaps\", []))\n"
+  replace: ""
+  tests: [tests/bench/test_select_dev2.py]
+- id: E378
+  description: holdout reserves are not excluded from dev-2
+  file: scripts/select_dev2.py
+  find: "            repos.update(str(r) for r in spare)\n"
+  replace: "            pass\n"
+  tests: [tests/bench/test_select_dev2.py]
+- id: E379
+  description: owner exclusion is case-sensitive
+  file: scripts/select_dev2.py
+  find: "    if str(meta[\"owner\"]).lower() in owners:\n"
+  replace: "    if str(meta[\"owner\"]) in owners:\n"
+  tests: [tests/bench/test_select_dev2.py]
+- id: E380
+  description: the holdout cheap pass is skipped for dev-2
+  file: scripts/select_dev2.py
+  find: "    reason = sel.cheap_reason(meta)\n"
+  replace: "    reason = None\n"
+  tests: [tests/bench/test_select_dev2.py]
+- id: E381
+  description: a candidate is pooled for its first stratum hit only
+  file: scripts/select_dev2.py
+  find: "        for stratum in meta[\"hits\"]:\n"
+  replace: "        for stratum in meta[\"hits\"][:1]:\n"
+  tests: [tests/bench/test_select_dev2.py]
+- id: E382
+  description: the go quota drifts from ADR-0013 O4
+  file: scripts/select_dev2.py
+  find: "\"go\": 4, \"ts_js\": 4"
+  replace: "\"go\": 3, \"ts_js\": 4"
+  tests: [tests/bench/test_select_dev2.py]
+- id: E383
+  description: a changed candidate pool is drawn from anyway
+  file: scripts/select_dev2.py
+  find: "    if _sha256(POOL) != POOL_SHA256:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_select_dev2.py]
+- id: E384
+  description: the manifest header no longer matches the committed one
+  file: scripts/select_dev2.py
+  find: "        \"set\": \"dev2\",\n"
+  replace: "        \"set\": \"dev-2\",\n"
+  tests: [tests/bench/test_select_dev2.py]
+- id: E385
+  description: the clean set is left out of the dev-2 exclusions
+  file: scripts/select_dev2.py
+  find: "HOLDOUT_SETS = (\"oss_holdout\", \"clean\")\n"
+  replace: "HOLDOUT_SETS = (\"oss_holdout\",)\n"
+  tests: [tests/bench/test_select_dev2.py]
+- id: E386
+  description: the draw ignores a per-stratum quota
+  file: scripts/select_holdout.py
+  find: "        want = quota if isinstance(quota, int) else quota[stratum]\n"
+  replace: "        want = quota if isinstance(quota, int) else 2\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E387
+  description: the draw ignores the given walk order
+  file: scripts/select_holdout.py
+  find: "    for stratum in strata:\n"
+  replace: "    for stratum in STRATA:\n"
+  tests: [tests/bench/test_select_holdout.py]
+- id: E388
+  description: the activity cutoff argument is ignored
+  file: scripts/select_holdout.py
+  find: "    if str(checks[\"last_commit_date\"])[:10] < pushed:\n"
+  replace: "    if str(checks[\"last_commit_date\"])[:10] < _PUSHED:\n"
+  tests: [tests/bench/test_select_holdout.py]
+
+# ---- dev-2 as a remote set (ADR-0013)
+- id: E389
+  description: history treats dev2 as a single-file corpus
+  file: bench/history.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")  # dev2: ADR-0013\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\")\n"
+  tests: [tests/bench/test_history.py, tests/bench/test_remote_labels.py]
+- id: E390
+  description: results whose corpus has no labels are not reported
+  file: bench/history.py
+  find: "            if not paths:\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_history.py]
+- id: E391
+  description: label loading treats dev2 as a local corpus
+  file: bench/labels.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")  # dev2: ADR-0013\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\")\n"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E392
+  description: corpus fetching does not know dev2
+  file: bench/corpora.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")  # dev2: ADR-0013\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\")\n"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E393
+  description: the label schema refuses corpus dev2
+  file: bench/scorer/labels.schema.json
+  find: "|clean|dev2|runtime/"
+  replace: "|clean|runtime/"
+  tests: [tests/bench/test_remote_labels.py]
+
+# ---- dev-2 review sample (scripts/sample_labels.py, ADR-0013 O7)
+- id: E394
+  description: no positive is forced into each dev-2 stratum
+  file: scripts/sample_labels.py
+  find: "    chosen = [pos[0]]\n"
+  replace: "    chosen = [order[0]]\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E395
+  description: a dev-2 stratum without positives is sampled anyway
+  file: scripts/sample_labels.py
+  find: "    if not pos:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E396
+  description: the dev-2 one-per-repository cap is not enforced
+  file: scripts/sample_labels.py
+  find: "values()) > DEV2_PER_REPO:"
+  replace: "values()) > 9:"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E397
+  description: the dev-2 minimum of two negatives is not enforced
+  file: scripts/sample_labels.py
+  find: "< DEV2_MIN_NEGATIVE:"
+  replace: "< 0:"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E398
+  description: an uncertain dev-2 label is not required when the set has one
+  file: scripts/sample_labels.py
+  find: "    if any(it.polarity == \"uncertain\" for it in population) and not any(\n"
+  replace: "    if False and not any(\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E399
+  description: an agent-CLI dev-2 label is not required when the set has one
+  file: scripts/sample_labels.py
+  find: "    return not (any(it.new_rule for it in population) and not any(it.new_rule for it in sample))\n"
+  replace: "    return True\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E400
+  description: the dev2 profile draws the holdout sample
+  file: scripts/sample_labels.py
+  find: "        if profile == \"dev2\":\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E401
+  description: an unknown profile falls through to the holdout draw
+  file: scripts/sample_labels.py
+  find: "    if profile not in SETS:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E402
+  description: --set is ignored and the holdout is always read
+  file: scripts/sample_labels.py
+  find: "load_population(SETS[args.set])"
+  replace: "load_population(HOLDOUT)"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E403
+  description: dev-2 samples three labels per stratum
+  file: scripts/sample_labels.py
+  find: "DEV2_PER_STRATUM = 2\n"
+  replace: "DEV2_PER_STRATUM = 3\n"
+  tests: [tests/bench/test_sample_labels.py]
+- id: E404
+  description: a dev-2 sample with one label per repository is refused
+  file: scripts/sample_labels.py
+  find: "values()) > DEV2_PER_REPO:"
+  replace: "values()) >= DEV2_PER_REPO:"
+  tests: [tests/bench/test_sample_labels.py]

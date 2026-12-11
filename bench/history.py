@@ -33,7 +33,7 @@ def git(repo: Path, *args: str) -> str:
     return proc.stdout
 
 
-REMOTE_SETS = ("oss_holdout", "clean")
+REMOTE_SETS = ("oss_holdout", "clean", "dev2")  # dev2: ADR-0013
 
 
 def labels_paths_for(corpus: str, tracked: set[str]) -> list[Path]:
