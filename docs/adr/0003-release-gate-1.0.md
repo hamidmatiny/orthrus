@@ -64,4 +64,9 @@ Accepted (gate text approved by the operator before Phase 0; recorded 2026-12-06
 
 ## Appendix: Baseline
 
-To be filled in at Phase 4 A5 with the sealed-baseline commit SHA and the ledger line reference. Empty until then.
+Filled in at Phase 4 A5 (2026-12-10). The gate text above is unchanged.
+
+- **Sealed baseline:** `ORTHRUS_HOLDOUT_UNSEAL=phase-4 make bench-holdout`, run once at commit `e4baa02246ed4b7c32ba7f28048a0e48567390f1` with a clean working tree. The detector code and policy were unchanged since the Phase 3 commit `f03a972` (`git diff --stat f03a972 e4baa02 -- src/orthrus/discover policy/` is empty).
+- **Ledger line:** the line with `"phase":"phase-4"` in `bench/results/holdout_ledger.jsonl` (its first line). $R^{\text{micro}}_{\text{base}}$ is `sets[corpus=oss_holdout].micro.recall` and $R^{\text{repo}}_{\text{base}}$ is `sets[corpus=oss_holdout].per_repo_average.recall` in that line. The values are not retyped here (§0.4).
+- **Failed attempt before the baseline (recorded by hand):** the first run, at commit `c943f4d`, stopped with `LimitExceeded` in the scorer's anchor lookup, before any set was scored. The scorer read labelled files with the scan's 1 MiB file limit instead of the anchor cap (ADR-0012 O8), and two labelled files exceed 1 MiB. Nothing was scored, written or shown: the runner reports only the error type and appends nothing on failure. The scorer was fixed in `e4baa02` (`fix(bench): scorer reads anchors with the anchor cap (ADR-0012 O8)`), which changed no detector code. The operator agreed (2026-12-10) that the rerun at `e4baa02` is the one sealed baseline.
+
