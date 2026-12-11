@@ -31,6 +31,10 @@ jobs:
         with:
           path: ~/.cache/orthrus/tarballs
           key: corpora-${{ hashFiles('bench/oss_holdout/manifest.yaml', 'bench/clean/manifest.yaml', 'bench/dev2/manifest.yaml') }}
+          # Reuse earlier tarballs (named by SHA-256, re-verified before use) when a set is added:
+          # codeload regenerates archives (e.g. after a repo rename), so a full re-download can
+          # return different bytes for an unchanged commit.
+          restore-keys: corpora-
       - name: Fetch corpora
         run: make fetch-corpora
       - name: Lint
