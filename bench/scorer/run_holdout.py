@@ -24,6 +24,7 @@ from typing import Any
 from bench.corpora import MARKER, load_manifest
 from bench.history import git
 from bench.labels import BENCH, LabelFile, load_label_file
+from bench.scorer import run_dev
 from bench.scorer.run_dev import findings_doc
 from bench.scorer.score import (
     SCORER_VERSION,
@@ -43,7 +44,7 @@ from orthrus.policy.loader import PolicySet, load_policy
 from orthrus.report.canonical_json import canonicalize
 from orthrus.resources import default_policy_dir
 
-DETECTOR = "static-v1"
+DETECTOR = run_dev.DETECTOR  # ADR-0014 O6: the detector the dev sets are scored with
 PHASE_RE = re.compile(r"phase-[0-9]+")
 STRATA_KEYS = ("by_language", "by_framework", "by_kind")
 

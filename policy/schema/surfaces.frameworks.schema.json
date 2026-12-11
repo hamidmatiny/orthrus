@@ -80,8 +80,7 @@
      "kind": {
       "enum": [
        "constructor",
-       "chain",
-       "raw_loop"
+       "chain"
       ]
      },
      "imports": {

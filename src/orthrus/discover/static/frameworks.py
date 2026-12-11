@@ -25,7 +25,7 @@ class Signature:
     id: str
     language: str
     framework: str
-    kind: str  # constructor | chain | raw_loop
+    kind: str  # constructor | chain (raw SDK loops: raw_sdk.py, ADR-0015)
     imports: tuple[str, ...]
     constructors: tuple[str, ...]
     chain_methods: tuple[str, ...] = ()
@@ -173,12 +173,10 @@ def detect_frameworks(
                 continue
             if any(k not in call.keys for k in sig.required_keys):
                 continue
-            if sig.kind == "raw_loop" and not call.in_loop:
-                continue
             has_tools, tools = bound_tools(sig, call, ir)
             if not has_tools and not sig.builtin_actions:
                 continue
-            if sig.kind != "raw_loop" and not sig.implies_loop:
+            if not sig.implies_loop:
                 continue
             span = (call.line_start, call.line_end)
             if span in claimed:

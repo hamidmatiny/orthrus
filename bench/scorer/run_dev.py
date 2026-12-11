@@ -32,7 +32,7 @@ from orthrus.policy.loader import PolicySet, load_policy
 from orthrus.report.canonical_json import canonicalize
 from orthrus.resources import default_policy_dir
 
-DETECTOR = "static-v1"  # ADR-0014 O6: static-v2 from the first Phase 5 fix
+DETECTOR = "static-v2"  # ADR-0014 O6: static-v1 until the first Phase 5 fix (ADR-0015)
 DEV_SETS = ("dev", "dev2")
 # The labels schema's model_provider enum; anything else is reported as unassessable, not wrong.
 PROVIDERS = frozenset(

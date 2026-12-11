@@ -1,0 +1,183 @@
+# K1 raw SDK tool-use loops (ADR-0002 K1 "raw SDK tool-use loop", ADR-0015). Data only: one
+# shared matcher reads every entry, for every language and SDK.
+# type sdk: a model API call. language; framework (ADR-0007 O7: custom for an unlisted SDK);
+#   provider; imports (module prefixes, one must be imported); calls (dotted call shapes, matched
+#   on the tail of the call path as written, a fluent chain's links included).
+# type tool_key: a request key or object/struct field that carries tool definitions.
+# type tool_method: a request-builder method that adds tool definitions.
+# type feedback: field or type names a client reads to find the tools the model chose, or writes
+#   to send their results back. Matched after folding case and dropping underscores, so a
+#   documented `tool_calls` also matches `toolCalls`, `ToolCalls` and `TOOL_CALLS` (ADR-0015 O3).
+policy_version: "2026.12.11-1"
+entries:
+  # ---------------------------------------------------------------- model API calls
+  - id: py-openai
+    type: sdk
+    language: python
+    framework: openai-sdk
+    provider: openai
+    imports: [openai]
+    calls: [chat.completions.create, responses.create]
+    source: {url: "https://developers.openai.com/api/docs/guides/function-calling", accessed: "2026-12-11"}
+  - id: ts-openai
+    type: sdk
+    language: ts_js
+    framework: openai-sdk
+    provider: openai
+    imports: [openai]
+    calls: [chat.completions.create, responses.create]
+    source: {url: "https://developers.openai.com/api/docs/guides/function-calling", accessed: "2026-12-11"}
+  - id: go-openai
+    type: sdk
+    language: go
+    framework: openai-sdk
+    provider: openai
+    imports: [github.com/openai/openai-go]
+    calls: [Chat.Completions.New, Responses.New]
+    source: {url: "https://github.com/openai/openai-go/blob/main/chatcompletion.go", accessed: "2026-12-11"}
+  - id: java-openai
+    type: sdk
+    language: java
+    framework: openai-sdk
+    provider: openai
+    imports: [com.openai]
+    calls: [chat.completions.create, responses.create]
+    source: {url: "https://github.com/openai/openai-java/blob/main/openai-java-core/src/main/kotlin/com/openai/services/blocking/chat/ChatCompletionService.kt", accessed: "2026-12-11"}
+  - id: cs-openai
+    type: sdk
+    language: csharp
+    framework: openai-sdk
+    provider: openai
+    imports: [OpenAI]
+    calls: [CompleteChat, CompleteChatAsync, CreateResponse, CreateResponseAsync]
+    source: {url: "https://github.com/openai/openai-dotnet", accessed: "2026-12-11"}
+  - id: py-anthropic
+    type: sdk
+    language: python
+    framework: anthropic-sdk
+    provider: anthropic
+    imports: [anthropic]
+    calls: [messages.create]
+    source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-11"}
+  - id: ts-anthropic
+    type: sdk
+    language: ts_js
+    framework: anthropic-sdk
+    provider: anthropic
+    imports: ["@anthropic-ai/sdk"]
+    calls: [messages.create]
+    source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-11"}
+  - id: go-anthropic
+    type: sdk
+    language: go
+    framework: anthropic-sdk
+    provider: anthropic
+    imports: [github.com/anthropics/anthropic-sdk-go]
+    calls: [Messages.New]
+    source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-11"}
+  - id: java-anthropic
+    type: sdk
+    language: java
+    framework: anthropic-sdk
+    provider: anthropic
+    imports: [com.anthropic]
+    calls: [messages.create]
+    source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-11"}
+  - id: cs-anthropic
+    type: sdk
+    language: csharp
+    framework: anthropic-sdk
+    provider: anthropic
+    imports: [Anthropic]
+    calls: [Messages.Create]
+    source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-11"}
+  - id: py-google-genai
+    type: sdk
+    language: python
+    framework: custom
+    provider: google
+    imports: [google.genai]
+    calls: [models.generate_content, interactions.create]
+    source: {url: "https://aistudio.google.com/docs/function-calling", accessed: "2026-12-11"}
+  - id: ts-google-genai
+    type: sdk
+    language: ts_js
+    framework: custom
+    provider: google
+    imports: ["@google/genai"]
+    calls: [models.generateContent, interactions.create]
+    source: {url: "https://github.com/googleapis/js-genai", accessed: "2026-12-11"}
+  - id: go-google-genai
+    type: sdk
+    language: go
+    framework: custom
+    provider: google
+    imports: [google.golang.org/genai]
+    calls: [Models.GenerateContent, Interactions.Create]
+    source: {url: "https://aistudio.google.com/docs/function-calling", accessed: "2026-12-11"}
+  - id: py-mistral
+    type: sdk
+    language: python
+    framework: custom
+    provider: mistral
+    imports: [mistralai]
+    calls: [chat.complete]
+    source: {url: "https://docs.mistral.ai/capabilities/function_calling/", accessed: "2026-12-11"}
+  - id: ts-mistral
+    type: sdk
+    language: ts_js
+    framework: custom
+    provider: mistral
+    imports: ["@mistralai/mistralai"]
+    calls: [chat.complete]
+    source: {url: "https://docs.mistral.ai/capabilities/function_calling/", accessed: "2026-12-11"}
+  - id: py-ollama
+    type: sdk
+    language: python
+    framework: custom
+    provider: ollama
+    imports: [ollama]
+    calls: [chat]
+    source: {url: "https://docs.ollama.com/capabilities/tool-calling", accessed: "2026-12-11"}
+  - id: ts-ollama
+    type: sdk
+    language: ts_js
+    framework: custom
+    provider: ollama
+    imports: [ollama]
+    calls: [chat]
+    source: {url: "https://docs.ollama.com/capabilities/tool-calling", accessed: "2026-12-11"}
+  - id: py-bedrock-converse
+    type: sdk
+    language: python
+    framework: custom
+    provider: aws
+    imports: [boto3]
+    calls: [converse]
+    source: {url: "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html", accessed: "2026-12-11"}
+  # ---------------------------------------------------------------- tool binding
+  - {id: key-tools, type: tool_key, name: tools, source: {url: "https://developers.openai.com/api/docs/guides/function-calling", accessed: "2026-12-11"}}
+  - {id: key-tool-config, type: tool_key, name: toolConfig, source: {url: "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html", accessed: "2026-12-11"}}
+  - {id: method-add-tool, type: tool_method, name: addTool, source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-11"}}
+  - {id: method-tools, type: tool_method, name: tools, source: {url: "https://aistudio.google.com/docs/function-calling", accessed: "2026-12-11"}}
+  # ---------------------------------------------------------------- reading tool calls, sending results
+  - id: fb-chat-completions
+    type: feedback
+    names: [tool_calls, tool_call_id]
+    source: {url: "https://developers.openai.com/api/reference/resources/chat", accessed: "2026-12-11"}
+  - id: fb-responses
+    type: feedback
+    names: [function_call, function_call_output, call_id]
+    source: {url: "https://developers.openai.com/api/docs/guides/function-calling", accessed: "2026-12-11"}
+  - id: fb-anthropic
+    type: feedback
+    names: [tool_use, tool_result, tool_use_id]
+    source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-11"}
+  - id: fb-gemini
+    type: feedback
+    names: [function_calls, function_result]
+    source: {url: "https://aistudio.google.com/docs/function-calling", accessed: "2026-12-11"}
+  - id: fb-bedrock
+    type: feedback
+    names: [tool_use]
+    source: {url: "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html", accessed: "2026-12-11"}

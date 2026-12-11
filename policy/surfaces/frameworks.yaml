@@ -1,11 +1,12 @@
 # K1 framework_agent signatures (ADR-0010 O3). Data only: the matcher is shared by every entry.
-# Fields: language, framework (ADR-0007 vocabulary), kind (constructor | chain | raw_loop),
+# Fields: language, framework (ADR-0007 vocabulary), kind (constructor | chain),
 # imports (module prefixes; one must be imported), constructors (callee last segment(s), resolved
 # through imports), chain_methods (chain kind: method names that bind tools on a fluent chain),
 # tool_keys / tool_arg_index / tool_method_decorators / tool_registration_calls (tool binding),
 # model_keys, implies_loop, builtin_actions (tools not required), provider (framework default).
-# Only APIs verified in ADR-0001 Appendix A (A.2, A.10) appear here.
-policy_version: "2026.12.06-1"
+# Only APIs verified in ADR-0001 Appendix A (A.2, A.10) appear here. Raw SDK tool loops moved to
+# surfaces/raw_sdks.yaml (ADR-0015).
+policy_version: "2026.12.11-1"
 entries:
   # ---------------------------------------------------------------- Python (stdlib ast)
   - id: py-openai-agents
@@ -113,16 +114,6 @@ entries:
     model_keys: [model]
     implies_loop: true
     source: {url: "https://pypi.org/project/strands-agents/", accessed: "2026-12-06"}
-  - id: py-anthropic-raw-loop
-    language: python
-    framework: anthropic-sdk
-    kind: raw_loop
-    imports: [anthropic]
-    constructors: [messages.create]
-    tool_keys: [tools]
-    model_keys: [model]
-    provider: anthropic
-    source: {url: "https://pypi.org/project/anthropic/", accessed: "2026-12-06"}
   # ---------------------------------------------------------------- TypeScript / JavaScript
   - id: ts-openai-agents
     language: ts_js
@@ -187,16 +178,6 @@ entries:
     implies_loop: true
     provider: google
     source: {url: "https://adk.dev/", accessed: "2026-12-06"}
-  - id: ts-anthropic-raw-loop
-    language: ts_js
-    framework: anthropic-sdk
-    kind: raw_loop
-    imports: ["@anthropic-ai/sdk"]
-    constructors: [messages.create]
-    tool_keys: [tools]
-    model_keys: [model]
-    provider: anthropic
-    source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-06"}
   # ---------------------------------------------------------------- Go
   - id: go-adk-llmagent
     language: go
@@ -218,16 +199,6 @@ entries:
     tool_arg_index: 1
     implies_loop: true
     source: {url: "https://pkg.go.dev/github.com/tmc/langchaingo/agents", accessed: "2026-12-06"}
-  - id: go-openai-responses-loop
-    language: go
-    framework: openai-sdk
-    kind: raw_loop
-    imports: [github.com/openai/openai-go]
-    constructors: [Responses.New]
-    tool_keys: [Tools]
-    model_keys: [Model]
-    provider: openai
-    source: {url: "https://github.com/openai/openai-go", accessed: "2026-12-06"}
   # ---------------------------------------------------------------- Java
   - id: java-langchain4j-aiservices
     language: java

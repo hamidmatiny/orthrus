@@ -55,7 +55,7 @@ def make_bench(root: Path, corpus: str = "dev/python") -> Path:
 
 def test_scores_temporary_bench(tmp_path: Path) -> None:
     report = run_dev.build(make_bench(tmp_path), REPO / "policy")
-    assert report["detector"] == "static-v1"
+    assert report["detector"] == "static-v2"
     assert "surfaces/frameworks.yaml" in report["policy_versions"]
     m = report["micro"]
     assert (m["tp"], m["fp"], m["fn"]) == (1, 0, 0)

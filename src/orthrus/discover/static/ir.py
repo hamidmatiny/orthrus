@@ -36,6 +36,17 @@ class Call:
     outermost: bool = True  # False for an inner link of a fluent chain
     assigned: str | None = None  # variable the result is assigned to, if any
     in_loop: bool = False
+    scope: int = 0  # first line of the outermost enclosing function or method; 0 = module level
+
+    def path(self) -> tuple[str, ...]:
+        """The dotted call path as written: a fluent chain's root and links, else the callee.
+
+        ``client.chat().completions().create(p)`` -> ``client.chat.completions.create``.
+        """
+        if self.chain and self.outermost:
+            root = tuple(p for p in self.chain_root.split(".") if p)
+            return root + self.chain
+        return tuple(p for p in self.callee.split(".") if p and p != "<expr>")
 
     @property
     def last(self) -> str:
@@ -66,6 +77,18 @@ class FileIR:
     calls: list[Call] = field(default_factory=list)
     decorators: list[Decorator] = field(default_factory=list)
     env_reads: set[str] = field(default_factory=set)
+    # ADR-0015: per scope (see Call.scope), the member names, call names, literal keys and short
+    # identifier-like string literals written in code there. Comments and docstrings add nothing.
+    scope_names: dict[int, set[str]] = field(default_factory=dict)
+    scope_keys: dict[int, set[str]] = field(default_factory=dict)  # object/dict/struct keys
+
+    def add_name(self, scope: int, name: str) -> None:
+        if name:
+            self.scope_names.setdefault(scope, set()).add(name)
+
+    def add_key(self, scope: int, key: str) -> None:
+        if key:
+            self.scope_keys.setdefault(scope, set()).add(key)
 
     def imports_any(self, prefixes: tuple[str, ...] | list[str]) -> bool:
         return any(

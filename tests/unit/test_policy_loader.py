@@ -32,7 +32,8 @@ def _edit(policy_dir: Path, old: str, new: str, count: int = 1) -> None:
 def test_bundled_policy_loads_and_yields_limits(policy_dir: Path) -> None:
     policy = load_policy(policy_dir)
     surfaces = {
-        f"surfaces/{n}.yaml" for n in ("ci", "frameworks", "iac", "k8s", "mcp_clients", "scope")
+        f"surfaces/{n}.yaml"
+        for n in ("ci", "frameworks", "iac", "k8s", "mcp_clients", "raw_sdks", "scope")
     }
     assert set(policy.versions()) == {LIMITS} | surfaces
     assert policy.limits().max_json_depth == 64

@@ -30,13 +30,6 @@ POSITIVES = [
     ),
     (
         "a.py",
-        "import anthropic\nclient = anthropic.Anthropic()\nwhile True:\n    r = client.messages.create(model='claude-x', tools=TOOLS)\n",
-        "anthropic-sdk",
-        "r",
-        4,
-    ),
-    (
-        "a.py",
         "from pydantic_ai import Agent\nagent = Agent('openai:gpt-4o')\n@agent.tool\ndef lookup(ctx): ...\n",
         "pydantic-ai",
         "agent",

@@ -1284,8 +1284,8 @@
 - id: E204
   description: constructors never treated as loops
   file: src/orthrus/discover/static/frameworks.py
-  find: "if sig.kind != \"raw_loop\" and not sig.implies_loop:"
-  replace: "if sig.kind != \"raw_loop\":"
+  find: "            if not sig.implies_loop:\n"
+  replace: "            if True:\n"
   tests: [tests/discover/test_frameworks.py]
 - id: E205
   description: anchor falls back to the whole line when the token is absent
@@ -2698,3 +2698,130 @@
   find: "    dev2 = run_dev.build(bench, corpus_set=\"dev2\")\n"
   replace: "    dev2 = run_dev.build(bench, corpus_set=\"dev2\")\n    dev2[\"by_stratum\"][\"go\"][\"tp\"] += 1\n"
   tests: [tests/bench/test_deltas.py]
+# ---- Phase 5 F01: raw SDK tool loops (ADR-0015)
+- id: E438
+  description: feedback names are not folded, so toolCalls and TOOL_CALLS never match
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "    return name.replace(\"_\", \"\").lower()\n"
+  replace: "    return name\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E439
+  description: the model string no longer sets the provider
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "                provider=(scope.provider_for_model(model) if model else None) or sdk.provider,\n"
+  replace: "                provider=sdk.provider,\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E440
+  description: the anchor runs past the call token
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "                anchor=anchor_text(lines, call.line_start, call.anchor_token()),\n"
+  replace: "                anchor=lines[call.line_start - 1].strip(),\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E441
+  description: unassigned calls are not numbered
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "            name = f\"{call.last}#{unnamed}\"\n"
+  replace: "            name = call.last\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E442
+  description: claimed spans are ignored, so a framework finding is reported twice
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "    taken = set(claimed)\n"
+  replace: "    taken: set[tuple[int, int]] = set()\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E443
+  description: a call shape matches anywhere in the path, not at its tail
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "    return any(p[-len(shape) :] == shape for shape in sdk.calls for p in paths)\n"
+  replace: "    return any(shape[-1] in p for shape in sdk.calls for p in paths)\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E444
+  description: tool-builder methods are not recognised
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if fold(other.last) in rules.tool_methods and any(a.is_nonempty for a in other.args):\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E445
+  description: tools on a config call in the same scope are not seen
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if _call_tool_keys(other, rules):\n            return True, ()\n"
+  replace: ""
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E446
+  description: literal and assigned keys never bind tools
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "    return bool(literal_keys & rules.tool_keys), ()\n"
+  replace: "    return False, ()\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E447
+  description: a fluent chain's path drops its links
+  file: src/orthrus/discover/static/ir.py
+  find: "            return root + self.chain\n"
+  replace: "            return root\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E448
+  description: a nested Python function opens its own scope
+  file: src/orthrus/discover/static/python_front.py
+  find: "        if outer == 0:  # ADR-0015: a nested function or lambda stays in its outermost function\n"
+  replace: "        if True:\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E449
+  description: Python attribute names are not recorded
+  file: src/orthrus/discover/static/python_front.py
+  find: "        self.ir.add_name(self.scope, node.attr)\n"
+  replace: ""
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E450
+  description: Python string literals are not recorded as scope names
+  file: src/orthrus/discover/static/python_front.py
+  find: "        if isinstance(node.value, str) and _WORD.fullmatch(node.value):\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E451
+  description: tree-sitter calls all land in the module scope
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if scope == 0 and n.type in self.lang.functions:\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E452
+  description: tree-sitter member names are not recorded
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                    self.ir.add_name(scope, _text(c).split(\"<\", 1)[0])\n"
+  replace: "                    pass\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E453
+  description: tree-sitter string literals are not recorded
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if value and _WORD.fullmatch(value):\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E454
+  description: tree-sitter literal keys are not recorded
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                self.ir.add_key(scope, (key or \"\").strip(\"\\\"'\"))\n"
+  replace: "                pass\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E455
+  description: assigned members are not recorded as keys
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            self._assigned_key(n, scope)\n"
+  replace: "            pass\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E456
+  description: C# object initialiser members are not recorded as keys
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        elif n.parent is not None and n.parent.type == \"initializer_expression\":\n            self.ir.add_key(scope, _text(left))\n"
+  replace: ""
+  tests: [tests/discover/test_raw_sdk.py]
+- id: E457
+  description: the raw SDK detector is not wired into the scan
+  file: src/orthrus/discover/static/scan.py
+  find: "                    result.findings += built + detect_raw_loops(ir, lines, raw, scope, spans)\n"
+  replace: "                    result.findings += built\n"
+  tests: [tests/discover/test_raw_sdk.py, tests/bench/test_deltas.py]
+- id: E458
+  description: the Python OpenAI entry loses its Chat Completions shape
+  file: policy/surfaces/raw_sdks.yaml
+  find: "    imports: [openai]\n    calls: [chat.completions.create, responses.create]\n    source: {url: \"https://developers.openai.com/api/docs/guides/function-calling\", accessed: \"2026-12-11\"}\n  - id: ts-openai\n"
+  replace: "    imports: [openai]\n    calls: [responses.create]\n    source: {url: \"https://developers.openai.com/api/docs/guides/function-calling\", accessed: \"2026-12-11\"}\n  - id: ts-openai\n"
+  tests: [tests/discover/test_raw_sdk.py, tests/bench/test_deltas.py]

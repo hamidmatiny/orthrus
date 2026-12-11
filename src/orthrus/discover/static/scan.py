@@ -20,6 +20,7 @@ from orthrus.discover.static.iac import detect_iac, load_iac
 from orthrus.discover.static.k8s import detect_k8s, load_k8s
 from orthrus.discover.static.mcp import detect_mcp, load_clients
 from orthrus.discover.static.python_front import parse_python
+from orthrus.discover.static.raw_sdk import detect_raw_loops, load_raw
 from orthrus.discover.static.scope import Scope
 from orthrus.discover.static.ts_front import grammar_for, parse_tree_sitter
 from orthrus.errors import LimitExceeded, OrthrusError, ParseError
@@ -65,6 +66,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
     limits = policy.limits()
     scope = Scope.from_policy(policy)
     sigs = load_signatures(policy)
+    raw = load_raw(policy)
     clients = load_clients(policy)
     ci_specs = load_ci(policy)
     iac_specs = load_iac(policy)
@@ -94,7 +96,10 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                     parse_python(text, rel) if rel.endswith(".py") else parse_tree_sitter(data, rel)
                 )
                 if ir is not None:
-                    result.findings += detect_frameworks(ir, text.split("\n"), sigs, scope)
+                    lines = text.split("\n")
+                    built = detect_frameworks(ir, lines, sigs, scope)
+                    spans = [(f.line_start, f.line_end) for f in built]
+                    result.findings += built + detect_raw_loops(ir, lines, raw, scope, spans)
         except LimitExceeded as exc:
             _limit_hit(result, rel, exc, continue_on_limit)
         except (SyntaxError, UnicodeDecodeError, ValueError, ParseError) as exc:

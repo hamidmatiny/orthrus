@@ -469,10 +469,10 @@
 - id: M67
   check: P3-A2
   description: raw SDK call accepted outside a loop
-  file: src/orthrus/discover/static/frameworks.py
-  find: "if sig.kind == \"raw_loop\" and not call.in_loop:"
-  replace: "if False:"
-  tests: [tests/discover/test_frameworks.py]
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if not call.in_loop or (call.line_start, call.line_end) in taken:\n"
+  replace: "        if (call.line_start, call.line_end) in taken:\n"
+  tests: [tests/discover/test_frameworks.py, tests/discover/test_raw_sdk.py]
 - id: M68
   check: P3-A2
   description: agent accepted with no tools bound
@@ -634,3 +634,52 @@
   find: "    bad = violations(before, after)\n"
   replace: "    bad: list[str] = []\n"
   tests: [tests/bench/test_deltas.py]
+- id: M91
+  check: P5-A4
+  description: a raw SDK loop is accepted with no tools bound
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if not bound or not has_feedback(call, ir, rules):\n"
+  replace: "        if not has_feedback(call, ir, rules):\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: M92
+  check: P5-A4
+  description: a raw SDK loop is accepted without reading the tools the model chose
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if not bound or not has_feedback(call, ir, rules):\n"
+  replace: "        if not bound:\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: M93
+  check: P5-A4
+  description: a same-shaped call counts although the SDK is never imported
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "    sdks = [s for s in rules.sdks if s.language == ir.language and ir.imports_any(s.imports)]\n"
+  replace: "    sdks = [s for s in rules.sdks if s.language == ir.language]\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: M94
+  check: P5-A4
+  description: feedback read in another function counts
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "    return any(fold(n) in rules.feedback for n in ir.scope_names.get(call.scope, set()))\n"
+  replace: "    return any(fold(n) in rules.feedback for s in ir.scope_names.values() for n in s)\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: M95
+  check: P5-A4
+  description: tools bound in another function count
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if other.scope != call.scope:\n            continue\n"
+  replace: ""
+  tests: [tests/discover/test_raw_sdk.py]
+- id: M96
+  check: P5-A4
+  description: an empty tool list binds tools
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "    return [k for k, v in call.keys.items() if fold(k) in rules.tool_keys and v.is_nonempty]\n"
+  replace: "    return [k for k, v in call.keys.items() if fold(k) in rules.tool_keys]\n"
+  tests: [tests/discover/test_raw_sdk.py]
+- id: M97
+  check: P5-A4
+  description: a docstring's words become scope names, so text that is not code is evidence
+  file: src/orthrus/discover/static/python_front.py
+  find: "            return  # a docstring or a bare string statement is not code\n"
+  replace: "            pass\n"
+  tests: [tests/discover/test_raw_sdk.py]

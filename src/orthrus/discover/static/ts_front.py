@@ -6,6 +6,7 @@ contents never become calls, imports or keys.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache
@@ -22,6 +23,8 @@ from orthrus.discover.static.ir import Call, FileIR, Value, resolve
 Node = ts.Node
 
 _ENV_CALL_LAST = ("getenv", "Getenv", "LookupEnv", "GetEnvironmentVariable")
+_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}")  # string literals kept as scope names
+_MEMBER_NAME = ("property", "field", "name")  # the member's own name, by node field
 
 
 @dataclass(frozen=True)
@@ -32,6 +35,7 @@ class Lang:
     member: frozenset[str]  # member access node types (object.name)
     lists: frozenset[str]  # list/array literal node types
     strings: frozenset[str]
+    functions: frozenset[str] = frozenset()  # function-like nodes that open a scope (ADR-0015)
 
 
 TS = Lang(
@@ -41,6 +45,16 @@ TS = Lang(
     frozenset({"member_expression"}),
     frozenset({"array"}),
     frozenset({"string", "template_string"}),
+    frozenset(
+        {
+            "function_declaration",
+            "generator_function_declaration",
+            "function_expression",
+            "function",
+            "arrow_function",
+            "method_definition",
+        }
+    ),
 )
 GO = Lang(
     "go",
@@ -49,6 +63,7 @@ GO = Lang(
     frozenset({"selector_expression"}),
     frozenset({"literal_value"}),
     frozenset({"interpreted_string_literal", "raw_string_literal"}),
+    frozenset({"function_declaration", "method_declaration", "func_literal"}),
 )
 JAVA = Lang(
     "java",
@@ -57,6 +72,7 @@ JAVA = Lang(
     frozenset({"field_access"}),
     frozenset({"array_initializer"}),
     frozenset({"string_literal"}),
+    frozenset({"method_declaration", "constructor_declaration", "lambda_expression"}),
 )
 CSHARP = Lang(
     "csharp",
@@ -65,6 +81,15 @@ CSHARP = Lang(
     frozenset({"member_access_expression"}),
     frozenset({"collection_expression", "initializer_expression"}),
     frozenset({"string_literal", "verbatim_string_literal", "raw_string_literal"}),
+    frozenset(
+        {
+            "method_declaration",
+            "constructor_declaration",
+            "local_function_statement",
+            "lambda_expression",
+            "anonymous_method_expression",
+        }
+    ),
 )
 
 _BY_SUFFIX = {
@@ -132,6 +157,7 @@ class _Front:
     def __init__(self, lang: Lang, ir: FileIR) -> None:
         self.lang = lang
         self.ir = ir
+        self.scope_of: dict[int, int] = {}  # node id -> scope (ADR-0015)
 
     # ------------------------------------------------------------------ helpers
     def string_value(self, node: Node) -> str | None:
@@ -371,6 +397,56 @@ class _Front:
         return None
 
     # ------------------------------------------------------------------ passes
+    def scopes(self, root: Node) -> None:
+        """Give every node the first line of its outermost enclosing function (0 at module
+        level), and record the names and literal keys written in each scope (ADR-0015)."""
+        stack: list[tuple[Node, int]] = [(root, 0)]
+        while stack:
+            n, scope = stack.pop()
+            if scope == 0 and n.type in self.lang.functions:
+                scope = n.start_point[0] + 1
+            self.scope_of[n.id] = scope
+            self._names(n, scope)
+            stack.extend((c, scope) for c in reversed(n.children))
+
+    def _names(self, n: Node, scope: int) -> None:
+        t = n.type
+        if t in self.lang.member:
+            for fname in _MEMBER_NAME:
+                c = n.child_by_field_name(fname)
+                if c is not None and c.type != "this":
+                    self.ir.add_name(scope, _text(c).split("<", 1)[0])
+                    break
+        elif t in self.lang.strings:
+            value = self.string_value(n)
+            if value and _WORD.fullmatch(value):
+                self.ir.add_name(scope, value)
+        elif t in ("pair", "keyed_element"):
+            k = n.child_by_field_name("key") or (n.named_children[0] if n.named_children else None)
+            if k is not None:
+                key = self.string_value(k) if k.type in self.lang.strings else _text(k)
+                self.ir.add_key(scope, (key or "").strip("\"'"))
+        elif t == "shorthand_property_identifier":
+            self.ir.add_key(scope, _text(n))
+        elif t in ("assignment_expression", "assignment_statement"):
+            self._assigned_key(n, scope)
+
+    def _assigned_key(self, n: Node, scope: int) -> None:
+        """``params.Tools = x`` and C# ``{ Tools = x }`` name a key in this scope (ADR-0015)."""
+        left = n.child_by_field_name("left")
+        if left is not None and left.type == "expression_list" and left.named_children:
+            left = left.named_children[0]  # Go: a.b = x
+        if left is None:
+            return
+        if left.type in self.lang.member:
+            for fname in _MEMBER_NAME:
+                c = left.child_by_field_name(fname)
+                if c is not None:
+                    self.ir.add_key(scope, _text(c))
+                    return
+        elif n.parent is not None and n.parent.type == "initializer_expression":
+            self.ir.add_key(scope, _text(left))
+
     def imports(self, root: Node) -> None:
         for n in _walk(root):
             t = n.type
@@ -479,6 +555,8 @@ class _Front:
                     for x, m in zip(links, chain, strict=True):
                         xa = self.arg_nodes(x)
                         chain_args.setdefault(m, self.value_of(xa[0]) if xa else Value(empty=True))
+            scope = self.scope_of.get(n.id, 0)
+            self.ir.add_name(scope, callee.rsplit(".", 1)[-1])
             self.ir.calls.append(
                 Call(
                     callee=callee,
@@ -497,6 +575,7 @@ class _Front:
                     outermost=n.id not in inner,
                     assigned=self.assigned_name(n),
                     in_loop=n.id in loop_ids,
+                    scope=scope,
                 )
             )
 
@@ -509,6 +588,7 @@ def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
     tree = _parser(grammar).parse(source)
     ir = FileIR(language=lang.name, path=path)
     front = _Front(lang, ir)
+    front.scopes(tree.root_node)
     front.imports(tree.root_node)
     front.calls(tree.root_node)
     return ir

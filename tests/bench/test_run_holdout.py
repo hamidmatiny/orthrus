@@ -141,7 +141,7 @@ def test_ledger_line_has_every_total(repo: Path) -> None:
     assert line["phase"] == "phase-4"
     assert line["commit"] == _git(repo, "rev-parse", "HEAD").strip()
     assert line["continue_on_limit"] is True
-    assert line["detector"] == "static-v1"
+    assert line["detector"] == "static-v2"
     oss, clean, syn = line["sets"]
     assert [s["corpus"] for s in line["sets"]] == ["oss_holdout", "clean", "synthetic_holdout"]
     m = oss["micro"]

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import ast
+import re
 
 from orthrus.discover.static.ir import Call, Decorator, FileIR, Value, resolve
 
 _LOOPS = (ast.For, ast.AsyncFor, ast.While)
 _ENV_CALLS = ("os.getenv", "os.environ.get", "getenv", "environ.get")
+_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}")  # string literals kept as scope names
 
 
 def dotted(node: ast.AST) -> str | None:
@@ -53,6 +55,7 @@ class _Visitor(ast.NodeVisitor):
         self.ir = ir
         self.loop_depth = 0
         self.assign_target: str | None = None
+        self.scope = 0
 
     # imports ------------------------------------------------------------------
     def visit_Import(self, node: ast.Import) -> None:
@@ -82,6 +85,8 @@ class _Visitor(ast.NodeVisitor):
         self.visit(node.value)
         self.assign_target = None
         for t in node.targets:
+            if isinstance(t, ast.Attribute):  # params.tools = x (ADR-0015)
+                self.ir.add_key(self.scope, t.attr)
             self.visit(t)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
@@ -96,6 +101,30 @@ class _Visitor(ast.NodeVisitor):
             name = dotted(target)
             if name:
                 self.ir.decorators.append(Decorator(node.name, name, dec.lineno))
+        outer = self.scope
+        if outer == 0:  # ADR-0015: a nested function or lambda stays in its outermost function
+            self.scope = node.lineno
+        self.generic_visit(node)
+        self.scope = outer
+
+    # scope names (ADR-0015) ----------------------------------------------------
+    def visit_Expr(self, node: ast.Expr) -> None:
+        if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+            return  # a docstring or a bare string statement is not code
+        self.generic_visit(node)
+
+    def visit_Attribute(self, node: ast.Attribute) -> None:
+        self.ir.add_name(self.scope, node.attr)
+        self.generic_visit(node)
+
+    def visit_Constant(self, node: ast.Constant) -> None:
+        if isinstance(node.value, str) and _WORD.fullmatch(node.value):
+            self.ir.add_name(self.scope, node.value)
+
+    def visit_Dict(self, node: ast.Dict) -> None:
+        for k in node.keys:
+            if isinstance(k, ast.Constant) and isinstance(k.value, str):
+                self.ir.add_key(self.scope, k.value)
         self.generic_visit(node)
 
     visit_FunctionDef = visit_AsyncFunctionDef = _function
@@ -111,6 +140,7 @@ class _Visitor(ast.NodeVisitor):
         callee = dotted(node.func)
         assigned, self.assign_target = self.assign_target, None
         if callee:
+            self.ir.add_name(self.scope, callee.rsplit(".", 1)[-1])
             first = node.args[0] if node.args else None
             literal = first.value if isinstance(first, ast.Constant) else None
             if callee in _ENV_CALLS and isinstance(literal, str):
@@ -126,6 +156,7 @@ class _Visitor(ast.NodeVisitor):
                     args=tuple(value_of(a) for a in node.args),
                     assigned=assigned,
                     in_loop=self.loop_depth > 0,
+                    scope=self.scope,
                 )
             )
         self.generic_visit(node)
