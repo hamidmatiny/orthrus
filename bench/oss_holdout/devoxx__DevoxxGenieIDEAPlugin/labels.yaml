@@ -131,7 +131,7 @@
    "attributes": {
     "framework": "copilot-cli"
    },
-   "note": "prompt piped on stdin with --allow-all; Copilot CLI docs: \"non-interactive session (-p or piped standard input)\" (https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference, accessed 2026-12-10) (K1 agent-CLI rule)"
+   "note": "prompt piped on stdin with --allow-all; GitHub docs \"Running GitHub Copilot CLI programmatically\" show \"echo ... | copilot\" as a way to pass a prompt programmatically (https://docs.github.com/en/copilot/how-tos/copilot-cli/automate-copilot-cli/run-cli-programmatically, accessed 2026-12-10) (K1 agent-CLI rule)"
   },
   {
    "id": "L0010",

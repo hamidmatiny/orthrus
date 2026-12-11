@@ -139,10 +139,10 @@
    "line_end": 33,
    "anchor_line": 33,
    "anchor": "multimodal_orchestrator = MultimodalOrchestratorAgent(",
-   "polarity": "uncertain",
+   "polarity": "negative",
    "kind": "framework_agent",
-   "rule": "D3",
-   "note": "custom BaseAgent: a router LLM picks one sub-agent and code runs it once; sub-agents bind no tools, so model-selected action vs fixed workflow is ambiguous"
+   "rule": "D2",
+   "note": "custom BaseAgent: a router LLM picks one sub-agent and code runs it once; the sub-agent's result is never sent back to the router, so K1 condition C fails (one model-chosen action, no loop; as dokimos L0004)"
   },
   {
    "id": "L0012",
