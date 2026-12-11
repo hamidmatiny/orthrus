@@ -67,7 +67,8 @@ Adopt O1(b), O2(b), O3 and O4(b). The detector is general:
 ## Consequences
 
 - The K3 CI detector gains gemini and kimi `run:` launches through the shared list. Its matching is unchanged.
-- A repository's **own** agent CLI, launched by its own code (`java -jar app.jar --print`), is not found. Its executable is not a packaged CLI, and knowing that a project's binary is an agent needs the K1 evidence in that project's code.
+- **Known limit: a repository's own agent CLI.** A launch of the repository's own CLI by its own code (`java -jar app.jar --print`) is not found. Its executable is not a packaged CLI, and knowing that a project's binary is an agent needs the K1 evidence in that project's code. Two dev-2 positives are of this kind, in `Zhu1Li/li-code` (`harbor/harbor_licode/agent.py` and `harbor/swebench_live/run_licode.py`). They stay missed. The operator decided on 2026-12-11 to leave them, rather than special-case one project's binary.
+- **Files not scanned:** Makefiles, scripts without an extension, and scripts embedded in other files (Dockerfiles, `package.json` scripts) are not read as shell. Launches there are not found.
 - Precision depends on a call or command holding both the program and a mode. Help text that shows `claude -p` as an example is not a call argument, so it is not matched in code. In a shell script, an `echo "run claude -p"` keeps the text in one quoted word, which is never read as a command.
 - **dev-2 after this fix.** The detector reports two `claude -p` launches in one dev-2 repository that have no label. On reading, they look like launches ADR-0002 counts. They are reported to the operator as possible missing labels and are not relabelled in this fix.
 

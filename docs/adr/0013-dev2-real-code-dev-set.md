@@ -94,6 +94,13 @@ dev-2 **may guide fixes**. Its repositories and their owners are **disjoint from
 - **Reviewer:** the operator, together with a separate Claude session that read the pinned source for every row. It was not a purely human review.
 - **Follow-up:** two clarifications from the review went into ADR-0002 (2026-12-11): prompt-protocol tools under K1 condition B, and the job key line as the anchor of a per-job K3 label. Neither changes a dev-2 label.
 
+**Label correction (2026-12-11, after the first Phase 5 stop).**
+- **Labels added:** two `tryethernal/ethernal` launches, `tweet-pipeline/scan-competitors.sh` line 75 (L0025) and `tweet-pipeline/scan-newsletter.sh` line 182 (L0026). Both are `claude -p` with default tools and none turned off, so they are positive under the ADR-0002 K1 agent-CLI rule.
+- **How they were found:** **through detector false positives**. They were the only false positives of F02 (ADR-0016) on dev-2. The files had no labels, so the original reading missed them.
+- **How they were judged:** by ADR-0002 K1 alone, not by what the detector reported. The operator decided to add them.
+- **Records:** the labels went in their own `bench(labels)` commit, touching `bench/dev2/` only. Relabel line `R01` in `bench/results/dev_deltas.jsonl` records the score change, with no fix judged (ADR-0014 O7).
+- **What it means:** labels found this way raise measured precision and recall for whatever detector found them. On dev that is acceptable, because dev labels may be corrected. It is one more reason a dev-2 score is never reported as a holdout result.
+
 ## Consequences
 
 - Fixes are developed on real code from the same pool as the holdout, while the holdout stays sealed until the end of Phase 5 (one scoring, `phase-5`).
