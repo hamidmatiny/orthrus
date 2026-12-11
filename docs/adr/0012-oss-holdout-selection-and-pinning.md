@@ -172,9 +172,33 @@ The redraw changed every stratum's sample, not only the strata where a repositor
 - **Clean-corpus contamination rule, fixed before labelling.** Labelling may find a real agent, under ADR-0002 D1, in a clean repository. That repository is then replaced by the next reserve of its stratum, in the order listed in `bench/clean/manifest.yaml`. The swap is recorded in the clean manifest under `swaps`, with the repository removed, the reserve that replaces it, and the reason: the file and the D1 clause that makes it an agent. A reserve is labelled the same way, and if it is also contaminated the next reserve is used. If a stratum runs out of reserves, it keeps fewer clean repositories, and the shortfall is recorded.
 - **`config_only` repositories with no agent.** If a `config_only` OSS holdout repository turns out to contain no agent, it stays in with zero positive labels. Its labels file records that (`labels` holds only negatives or is empty, and the file is not marked `clean`). It is not replaced.
 
+### O12. Addendum: verify content, not archive bytes (operator decision, 2026-12-11)
+- **Context.** After dev-2 was added (ADR-0013), CI downloaded every tarball again. codeload returned different bytes for an OSS-holdout repository at its pinned commit: the upstream repository had been renamed, and codeload names the archive's top folder after the current name. The file contents were unchanged. Fetching refused the tarball as O8 requires. This is the O7 risk: archive bytes are not a stable identity for a commit.
+- **Options.**
+  - (a) Re-pin the one tarball's bytes. Rejected: the next rename or compression change breaks the pin again.
+  - (b) Rely on the CI cache of the original bytes. Rejected: a fresh machine cannot fetch, and Actions deletes a cache unused for 7 days.
+  - **(c) Pin a content hash of the extracted tree. Chosen.**
+- **`tree_sha256`.**
+  - Each manifest entry records `tree_sha256`: the SHA-256 of the RFC 8785 (JCS) encoding of the list of `[path, file SHA-256]` pairs, sorted by path, where `path` is relative to the archive's single top folder.
+  - It covers every regular file the guarded extraction writes (`safe_extract(..., nested=False)` under the §0.8 limits). Links, devices and directories are never written (O8), so they are not part of it, and neither are file modes or timestamps.
+  - It is computed from the extracted files in the staging directory, before the completion marker is written.
+- **Fetching** (replaces O8's *Verify*).
+  - Each download is bounded by `max_total_bytes`, then extracted into staging under the §0.8 limits.
+  - Its `tree_sha256` is compared with the manifest. On a mismatch, the tarball and the staging tree are deleted and the fetch is refused. Nothing unverified is ever marked complete or read.
+  - The cache is keyed by `tree_sha256`: `tarballs/<tree_sha256>.tar.gz` and `corpora/<tree_sha256>/`. A tarball cached under its old `tarball_sha256` name is adopted and verified the same way.
+  - A renamed top folder therefore still verifies, and a changed, added or removed file does not.
+- **`tarball_sha256` and `tarball_bytes`** stay in the manifests for information only; fetching no longer checks them.
+- **Pinning procedure.** `scripts/tree_hashes.py` computes `tree_sha256` only from a cached tarball that still matches its pinned `tarball_sha256` and `tarball_bytes`, and writes it into the manifest after `tarball_bytes`. The manifests change in their own `bench(selection)` commit, touching only manifests. The selection scripts carry an existing `tree_sha256` forward when they re-render an entry with the same commit.
+- **Continuity proof (2026-12-11), for `gary23w/nl-veil` (now `gary23w/agent-garrett`) at commit `a5f47e3d299fea944a0d502d3ef3d2a1b613d7e6`:**
+  - **Original tarball** (the one verified in Phase 4, from the local cache): SHA-256 `cab692ec8e0e09bfea7b8548e7cdb10f53a5f0f60a8f4f9cbec8d36c57ea50db`, 87503597 bytes, which equals the pinned `tarball_sha256` and `tarball_bytes`. `tree_sha256` `081c0b3accc283effd59e0ae31676e5c94ecaa607a7a6f02339c0ed5edea96d6`.
+  - **codeload download of 2026-12-11:** SHA-256 `8a7581b926ab4bbff45c9eca82580519e903defc243d6347ec69f918302301e3`, 87503190 bytes. `tree_sha256` `081c0b3accc283effd59e0ae31676e5c94ecaa607a7a6f02339c0ed5edea96d6`.
+  - **Result:** the two trees are equal. Only the top folder's name differs (`nl-veil-<commit>` and `agent-garrett-<commit>`).
+  - **Command:** `uv run python scripts/tree_hashes.py --tarball <path>`.
+  - **Other corpora:** every `tree_sha256` in the OSS-holdout, clean and dev-2 manifests was computed by `scripts/tree_hashes.py` from cached tarballs that matched their pinned `tarball_sha256` and `tarball_bytes`.
+
 ## Decision
 
-Adopt O1(b), O2(a), O3(a), O4(a), O5(a), O6(a), O7(a), O8(a), O9(a), the O10 amendment and the O11 rules.
+Adopt O1(b), O2(a), O3(a), O4(a), O5(a), O6(a), O7(a), O8(a), O9(a), the O10 amendment, the O11 rules and the O12 addendum.
 
 ## Consequences
 

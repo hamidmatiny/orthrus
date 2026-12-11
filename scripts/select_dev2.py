@@ -171,6 +171,7 @@ def run(offline: bool) -> str:
             for s in STRATA
         },
     }
+    entries = sel.carry_tree_hashes(entries, sel._previous_manifest(DEV2 / "manifest.yaml"))
     text = sel.render_manifest(header, entries).replace(
         "scripts/select_holdout.py (ADR-0012)", "scripts/select_dev2.py (ADR-0013)"
     )

@@ -1780,10 +1780,10 @@
   replace: ""
   tests: [tests/bench/test_select_holdout.py]
 - id: E287
-  description: fetch accepts a tarball of the wrong size
+  description: a download is bounded by the informational tarball size, not max_total_bytes
   file: bench/corpora.py
-  find: "    if size != entry.tarball_bytes:\n"
-  replace: "    if False:\n"
+  find: "            download(entry.tarball_url, part, limits.max_total_bytes)\n"
+  replace: "            download(entry.tarball_url, part, entry.tarball_bytes)\n"
   tests: [tests/bench/test_corpora.py]
 - id: E288
   description: a failed download leaves its partial file behind
@@ -1794,14 +1794,14 @@
 - id: E289
   description: a failed extraction leaves its staging tree behind
   file: bench/corpora.py
-  find: "        shutil.rmtree(staging, ignore_errors=True)\n        raise\n"
-  replace: "        raise\n"
+  find: "        shutil.rmtree(staging, ignore_errors=True)\n        tarball.unlink(missing_ok=True)"
+  replace: "        tarball.unlink(missing_ok=True)"
   tests: [tests/bench/test_corpora.py]
 - id: E290
   description: a tarball with several top directories is accepted
   file: bench/corpora.py
-  find: "        if len(tops) != 1 or not (staging / tops[0]).is_dir():\n"
-  replace: "        if not tops:\n"
+  find: "    if len(tops) != 1 or not (staging / tops[0]).is_dir():\n"
+  replace: "    if not tops:\n"
   tests: [tests/bench/test_corpora.py]
 - id: E291
   description: fetched trees are not cached (always re-downloaded)
@@ -1824,7 +1824,7 @@
 - id: E294
   description: completion marker names a fixed directory
   file: bench/corpora.py
-  find: "        (staging / MARKER).write_text(tops[0] + \"\\n\", encoding=\"utf-8\")\n"
+  find: "        (staging / MARKER).write_text(top + \"\\n\", encoding=\"utf-8\")\n"
   replace: "        (staging / MARKER).write_text(\"repo\\n\", encoding=\"utf-8\")\n"
   tests: [tests/bench/test_corpora.py, tests/bench/test_remote_labels.py, tests/bench/test_run_holdout.py]
 - id: E295
@@ -2030,8 +2030,8 @@
 - id: E328
   description: a number is typed into CHANGELOG prose
   file: CHANGELOG.md
-  find: "- Phase 4 (in progress): the real"
-  replace: "- Phase 4 (in progress, 40 repositories): the real"
+  find: "- Phase 4, the real open-source holdout"
+  replace: "- Phase 4, the real open-source holdout of 40 repositories"
   tests: [tests/meta/test_changelog.py]
 - id: E329
   description: a released version loses its link reference
@@ -2509,3 +2509,95 @@
   find: "values()) > DEV2_PER_REPO:"
   replace: "values()) >= DEV2_PER_REPO:"
   tests: [tests/bench/test_sample_labels.py]
+
+# ---- content pins (bench/corpora.py, scripts/tree_hashes.py, ADR-0012 O12)
+- id: E405
+  description: an unverified tarball stays in the cache after a refused fetch
+  file: bench/corpora.py
+  find: "        tarball.unlink(missing_ok=True)  # an unverified tarball never stays in the cache\n"
+  replace: ""
+  tests: [tests/bench/test_corpora.py]
+- id: E406
+  description: a tarball cached under its old name is ignored and downloaded again
+  file: bench/corpora.py
+  find: "        legacy.replace(tarball)  # cached under its pre-O12 name; verified below like any other\n"
+  replace: "        pass\n"
+  tests: [tests/bench/test_corpora.py]
+- id: E407
+  description: tree pairs are hashed in archive order, not sorted
+  file: bench/corpora.py
+  find: "    pairs = sorted([rel, sha256_file(root / rel)] for rel in files)\n"
+  replace: "    pairs = [[rel, sha256_file(root / rel)] for rel in files]\n"
+  tests: [tests/bench/test_corpora.py]
+- id: E408
+  description: the tree hash is not over the canonical (JCS) encoding
+  file: bench/corpora.py
+  find: "    return hashlib.sha256(canonicalize(pairs)).hexdigest()\n"
+  replace: "    return hashlib.sha256(repr(pairs).encode()).hexdigest()\n"
+  tests: [tests/bench/test_corpora.py]
+- id: E409
+  description: a manifest entry without a valid tree_sha256 is loaded
+  file: bench/corpora.py
+  find: "            raise FetchError(f\"{set_name}/{e.repo}: no valid tree_sha256 pinned (ADR-0012 O12)\")\n"
+  replace: "            pass\n"
+  tests: [tests/bench/test_corpora.py]
+- id: E410
+  description: the corpus cache is keyed by the informational tarball hash
+  file: bench/corpora.py
+  find: "    tree = cache / \"corpora\" / entry.tree_sha256\n    marker = tree / MARKER"
+  replace: "    tree = cache / \"corpora\" / entry.tarball_sha256\n    marker = tree / MARKER"
+  tests: [tests/bench/test_corpora.py]
+- id: E411
+  description: tree_hashes.py silently changes an existing pin
+  file: scripts/tree_hashes.py
+  find: "            if repo in trees and tm.group(1) != trees[repo]:\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_tree_hashes.py]
+- id: E412
+  description: tree_hashes.py hashes a cached tarball that no longer matches its pin
+  file: scripts/tree_hashes.py
+  find: "            and sha256_file(path) == entry.tarball_sha256\n"
+  replace: "            and True\n"
+  tests: [tests/bench/test_tree_hashes.py]
+- id: E413
+  description: tree_hashes.py drops an existing pin it was not asked about
+  file: scripts/tree_hashes.py
+  find: "            tree = trees.get(repo) or (current.group(1) if current else None)\n"
+  replace: "            tree = trees.get(repo)\n"
+  tests: [tests/bench/test_tree_hashes.py]
+- id: E415
+  description: an entry with nowhere to put its pin is skipped silently
+  file: scripts/tree_hashes.py
+  find: "    if missing:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_tree_hashes.py]
+- id: E416
+  description: --tarball prints the archive bytes hash instead of the tree hash
+  file: scripts/tree_hashes.py
+  find: "            print(archive_tree_sha256(args.tarball, limits))\n"
+  replace: "            print(sha256_file(args.tarball))\n"
+  tests: [tests/bench/test_tree_hashes.py]
+- id: E417
+  description: re-selection drops a pin at the same commit
+  file: scripts/select_holdout.py
+  find: "        if tree is not None:\n            item[\"tree_sha256\"] = tree\n"
+  replace: ""
+  tests: [tests/bench/test_tree_hashes.py, tests/bench/test_select_dev2.py]
+- id: E418
+  description: re-selection carries a pin to a different commit
+  file: scripts/select_holdout.py
+  find: "        tree = pinned.get((str(item[\"repo\"]), str(item[\"commit\"])))\n"
+  replace: "        tree = {r: t for (r, _c), t in pinned.items()}.get(str(item[\"repo\"]))\n"
+  tests: [tests/bench/test_tree_hashes.py]
+- id: E420
+  description: load_manifest reads the tree pin from the wrong field
+  file: bench/corpora.py
+  find: "            tree_sha256=str(raw.get(\"tree_sha256\", \"\")),\n"
+  replace: "            tree_sha256=str(raw.get(\"tree\", \"\")),\n"
+  tests: [tests/bench/test_corpora.py]
+- id: E421
+  description: tree_hashes.py writes the pin unquoted
+  file: scripts/tree_hashes.py
+  find: "                out.append(f'    tree_sha256: \"{tree}\"')\n"
+  replace: "                out.append(f'    tree_sha256: {tree}')\n"
+  tests: [tests/bench/test_tree_hashes.py]

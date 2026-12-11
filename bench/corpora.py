@@ -1,9 +1,12 @@
 """Pinned remote corpora: manifest, cache, verified download and guarded extraction (ADR-0012 O8).
 
-The OSS holdout and the clean corpus are not vendored. Each manifest entry pins a GitHub tarball
-by commit SHA and SHA-256. ``fetch`` downloads it into a cache outside the repository, refuses
-it (and deletes it) on any size or hash mismatch, and extracts it with the §0.8 limits. A
-completion marker is written last, so a partly extracted tree is never used.
+The OSS holdout, the clean corpus and dev-2 are not vendored. Each manifest entry pins a GitHub
+tarball URL by commit SHA and the content of its tree by ``tree_sha256`` (ADR-0012 O12): the
+SHA-256 of the JCS list of ``[path, file SHA-256]`` pairs, sorted by path, paths relative to the
+archive's top folder. ``fetch`` downloads into a cache outside the repository, extracts into
+staging with the §0.8 limits, and refuses (deleting tarball and staging) when the tree hash
+differs. ``tarball_sha256`` and ``tarball_bytes`` are informational. A completion marker is
+written last, so a partly extracted or unverified tree is never used.
 
 No ORTHRUS detector, scanner or scorer is called here.
 """
@@ -13,13 +16,15 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import tempfile
 import urllib.request
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from orthrus.errors import OrthrusError
+from orthrus.report.canonical_json import canonicalize
 from orthrus.safety.archives import safe_extract
 from orthrus.safety.limits import BOOTSTRAP, Limits, load_yaml
 
@@ -41,8 +46,9 @@ class Entry:
     stratum: str
     commit: str
     tarball_url: str
-    tarball_sha256: str
-    tarball_bytes: int
+    tarball_sha256: str  # informational (ADR-0012 O12)
+    tarball_bytes: int  # informational (ADR-0012 O12)
+    tree_sha256: str
 
     @property
     def dirname(self) -> str:
@@ -72,7 +78,10 @@ def load_manifest(set_name: str, bench: Path = BENCH) -> list[Entry]:
             tarball_url=str(raw["tarball_url"]),
             tarball_sha256=str(raw["tarball_sha256"]),
             tarball_bytes=int(raw["tarball_bytes"]),
+            tree_sha256=str(raw.get("tree_sha256", "")),
         )
+        if len(e.tree_sha256) != 64 or not all(c in "0123456789abcdef" for c in e.tree_sha256):
+            raise FetchError(f"{set_name}/{e.repo}: no valid tree_sha256 pinned (ADR-0012 O12)")
         if not e.tarball_url.startswith(ALLOWED_URL_PREFIX) or e.commit not in e.tarball_url:
             raise FetchError(f"{set_name}/{e.repo}: tarball URL is not a pinned codeload URL")
         entries.append(e)
@@ -92,7 +101,7 @@ def extracted_root(entry: Entry, cache: Path) -> Path:
     Returns a path under the cache even when the corpus is not fetched, so readers fail with a
     clear "cannot read" rather than silently reading something else.
     """
-    tree = cache / "corpora" / entry.tarball_sha256
+    tree = cache / "corpora" / entry.tree_sha256
     marker = tree / MARKER
     if not marker.is_file():
         return tree / "NOT-FETCHED-run-make-fetch-corpora"
@@ -123,20 +132,30 @@ def http_download(url: str, dest: Path, max_bytes: int) -> None:
             out.write(chunk)
 
 
-def _verify(entry: Entry, tarball: Path) -> None:
-    size = tarball.stat().st_size
-    if size != entry.tarball_bytes:
-        tarball.unlink()
-        raise FetchError(
-            f"{entry.repo}: tarball is {size} bytes, manifest pins {entry.tarball_bytes}; deleted"
-        )
-    digest = sha256_file(tarball)
-    if digest != entry.tarball_sha256:
-        tarball.unlink()
-        raise FetchError(
-            f"{entry.repo}: tarball SHA-256 {digest} does not match the pinned "
-            f"{entry.tarball_sha256}; deleted, nothing extracted"
-        )
+def tree_sha256(root: Path, files: Iterable[str]) -> str:
+    """ADR-0012 O12: SHA-256 of the JCS list of [path, file SHA-256], sorted by path.
+
+    ``files`` are the regular files under ``root`` as paths relative to ``root``.
+    """
+    pairs = sorted([rel, sha256_file(root / rel)] for rel in files)
+    return hashlib.sha256(canonicalize(pairs)).hexdigest()
+
+
+def extract_and_hash(tarball: Path, staging: Path, limits: Limits) -> tuple[str, str]:
+    """Guarded extraction into ``staging``; returns (top folder, tree_sha256)."""
+    rels = safe_extract(tarball, staging, limits, nested=False)
+    tops = sorted(p.name for p in staging.iterdir())
+    if len(tops) != 1 or not (staging / tops[0]).is_dir():
+        raise FetchError(f"{tarball.name}: tarball does not hold exactly one top directory")
+    top = tops[0]
+    prefix = top + "/"  # one top directory, so every extracted file lies under it
+    return top, tree_sha256(staging / top, (r[len(prefix) :] for r in rels))
+
+
+def archive_tree_sha256(tarball: Path, limits: Limits) -> str:
+    """tree_sha256 of ``tarball``, extracted into a temporary directory that is then removed."""
+    with tempfile.TemporaryDirectory(prefix="orthrus-tree-") as tmp:
+        return extract_and_hash(tarball, Path(tmp) / "x", limits)[1]
 
 
 def fetch(entry: Entry, cache: Path, limits: Limits, download: Downloader = http_download) -> Path:
@@ -146,32 +165,37 @@ def fetch(entry: Entry, cache: Path, limits: Limits, download: Downloader = http
         return done
     tarballs = cache / "tarballs"
     tarballs.mkdir(parents=True, exist_ok=True)
-    tarball = tarballs / f"{entry.tarball_sha256}.tar.gz"
+    tarball = tarballs / f"{entry.tree_sha256}.tar.gz"
+    legacy = tarballs / f"{entry.tarball_sha256}.tar.gz"
+    if not tarball.is_file() and legacy.is_file():
+        legacy.replace(tarball)  # cached under its pre-O12 name; verified below like any other
     if not tarball.is_file():
         part = tarball.with_suffix(".part")
         try:
-            download(entry.tarball_url, part, entry.tarball_bytes)
+            download(entry.tarball_url, part, limits.max_total_bytes)
         except BaseException:
             part.unlink(missing_ok=True)
             raise
         part.replace(tarball)
-    _verify(entry, tarball)  # also re-checks a cached tarball before every extraction
 
-    tree = cache / "corpora" / entry.tarball_sha256
+    tree = cache / "corpora" / entry.tree_sha256
     staging = tree.with_name(tree.name + ".tmp")
     shutil.rmtree(staging, ignore_errors=True)
     shutil.rmtree(tree, ignore_errors=True)
     try:
-        safe_extract(tarball, staging, limits, nested=False)
-        tops = sorted(p.name for p in staging.iterdir())
-        if len(tops) != 1 or not (staging / tops[0]).is_dir():
-            raise FetchError(f"{entry.repo}: tarball does not hold exactly one top directory")
-        (staging / MARKER).write_text(tops[0] + "\n", encoding="utf-8")
+        top, digest = extract_and_hash(tarball, staging, limits)
+        if digest != entry.tree_sha256:
+            raise FetchError(
+                f"{entry.repo}: tree SHA-256 {digest} does not match the pinned "
+                f"{entry.tree_sha256}; tarball and extraction deleted"
+            )
+        (staging / MARKER).write_text(top + "\n", encoding="utf-8")
         staging.replace(tree)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
+        tarball.unlink(missing_ok=True)  # an unverified tarball never stays in the cache
         raise
-    return tree / tops[0]
+    return tree / top
 
 
 def fetch_all(

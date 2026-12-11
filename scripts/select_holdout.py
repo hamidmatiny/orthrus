@@ -334,6 +334,39 @@ def seed_from(seed_file: Path, is_ancestor: Callable[[str], bool]) -> tuple[str,
     return sha, int(sha, 16)
 
 
+def carry_tree_hashes(
+    entries: Sequence[Mapping[str, Any]], previous: Mapping[str, Any] | None
+) -> list[dict[str, Any]]:
+    """ADR-0012 O12: keep a pinned ``tree_sha256`` for an entry re-rendered at the same commit.
+
+    ``tree_sha256`` is added by ``scripts/tree_hashes.py`` after selection; re-running a selection
+    must not drop it. An entry at a different commit gets none (fetching then refuses the set
+    until ``tree_hashes.py`` pins it).
+    """
+    pinned = {
+        (str(e["repo"]), str(e["commit"])): str(e["tree_sha256"])
+        for e in (previous or {}).get("repos", [])
+        if e.get("tree_sha256")
+    }
+    out = []
+    for e in entries:
+        item = dict(e)
+        tree = pinned.get((str(item["repo"]), str(item["commit"])))
+        if tree is not None:
+            item["tree_sha256"] = tree
+        out.append(item)
+    return out
+
+
+def _previous_manifest(path: Path) -> dict[str, Any] | None:
+    from orthrus.safety.limits import BOOTSTRAP, load_yaml
+
+    if not path.is_file():
+        return None
+    doc: dict[str, Any] = load_yaml(path.read_bytes(), BOOTSTRAP)
+    return doc
+
+
 def render_manifest(header: Mapping[str, Any], entries: Sequence[Mapping[str, Any]]) -> str:
     """Deterministic YAML (a JSON-compatible subset): scalars quoted with json.dumps."""
 
@@ -595,6 +628,7 @@ def run_draw(set_name: str, offline: bool) -> str:
     }
     if RESERVES[set_name]:
         header["reserves"] = {s: result.reserves[s] for s in STRATA}
+    entries = carry_tree_hashes(entries, _previous_manifest(bench / "manifest.yaml"))
     text = render_manifest(header, entries)
     (bench / "manifest.yaml").write_text(text, encoding="utf-8")
     return text

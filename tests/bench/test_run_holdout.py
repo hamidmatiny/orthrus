@@ -20,7 +20,7 @@ from bench.scorer.score import ScoreError, pooled_attributes, pooled_by, pooled_
 from orthrus.errors import ParseError
 from orthrus.policy.loader import PolicySet, load_policy
 from orthrus.safety.limits import Limits
-from tests.bench.tarballs import gz_tarball
+from tests.bench.tarballs import gz_tarball, tree_sha256
 from tests.conftest import REPO
 
 
@@ -84,6 +84,7 @@ def _remote_set(bench: Path, set_name: str, repos: dict[str, Any], cache: Path) 
             f'    tarball_url: "https://codeload.github.com/{repo}/tar.gz/{commit}"',
             f'    tarball_sha256: "{hashlib.sha256(blob).hexdigest()}"',
             f"    tarball_bytes: {len(blob)}",
+            f'    tree_sha256: "{tree_sha256({"t/app.py": content})}"',
         ]
     (bench / set_name).mkdir(parents=True)
     (bench / set_name / "manifest.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -531,17 +531,17 @@
   tests: [tests/bench/test_run_dev.py]
 - id: M76
   check: P4-A2
-  description: fetch accepts a tarball whose SHA-256 does not match the manifest
+  description: fetch accepts a tree whose tree_sha256 does not match the manifest (ADR-0012 O12)
   file: bench/corpora.py
-  find: "    if digest != entry.tarball_sha256:\n"
-  replace: "    if False:\n"
+  find: "        if digest != entry.tree_sha256:\n"
+  replace: "        if False:\n"
   tests: [tests/bench/test_corpora.py]
 - id: M77
   check: P4-A2
-  description: fetch skips verification of a cached tarball
+  description: the archive's top folder is hashed into tree_sha256, so a renamed repository no longer verifies
   file: bench/corpora.py
-  find: "        part.replace(tarball)\n    _verify(entry, tarball)  # also re-checks a cached tarball before every extraction\n"
-  replace: "        part.replace(tarball)\n        _verify(entry, tarball)\n"
+  find: "    return top, tree_sha256(staging / top, (r[len(prefix) :] for r in rels))\n"
+  replace: "    return top, tree_sha256(staging, rels)\n"
   tests: [tests/bench/test_corpora.py]
 - id: M78
   check: P4-A2
@@ -613,3 +613,10 @@
   find: "            pooled.setdefault(name, Counter()).add(_counter_of(counters))\n    return _merge_small(pooled)\n"
   replace: "            pooled.setdefault(name, Counter()).add(_counter_of(counters))\n    return {k: pooled[k].to_dict() for k in sorted(pooled)}\n"
   tests: [tests/bench/test_run_holdout.py]
+- id: M88
+  check: P4-A2
+  description: tree_sha256 covers paths only, so a changed file still verifies (ADR-0012 O12)
+  file: bench/corpora.py
+  find: "    pairs = sorted([rel, sha256_file(root / rel)] for rel in files)\n"
+  replace: "    pairs = sorted([rel, \"\"] for rel in files)\n"
+  tests: [tests/bench/test_corpora.py]

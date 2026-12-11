@@ -92,7 +92,7 @@ def test_a_changed_pool_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_committed_manifest_reproduces_offline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    for name in ("seed.txt", "checks.json"):
+    for name in ("seed.txt", "checks.json", "manifest.yaml"):
         shutil.copy(sd.DEV2 / name, tmp_path / name)
     monkeypatch.setattr(sd, "DEV2", tmp_path)
     text = sd.run(offline=True)

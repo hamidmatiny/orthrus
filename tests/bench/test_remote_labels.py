@@ -15,10 +15,11 @@ from bench.corpora import fetch, load_manifest
 from bench.labels import LabelError, check_anchors, load_label_file, set_uncertain_problems
 from orthrus.policy.loader import load_policy
 from orthrus.safety.limits import Limits
-from tests.bench.tarballs import gz_tarball
+from tests.bench.tarballs import gz_tarball, tree_sha256
 from tests.conftest import REPO
 
 COMMIT = "b" * 40
+APP = b"from agents import Agent\nbot = Agent(name='b')\n"
 
 
 @functools.cache
@@ -49,7 +50,7 @@ def _label(lid: str, polarity: str, line: int = 2) -> dict[str, object]:
 @pytest.fixture
 def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A bench/ with one fetched OSS repo, `acme/bot`, in a private cache."""
-    blob = gz_tarball({"bot-bbbb/app.py": b"from agents import Agent\nbot = Agent(name='b')\n"})
+    blob = gz_tarball({"bot-bbbb/app.py": APP})
     bench = tmp_path / "bench"
     for set_name in ("oss_holdout", "clean", "dev2"):
         (bench / set_name).mkdir(parents=True)
@@ -57,7 +58,8 @@ def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             f'repos:\n  - repo: "acme/bot"\n    stratum: "python"\n    commit: "{COMMIT}"\n'
             f'    tarball_url: "https://codeload.github.com/acme/bot/tar.gz/{COMMIT}"\n'
             f'    tarball_sha256: "{hashlib.sha256(blob).hexdigest()}"\n'
-            f"    tarball_bytes: {len(blob)}\n",
+            f"    tarball_bytes: {len(blob)}\n"
+            f'    tree_sha256: "{tree_sha256({"t/app.py": APP})}"\n',
             encoding="utf-8",
         )
     cache = tmp_path / "cache"

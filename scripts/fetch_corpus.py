@@ -1,10 +1,11 @@
-"""Fetch the pinned OSS holdout and clean corpora into the cache (P4-A2, ADR-0012 O8).
+"""Fetch the pinned OSS holdout, clean and dev-2 corpora into the cache (P4-A2, ADR-0012 O8).
 
     uv run python scripts/fetch_corpus.py [--set oss_holdout|clean|dev2]
 
-Downloads each manifest tarball, verifies its size and SHA-256, refuses and deletes it on any
-mismatch, and extracts it under the policy/limits.yaml limits into $ORTHRUS_CACHE (default
-~/.cache/orthrus). Never runs a detector, scanner or scorer.
+Downloads each manifest tarball, extracts it under the policy/limits.yaml limits into
+$ORTHRUS_CACHE (default ~/.cache/orthrus), and verifies the extracted tree against the pinned
+``tree_sha256`` (ADR-0012 O12), refusing and deleting it on any mismatch.
+Never runs a detector, scanner or scorer.
 """
 
 from __future__ import annotations

@@ -115,7 +115,7 @@ Mitigations reference the standing rules (§0.8 hostile input, §0.9 supply chai
 |---|---|---|
 | Labels fitted to tool output | Labels committed before the tool runs on the corpus; git-history test | §0.11 |
 | Peeking at holdout | `make bench-holdout` refuses without `ORTHRUS_HOLDOUT_UNSEAL=<phase-id>`, one scoring per phase id, totals only in the ledger | §0.11 |
-| Tampered holdout source | Pinned commit SHA and tarball SHA-256, verified at fetch; refuse on mismatch | §0.11; Phase 4 A2 |
+| Tampered holdout source | Pinned commit SHA and `tree_sha256` (SHA-256 over every extracted file's path and SHA-256), verified at fetch before the tree is used; refuse and delete on mismatch | §0.11; Phase 4 A2; ADR-0012 O12 |
 | Biased labels | ADR-0002 rules, anchors, operator's 20-sample review | §0.11; ADR-0002 D8 |
 
 ## 5. Residual risks (accepted, documented)

@@ -26,14 +26,12 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: uv sync --locked
-      # ADR-0012 O8, ADR-0013: pinned OSS holdout, clean and dev-2 tarballs, verified by SHA-256 on every run.
+      # ADR-0012 O8/O12, ADR-0013: OSS holdout, clean and dev-2 trees, verified by tree_sha256 on every run.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/orthrus/tarballs
           key: corpora-${{ hashFiles('bench/oss_holdout/manifest.yaml', 'bench/clean/manifest.yaml', 'bench/dev2/manifest.yaml') }}
-          # Reuse earlier tarballs (named by SHA-256, re-verified before use) when a set is added:
-          # codeload regenerates archives (e.g. after a repo rename), so a full re-download can
-          # return different bytes for an unchanged commit.
+          # Reuse earlier tarballs when a set is added; every tree is re-verified before use.
           restore-keys: corpora-
       - name: Fetch corpora
         run: make fetch-corpora

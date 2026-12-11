@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -32,7 +33,12 @@ def _tarball(path: Path, members: dict[str, bytes]) -> bytes:
     return blob
 
 
-def _entry(blob: bytes) -> Entry:
+def _tree(members: dict[str, bytes]) -> str:
+    pairs = sorted([n.split("/", 1)[1], hashlib.sha256(d).hexdigest()] for n, d in members.items())
+    return hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest()
+
+
+def _entry(blob: bytes, members: dict[str, bytes] | None = None) -> Entry:
     return Entry(
         set_name="oss_holdout",
         repo="acme/bot",
@@ -41,6 +47,7 @@ def _entry(blob: bytes) -> Entry:
         tarball_url=f"https://codeload.github.com/acme/bot/tar.gz/{COMMIT}",
         tarball_sha256=hashlib.sha256(blob).hexdigest(),
         tarball_bytes=len(blob),
+        tree_sha256=_tree(members) if members is not None else "f" * 64,
     )
 
 
@@ -48,9 +55,11 @@ class FakeDownload:
     def __init__(self, blob: bytes) -> None:
         self.blob = blob
         self.calls = 0
+        self.max_bytes: list[int] = []
 
     def __call__(self, url: str, dest: Path, max_bytes: int) -> None:
         self.calls += 1
+        self.max_bytes.append(max_bytes)
         assert url.startswith(corpora.ALLOWED_URL_PREFIX)
         dest.write_bytes(self.blob)
 
@@ -64,7 +73,7 @@ GOOD = {
 @pytest.fixture
 def good(tmp_path: Path) -> tuple[Entry, FakeDownload]:
     blob = _tarball(tmp_path / "src.tar.gz", GOOD)
-    return _entry(blob), FakeDownload(blob)
+    return _entry(blob, GOOD), FakeDownload(blob)
 
 
 def test_fetch_verifies_extracts_and_marks(
@@ -74,9 +83,7 @@ def test_fetch_verifies_extracts_and_marks(
     cache = tmp_path / "cache"
     root = fetch(entry, cache, _limits(), dl)
     assert (
-        root
-        == extracted_root(entry, cache)
-        == cache / "corpora" / entry.tarball_sha256 / "bot-aaaa"
+        root == extracted_root(entry, cache) == cache / "corpora" / entry.tree_sha256 / "bot-aaaa"
     )
     assert (root / "app.py").read_bytes() == b"print('hi')\n"
     assert (root.parent / MARKER).read_text(encoding="utf-8") == "bot-aaaa\n"
@@ -85,26 +92,64 @@ def test_fetch_verifies_extracts_and_marks(
     assert not (root / "fixtures" / "data.zip.d").exists()
     assert fetch(entry, cache, _limits(), dl) == root
     assert dl.calls == 1
+    assert dl.max_bytes == [_limits().max_total_bytes]
 
 
-def test_tampered_hash_is_refused_deleted_and_never_extracted(
+def test_tree_sha256_is_jcs_of_sorted_path_and_file_hash_pairs(tmp_path: Path) -> None:
+    members = {"t/b.py": b"b", "t/a/z.txt": b"z", "t/a.py": b"\xc3\xa9"}
+    blob = _tarball(tmp_path / "x.tar.gz", members)
+    expected = _tree(members)
+    # an independent spelling of JCS for these plain strings
+    pairs = sorted([n.split("/", 1)[1], hashlib.sha256(d).hexdigest()] for n, d in members.items())
+    assert json.dumps(pairs, separators=(",", ":")).encode() == corpora.canonicalize(pairs)
+    assert corpora.archive_tree_sha256(tmp_path / "x.tar.gz", _limits()) == expected
+    reordered = dict(reversed(list(members.items())))
+    other = _tarball(tmp_path / "y.tar.gz", reordered)
+    assert other != blob
+    assert corpora.archive_tree_sha256(tmp_path / "y.tar.gz", _limits()) == expected
+
+
+def test_renamed_top_folder_still_verifies(
+    tmp_path: Path, good: tuple[Entry, FakeDownload]
+) -> None:
+    entry, _ = good
+    renamed = {n.replace("bot-aaaa/", "renamed-aaaa/"): d for n, d in GOOD.items()}
+    blob = gz_tarball(renamed)
+    assert hashlib.sha256(blob).hexdigest() != entry.tarball_sha256
+    root = fetch(entry, tmp_path / "cache", _limits(), FakeDownload(blob))
+    assert root.name == "renamed-aaaa"
+    assert (root / "app.py").read_bytes() == GOOD["bot-aaaa/app.py"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"bot-aaaa/app.py": b"print('pwned')\n"},
+        {"bot-aaaa/extra.py": b"x"},
+        {"bot-aaaa/app.py": None},
+    ],
+    ids=["changed-file", "added-file", "removed-file"],
+)
+def test_changed_content_is_refused_deleted_and_never_marked(
+    tmp_path: Path, good: tuple[Entry, FakeDownload], change: dict[str, bytes | None]
+) -> None:
+    entry, _ = good
+    members = {**GOOD, **change}
+    blob = gz_tarball({n: d for n, d in members.items() if d is not None})
+    cache = tmp_path / "cache"
+    with pytest.raises(FetchError, match=r"tree SHA-256 .* does not match the pinned"):
+        fetch(entry, cache, _limits(), FakeDownload(blob))
+    assert list((cache / "tarballs").iterdir()) == []
+    assert list((cache / "corpora").iterdir()) == []
+    assert extracted_root(entry, cache).name == "NOT-FETCHED-run-make-fetch-corpora"
+
+
+def test_tarball_hash_and_size_are_informational(
     tmp_path: Path, good: tuple[Entry, FakeDownload]
 ) -> None:
     entry, dl = good
-    tampered = replace(entry, tarball_sha256="0" * 64)
-    cache = tmp_path / "cache"
-    with pytest.raises(FetchError, match="does not match the pinned"):
-        fetch(tampered, cache, _limits(), dl)
-    assert list((cache / "tarballs").iterdir()) == []
-    assert not (cache / "corpora").exists()
-    assert extracted_root(tampered, cache).name == "NOT-FETCHED-run-make-fetch-corpora"
-
-
-def test_size_mismatch_is_refused(tmp_path: Path, good: tuple[Entry, FakeDownload]) -> None:
-    entry, dl = good
-    with pytest.raises(FetchError, match="manifest pins"):
-        fetch(replace(entry, tarball_bytes=entry.tarball_bytes + 1), tmp_path / "c", _limits(), dl)
-    assert list((tmp_path / "c" / "tarballs").iterdir()) == []
+    info_only = replace(entry, tarball_sha256="0" * 64, tarball_bytes=entry.tarball_bytes + 1)
+    assert fetch(info_only, tmp_path / "c", _limits(), dl).name == "bot-aaaa"
 
 
 def test_cached_tarball_is_rechecked_before_extraction(
@@ -113,14 +158,25 @@ def test_cached_tarball_is_rechecked_before_extraction(
     entry, dl = good
     cache = tmp_path / "cache"
     fetch(entry, cache, _limits(), dl)
-    tarball = cache / "tarballs" / f"{entry.tarball_sha256}.tar.gz"
-    data = bytearray(tarball.read_bytes())
-    data[-1] ^= 0xFF  # same size, different bytes
-    tarball.write_bytes(bytes(data))
-    (cache / "corpora" / entry.tarball_sha256 / MARKER).unlink()  # force re-extraction
+    tarball = cache / "tarballs" / f"{entry.tree_sha256}.tar.gz"
+    tarball.write_bytes(gz_tarball({**GOOD, "bot-aaaa/app.py": b"print('ho')\n"}))
+    (cache / "corpora" / entry.tree_sha256 / MARKER).unlink()  # force re-extraction
     with pytest.raises(FetchError, match="does not match the pinned"):
         fetch(entry, cache, _limits(), dl)
     assert not tarball.exists()
+    assert dl.calls == 1
+
+
+def test_tarball_cached_under_its_old_name_is_adopted_and_verified(
+    tmp_path: Path, good: tuple[Entry, FakeDownload]
+) -> None:
+    entry, dl = good
+    cache = tmp_path / "cache"
+    (cache / "tarballs").mkdir(parents=True)
+    (cache / "tarballs" / f"{entry.tarball_sha256}.tar.gz").write_bytes(dl.blob)
+    assert fetch(entry, cache, _limits(), dl).name == "bot-aaaa"
+    assert dl.calls == 0
+    assert sorted(p.name for p in (cache / "tarballs").iterdir()) == [f"{entry.tree_sha256}.tar.gz"]
 
 
 def test_failed_download_leaves_nothing(tmp_path: Path, good: tuple[Entry, FakeDownload]) -> None:
@@ -170,7 +226,8 @@ def test_only_pinned_codeload_urls(tmp_path: Path) -> None:
     ):
         (bench / "oss_holdout" / "manifest.yaml").write_text(
             f'repos:\n  - repo: "acme/bot"\n    stratum: "python"\n    commit: "{COMMIT}"\n'
-            f'    tarball_url: "{url}"\n    tarball_sha256: "{"0" * 64}"\n    tarball_bytes: 1\n',
+            f'    tarball_url: "{url}"\n    tarball_sha256: "{"0" * 64}"\n    tarball_bytes: 1\n'
+            f'    tree_sha256: "{"0" * 64}"\n',
             encoding="utf-8",
         )
         with pytest.raises(FetchError, match="not a pinned codeload URL"):
@@ -181,5 +238,21 @@ def test_committed_manifests_are_pinned() -> None:
     for set_name in corpora.REMOTE_SETS:
         entries = corpora.load_manifest(set_name)
         assert entries
-        assert all(len(e.commit) == 40 and len(e.tarball_sha256) == 64 for e in entries)
+        assert all(len(e.commit) == 40 and len(e.tree_sha256) == 64 for e in entries)
         assert len({e.repo for e in entries}) == len(entries)
+
+
+@pytest.mark.parametrize("tree", ["", "0" * 63, "G" * 64])
+def test_manifest_entry_without_a_valid_tree_hash_is_refused(tmp_path: Path, tree: str) -> None:
+    bench = tmp_path / "bench"
+    (bench / "oss_holdout").mkdir(parents=True)
+    url = f"https://codeload.github.com/acme/bot/tar.gz/{COMMIT}"
+    line = f'    tree_sha256: "{tree}"\n' if tree else ""
+    (bench / "oss_holdout" / "manifest.yaml").write_text(
+        f'repos:\n  - repo: "acme/bot"\n    stratum: "python"\n    commit: "{COMMIT}"\n'
+        f'    tarball_url: "{url}"\n    tarball_sha256: "{"0" * 64}"\n    tarball_bytes: 1\n'
+        + line,
+        encoding="utf-8",
+    )
+    with pytest.raises(FetchError, match="no valid tree_sha256 pinned"):
+        corpora.load_manifest("oss_holdout", bench)

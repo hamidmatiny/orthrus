@@ -8,7 +8,9 @@ file. Members carry mtime 0 and the gzip header carries mtime 0, so equal member
 from __future__ import annotations
 
 import gzip
+import hashlib
 import io
+import json
 import tarfile
 
 
@@ -20,3 +22,12 @@ def gz_tarball(members: dict[str, bytes]) -> bytes:
             info.size = len(data)
             tf.addfile(info, io.BytesIO(data))
     return gzip.compress(buf.getvalue(), mtime=0)
+
+
+def tree_sha256(members: dict[str, bytes]) -> str:
+    """ADR-0012 O12 tree hash of ``members`` (``top/path`` -> bytes), computed independently.
+
+    JCS of a list of [str, str] pairs is the compact JSON spelling for these plain paths.
+    """
+    pairs = sorted([n.split("/", 1)[1], hashlib.sha256(d).hexdigest()] for n, d in members.items())
+    return hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest()
