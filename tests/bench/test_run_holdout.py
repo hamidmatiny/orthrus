@@ -61,8 +61,10 @@ def _tarball(top: str, content: bytes) -> bytes:
 
 
 def _git(repo: Path, *args: str) -> str:
+    # An explicit identity: CI runners have no git user configured.
+    ident = ["-c", "user.name=t", "-c", "user.email=t@t"]
     return subprocess.run(
-        ["git", "-C", str(repo), *args], check=True, capture_output=True, text=True
+        ["git", "-C", str(repo), *ident, *args], check=True, capture_output=True, text=True
     ).stdout
 
 
@@ -119,7 +121,7 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     )
     _git(root, "init", "-q")
     _git(root, "add", "-A")
-    _git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x")
+    _git(root, "commit", "-q", "-m", "x")
     return root
 
 
@@ -223,7 +225,7 @@ def test_main_appends_once_and_refuses_the_same_phase(
     assert first.count(b"\n") == 1
     assert corpora_in_result(ledger) == ["clean", "oss_holdout", "synthetic_holdout"]
     _git(repo, "add", "-A")
-    _git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "ledger")
+    _git(repo, "commit", "-q", "-m", "ledger")
     assert main([], ENV) == 2
     assert "phase-4 is already in the ledger" in capsys.readouterr().err
     assert ledger.read_bytes() == first
