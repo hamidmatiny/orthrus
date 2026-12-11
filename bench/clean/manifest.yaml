@@ -41,6 +41,7 @@ repos:
     tarball_url: "https://codeload.github.com/Zeyi-Lin/HivisionIDPhotos/tar.gz/5c191e2577f14755a69d9df6db415fab23aca484"
     tarball_sha256: "9e6179cdaa62a18626116875a4bed95861086d25748eb4d5d55e5bbded0fd96f"
     tarball_bytes: 13278253
+    tree_sha256: "d8fd81befaec02a2d0b7d2cf3b085a2e4ea079caf452898ce92910de59fbc2ee"
   - repo: "shapely/shapely"
     stratum: "python"
     commit: "ba031f999b5f1d4b10a16b874d037a1dd7bbff58"
@@ -50,6 +51,7 @@ repos:
     tarball_url: "https://codeload.github.com/shapely/shapely/tar.gz/ba031f999b5f1d4b10a16b874d037a1dd7bbff58"
     tarball_sha256: "765d76a60abc9583d0b5872794aa780e9d2cd0742750ed43a130930c2d596452"
     tarball_bytes: 376777
+    tree_sha256: "2fade6eb71932479e6e37b67840e446b3ef005bdee967568723164622830942e"
   - repo: "jupyter-widgets/ipydatagrid"
     stratum: "ts_js"
     commit: "0685635938395866ba3f9b62bcca8fa4c973d7d7"
@@ -59,6 +61,7 @@ repos:
     tarball_url: "https://codeload.github.com/jupyter-widgets/ipydatagrid/tar.gz/0685635938395866ba3f9b62bcca8fa4c973d7d7"
     tarball_sha256: "275023a992613f7f82fa926313acb37c3f467ca33c68bb54daa3f4b5c5a7278c"
     tarball_bytes: 20041676
+    tree_sha256: "b708d55bcd5dcf7c1203c431a66b662d9674dc6effe80b8cbdcf2c53c20912f1"
   - repo: "vega/vega"
     stratum: "ts_js"
     commit: "d889742a7c3ce42d4f0a478027f9a8d20b70d87c"
@@ -68,6 +71,7 @@ repos:
     tarball_url: "https://codeload.github.com/vega/vega/tar.gz/d889742a7c3ce42d4f0a478027f9a8d20b70d87c"
     tarball_sha256: "6f46eddbf7a1c3cb2060781778b7fd328099ebe54e4b1a3ea9f740aeba4877b5"
     tarball_bytes: 14585524
+    tree_sha256: "b898de577be8255081d22981b12e756b2018d83dc5ed905a6c7f49b8aefab6e0"
   - repo: "salesforce/sloop"
     stratum: "go"
     commit: "eccfa3a532c8ef93b8aeefd8cfe6a040f056a133"
@@ -77,6 +81,7 @@ repos:
     tarball_url: "https://codeload.github.com/salesforce/sloop/tar.gz/eccfa3a532c8ef93b8aeefd8cfe6a040f056a133"
     tarball_sha256: "cdc86487a22b5b2c830e9a255e344d48e2d0f6a181d559f6ea5f6244959d158e"
     tarball_bytes: 4604385
+    tree_sha256: "136a7b511c30ce4c160dd566faaedc1ffb780e8747b1db2c671bc189a39c5031"
   - repo: "chubin/wttr.in"
     stratum: "go"
     commit: "8ff2ef6053ef3778acc88ae77a8d94eca17ec5bc"
@@ -86,6 +91,7 @@ repos:
     tarball_url: "https://codeload.github.com/chubin/wttr.in/tar.gz/8ff2ef6053ef3778acc88ae77a8d94eca17ec5bc"
     tarball_sha256: "e45ef4cb66c1aa19d896803dedcbbaab7bd35fa5ef1a1a3a69a2a1767da208a7"
     tarball_bytes: 12005503
+    tree_sha256: "eaf093c5872beb63fa64cb2f4fee56626e568dfb8ee91b2190bde87fc79f7021"
   - repo: "VerbalExpressions/JavaVerbalExpressions"
     stratum: "jvm_dotnet"
     commit: "8d6daac81427f7bc6854fbd4e492457ec5d691db"
@@ -95,6 +101,7 @@ repos:
     tarball_url: "https://codeload.github.com/VerbalExpressions/JavaVerbalExpressions/tar.gz/8d6daac81427f7bc6854fbd4e492457ec5d691db"
     tarball_sha256: "cf8e57c03f3229679f491a6a6e290b449c9febf8c47c983eeb1fc8dba7f478c1"
     tarball_bytes: 16607
+    tree_sha256: "a447a4634e4e44c0f747c2e38dab97bc1007c65e939c66d4ce9b0a6557e6c16d"
   - repo: "mxgmn/MarkovJunior"
     stratum: "jvm_dotnet"
     commit: "42aaf24bcf54ae164fba49c0a59348297904a676"
@@ -104,6 +111,7 @@ repos:
     tarball_url: "https://codeload.github.com/mxgmn/MarkovJunior/tar.gz/42aaf24bcf54ae164fba49c0a59348297904a676"
     tarball_sha256: "f83aa58af674958de14ebc5ea23d15e96dc59f1cb379a4c0f3e8c427edf3dc19"
     tarball_bytes: 15727975
+    tree_sha256: "c53c69935dbce04a82bb461b96c2cf4d181c2cdd3287dbb457283c35bb076053"
   - repo: "Jamonygr/aks-landing-zone-lab"
     stratum: "config_only"
     commit: "ec51d959b996eadc7230733c7a75ddc0e94448b8"
@@ -113,6 +121,7 @@ repos:
     tarball_url: "https://codeload.github.com/Jamonygr/aks-landing-zone-lab/tar.gz/ec51d959b996eadc7230733c7a75ddc0e94448b8"
     tarball_sha256: "806a9b77f41bc30bc421dd55cf5ebd1b16485241de27d9b3ce899bfb94864093"
     tarball_bytes: 171772
+    tree_sha256: "bf5a4f95232676b526dc0ed4d0fd1b6f3a7fbef953ed23bd7fe98b60f5592e3e"
   - repo: "cisco-open/forge"
     stratum: "config_only"
     commit: "2a3a2a583ab6088c75ca2b7f5db2f57a38404e09"
@@ -122,3 +131,4 @@ repos:
     tarball_url: "https://codeload.github.com/cisco-open/forge/tar.gz/2a3a2a583ab6088c75ca2b7f5db2f57a38404e09"
     tarball_sha256: "2e1ea6904e2fefdb9b9944f15e93934e6acdb8e22c68d31bbded42f149c59af3"
     tarball_bytes: 3144651
+    tree_sha256: "ffd21861a119495e67e1ff267f77b581100b39636bf985a44eaef8a8997505d8"

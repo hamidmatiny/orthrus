@@ -37,6 +37,7 @@ repos:
     tarball_url: "https://codeload.github.com/gabrielpreda/adk-sql-agent/tar.gz/ef9206ea3d5c4a89b956481043a1508ff433a0fc"
     tarball_sha256: "29f6fcbe76d8f30ba84b07d6a7605d8ba233a4504be5fa1f8c200cfe3a372803"
     tarball_bytes: 1426466
+    tree_sha256: "ad03b1277ca6d399cb682c2e49f20de954cf8ac970377f81111f3c1df9d497e2"
   - repo: "leestott/agentframework--foundrylocal"
     stratum: "python"
     commit: "47dcfe29a523259c298390e75a3d3b139b19d347"
@@ -46,6 +47,7 @@ repos:
     tarball_url: "https://codeload.github.com/leestott/agentframework--foundrylocal/tar.gz/47dcfe29a523259c298390e75a3d3b139b19d347"
     tarball_sha256: "fed880552c4776eb6b4ea975cd3597513c532fc62de40c19a50e0c990fd79360"
     tarball_bytes: 265973
+    tree_sha256: "9a7f34ebbe314c64c6157fb9dcc1d9dcfa14f95509ecef88ff101ac528c9434b"
   - repo: "Roji-val/A2A_ADK_MCP"
     stratum: "python"
     commit: "d32c623cd17c22f07b5614e3b2891b750ec8598e"
@@ -55,6 +57,7 @@ repos:
     tarball_url: "https://codeload.github.com/Roji-val/A2A_ADK_MCP/tar.gz/d32c623cd17c22f07b5614e3b2891b750ec8598e"
     tarball_sha256: "1631c4554c61480eb50afe87282ed7f424c058d6abb0ad50615e59c9d44cb57d"
     tarball_bytes: 758254
+    tree_sha256: "45d046d72ae63119fa649297c7f80fa1d32db7686db4b08f329341aff4adfdba"
   - repo: "GenSI-THUAIR/FLEX"
     stratum: "python"
     commit: "b749fc351f81d834b71edb13bc7bc0e51cfdc15d"
@@ -64,6 +67,7 @@ repos:
     tarball_url: "https://codeload.github.com/GenSI-THUAIR/FLEX/tar.gz/b749fc351f81d834b71edb13bc7bc0e51cfdc15d"
     tarball_sha256: "d78f69e3e0732ad91732b91b674f572c5c33f9f539fa5bee1f33ddda9da1f751"
     tarball_bytes: 13921082
+    tree_sha256: "8bf1316bb5ce91325bb180bcf163b687792db06a0f0b93d87041adda272de573"
   - repo: "cagataycali/strands-mlx"
     stratum: "python"
     commit: "2cf382bbf82904beeb18a76360f8666bec443354"
@@ -73,6 +77,7 @@ repos:
     tarball_url: "https://codeload.github.com/cagataycali/strands-mlx/tar.gz/2cf382bbf82904beeb18a76360f8666bec443354"
     tarball_sha256: "face02ffa1cec304e038acecc9825c0f1dedfd5092905aa70fceee0ac8a9b1f9"
     tarball_bytes: 341797
+    tree_sha256: "6848e718bf04469e79c7b54552319d92771abc1f9e0baa62b70905cc5ff09a02"
   - repo: "hexinfo/dat"
     stratum: "jvm_dotnet"
     commit: "0f02caa188d2dcce32281fc7dde7b92f7a6da365"
@@ -82,6 +87,7 @@ repos:
     tarball_url: "https://codeload.github.com/hexinfo/dat/tar.gz/0f02caa188d2dcce32281fc7dde7b92f7a6da365"
     tarball_sha256: "ac13d24687dfe3ff69a03c995bbb184de1db7e61426a0324a5c18da5ddbc6d1f"
     tarball_bytes: 120593461
+    tree_sha256: "d471bbf9981e428c06c171be09d002f838ae64239bc7313d21079bfb2765cc37"
   - repo: "wukangxin/ai-agent-learning"
     stratum: "jvm_dotnet"
     commit: "38b32371b6bc3c8bf89bfb43d1e4ed39ffdba046"
@@ -91,6 +97,7 @@ repos:
     tarball_url: "https://codeload.github.com/wukangxin/ai-agent-learning/tar.gz/38b32371b6bc3c8bf89bfb43d1e4ed39ffdba046"
     tarball_sha256: "f298ea2236e3888ea49d1debab0b95ae3763c73281e9d78b671a2e0a2f0bedb9"
     tarball_bytes: 376626
+    tree_sha256: "0f983d84487c60bb8726fab8c17b4946cc2ad4e347dbdbfdacd98ce7aa2bc081"
   - repo: "elbruno/mafclaw"
     stratum: "jvm_dotnet"
     commit: "bd36a0acf4e0aceb832a5302745dc2bd640a627c"
@@ -100,6 +107,7 @@ repos:
     tarball_url: "https://codeload.github.com/elbruno/mafclaw/tar.gz/bd36a0acf4e0aceb832a5302745dc2bd640a627c"
     tarball_sha256: "d5b99093aa1fc67f97b616857c53e907930740d99d4268114805e6c2b67bc8f9"
     tarball_bytes: 2949635
+    tree_sha256: "5d39b8e4edbd58401f9c956725041aabda5253162d4802838528094ba9b49087"
   - repo: "Zhu1Li/li-code"
     stratum: "jvm_dotnet"
     commit: "c524d169d9d1f3818cf22ecc50151ebead73bf38"
@@ -109,6 +117,7 @@ repos:
     tarball_url: "https://codeload.github.com/Zhu1Li/li-code/tar.gz/c524d169d9d1f3818cf22ecc50151ebead73bf38"
     tarball_sha256: "dec60839eea1bb7e3c9a8202af2c70156f27fa7e11c9f0e792a9f34de8698ac2"
     tarball_bytes: 999007
+    tree_sha256: "75bf1a4016ce987d9a5c38af9474da898e2a19c7e7765e79ace3970363c546ae"
   - repo: "ruanrongman/IntelliConnect"
     stratum: "jvm_dotnet"
     commit: "87edf99e5496d2461d2fd9ddea1ed41153c9bfc4"
@@ -118,6 +127,7 @@ repos:
     tarball_url: "https://codeload.github.com/ruanrongman/IntelliConnect/tar.gz/87edf99e5496d2461d2fd9ddea1ed41153c9bfc4"
     tarball_sha256: "651334278ded70b4017f94a17d594f0e628ff50ad3a61ad458754c451e140373"
     tarball_bytes: 19644558
+    tree_sha256: "16212d1ee2dec2f5d67dcc322a747aeed5ab8ca0bdb476179f28c57797d13f59"
   - repo: "bakks/butterfish"
     stratum: "go"
     commit: "8c920e296aaafb658f4e77bb7551987f8234a689"
@@ -127,6 +137,7 @@ repos:
     tarball_url: "https://codeload.github.com/bakks/butterfish/tar.gz/8c920e296aaafb658f4e77bb7551987f8234a689"
     tarball_sha256: "344a2d97a0c0e0f89a7ed3735b40491c8da4a35ec3e976635918736d4c60865c"
     tarball_bytes: 8088625
+    tree_sha256: "34f2690c55500a5722fd3c933ab9c35b3ddd768f8657504598c3bd7a0b554589"
   - repo: "mudler/LocalAGI"
     stratum: "go"
     commit: "7aa0c8fea076722b277ca521038ae9f132d3f4d1"
@@ -136,6 +147,7 @@ repos:
     tarball_url: "https://codeload.github.com/mudler/LocalAGI/tar.gz/7aa0c8fea076722b277ca521038ae9f132d3f4d1"
     tarball_sha256: "f1db8c77d68cd355cd72a85ecc22f7688b9378af7fd2ae21fd5bad451853c96e"
     tarball_bytes: 4148352
+    tree_sha256: "912d051bc86c185106bdc092b2884984245e2d46fdce6c5ff8ac205ede1f123a"
   - repo: "travisjeffery/radar"
     stratum: "go"
     commit: "ff2d5002c4ca2bff25ea5f882aaaa28b5a4bdf5c"
@@ -145,6 +157,7 @@ repos:
     tarball_url: "https://codeload.github.com/travisjeffery/radar/tar.gz/ff2d5002c4ca2bff25ea5f882aaaa28b5a4bdf5c"
     tarball_sha256: "6fd95f97d141b19eb0297cfeb47d802054ebd4de3e3a96b53ebd3d10e9372b9c"
     tarball_bytes: 391928
+    tree_sha256: "f1568ca1fda04f4abeab0ac9c5c09d33d300981c6a980b45af72e6d83f47afa2"
   - repo: "appleboy/CodeGPT"
     stratum: "go"
     commit: "fe85deb464a2fed3c6cc790f76be93e5c4df3b55"
@@ -154,6 +167,7 @@ repos:
     tarball_url: "https://codeload.github.com/appleboy/CodeGPT/tar.gz/fe85deb464a2fed3c6cc790f76be93e5c4df3b55"
     tarball_sha256: "3ab20e609f451b09c31c53edfc05fdda97c8428aed236bd7be64957f27a7d434"
     tarball_bytes: 827200
+    tree_sha256: "c1b117b43a77d61c2f475d0ed59a28948509158ff402414e0e106cf2219b524d"
   - repo: "wangxijie001/yoji"
     stratum: "ts_js"
     commit: "8057787b2a13fde8b8a441fa9783039e553d531e"
@@ -163,6 +177,7 @@ repos:
     tarball_url: "https://codeload.github.com/wangxijie001/yoji/tar.gz/8057787b2a13fde8b8a441fa9783039e553d531e"
     tarball_sha256: "cd9964330e5382788040a0fa50365947a941be610b0afe66e20ef26559145419"
     tarball_bytes: 34885057
+    tree_sha256: "56ab274e8e6af5548763af5232dadbe3c3eca9e7f68a43d3882af198e29efa6e"
   - repo: "antvis/AVA"
     stratum: "ts_js"
     commit: "5b75559d8cd0d365fededab8299909f1f02b4099"
@@ -172,6 +187,7 @@ repos:
     tarball_url: "https://codeload.github.com/antvis/AVA/tar.gz/5b75559d8cd0d365fededab8299909f1f02b4099"
     tarball_sha256: "ed72f9240c6465a1517935a6188271635433db4620f0dd14cd14285b9940100d"
     tarball_bytes: 6469853
+    tree_sha256: "9bdecc53475856268b96cf51a5acf3a21ceaccfcfbd22788413984ee42366b48"
   - repo: "cdayAI/Agent-Shield"
     stratum: "ts_js"
     commit: "63b15b59bd84287948329fcda1e009fc2c4271b5"
@@ -181,6 +197,7 @@ repos:
     tarball_url: "https://codeload.github.com/cdayAI/Agent-Shield/tar.gz/63b15b59bd84287948329fcda1e009fc2c4271b5"
     tarball_sha256: "18d204e6ccf36450c3ca6ab0f61e96676ae3c6fdeabeb27133ed173885615053"
     tarball_bytes: 113238242
+    tree_sha256: "eba138fc3c643cd933f63ca9d744091f7650f9c79734e1a80c7e7d3d51a2f48e"
   - repo: "tryethernal/ethernal"
     stratum: "ts_js"
     commit: "e3e9e52765b2b51c19380f07bda5d99a4978d13a"
@@ -190,6 +207,7 @@ repos:
     tarball_url: "https://codeload.github.com/tryethernal/ethernal/tar.gz/e3e9e52765b2b51c19380f07bda5d99a4978d13a"
     tarball_sha256: "a7d5b0ff2b949bea0ed317383d3e7536e65b09ba3d90ded72a6ef15226f9aec9"
     tarball_bytes: 130783594
+    tree_sha256: "cb633d96095cca5a6cf87c34c68ed901a0622330451f165e63dda56b1602c588"
   - repo: "OpenCoworkAI/open-codesign"
     stratum: "config_only"
     commit: "8895609c92847365aae88983b121415430072366"
@@ -199,6 +217,7 @@ repos:
     tarball_url: "https://codeload.github.com/OpenCoworkAI/open-codesign/tar.gz/8895609c92847365aae88983b121415430072366"
     tarball_sha256: "a313a16abc316f2c4c67b81ded27cc716fec02a68fe4e91872509fefaba8f65c"
     tarball_bytes: 41263854
+    tree_sha256: "d215c3f8ebb822914eeeed6e3c449f0610e335c35aefba67b2c0c60d0c9d04d2"
   - repo: "joshyorko/rcc"
     stratum: "config_only"
     commit: "55c58f98c77c3d27e512d9a3e05285a9c8ce967c"
@@ -208,3 +227,4 @@ repos:
     tarball_url: "https://codeload.github.com/joshyorko/rcc/tar.gz/55c58f98c77c3d27e512d9a3e05285a9c8ce967c"
     tarball_sha256: "c7a051dfd15911fc0d8d3ad8a425af3d0e424a5b04e1c64633f8f3a3ce4366c0"
     tarball_bytes: 5805921
+    tree_sha256: "635fe217e761ade7fca269f7359d211686d5fa90cbb5571421909042d14a0b43"
