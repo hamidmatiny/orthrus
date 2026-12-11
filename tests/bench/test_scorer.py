@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from bench.labels import BENCH, load_label_file
+from bench.labels import BENCH, CORPUS_LIMITS, load_label_file
 from bench.scorer import run_null
 from bench.scorer.score import (
     UNSEAL_ENV,
@@ -257,6 +257,20 @@ def test_unresolvable_anchor_refuses_to_score(tmp_path: Path) -> None:
     (tmp_path / "a.py").write_text("nothing here\n", encoding="utf-8")
     with pytest.raises(ScoreError, match="does not resolve"):
         score(lf, [], findings_sha256="x", files_skipped_limit=0)
+
+
+def test_anchors_in_files_over_the_scan_limit_still_resolve(tmp_path: Path) -> None:
+    """ADR-0012 O8: labels are ground truth, so the scorer reads anchors with the anchor cap.
+
+    A labelled file over CORPUS_LIMITS.max_file_bytes (1 MiB) must still score; the tool's
+    skipping of it is a miss, not a scorer error.
+    """
+    path = make_corpus(tmp_path)
+    with (tmp_path / "a.py").open("a", encoding="utf-8") as fh:
+        fh.write("# pad\n" * (CORPUS_LIMITS.max_file_bytes // 6 + 1))
+    assert (tmp_path / "a.py").stat().st_size > CORPUS_LIMITS.max_file_bytes
+    rep = score(load_label_file(path), [], findings_sha256="x", files_skipped_limit=1)
+    assert (rep["totals"]["fn"], rep["totals"]["tp"]) == (3, 0)
 
 
 # ---------------------------------------------------------------- holdouts

@@ -25,6 +25,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from bench.labels import (
+    ANCHOR_LIMITS,
     BENCH,
     CORPUS_LIMITS,
     WINDOW,
@@ -160,7 +161,8 @@ def resolved_anchors(lf: LabelFile, window: int = WINDOW) -> dict[str, int]:
     out: dict[str, int] = {}
     for label in lf.labels:
         if label.file not in cache:
-            cache[label.file] = read_lines(lf.root, label.file)
+            # ADR-0012 O8: anchors are read with the anchor cap, not the scan's file-size limit.
+            cache[label.file] = read_lines(lf.root, label.file, ANCHOR_LIMITS)
         line = resolve_anchor(label, cache[label.file], window)
         if line is None:
             raise ScoreError(f"{lf.corpus}:{label.id}: anchor does not resolve to one line")

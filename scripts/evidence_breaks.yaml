@@ -2289,3 +2289,11 @@
   find: "    write_evidence(args.phase, report_rows(results), killed_by, args.whole_suite)\n"
   replace: "    write_evidence(args.phase, report_rows(results), killed_by)\n"
   tests: [tests/meta/test_parallel_harness.py]
+
+# ---- scorer anchor reads (ADR-0012 O8)
+- id: E370
+  description: the scorer reads anchors with the scan's 1 MiB file limit, not the anchor cap
+  file: bench/scorer/score.py
+  find: "            cache[label.file] = read_lines(lf.root, label.file, ANCHOR_LIMITS)\n"
+  replace: "            cache[label.file] = read_lines(lf.root, label.file)\n"
+  tests: [tests/bench/test_scorer.py]
