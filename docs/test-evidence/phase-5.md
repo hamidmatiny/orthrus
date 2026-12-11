@@ -91,8 +91,8 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E78 | `docs/adr/0006-policy-format-and-inventory-schema.md` | an ADR loses a template heading | 1 | `tests/meta/test_adrs.py::test_every_adr_has_template_headings`: AssertionError: assert {'0006-policy...onsequences']} == {} |
 | E79 | `tests/meta/test_adrs.py` | ADR name pattern in the test expects five digits | 2 | `tests/meta/test_adrs.py::test_helpers_detect_problems`: assert [] == [2] |
 | E80 | `docs/adr/0006-policy-format-and-inventory-schema.md` | an ADR title does not match its number | 1 | `tests/meta/test_adrs.py::test_title_line_matches_file_number`: AssertionError: 0006-policy-format-and-inventory-schema.md |
-| E81 | `tests/meta/test_adrs.py` | gap detector looks one number too far | 2 | `tests/meta/test_adrs.py::test_adr_numbers_are_contiguous_and_unique`: assert [17] == [] |
-| E82 | `README.md` | README makes an overclaim outside Limitations | 1 | `tests/meta/test_framing.py::test_no_forbidden_claim_words`: AssertionError: assert ['README.md:6...E](LICENSE).'] == [] |
+| E81 | `tests/meta/test_adrs.py` | gap detector looks one number too far | 2 | `tests/meta/test_adrs.py::test_adr_numbers_are_contiguous_and_unique`: assert [20] == [] |
+| E82 | `README.md` | README makes an overclaim outside Limitations | 1 | `tests/meta/test_framing.py::test_no_forbidden_claim_words`: AssertionError: assert ['README.md:7...E](LICENSE).'] == [] |
 | E83 | `tests/meta/framing_allowlist.txt` | allowlist line no longer a negation | 2 | `tests/meta/test_framing.py::test_allowlisted_lines_are_negations_in_limitations`: assert '**not**' in '- Aligned with H.R. 10362 (119th) **as introduced**. That bill is not law, it lapses on 2027-01-03 unless reintroduced, and no NIST standar |
 | E84 | `tests/meta/test_framing.py` | framing pattern misspelt | 1 | `tests/meta/test_framing.py::test_detector_catches_a_claim_and_honours_the_allowlist`: AssertionError: assert ['x.md:2: It ...* certified.'] == ['x.md:1: ORT...* certified.'] |
 | E85 | `tests/meta/test_wallclock.py` | wall-clock pattern misses now() and today() | 1 | `tests/meta/test_wallclock.py::test_pattern_catches_common_forms`: AssertionError: assert 3 == 5 |
@@ -437,7 +437,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E426 | `bench/results/dev2_v1.json` | the frozen dev-2 starting point is edited | 1 | `tests/bench/test_run_dev.py::test_starting_points_are_frozen[dev2_v1.json]`: AssertionError: assert '<hex>...<hex>' == '<hex>...<hex>' |
 | E427 | `bench/scorer/deltas.py` | dev java is pooled on its own, not with csharp and dev-2 jvm_dotnet | 2 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: F01 |
 | E428 | `bench/scorer/deltas.py` | a stratum without a pooled group is not refused | 1 | `tests/bench/test_deltas.py::test_a_stratum_without_a_pooled_group_is_refused`: KeyError: 'rust' |
-| E429 | `bench/scorer/deltas.py` | positive deltas lose their sign | 2 | `tests/bench/test_deltas.py::test_delta_rows_are_signed_and_undefined_metrics_have_no_delta`: AssertionError: assert ('0.2500', '0.0000', '0.7500') == ('+0.2500', '...00', '0.7500') |
+| E429 | `bench/scorer/deltas.py` | positive deltas lose their sign | 4 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: F01 |
 | E430 | `bench/scorer/deltas.py` | dev-2 rows do not name their corpus, so the history check cannot see them | 1 | `tests/bench/test_deltas.py::test_delta_rows_are_signed_and_undefined_metrics_have_no_delta`: KeyError: 'corpus' |
 | E431 | `bench/scorer/deltas.py` | the F1 loss allowed is ten times too large | 2 | `tests/bench/test_deltas.py::test_a_loss_of_exactly_002_is_allowed`: AssertionError: assert [] == ['dev/ci: dF1 -0.0291'] |
 | E432 | `bench/scorer/deltas.py` | helps_only_dev2 ignores bench/dev | 1 | `tests/bench/test_deltas.py::test_helps_only_dev2_flags_a_fix_that_leaves_dev_unchanged`: AssertionError: assert not True |
@@ -445,7 +445,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E434 | `bench/scorer/deltas.py` | a fix id already in the ledger is accepted again | 1 | `tests/bench/test_deltas.py::test_main_appends_one_canonical_line`: AssertionError: assert 0 == 2 |
 | E435 | `bench/scorer/deltas.py` | the line is appended without --append | 1 | `tests/bench/test_deltas.py::test_main_without_append_prints_only`: AssertionError: assert not True |
 | E436 | `bench/scorer/deltas.py` | before is taken from the first ledger line, not the last | 1 | `tests/bench/test_deltas.py::test_previous_counts_chain_from_the_last_line`: assert 10 == 19 |
-| E437 | `bench/scorer/deltas.py` | the current dev-2 score is read from the frozen starting point | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...n': 37}, ...}} == {'dev': {'all...p': 31}, ...}} |
+| E437 | `bench/scorer/deltas.py` | the current dev-2 score is read from the frozen starting point | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...fn': 3}, ...}} == {'dev': {'all...tp': 2}, ...}} |
 | E438 | `src/orthrus/discover/static/raw_sdk.py` | feedback names are not folded, so toolCalls and TOOL_CALLS never match | 6 | `tests/discover/test_raw_sdk.py::test_anchor_stops_at_the_call_token`: ValueError: not enough values to unpack (expected 1, got 0) |
 | E439 | `src/orthrus/discover/static/raw_sdk.py` | the model string no longer sets the provider | 1 | `tests/discover/test_raw_sdk.py::test_model_string_sets_model_and_provider`: AssertionError: assert ('claude-sonnet-x', 'openai') == ('claude-sonn..., 'anthropic') |
 | E440 | `src/orthrus/discover/static/raw_sdk.py` | the anchor runs past the call token | 1 | `tests/discover/test_raw_sdk.py::test_anchor_stops_at_the_call_token`: AssertionError: assert 'ChatCompleti...e(b.build());' == 'ChatCompleti...= client.chat' |
@@ -465,8 +465,8 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E454 | `src/orthrus/discover/static/ts_front.py` | tree-sitter literal keys are not recorded | 2 | `tests/discover/test_raw_sdk.py::test_positive[a.go-src5-anthropic-sdk-anthropic-6-tools5]`: ValueError: not enough values to unpack (expected 1, got 0) |
 | E455 | `src/orthrus/discover/static/ts_front.py` | assigned members are not recorded as keys | 1 | `tests/discover/test_raw_sdk.py::test_positive[a.go-src4-openai-sdk-openai-6-tools4]`: ValueError: not enough values to unpack (expected 1, got 0) |
 | E456 | `src/orthrus/discover/static/ts_front.py` | C# object initialiser members are not recorded as keys | 0 | `(none)`:  |
-| E457 | `src/orthrus/discover/static/scan.py` | the raw SDK detector is not wired into the scan | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...n': 56}, ...}} == {'dev': {'all...p': 31}, ...}} |
-| E458 | `policy/surfaces/raw_sdks.yaml` | the Python OpenAI entry loses its Chat Completions shape | 3 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...n': 37}, ...}} == {'dev': {'all...p': 31}, ...}} |
+| E457 | `src/orthrus/discover/static/scan.py` | the raw SDK detector is not wired into the scan | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...fn': 3}, ...}} == {'dev': {'all...tp': 2}, ...}} |
+| E458 | `policy/surfaces/raw_sdks.yaml` | the Python OpenAI entry loses its Chat Completions shape | 3 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...fn': 3}, ...}} == {'dev': {'all...tp': 2}, ...}} |
 | E459 | `src/orthrus/discover/static/shell.py` | command substitution does not start a new command | 3 | `tests/discover/test_agent_cli.py::test_anchor_ends_at_the_mode_word`: ValueError: not enough values to unpack (expected 1, got 0) |
 | E460 | `src/orthrus/discover/static/shell.py` | backslash-newline continuations are not joined | 2 | `tests/discover/test_agent_cli.py::test_commands_split_on_substitution_pipes_and_lists`: AssertionError: assert [['OUT='], ['...], ['gemini']] == [['OUT='], ['...], ['gemini']] |
 | E461 | `src/orthrus/discover/static/shell.py` | quotes are not honoured, so quoted text splits into words | 5 | `tests/discover/test_agent_cli.py::test_commands_split_on_substitution_pipes_and_lists`: assert [['OUT='], ['...], ['gemini']] == [['OUT='], ['...], ['gemini']] |
@@ -490,7 +490,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E479 | `src/orthrus/discover/static/ts_front.py` | Go keyed fields keep their literal_element wrapper | 0 | `(none)`:  |
 | E480 | `src/orthrus/discover/static/ts_front.py` | tree-sitter variable declarations are not recorded as bindings | 1 | `tests/discover/test_agent_cli.py::test_bindings_record_env_defaults_and_keyed_fields`: AssertionError: assert {'bin': {'gemini'}} == {'bin': {'gem...'b': {'kimi'}} |
 | E481 | `src/orthrus/discover/static/ci.py` | CI no longer reads CLIs from the shared policy | 9 | `tests/discover/test_agent_cli.py::test_ci_reads_its_clis_from_the_shared_policy`: AssertionError: assert [] == ['agy', 'clau...mini', 'kimi'] |
-| E482 | `src/orthrus/discover/static/scan.py` | shell scripts are not scanned | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...n': 37}, ...}} == {'dev': {'all...p': 31}, ...}} |
+| E482 | `src/orthrus/discover/static/scan.py` | shell scripts are not scanned | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...fn': 3}, ...}} == {'dev': {'all...tp': 2}, ...}} |
 | E483 | `policy/surfaces/agent_clis.yaml` | kimi loses its documented acp subcommand | 1 | `tests/discover/test_agent_cli.py::test_shell_positive[acp subcommand]`: assert [] == [(None, 1)] |
 | E484 | `src/orthrus/discover/static/agent_cli.py` | tools turned off are ignored for launches in code | 1 | `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["claude", "--tools", "", "-p", q])\n]`: AssertionError: assert [('claude-code', 2, 2)] == [] |
 | E485 | `src/orthrus/discover/static/agent_cli.py` | a name resolves through every binding in the file, not its own | 2 | `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["-p", q], executable="claude")\n]`: AssertionError: assert [('claude-code', 2, 2)] == [] |
@@ -500,6 +500,60 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E489 | `src/orthrus/discover/static/shell.py` | shell lines are not counted at newlines | 3 | `tests/discover/test_agent_cli.py::test_one_finding_per_command_line`: AssertionError: assert [('claude-code', 1)] == [('claude-cod...ude-code', 2)] |
 | E490 | `src/orthrus/discover/static/agent_cli.py` | keyword values are read as launch arguments | 1 | `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["-p", q], executable="claude")\n]`: AssertionError: assert [('claude-code', 2, 2)] == [] |
 | E491 | `src/orthrus/discover/static/agent_cli.py` | a mode with no agent CLI program in the call counts | 3 | `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["-p", q])\n]`: AssertionError: assert [('claude-code', 2, 2)] == [] |
+| E492 | `bench/scorer/deltas.py` | the per-repository mean counts repositories with no positive label in recall | 0 | `(none)`:  |
+| E493 | `bench/scorer/deltas.py` | precision is averaged over repositories without findings too | 2 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: F01 |
+| E494 | `bench/scorer/deltas.py` | the line drops its per-repository counts | 1 | `tests/bench/test_deltas.py::test_each_line_carries_the_per_repo_average_and_repo_counts`: KeyError: 'acme/jvm_dotnet' |
+| E495 | `bench/scorer/deltas.py` | frozen reports without names are accepted in any order | 1 | `tests/bench/test_deltas.py::test_repo_counts_need_names_or_the_manifest_order`: TypeError: 'NoneType' object is not iterable |
+| E496 | `bench/scorer/deltas.py` | relabel ids are refused | 1 | `tests/bench/test_deltas.py::test_a_relabel_line_is_recorded_without_the_002_rule`: AssertionError: assert 2 == 0 |
+| E497 | `bench/scorer/run_dev.py` | dev-2 reports do not name their repository | 2 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: bench.scorer.deltas.DeltaError: dev-2 reports do not name their repositories |
+| E498 | `bench/scorer/deltas.py` | the per-repository delta compares the wrong side | 2 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: F01 |
+| E499 | `src/orthrus/discover/static/scan.py` | CI script findings are never added to the scan | 4 | `tests/discover/test_ci_scripts.py::test_a_shell_script_that_launches_an_agent_cli_counts`: AssertionError: assert [] == [('ci-runs-k1...claude-code')] |
+| E500 | `src/orthrus/discover/static/ci.py` | any run step is linked to the first K1 file, whatever it runs | 2 | `tests/discover/test_ci_scripts.py::test_a_path_that_leaves_the_repository_is_never_linked`: AssertionError: assert [StaticFindin...nightly.py'))] == [] |
+| E501 | `src/orthrus/discover/static/ci.py` | a step that already has a K3 finding is reported again | 1 | `tests/discover/test_ci_scripts.py::test_a_step_already_reported_as_k3_is_not_reported_twice`: ValueError: too many values to unpack (expected 1) |
+| E502 | `src/orthrus/discover/static/ci.py` | the step's working directory is ignored | 1 | `tests/discover/test_ci_scripts.py::test_working_directory_of_step_and_job_defaults`: AssertionError: assert [] == [('ci-runs-k1...enai-agents')] |
+| E503 | `src/orthrus/discover/static/ci.py` | the job's defaults.run working directory is ignored | 1 | `tests/discover/test_ci_scripts.py::test_working_directory_of_step_and_job_defaults`: AssertionError: assert [] == [('ci-runs-k1...enai-agents')] |
+| E504 | `src/orthrus/discover/static/ci.py` | python -m modules are not resolved | 2 | `tests/discover/test_ci_scripts.py::test_python_dash_m_resolves_a_module`: AssertionError: assert [] == [('ci-runs-k1...enai-agents')] |
+| E505 | `src/orthrus/discover/static/ci.py` | files outside .github/workflows are linked | 1 | `tests/discover/test_ci_scripts.py::test_detect_ci_scripts_refuses_a_non_workflow_path`: AssertionError: assert [StaticFindin...nightly.py'))] == [] |
+| E506 | `src/orthrus/discover/static/ci.py` | the finding loses the step's secret references | 1 | `tests/discover/test_ci_scripts.py::test_run_step_executing_a_k1_script_is_a_ci_agent`: AssertionError: assert [] == [('NIGHTLY_KEY', 'ci_secret')] |
+| E507 | `src/orthrus/discover/static/scan.py` | shell scripts are not treated as code a run step executes | 2 | `tests/discover/test_ci_scripts.py::test_a_shell_script_that_launches_an_agent_cli_counts`: AssertionError: assert [] == [('ci-runs-k1...claude-code')] |
+| E508 | `src/orthrus/discover/static/ci.py` | the anchor runs past the run token (S1) | 1 | `tests/discover/test_ci_scripts.py::test_run_step_executing_a_k1_script_is_a_ci_agent`: AssertionError: assert 'run: python ...ts/nightly.py' == 'run:' |
+| E509 | `src/orthrus/discover/static/scan.py` | every word of a run step is taken as a script path | 9 | `tests/discover/test_ci_scripts.py::test_script_paths[echo done; node bin/run.ts--expected7]`: AssertionError: assert ['echo', 'don... 'bin/run.ts'] == ['bin/run.ts'] |
+| E510 | `src/orthrus/discover/static/ci.py` | a path that leaves the repository is "sanitised" by stripping its leading ../ | 2 | `tests/discover/test_ci_scripts.py::test_a_path_that_leaves_the_repository_is_never_linked`: AssertionError: assert [StaticFindin...nightly.py'))] == [] |
+| E511 | `src/orthrus/discover/static/ci.py` | paths are not normalised against the working directory | 4 | `tests/discover/test_ci_scripts.py::test_a_shell_script_that_launches_an_agent_cli_counts`: AssertionError: assert [] == [('ci-runs-k1...claude-code')] |
+| E512 | `policy/surfaces/frameworks.yaml` | create_agent no longer reads positional tools | 1 | `tests/discover/test_langchain_family.py::test_positive[a.py-from langchain.agents import create_agent\nbot = create_agent(llm, [search, fetch])\n-py-langchain-create-agent-tools0]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E513 | `policy/surfaces/frameworks.yaml` | the LangGraph prebuilt agent is not known | 2 | `tests/discover/test_langchain_family.py::test_positive[a.py-from langgraph.prebuilt import create_react_agent\nbot = create_react_agent(model, [search])\n-py-langgraph-react-agent-tools1]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E514 | `policy/surfaces/frameworks.yaml` | the LangGraph entry accepts the classic langchain.agents import | 1 | `tests/discover/test_langchain_family.py::test_negative[classic create_react_agent]`: AssertionError: assert [StaticFindin...t', notes=())] == [] |
+| E515 | `policy/surfaces/frameworks.yaml` | the LangGraph agent counts without tools | 1 | `tests/discover/test_langchain_family.py::test_negative[langgraph without tools]`: AssertionError: assert [StaticFindin...t', notes=())] == [] |
+| E516 | `policy/surfaces/frameworks.yaml` | the Python AgentExecutor is not known | 2 | `tests/discover/test_langchain_family.py::test_positive[a.py-from langchain.agents import AgentExecutor\nex = AgentExecutor(agent=agent, tools=[search])\n-py-langchain-agent-executor-tools3]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E517 | `policy/surfaces/frameworks.yaml` | initialize_agent no longer reads positional tools | 1 | `tests/discover/test_langchain_family.py::test_positive[a.py-src5-py-langchain-initialize-agent-tools5]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E518 | `policy/surfaces/frameworks.yaml` | initialize_agent counts without tools | 1 | `tests/discover/test_langchain_family.py::test_negative[initialize_agent without tools]`: AssertionError: assert [StaticFindin...t', notes=())] == [] |
+| E519 | `policy/surfaces/frameworks.yaml` | a Python deep agent needs explicit tools | 1 | `tests/discover/test_langchain_family.py::test_positive[a.py-from deepagents import create_deep_agent\nbot = create_deep_agent(model='claude')\n-py-deepagents-tools6]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E520 | `policy/surfaces/frameworks.yaml` | the JS LangGraph prebuilt agent is not known | 1 | `tests/discover/test_langchain_family.py::test_positive[a.ts-src7-ts-langgraph-react-agent-tools7]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E521 | `policy/surfaces/frameworks.yaml` | the JS AgentExecutor is not known | 1 | `tests/discover/test_langchain_family.py::test_positive[a.ts-src8-ts-langchain-agent-executor-tools8]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E522 | `policy/surfaces/frameworks.yaml` | the JS AgentExecutor reads its options object as the tool list | 2 | `tests/discover/test_langchain_family.py::test_negative[js executor without tools]`: AssertionError: assert [StaticFindin...r', notes=())] == [] |
+| E523 | `policy/surfaces/frameworks.yaml` | initializeAgentExecutorWithOptions no longer reads positional tools | 1 | `tests/discover/test_langchain_family.py::test_positive[a.js-src9-ts-langchain-initialize-agent-tools9]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E524 | `policy/surfaces/frameworks.yaml` | a JS deep agent needs explicit tools | 1 | `tests/discover/test_langchain_family.py::test_positive[a.ts-import { createDeepAgent } from 'deepagents'\nconst bot = createDeepAgent({ model })\n-ts-deepagents-tools10]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E525 | `src/orthrus/discover/static/frameworks.py` | a bare constructor name need not resolve to the framework's import | 4 | `tests/discover/test_langchain_family.py::test_negative[a local AgentExecutor]`: AssertionError: assert [StaticFindin...r', notes=())] == [] |
+| E526 | `src/orthrus/discover/static/ts_front.py` | boolean literals carry no truth value | 3 | `tests/discover/test_agent_framework_lc4j.py::test_csharp_initializer_members_are_nested`: AssertionError: assert Value(identif...), truth=None) == Value(identif...), truth=True) |
+| E527 | `src/orthrus/discover/static/ts_front.py` | JS object literals lose their members | 1 | `tests/discover/test_agent_framework_lc4j.py::test_js_object_literal_members_are_nested`: AssertionError: assert None == Value(identifiers=(), strings=(), keys=(), empty=False, members=(), truth=False) |
+| E528 | `src/orthrus/discover/static/ts_front.py` | C# object initializers lose their members | 4 | `tests/discover/test_agent_framework_lc4j.py::test_csharp_initializer_members_are_nested`: AssertionError: assert None == Value(identifiers=(), strings=(), keys=(), empty=False, members=(), truth=True) |
+| E529 | `src/orthrus/discover/static/ir.py` | a missing member path part keeps the value found so far | 8 | `tests/discover/test_agent_framework_lc4j.py::test_csharp_initializer_members_are_nested`: AssertionError: assert Value(identifiers=('P',), strings=(), keys=(), empty=False, members=(('Tools', Value(identifiers=('T.A', 'T.B'), strings=(), keys=(), emp |
+| E530 | `src/orthrus/discover/static/ir.py` | any first-level member matches the first path part | 8 | `tests/discover/test_agent_framework_lc4j.py::test_csharp_initializer_members_are_nested`: assert (None is not None) |
+| E531 | `src/orthrus/discover/static/frameworks.py` | tool_paths are never read | 2 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src0-cs-agent-framework-tools0]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E532 | `src/orthrus/discover/static/frameworks.py` | a value at a tool path binds tools even when it is an empty list | 1 | `tests/discover/test_agent_framework_lc4j.py::test_negative[options with an empty tool list]`: AssertionError: assert [StaticFindin...k', notes=())] == [] |
+| E533 | `src/orthrus/discover/static/frameworks.py` | built-ins stay on whatever the flags say | 1 | `tests/discover/test_agent_framework_lc4j.py::test_negative[harness with every built-in off and no tools]`: AssertionError: assert [StaticFindin...s', notes=())] == [] |
+| E534 | `src/orthrus/discover/static/frameworks.py` | one off flag turns every built-in off | 2 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src3-cs-agent-framework-harness-tools3]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E535 | `src/orthrus/discover/static/frameworks.py` | an off flag written false still counts as off | 1 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src5-cs-agent-framework-harness-tools5]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E536 | `policy/surfaces/frameworks.yaml` | Agent Framework options objects are not read for tools | 1 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src0-cs-agent-framework-tools0]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E537 | `policy/surfaces/frameworks.yaml` | new ChatClientAgent(...) is not known | 1 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src1-cs-agent-framework-tools1]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E538 | `policy/surfaces/frameworks.yaml` | the harness agent is not known | 4 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src2-cs-agent-framework-harness-tools2]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E539 | `policy/surfaces/frameworks.yaml` | the harness agent has no built-in actions | 3 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src3-cs-agent-framework-harness-tools3]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E540 | `policy/surfaces/frameworks.yaml` | web search alone turns the harness built-ins off | 2 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src3-cs-agent-framework-harness-tools3]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E541 | `policy/surfaces/frameworks.yaml` | the pre-1.0 Python ChatAgent is not known | 1 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.py-src6-py-agent-framework-chat-agent-tools6]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E542 | `policy/surfaces/frameworks.yaml` | ChatAgent counts without tools | 1 | `tests/discover/test_agent_framework_lc4j.py::test_negative[ChatAgent without tools]`: AssertionError: assert [StaticFindin...t', notes=())] == [] |
+| E543 | `policy/surfaces/frameworks.yaml` | LangChain4j toolProvider is not read | 1 | `tests/discover/test_agent_framework_lc4j.py::test_positive[A.java-src7-java-langchain4j-aiservices-tools7]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E544 | `policy/surfaces/frameworks.yaml` | LangChain4j agentic builder is not known | 1 | `tests/discover/test_agent_framework_lc4j.py::test_positive[A.java-src8-java-langchain4j-agentic-tools8]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E545 | `policy/surfaces/frameworks.yaml` | the LangChain4j agentic builder treats chatModel as a tool-binding method | 2 | `tests/discover/test_agent_framework_lc4j.py::test_negative[agentBuilder without tools]`: AssertionError: assert [StaticFindin...c', notes=())] == [] |
 | M01 | `src/orthrus/discover/static/mcp.py` | MCP env parser emits the value with the name (redaction off) | 5 | `tests/discover/test_mcp.py::test_codex_toml_lines_and_env_names`: AssertionError: assert [('DOCS_TOKEN...56789', True)] == [('DOCS_TOKEN', True)] |
 | M03 | `src/orthrus/safety/paths.py` | skip symlink resolution in resolve_within | 2 | `tests/security/test_paths.py::test_symlink_escaping_root_rejected`: Failed: DID NOT RAISE PathEscape |
 | M07 | `src/orthrus/safety/limits.py` | JSON depth limit off by one | 1 | `tests/security/test_limits.py::test_json_one_past_depth_limit_is_refused`: Failed: DID NOT RAISE LimitExceeded |
@@ -583,7 +637,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | M87 | `bench/scorer/score.py` | by_language, by_framework and by_kind in the holdout ledger keep small buckets unmerged | 3 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set`: AssertionError: ('oss_holdout', 'by_language') |
 | M88 | `bench/corpora.py` | tree_sha256 covers paths only, so a changed file still verifies (ADR-0012 O12) | 6 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
 | M89 | `bench/scorer/deltas.py` | a fix that costs exactly the allowed 0.02 F1 is refused (boundary moved) | 1 | `tests/bench/test_deltas.py::test_a_loss_of_exactly_002_is_allowed`: AssertionError: assert ['dev/ci: dF1 -0.0200'] == [] |
-| M90 | `bench/scorer/deltas.py` | a fix that breaks the 0.02 F1 rule is still appended to the ledger | 1 | `tests/bench/test_deltas.py::test_main_refuses_a_violating_fix_and_appends_nothing`: AssertionError: assert 0 == 1 |
+| M90 | `bench/scorer/deltas.py` | a fix that breaks the 0.02 F1 rule is still appended to the ledger | 2 | `tests/bench/test_deltas.py::test_a_relabel_line_is_recorded_without_the_002_rule`: AssertionError: assert 0 == 1 |
 | M91 | `src/orthrus/discover/static/raw_sdk.py` | a raw SDK loop is accepted with no tools bound | 5 | `tests/discover/test_raw_sdk.py::test_a_tool_key_on_a_call_in_another_function_does_not_count`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
 | M92 | `src/orthrus/discover/static/raw_sdk.py` | a raw SDK loop is accepted without reading the tools the model chose | 3 | `tests/discover/test_raw_sdk.py::test_negative[feedback elsewhere]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
 | M93 | `src/orthrus/discover/static/raw_sdk.py` | a same-shaped call counts although the SDK is never imported | 1 | `tests/discover/test_raw_sdk.py::test_negative[not imported]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
@@ -596,6 +650,10 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | M100 | `src/orthrus/discover/static/agent_cli.py` | a piped prompt counts for a CLI whose vendor does not document it | 1 | `tests/discover/test_agent_cli.py::test_shell_negative[piped to a CLI without documented stdin mode]`: AssertionError: assert [('claude-code', 1)] == [] |
 | M101 | `src/orthrus/discover/static/agent_cli.py` | a call naming an agent CLI is reported without an agent mode | 3 | `tests/discover/test_agent_cli.py::test_a_claimed_span_is_skipped`: AssertionError: assert [StaticFindin...LI launch',))] == [] |
 | M102 | `src/orthrus/discover/static/shell.py` | a commented-out shell launch is read as a command | 2 | `tests/discover/test_agent_cli.py::test_comments_and_empty_quotes`: AssertionError: assert [['#', 'claud...x', '#', ...]] == [['claude', '...', '-p', 'x']] |
+| M103 | `bench/scorer/deltas.py` | a fix line skips the 0.02 rule as if it were a relabel | 2 | `tests/bench/test_deltas.py::test_a_relabel_line_is_recorded_without_the_002_rule`: AssertionError: assert 0 == 1 |
+| M104 | `src/orthrus/discover/static/ci.py` | a CI script path that normalises outside the repository is linked (ADR-0017, §0.8) | 1 | `tests/discover/test_ci_scripts.py::test_script_paths[python ../../etc/x.py-sub-expected3]`: AssertionError: assert ['../etc/x.py'] == [] |
+| M105 | `src/orthrus/discover/static/ci.py` | an absolute or variable CI script path is linked (ADR-0017, §0.8) | 1 | `tests/discover/test_ci_scripts.py::test_script_paths[python $DIR/x.py--expected5]`: AssertionError: assert ['$DIR/x.py'] == [] |
+| M106 | `src/orthrus/discover/static/frameworks.py` | built-ins of an agent stay on even when every off flag is literally set (ADR-0019) | 1 | `tests/discover/test_agent_framework_lc4j.py::test_negative[harness with every built-in off and no tools]`: AssertionError: assert [StaticFindin...s', notes=())] == [] |
 
 ## Every test and the breaks that made it fail
 
@@ -621,16 +679,20 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_corpora.py::test_tree_sha256_is_jcs_of_sorted_path_and_file_hash_pairs` | E36, E55, E408, M77, M88 |
 | `tests/bench/test_deltas.py::test_a_loss_of_exactly_002_is_allowed` | E431, M89 |
 | `tests/bench/test_deltas.py::test_a_loss_of_more_than_002_in_any_group_is_a_violation` | E431 |
+| `tests/bench/test_deltas.py::test_a_relabel_line_is_recorded_without_the_002_rule` | E496, M90, M103 |
 | `tests/bench/test_deltas.py::test_a_stratum_without_a_pooled_group_is_refused` | E428 |
-| `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run` | E427, E437, E457, E458, E482 |
+| `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run` | E427, E429, E437, E457, E458, E482, E493, E497, E498 |
 | `tests/bench/test_deltas.py::test_delta_rows_are_signed_and_undefined_metrics_have_no_delta` | E429, E430 |
+| `tests/bench/test_deltas.py::test_each_line_carries_the_per_repo_average_and_repo_counts` | E429, E494, E498 |
 | `tests/bench/test_deltas.py::test_fix_ids_are_checked` | E433 |
 | `tests/bench/test_deltas.py::test_helps_only_dev2_flags_a_fix_that_leaves_dev_unchanged` | E432 |
 | `tests/bench/test_deltas.py::test_main_appends_one_canonical_line` | E429, E434 |
-| `tests/bench/test_deltas.py::test_main_refuses_a_violating_fix_and_appends_nothing` | M90 |
+| `tests/bench/test_deltas.py::test_main_refuses_a_violating_fix_and_appends_nothing` | M90, M103 |
 | `tests/bench/test_deltas.py::test_main_without_append_prints_only` | E435 |
+| `tests/bench/test_deltas.py::test_per_repo_average_weights_each_repository_once` | E493 |
 | `tests/bench/test_deltas.py::test_pooled_groups_join_the_two_sets_by_language_family` | E427 |
 | `tests/bench/test_deltas.py::test_previous_counts_chain_from_the_last_line` | E436 |
+| `tests/bench/test_deltas.py::test_repo_counts_need_names_or_the_manifest_order` | E495 |
 | `tests/bench/test_history.py::test_corpus_names_and_paths` | E143, E151 |
 | `tests/bench/test_history.py::test_dev2_is_a_remote_set_and_its_labels_must_precede_its_results` | E308, E309, E389, E390 |
 | `tests/bench/test_history.py::test_dev2_labels_then_results_is_clean` | E144, E308, E389 |
@@ -887,7 +949,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_run_dev.py::test_bench_finding_never_carries_values` | E230 |
 | `tests/bench/test_run_dev.py::test_dev2_refuses_a_repository_without_labels` | E10, E36, E55, E107, E112, E424 |
 | `tests/bench/test_run_dev.py::test_dev2_refuses_an_unfetched_repository` | E10, E36, E55, E107, E112, E423 |
-| `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum` | E10, E36, E55, E56, E107, E108, E109, E112, E230, E243, E422 |
+| `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum` | E10, E36, E55, E56, E107, E108, E109, E112, E230, E243, E422, E497 |
 | `tests/bench/test_run_dev.py::test_findings_doc_scans_past_limits_and_counts_them` | E36, E39, E56, M75 |
 | `tests/bench/test_run_dev.py::test_output_is_byte_identical` | E36, E55, E56, E107, E108, E112, E231, E243 |
 | `tests/bench/test_run_dev.py::test_provider_outside_label_enum_is_omitted` | E232 |
@@ -1090,6 +1152,40 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_agent_cli.py::test_shell_positive[plain]` | E489 |
 | `tests/discover/test_agent_cli.py::test_shell_positive[subcommand]` | E470 |
 | `tests/discover/test_agent_cli.py::test_shell_positive[substitution]` | E459 |
+| `tests/discover/test_agent_framework_lc4j.py::test_csharp_initializer_members_are_nested` | E526, E528, E529, E530 |
+| `tests/discover/test_agent_framework_lc4j.py::test_js_object_literal_members_are_nested` | E526, E527, E530 |
+| `tests/discover/test_agent_framework_lc4j.py::test_negative[ChatAgent without tools]` | E542 |
+| `tests/discover/test_agent_framework_lc4j.py::test_negative[agentBuilder without tools]` | E545 |
+| `tests/discover/test_agent_framework_lc4j.py::test_negative[harness with every built-in off and no tools]` | E526, E528, E529, E530, E533, M106 |
+| `tests/discover/test_agent_framework_lc4j.py::test_negative[options with an empty tool list]` | E532 |
+| `tests/discover/test_agent_framework_lc4j.py::test_negative[options without tools]` | E529 |
+| `tests/discover/test_agent_framework_lc4j.py::test_negative[tools under another options key]` | E529, E530 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[A.java-src7-java-langchain4j-aiservices-tools7]` | E543 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[A.java-src8-java-langchain4j-agentic-tools8]` | E544, E545 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src0-cs-agent-framework-tools0]` | E528, E530, E531, E536 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src1-cs-agent-framework-tools1]` | E529, E537 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src2-cs-agent-framework-harness-tools2]` | E528, E530, E531, E538 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src3-cs-agent-framework-harness-tools3]` | E529, E530, E534, E538, E539, E540 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src5-cs-agent-framework-harness-tools5]` | E529, E530, E534, E535, E538, E539, E540 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-using Microsoft.Agents.AI;\nusing Microsoft.Extensions.AI;\nvar a = client.AsHarnessAgent(options);\n-cs-agent-framework-harness-tools4]` | E529, E538, E539 |
+| `tests/discover/test_agent_framework_lc4j.py::test_positive[a.py-src6-py-agent-framework-chat-agent-tools6]` | E541 |
+| `tests/discover/test_ci_scripts.py::test_a_path_that_leaves_the_repository_is_never_linked` | E500, E510 |
+| `tests/discover/test_ci_scripts.py::test_a_script_without_a_k1_agent_is_not_reported` | E500 |
+| `tests/discover/test_ci_scripts.py::test_a_shell_script_that_launches_an_agent_cli_counts` | E499, E507, E511 |
+| `tests/discover/test_ci_scripts.py::test_a_step_already_reported_as_k3_is_not_reported_twice` | E501 |
+| `tests/discover/test_ci_scripts.py::test_detect_ci_scripts_refuses_a_non_workflow_path` | E505 |
+| `tests/discover/test_ci_scripts.py::test_python_dash_m_resolves_a_module` | E499, E504 |
+| `tests/discover/test_ci_scripts.py::test_run_step_executing_a_k1_script_is_a_ci_agent` | E499, E506, E508 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[echo done; node bin/run.ts--expected7]` | E507, E509 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[pip install x--expected8]` | E509 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[python $DIR/x.py--expected5]` | E509, M105 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[python -m pkg.mod--expected6]` | E504, E509 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[python ../../etc/x.py-sub-expected3]` | E509, E510, E511, M104 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[python ../x.py-sub-expected2]` | E509, E511 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[python ./x.py-sub-expected1]` | E509, E511 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[python /opt/x.py--expected4]` | E509 |
+| `tests/discover/test_ci_scripts.py::test_script_paths[python agents/x.py--expected0]` | E509 |
+| `tests/discover/test_ci_scripts.py::test_working_directory_of_step_and_job_defaults` | E499, E502, E503 |
 | `tests/discover/test_config_detectors.py::test_anchor_never_extends_past_token[  "github": {"env": {"T": "sk-1"}}-"github"-"github"]` | M56 |
 | `tests/discover/test_config_detectors.py::test_anchor_never_extends_past_token[a = Agent(key='sk-1')-Agent-a = Agent]` | M56 |
 | `tests/discover/test_config_detectors.py::test_anchor_never_extends_past_token[no token here-Agent-Agent]` | E205 |
@@ -1167,6 +1263,25 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_frontends.py::test_python_decorators_recorded` | E176 |
 | `tests/discover/test_frontends.py::test_python_syntax_error_raises` | E179 |
 | `tests/discover/test_frontends.py::test_unsupported_suffix_returns_none` | E195 |
+| `tests/discover/test_langchain_family.py::test_negative[a local AgentExecutor]` | E525 |
+| `tests/discover/test_langchain_family.py::test_negative[classic create_react_agent]` | E514 |
+| `tests/discover/test_langchain_family.py::test_negative[createDeepAgent from elsewhere]` | E525 |
+| `tests/discover/test_langchain_family.py::test_negative[createReactAgent from elsewhere]` | E525 |
+| `tests/discover/test_langchain_family.py::test_negative[create_deep_agent from elsewhere]` | E525 |
+| `tests/discover/test_langchain_family.py::test_negative[initialize_agent without tools]` | E518 |
+| `tests/discover/test_langchain_family.py::test_negative[js executor without tools]` | E522 |
+| `tests/discover/test_langchain_family.py::test_negative[langgraph without tools]` | E515 |
+| `tests/discover/test_langchain_family.py::test_positive[a.js-src9-ts-langchain-initialize-agent-tools9]` | E523 |
+| `tests/discover/test_langchain_family.py::test_positive[a.py-from deepagents import create_deep_agent\nbot = create_deep_agent(model='claude')\n-py-deepagents-tools6]` | E519 |
+| `tests/discover/test_langchain_family.py::test_positive[a.py-from langchain.agents import AgentExecutor\nex = AgentExecutor(agent=agent, tools=[search])\n-py-langchain-agent-executor-tools3]` | E516 |
+| `tests/discover/test_langchain_family.py::test_positive[a.py-from langchain.agents import create_agent\nbot = create_agent(llm, [search, fetch])\n-py-langchain-create-agent-tools0]` | E512 |
+| `tests/discover/test_langchain_family.py::test_positive[a.py-from langgraph.prebuilt import create_react_agent\nbot = create_react_agent(model, [search])\n-py-langgraph-react-agent-tools1]` | E513 |
+| `tests/discover/test_langchain_family.py::test_positive[a.py-src2-py-langgraph-react-agent-tools2]` | E513 |
+| `tests/discover/test_langchain_family.py::test_positive[a.py-src4-py-langchain-agent-executor-tools4]` | E516 |
+| `tests/discover/test_langchain_family.py::test_positive[a.py-src5-py-langchain-initialize-agent-tools5]` | E517 |
+| `tests/discover/test_langchain_family.py::test_positive[a.ts-import { createDeepAgent } from 'deepagents'\nconst bot = createDeepAgent({ model })\n-ts-deepagents-tools10]` | E524 |
+| `tests/discover/test_langchain_family.py::test_positive[a.ts-src7-ts-langgraph-react-agent-tools7]` | E520 |
+| `tests/discover/test_langchain_family.py::test_positive[a.ts-src8-ts-langchain-agent-executor-tools8]` | E521, E522 |
 | `tests/discover/test_mcp.py::test_codex_toml_lines_and_env_names` | E36, M01, M59 |
 | `tests/discover/test_mcp.py::test_comment_markers_inside_strings_survive` | E206 |
 | `tests/discover/test_mcp.py::test_disabled_polarity[.codex/config.toml-[mcp_servers.a]\ncommand = "x"\n-True]` | E36, E207 |
@@ -1433,4 +1548,4 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/unit/test_policy_loader.py::test_value_with_wrong_type_rejected_by_schema` | M14 |
 | `tests/unit/test_policy_loader.py::test_yaml_aliases_not_allowed_in_policy` | M15 |
 
-Tests collected: 831. Tests never failed: 0.
+Tests collected: 888. Tests never failed: 0.
