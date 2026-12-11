@@ -4,9 +4,11 @@
 # through imports), chain_methods (chain kind: method names that bind tools on a fluent chain),
 # tool_keys / tool_arg_index / tool_method_decorators / tool_registration_calls (tool binding),
 # model_keys, implies_loop, builtin_actions (tools not required), provider (framework default).
+# tool_paths (member paths inside an options argument, e.g. ChatOptions.Tools) and builtin_off
+# (member paths that, all literally true, turn built-in actions off): ADR-0019.
 # Only APIs verified in ADR-0001 Appendix A (A.2, A.10) appear here. Raw SDK tool loops moved to
 # surfaces/raw_sdks.yaml (ADR-0015).
-policy_version: "2026.12.11-2"
+policy_version: "2026.12.11-3"
 entries:
   # ---------------------------------------------------------------- Python (stdlib ast)
   - id: py-openai-agents
@@ -114,6 +116,16 @@ entries:
     model_keys: [client, chat_client]
     implies_loop: true
     source: {url: "https://learn.microsoft.com/en-us/agent-framework/overview/", accessed: "2026-12-06"}
+  - id: py-agent-framework-chat-agent
+    language: python
+    framework: agent-framework
+    kind: constructor
+    imports: [agent_framework]
+    constructors: [ChatAgent]
+    tool_keys: [tools]
+    model_keys: [chat_client]
+    implies_loop: true
+    source: {url: "https://learn.microsoft.com/en-us/agent-framework/support/upgrade/python-2026-significant-changes", accessed: "2026-12-11"}
   - id: py-claude-agent-sdk
     language: python
     framework: claude-agent-sdk
@@ -288,10 +300,20 @@ entries:
     kind: chain
     imports: [dev.langchain4j]
     constructors: [AiServices.builder]
-    chain_methods: [tools]
+    chain_methods: [tools, toolProvider]
     model_keys: [chatModel]
     implies_loop: true
-    source: {url: "https://docs.langchain4j.dev/tutorials/ai-services", accessed: "2026-12-06"}
+    source: {url: "https://docs.langchain4j.dev/tutorials/tools", accessed: "2026-12-11"}
+  - id: java-langchain4j-agentic
+    language: java
+    framework: langchain4j
+    kind: chain
+    imports: [dev.langchain4j.agentic]
+    constructors: [AgenticServices.agentBuilder]
+    chain_methods: [tools, toolProvider]
+    model_keys: [chatModel]
+    implies_loop: true
+    source: {url: "https://docs.langchain4j.dev/tutorials/agents", accessed: "2026-12-11"}
   - id: java-spring-ai-chatclient
     language: java
     framework: spring-ai
@@ -318,11 +340,23 @@ entries:
     framework: agent-framework
     kind: constructor
     imports: [Microsoft.Agents.AI]
-    constructors: [AsAIAgent]
+    constructors: [AsAIAgent, ChatClientAgent]
     tool_keys: [tools]
+    tool_paths: [ChatOptions.Tools]
     model_keys: [model]
     implies_loop: true
-    source: {url: "https://learn.microsoft.com/en-us/agent-framework/agents/tools/", accessed: "2026-12-06"}
+    source: {url: "https://github.com/microsoft/agent-framework/blob/main/dotnet/src/Microsoft.Agents.AI/ChatClient/ChatClientExtensions.cs", accessed: "2026-12-11"}
+  - id: cs-agent-framework-harness
+    language: csharp
+    framework: agent-framework
+    kind: constructor
+    imports: [Microsoft.Agents.AI]
+    constructors: [AsHarnessAgent]
+    tool_paths: [ChatOptions.Tools]
+    implies_loop: true
+    builtin_actions: true
+    builtin_off: [DisableWebSearch, DisableFileMemory, DisableTodoProvider, DisableAgentModeProvider, DisableAgentSkillsProvider]
+    source: {url: "https://github.com/microsoft/agent-framework/blob/main/dotnet/src/Microsoft.Agents.AI.Harness/HarnessAgentOptions.cs", accessed: "2026-12-11"}
   - id: cs-semantic-kernel-agent
     language: csharp
     framework: semantic-kernel

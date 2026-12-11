@@ -3231,3 +3231,124 @@
   find: "        if bare and not any(\n"
   replace: "        if False and not any(\n"
   tests: [tests/discover/test_langchain_family.py]
+# ---- ADR-0019: Microsoft Agent Framework and LangChain4j (F05)
+- id: E526
+  description: boolean literals carry no truth value
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return Value(truth=_text(node) == \"true\")\n"
+  replace: "            return Value()\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E527
+  description: JS object literals lose their members
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return Value(keys=tuple(keys), members=members)\n"
+  replace: "            return Value(keys=tuple(keys))\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E528
+  description: C# object initializers lose their members
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return Value(identifiers=call_idents or ((callee,) if callee else ()), members=members)\n"
+  replace: "            return Value(identifiers=call_idents or ((callee,) if callee else ()))\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E529
+  description: a missing member path part keeps the value found so far
+  file: src/orthrus/discover/static/ir.py
+  find: "            v = next((m for k, m in v.members if k == part), None) if v is not None else None\n"
+  replace: "            v = next((m for k, m in v.members if k == part), v) if v is not None else None\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E530
+  description: any first-level member matches the first path part
+  file: src/orthrus/discover/static/ir.py
+  find: "            v = next((m for k, m in v.members if k == part), None) if v is not None else None\n"
+  replace: "            v = next((m for k, m in v.members if k == part or v is self), None) if v is not None else None\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E531
+  description: tool_paths are never read
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    for path in sig.tool_paths:\n"
+  replace: "    for path in ():\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E532
+  description: a value at a tool path binds tools even when it is an empty list
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            if at is not None and at.is_nonempty and (at.identifiers or at.strings or at.keys):\n"
+  replace: "            if at is not None:\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E533
+  description: built-ins stay on whatever the flags say
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    if not sig.builtin_off:\n"
+  replace: "    if True:\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E534
+  description: one off flag turns every built-in off
+  file: src/orthrus/discover/static/frameworks.py
+  find: "        all((m := v.member(p)) is not None and m.truth is True for p in sig.builtin_off)\n"
+  replace: "        any((m := v.member(p)) is not None and m.truth is True for p in sig.builtin_off)\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E535
+  description: an off flag written false still counts as off
+  file: src/orthrus/discover/static/frameworks.py
+  find: "        all((m := v.member(p)) is not None and m.truth is True for p in sig.builtin_off)\n"
+  replace: "        all((m := v.member(p)) is not None for p in sig.builtin_off)\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E536
+  description: Agent Framework options objects are not read for tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AsAIAgent, ChatClientAgent]\n    tool_keys: [tools]\n    tool_paths: [ChatOptions.Tools]\n"
+  replace: "    constructors: [AsAIAgent, ChatClientAgent]\n    tool_keys: [tools]\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E537
+  description: new ChatClientAgent(...) is not known
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AsAIAgent, ChatClientAgent]\n"
+  replace: "    constructors: [AsAIAgent]\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E538
+  description: the harness agent is not known
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AsHarnessAgent]\n"
+  replace: "    constructors: [AsHarnessAgentV0]\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E539
+  description: the harness agent has no built-in actions
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AsHarnessAgent]\n    tool_paths: [ChatOptions.Tools]\n    implies_loop: true\n    builtin_actions: true\n"
+  replace: "    constructors: [AsHarnessAgent]\n    tool_paths: [ChatOptions.Tools]\n    implies_loop: true\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E540
+  description: web search alone turns the harness built-ins off
+  file: policy/surfaces/frameworks.yaml
+  find: "    builtin_off: [DisableWebSearch, DisableFileMemory, DisableTodoProvider, DisableAgentModeProvider, DisableAgentSkillsProvider]\n"
+  replace: "    builtin_off: [DisableWebSearch]\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E541
+  description: the pre-1.0 Python ChatAgent is not known
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [ChatAgent]\n"
+  replace: "    constructors: [ChatAgentV0]\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E542
+  description: ChatAgent counts without tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [ChatAgent]\n"
+  replace: "    constructors: [ChatAgent]\n    builtin_actions: true\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E543
+  description: LangChain4j toolProvider is not read
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AiServices.builder]\n    chain_methods: [tools, toolProvider]\n"
+  replace: "    constructors: [AiServices.builder]\n    chain_methods: [tools]\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E544
+  description: LangChain4j agentic builder is not known
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AgenticServices.agentBuilder]\n"
+  replace: "    constructors: [AgenticServices.agentBuilderV0]\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E545
+  description: the LangChain4j agentic builder treats chatModel as a tool-binding method
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AgenticServices.agentBuilder]\n    chain_methods: [tools, toolProvider]\n"
+  replace: "    constructors: [AgenticServices.agentBuilder]\n    chain_methods: [tools, toolProvider, chatModel]\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]

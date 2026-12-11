@@ -158,6 +158,22 @@
      "builtin_actions": {
       "type": "boolean"
      },
+     "tool_paths": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+      },
+      "uniqueItems": true
+     },
+     "builtin_off": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+      },
+      "uniqueItems": true
+     },
      "provider": {
       "enum": [
        "openai",

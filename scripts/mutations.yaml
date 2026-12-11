@@ -477,7 +477,7 @@
   check: P3-A2
   description: agent accepted with no tools bound
   file: src/orthrus/discover/static/frameworks.py
-  find: "if not has_tools and not sig.builtin_actions:"
+  find: "if not has_tools and not builtins_on(sig, call):"
   replace: "if False:"
   tests: [tests/discover/test_frameworks.py]
 - id: M69
@@ -739,3 +739,10 @@
   find: "                if c.startswith(\"/\") or \"$\" in c:\n"
   replace: "                if False:\n"
   tests: [tests/discover/test_ci_scripts.py]
+- id: M106
+  check: P5-A3
+  description: built-ins of an agent stay on even when every off flag is literally set (ADR-0019)
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            if not has_tools and not builtins_on(sig, call):\n"
+  replace: "            if not has_tools and not sig.builtin_actions:\n"
+  tests: [tests/discover/test_agent_framework_lc4j.py]

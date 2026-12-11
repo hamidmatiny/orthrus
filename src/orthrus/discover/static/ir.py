@@ -16,10 +16,20 @@ class Value:
     strings: tuple[str, ...] = ()
     keys: tuple[str, ...] = ()  # property/field keys when the value is an object/dict literal
     empty: bool = False  # an empty list/array/object literal
+    # ADR-0019: an object initializer's or literal's key/value pairs, nested; a boolean literal.
+    members: tuple[tuple[str, Value], ...] = ()
+    truth: bool | None = None
 
     @property
     def is_nonempty(self) -> bool:
         return not self.empty
+
+    def member(self, path: str) -> Value | None:
+        """The value at a dotted member path (``ChatOptions.Tools``), if written literally."""
+        v: Value | None = self
+        for part in path.split("."):
+            v = next((m for k, m in v.members if k == part), None) if v is not None else None
+        return v
 
 
 @dataclass(frozen=True)

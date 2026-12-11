@@ -213,6 +213,8 @@ class _Front:
         s = self.string_value(node)
         if s is not None:
             return Value(strings=(s,))
+        if node.type in ("boolean_literal", "true", "false"):
+            return Value(truth=_text(node) == "true")
         if node.type in ("object", "literal_value") and any(
             c.type in ("pair", "shorthand_property_identifier", "keyed_element")
             for c in node.named_children
@@ -233,7 +235,14 @@ class _Front:
                     )
                 elif c.type == "shorthand_property_identifier":
                     keys.append(_text(c))
-            return Value(keys=tuple(keys))
+            members = tuple(
+                (key, self.value_of(val))
+                for c in node.named_children
+                if c.type == "pair"
+                and (key := _text(c.child_by_field_name("key")).strip("\"'"))
+                and (val := c.child_by_field_name("value")) is not None
+            )
+            return Value(keys=tuple(keys), members=members)
         if node.type in self.lang.lists or node.type in (
             "array",
             "composite_literal",
@@ -263,7 +272,15 @@ class _Front:
             inner = [self.value_of(a) for a in self.arg_nodes(node)]
             call_idents = tuple(i for v in inner for i in v.identifiers)
             callee = self.dotted(self.callee_node(node))
-            return Value(identifiers=call_idents or ((callee,) if callee else ()))
+            init = node.child_by_field_name("initializer")
+            members = tuple(  # C# object initializer: new Options { A = x, B = new C { … } }
+                (_text(left), self.value_of(right))
+                for c in (init.named_children if init is not None else [])
+                if c.type == "assignment_expression"
+                and (left := c.child_by_field_name("left")) is not None
+                and (right := c.child_by_field_name("right")) is not None
+            )
+            return Value(identifiers=call_idents or ((callee,) if callee else ()), members=members)
         if node.type in (
             "literal_element",
             "expression_element",

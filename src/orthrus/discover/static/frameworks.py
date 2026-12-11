@@ -38,6 +38,8 @@ class Signature:
     implies_loop: bool = False
     builtin_actions: bool = False
     provider: str | None = None
+    tool_paths: tuple[str, ...] = ()  # ADR-0019: member paths inside an options argument
+    builtin_off: tuple[str, ...] = ()  # ADR-0019: all literally true turns built-ins off
 
     @classmethod
     def from_entry(cls, e: Mapping[str, Any]) -> Signature:
@@ -62,6 +64,8 @@ class Signature:
             implies_loop=bool(e.get("implies_loop", False)),
             builtin_actions=bool(e.get("builtin_actions", False)),
             provider=e.get("provider"),
+            tool_paths=t("tool_paths"),
+            builtin_off=t("builtin_off"),
         )
 
 
@@ -127,6 +131,12 @@ def bound_tools(sig: Signature, call: Call, ir: FileIR) -> tuple[bool, tuple[Too
         if v.is_nonempty and (v.identifiers or v.strings or v.keys):
             found = True
             tools += [ToolRef(n, "function") for n in tool_names([v])]
+    for path in sig.tool_paths:
+        for v in (*call.args, *call.keys.values()):
+            at = v.member(path)
+            if at is not None and at.is_nonempty and (at.identifiers or at.strings or at.keys):
+                found = True
+                tools += [ToolRef(n, "function") for n in tool_names([at])]
     if sig.kind == "chain":
         for m in sig.chain_methods:
             v = call.chain_args.get(m)
@@ -144,6 +154,19 @@ def bound_tools(sig: Signature, call: Call, ir: FileIR) -> tuple[bool, tuple[Too
         if any(_tail(c.callee, len(want)) == want for c in ir.calls):
             found = True
     return found, tuple(sorted(set(tools), key=lambda t: (t.name, t.source)))
+
+
+def builtins_on(sig: Signature, call: Call) -> bool:
+    """Built-in actions count unless one argument literally sets every ``builtin_off`` path to
+    true (ADR-0019). An options value the matcher cannot read leaves them on (the default)."""
+    if not sig.builtin_actions:
+        return False
+    if not sig.builtin_off:
+        return True
+    return not any(
+        all((m := v.member(p)) is not None and m.truth is True for p in sig.builtin_off)
+        for v in call.args
+    )
 
 
 def _model_string(sig: Signature, call: Call) -> str | None:
@@ -174,7 +197,7 @@ def detect_frameworks(
             if any(k not in call.keys for k in sig.required_keys):
                 continue
             has_tools, tools = bound_tools(sig, call, ir)
-            if not has_tools and not sig.builtin_actions:
+            if not has_tools and not builtins_on(sig, call):
                 continue
             if not sig.implies_loop:
                 continue
