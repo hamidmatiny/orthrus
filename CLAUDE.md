@@ -147,7 +147,9 @@
 - **Release routine (operator, 2026-12-10), after every phase once CI is green:** update the README
   Status section; add the phase's entry to `CHANGELOG.md` (Keep a Changelog; prose without numbers,
   then `uv run python scripts/changelog.py fill` copies the `make metrics` table, date and link from
-  the tag); bump `version` in `pyproject.toml` to `0.<phase>.0` (`uv lock`); create an annotated tag
+  the tag); bump `version` in `pyproject.toml` to `0.<phase>.0` (`uv lock`); run the release
+  cross-check `make evidence-full PHASE=<phase>` (ADR-0009 A1: every break against the whole suite;
+  it must report N/N) and report its wall-clock; create an annotated tag
   `v0.<phase>.0` at the final commit (the metrics commit after green CI) and push it; create the
   GitHub release with `gh release create <tag> --notes-file <(uv run python scripts/changelog.py
   notes <tag>)`, source only (no binaries or images until Phase 12); check that the GitHub About

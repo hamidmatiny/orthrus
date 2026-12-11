@@ -64,7 +64,7 @@
   file: src/orthrus/safety/limits.py
   find: "    yaml_expansion_guard(text, limits)\n    try:\n        return _yaml().load(text)"
   replace: "    try:\n        return _yaml().load(text)"
-  tests: [tests/security/test_limits.py]
+  tests: [tests/security/test_limits.py, tests/unit/test_policy_loader.py]
 
 - id: M16
   check: S2

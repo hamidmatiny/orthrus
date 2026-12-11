@@ -253,3 +253,71 @@ def test_evidence_messages_mask_run_specific_hashes() -> None:
     }
     kept = "assert 'deadbeef' == 'facade' and 56 == 0xff"
     assert evidence.normalise(kept) == kept
+
+
+# ---------------------------------------------------------------- declared selections (A1)
+def test_breaks_run_their_declared_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[tuple[str, ...]] = []
+
+    def fake_suite(
+        root: Path | None = None, selection: tuple[str, ...] = ("tests",)
+    ) -> tuple[int, list[str], dict[str, str]]:
+        seen.append(selection)
+        return 1, [], {}
+
+    copy = _git_repo(tmp_path / "copy")
+    monkeypatch.setattr(evidence, "run_suite", fake_suite)
+    narrow = _m("E1", tests=("tests/unit/test_a.py", "tests/unit/test_b.py"))
+    evidence.run_break(narrow, copy)
+    evidence.run_break_whole(narrow, copy)
+    assert seen == [("tests/unit/test_a.py", "tests/unit/test_b.py"), ("tests",)]
+
+
+def test_whole_suite_flag_picks_the_cross_check(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    used: list[object] = []
+
+    def fake_map(self: object, fn: object, items: list[object]) -> list[object]:
+        if fn is evidence.run_baseline:
+            return [(0, ["tests/a.py::t1"], {})]
+        used.append(fn)
+        return [(b, {"tests/a.py::t1": "boom"}) for b in items]
+
+    written: list[tuple[object, ...]] = []
+    monkeypatch.setattr(evidence, "load", lambda p: [_m("E1")] if "mutations" in str(p) else [])
+    monkeypatch.setattr(evidence.Pool, "map", fake_map)
+    monkeypatch.setattr(evidence, "write_evidence", lambda *a: written.append(a))
+    assert evidence.main(["--phase", "9", "--jobs", "1"]) == 0
+    assert evidence.main(["--phase", "9", "--jobs", "1", "--whole-suite"]) == 0
+    assert used == [evidence.run_break, evidence.run_break_whole]
+    assert [w[3] for w in written] == [False, True]
+    assert capsys.readouterr().out.splitlines()[-1] == "evidence: 1/1 tests shown to fail"
+
+
+def test_missing_declared_selection_is_refused(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    gone = _m("E1", tests=("tests/unit/test_gone.py::test_x",))
+    assert evidence.missing_selections([gone, _m("E2")]) == ["E1: tests/unit/test_gone.py::test_x"]
+    monkeypatch.setattr(evidence, "load", lambda p: [gone] if "mutations" in str(p) else [])
+    assert evidence.main(["--phase", "9", "--jobs", "1"]) == 2
+    assert "missing paths" in capsys.readouterr().err
+
+
+def test_committed_selections_all_exist() -> None:
+    breaks = [b for name in evidence.BREAK_FILES for b in evidence.load(REPO / name)]
+    assert evidence.missing_selections(breaks) == []
+
+
+def test_whole_suite_evidence_goes_to_its_own_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(evidence, "REPO", tmp_path)
+    narrow = evidence.write_evidence("9", [], {"tests/a.py::t": ["E1"]})
+    whole = evidence.write_evidence("9", [], {"tests/a.py::t": ["E1"]}, True)
+    assert (narrow.name, whole.name) == ("phase-9.md", "phase-9-whole-suite.md")
+    assert "declared in its YAML entry" in narrow.read_text(encoding="utf-8")
+    assert "the whole suite was run" in whole.read_text(encoding="utf-8")

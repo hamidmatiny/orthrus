@@ -6,7 +6,7 @@ PHASE ?= 1
 JOBS ?=
 JOBS_FLAG = $(if $(JOBS),--jobs $(JOBS),)
 
-.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed metrics bench-null bench-dev bench-holdout fetch-corpora label-stats
+.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed evidence-full metrics bench-null bench-dev bench-holdout fetch-corpora label-stats
 
 setup:
 	$(UV) sync --locked
@@ -37,6 +37,10 @@ evidence:
 # ADR-0009 O5: only breaks touched by changes relative to HEAD; for iterating, never for STOP.
 evidence-changed:
 	$(UV) run python scripts/test_evidence.py --phase $(PHASE) --changed $(JOBS_FLAG)
+
+# ADR-0009 A1: release cross-check, every break against the whole suite (once per release).
+evidence-full:
+	$(UV) run python scripts/test_evidence.py --phase $(PHASE) --whole-suite $(JOBS_FLAG)
 
 metrics:
 	$(UV) run python scripts/metrics.py
