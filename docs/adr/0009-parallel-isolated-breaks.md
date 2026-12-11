@@ -55,14 +55,23 @@ The operator asked (2026-12-06) for:
   - it made a test in a changed test file fail in the last full evidence pass, read from `docs/test-evidence/phase-N.md`;
   - its `tests` selection names a changed path more narrowly than the whole suite.
 
-  "Changed" means `git diff --name-only HEAD` plus untracked files that aren't ignored. Each selected break still runs the **whole** suite. The run reports, and fails on, any test in a changed test file that no selected break made fail. It never writes `phase-N.md`. **Chosen.** It is a fast check while iterating and does not replace the full pass. The full `make evidence` runs once per phase, just before the STOP block, and its output is the evidence of record.
+  "Changed" means `git diff --name-only HEAD` plus untracked files that aren't ignored. Each selected break runs its declared selection (Amendment A1; before it, the whole suite). The run reports, and fails on, any test in a changed test file that no selected break made fail. It never writes `phase-N.md`. **Chosen.** It is a fast check while iterating and does not replace the full pass. The full `make evidence` runs once per phase, just before the STOP block, and its output is the evidence of record.
 
 ### O6. Timing
 - **Both scripts measure their own wall-clock time with `time.perf_counter()`** and print it on the line just before their summary line: `wall-clock: <seconds> s (jobs=<n>)`. The summary line stays last, so the `tail -1` checks are unchanged. **Chosen.** §0.7 restricts wall-clock reads in `src/` (and, by ADR-0007 O11, `bench/`). Developer scripts in `scripts/` are not product code, timing is never written into a file, and it does not affect any result.
 
+### O7. Amendment A1: declared test selections (operator decision, 2026-12-10)
+The Phase 4 full pass took 1270.6 s with 16 jobs, over the 15-minute rule, because each of 444 breaks ran the whole suite. 215 evidence breaks declared `tests: [tests]`, and the mutations, whose YAML already names targeted tests, ran the whole suite too. The operator approved the following in advance, to apply if the pass stayed over 900 s after the slowest test was fixed (it did):
+- **Each break runs the test selection declared in its YAML entry** (`tests:`), in `make evidence` and `make evidence-changed`. The harness never guesses a selection at run time. A selection may still be the whole suite (`tests: [tests]`); it is then declared, not assumed.
+- **Coverage is still checked over the whole suite.** The unbroken baseline still runs the whole suite and lists every collected test. The run fails if any collected test is never made to fail by some break, and `docs/test-evidence/phase-N.md` still reports `N/N`.
+- **Release cross-check.** Once per release, before tagging, `make evidence-full PHASE=N` runs every break against the whole suite, as before this amendment. It applies the same never-killed check and writes `docs/test-evidence/phase-N-whole-suite.md`. The release routine in `CLAUDE.md` gains this step.
+- **How the 215 selections were set.** Each `tests: [tests]` evidence break got the test files that failed under it in the whole-suite pass at commit `760a814` (`docs/test-evidence/phase-4.md`, the "Every test" table), written once into `scripts/evidence_breaks.yaml`. This was a one-off authoring step, not run-time logic. A break that made no test fail there (E291) keeps `tests: [tests]`. One test, `tests/unit/test_policy_loader.py::test_yaml_aliases_not_allowed_in_policy`, was made to fail only by M15 outside M15's declared tests, so M15's selection gains that file.
+- **Every declared path must exist.** A test fails if a selection names a missing path, because pytest would then error on every run and every test in it would look "killed".
+- A selection narrower than the whole suite can miss a test outside it that the break would also fail. That only loses extra kills; it cannot hide a test that no break fails, because the coverage check fails on that. The release cross-check restores the full picture once per release.
+
 ## Decision
 
-Adopt O1(c), O2(b), O3, O4, O5(b) and O6.
+Adopt O1(c), O2(b), O3, O4, O5(b), O6 and Amendment A1 (O7).
 - `make mutation` and `make evidence` run in isolated parallel copies.
 - `make evidence-changed PHASE=N` runs the changed subset.
 - Phase STOP blocks report the full pass from `make evidence`.
@@ -84,4 +93,4 @@ Adopt O1(c), O2(b), O3, O4, O5(b) and O6.
 
 ## Status
 
-Accepted, 2026-12-06. Operator decision (2026-12-06).
+Accepted, 2026-12-06. Operator decision (2026-12-06). Amendment A1 (O7) accepted 2026-12-10, operator decision.
