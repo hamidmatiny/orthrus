@@ -13,6 +13,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from orthrus import __version__
+from orthrus.discover.static.agent_cli import SHELL_SUFFIXES, detect_code, detect_shell, load_clis
 from orthrus.discover.static.ci import detect_ci, is_workflow, load_ci
 from orthrus.discover.static.finding import StaticFinding
 from orthrus.discover.static.frameworks import detect_frameworks, load_signatures
@@ -62,11 +63,16 @@ def _limit_hit(result: ScanResult, rel: str, exc: LimitExceeded, keep_going: boo
     result.skipped.append((rel, LIMIT_REASON + exc.limit_id))
 
 
+def _spans(found: Sequence[StaticFinding]) -> list[tuple[int, int]]:
+    return [(f.line_start, f.line_end) for f in found]
+
+
 def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> ScanResult:
     limits = policy.limits()
     scope = Scope.from_policy(policy)
     sigs = load_signatures(policy)
     raw = load_raw(policy)
+    clis = load_clis(policy)
     clients = load_clients(policy)
     ci_specs = load_ci(policy)
     iac_specs = load_iac(policy)
@@ -86,6 +92,9 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                 result.findings += detect_ci(rel, data, ci_specs, limits)
             elif rel.endswith((".yaml", ".yml")):
                 yaml_candidates.append((rel, data))
+            elif rel.endswith(SHELL_SUFFIXES):
+                if not scope.is_test(rel):  # ADR-0002 D2: test paths are negatives
+                    result.findings += detect_shell(rel, data.decode("utf-8"), clis)
             elif rel.endswith(".tf"):
                 result.findings += detect_iac(rel, data, iac_specs, limits)
             elif rel.endswith(".py") or grammar_for(rel):
@@ -98,8 +107,9 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                 if ir is not None:
                     lines = text.split("\n")
                     built = detect_frameworks(ir, lines, sigs, scope)
-                    spans = [(f.line_start, f.line_end) for f in built]
-                    result.findings += built + detect_raw_loops(ir, lines, raw, scope, spans)
+                    built += detect_raw_loops(ir, lines, raw, scope, _spans(built))
+                    built += detect_code(ir, lines, clis, _spans(built))
+                    result.findings += built
         except LimitExceeded as exc:
             _limit_hit(result, rel, exc, continue_on_limit)
         except (SyntaxError, UnicodeDecodeError, ValueError, ParseError) as exc:

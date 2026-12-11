@@ -25,7 +25,6 @@
      "type": {
       "enum": [
        "action",
-       "cli",
        "copilot_job"
       ]
      },
@@ -75,19 +74,6 @@
      "uses": {
       "type": "string",
       "minLength": 1
-     },
-     "executable": {
-      "type": "string",
-      "minLength": 1
-     },
-     "flags": {
-      "type": "array",
-      "items": {
-       "type": "string",
-       "minLength": 1
-      },
-      "uniqueItems": true,
-      "minItems": 1
      },
      "workflow": {
       "type": "string",

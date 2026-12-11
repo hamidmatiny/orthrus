@@ -1,0 +1,49 @@
+# Packaged agent CLIs and their agent modes (ADR-0002 K1 "Agent CLI launches", K3; ADR-0016).
+# Read by the K3 CI detector (run: steps) and the K1 agent-CLI launch detector (scripts and code).
+# executable: the program name (a path's last element is compared);
+# modes: flags or subcommands that run it non-interactively or as an agent-protocol server;
+# piped_stdin: true when the vendor documents a prompt piped on stdin as non-interactive;
+# tools_off: flags that, given an empty value, turn off every tool (ADR-0002: then negative);
+# framework: ADR-0007 vocabulary, omitted when the vocabulary has no name for the CLI.
+policy_version: "2026.12.11-1"
+entries:
+  - id: claude-cli-print
+    executable: claude
+    modes: ["-p", "--print"]
+    piped_stdin: false
+    tools_off: ["--tools"]
+    framework: claude-code
+    provider: anthropic
+    source: {url: "https://code.claude.com/docs/en/cli-reference", accessed: "2026-12-11"}
+  - id: codex-exec
+    executable: codex
+    modes: [exec, e]
+    piped_stdin: false
+    framework: codex
+    provider: openai
+    source: {url: "https://learn.chatgpt.com/docs/non-interactive-mode", accessed: "2026-12-11"}
+  - id: gemini-cli-prompt
+    executable: gemini
+    modes: ["-p", "--prompt"]
+    piped_stdin: true
+    framework: gemini-cli
+    provider: google
+    source: {url: "https://google-gemini.github.io/gemini-cli/docs/cli/headless.html", accessed: "2026-12-11"}
+  - id: copilot-cli-prompt
+    executable: copilot
+    modes: ["-p", "--prompt"]
+    piped_stdin: true
+    framework: copilot-cli
+    source: {url: "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference", accessed: "2026-12-11"}
+  - id: antigravity-cli-print
+    executable: agy
+    modes: ["-p", "--print", "--prompt", acp]
+    piped_stdin: false
+    framework: antigravity
+    provider: google
+    source: {url: "https://antigravity.google/docs/cli/headless/", accessed: "2026-12-11"}
+  - id: kimi-cli-print
+    executable: kimi
+    modes: ["--print", acp, "--acp"]
+    piped_stdin: false
+    source: {url: "https://moonshotai.github.io/kimi-cli/en/reference/kimi-command.html", accessed: "2026-12-11"}

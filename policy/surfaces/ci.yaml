@@ -1,7 +1,7 @@
 # K3 CI agents in GitHub Actions workflows (ADR-0010 O5).
-# type action: a step `uses:` prefix; type cli: a `run:` command (executable + one of the flags);
-# type copilot_job: the Copilot coding agent setup job.
-policy_version: "2026.12.06-1"
+# type action: a step `uses:` prefix; type copilot_job: the Copilot coding agent setup job.
+# `run:` commands that launch an agent CLI are matched from surfaces/agent_clis.yaml (ADR-0016).
+policy_version: "2026.12.11-1"
 entries:
   - id: claude-code-action
     type: action
@@ -21,33 +21,6 @@ entries:
     uses: google-github-actions/run-gemini-cli
     provider: google
     source: {url: "https://github.com/google-github-actions/run-gemini-cli", accessed: "2026-12-06"}
-  - id: claude-cli-print
-    type: cli
-    framework: claude-code
-    executable: claude
-    flags: ["-p", "--print"]
-    provider: anthropic
-    source: {url: "https://code.claude.com/docs/en/headless", accessed: "2026-12-06"}
-  - id: codex-exec
-    type: cli
-    framework: codex
-    executable: codex
-    flags: [exec, e]
-    provider: openai
-    source: {url: "https://learn.chatgpt.com/docs/non-interactive-mode", accessed: "2026-12-06"}
-  - id: copilot-cli-prompt
-    type: cli
-    framework: copilot-cli
-    executable: copilot
-    flags: ["-p", "--prompt"]
-    source: {url: "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference", accessed: "2026-12-06"}
-  - id: antigravity-cli-print
-    type: cli
-    framework: antigravity
-    executable: agy
-    flags: ["-p", "--print", "--prompt"]
-    provider: google
-    source: {url: "https://antigravity.google/docs/cli/headless/", accessed: "2026-12-06"}
   - id: copilot-setup-steps
     type: copilot_job
     framework: copilot-coding-agent

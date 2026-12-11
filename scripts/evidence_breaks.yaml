@@ -2816,8 +2816,8 @@
 - id: E457
   description: the raw SDK detector is not wired into the scan
   file: src/orthrus/discover/static/scan.py
-  find: "                    result.findings += built + detect_raw_loops(ir, lines, raw, scope, spans)\n"
-  replace: "                    result.findings += built\n"
+  find: "                    built += detect_raw_loops(ir, lines, raw, scope, _spans(built))\n"
+  replace: ""
   tests: [tests/discover/test_raw_sdk.py, tests/bench/test_deltas.py]
 - id: E458
   description: the Python OpenAI entry loses its Chat Completions shape
@@ -2825,3 +2825,202 @@
   find: "    imports: [openai]\n    calls: [chat.completions.create, responses.create]\n    source: {url: \"https://developers.openai.com/api/docs/guides/function-calling\", accessed: \"2026-12-11\"}\n  - id: ts-openai\n"
   replace: "    imports: [openai]\n    calls: [responses.create]\n    source: {url: \"https://developers.openai.com/api/docs/guides/function-calling\", accessed: \"2026-12-11\"}\n  - id: ts-openai\n"
   tests: [tests/discover/test_raw_sdk.py, tests/bench/test_deltas.py]
+# ---- Phase 5 F02: agent-CLI launches (ADR-0016)
+- id: E459
+  description: command substitution does not start a new command
+  file: src/orthrus/discover/static/shell.py
+  find: "_SEPARATORS = frozenset(\";&|()`\\n\")\n"
+  replace: "_SEPARATORS = frozenset(\";&|`\\n\")\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E460
+  description: backslash-newline continuations are not joined
+  file: src/orthrus/discover/static/shell.py
+  find: "            if text[i + 1] == \"\\n\":  # continuation\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E461
+  description: quotes are not honoured, so quoted text splits into words
+  file: src/orthrus/discover/static/shell.py
+  find: "        if c in (\"'\", '\"'):\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E462
+  description: newlines inside quotes are not counted
+  file: src/orthrus/discover/static/shell.py
+  find: "                if text[j] == \"\\n\":\n                    line += 1\n"
+  replace: ""
+  tests: [tests/discover/test_agent_cli.py]
+- id: E463
+  description: a single pipe is not recorded
+  file: src/orthrus/discover/static/shell.py
+  find: "            end_command(single_pipe)\n"
+  replace: "            end_command(False)\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E464
+  description: the $ of $( stays in the word before it
+  file: src/orthrus/discover/static/shell.py
+  find: "                buf.pop()  # `X=$(cmd …)`: the substitution starts a new command\n"
+  replace: "                pass\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E465
+  description: an empty quoted word is dropped
+  file: src/orthrus/discover/static/shell.py
+  find: "        if c in (\"'\", '\"'):\n            if not in_word:\n                in_word, word_line = True, line\n"
+  replace: "        if c in (\"'\", '\"'):\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E466
+  description: VAR= prefixes and wrappers are not skipped
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    while out and (_ASSIGNMENT.match(out[0].text) or out[0].text in _WRAPPERS):\n"
+  replace: "    while False:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E467
+  description: the executable is compared with its path
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    name = program(token)\n"
+  replace: "    name = token\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E468
+  description: a .exe suffix is kept
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    return name[:-4] if name.lower().endswith(\".exe\") else name\n"
+  replace: "    return name\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E469
+  description: long mode flags written --flag=value are not recognised
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        word == m or (m.startswith(\"--\") and word.startswith(m + \"=\"))\n"
+  replace: "        word == m\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E470
+  description: mode subcommands are never recognised
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        if i == first_positional and a in cli.modes and not a.startswith(\"-\"):\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E471
+  description: --tools= with an empty value does not turn tools off
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "            if a == flag + \"=\" or (a == flag and i + 1 < len(args) and args[i + 1] == \"\"):\n"
+  replace: "            if a == flag and i + 1 < len(args) and args[i + 1] == \"\":\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E472
+  description: the same shell command is reported twice
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        seen.add((cli.id, word.line))\n"
+  replace: "        pass\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E473
+  description: the shell anchor runs to the end of the line
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        anchor = anchor_text(lines, word.line, word.text)\n"
+  replace: "        anchor = lines[word.line - 1].strip()\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E474
+  description: command templates in one string are not read
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "            if hit is not None:\n                return hit[0]\n"
+  replace: ""
+  tests: [tests/discover/test_agent_cli.py]
+- id: E475
+  description: string literal executables in code are not read
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        if cli is not None:\n            exes.append((cli, s))\n"
+  replace: ""
+  tests: [tests/discover/test_agent_cli.py]
+- id: E476
+  description: names bound to an executable are not resolved
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "            for bound in sorted(ir.bindings.get(ident.rsplit(\".\", 1)[-1], ())):\n"
+  replace: "            for bound in ():\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E477
+  description: claimed spans are ignored in code
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    taken = set(claimed)\n    for call in ir.calls:\n        span = (call.line_start, call.line_end)\n"
+  replace: "    taken: set[tuple[int, int]] = set()\n    for call in ir.calls:\n        span = (call.line_start, call.line_end)\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E478
+  description: Python env defaults are not recorded as bindings
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(node, ast.Call):\n        return tuple(\n"
+  replace: "    if False:\n        return tuple(\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E479
+  description: Go keyed fields keep their literal_element wrapper
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if name.type == \"literal_element\" and name.named_children:  # Go wraps both sides\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E480
+  description: tree-sitter variable declarations are not recorded as bindings
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        if t in (\"variable_declarator\", \"const_spec\", \"var_spec\"):\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E481
+  description: CI no longer reads CLIs from the shared policy
+  file: src/orthrus/discover/static/ci.py
+  find: "    return own + clis\n"
+  replace: "    return own\n"
+  tests: [tests/discover/test_agent_cli.py, tests/discover/test_config_detectors.py]
+- id: E482
+  description: shell scripts are not scanned
+  file: src/orthrus/discover/static/scan.py
+  find: "            elif rel.endswith(SHELL_SUFFIXES):\n"
+  replace: "            elif False:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E483
+  description: kimi loses its documented acp subcommand
+  file: policy/surfaces/agent_clis.yaml
+  find: "    modes: [\"--print\", acp, \"--acp\"]\n"
+  replace: "    modes: [\"--print\", \"--acp\"]\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E484
+  description: tools turned off are ignored for launches in code
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        if not tools_off(cli, args) and mode_index(cli, args) is not None:\n"
+  replace: "        if mode_index(cli, args) is not None:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E485
+  description: a name resolves through every binding in the file, not its own
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "            for bound in sorted(ir.bindings.get(ident.rsplit(\".\", 1)[-1], ())):\n"
+  replace: "            for bound in sorted(set().union(*ir.bindings.values())):\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E486
+  description: a program whose name only starts with the CLI's counts
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    return next((c for c in clis if c.executable == name), None)\n"
+  replace: "    return next((c for c in clis if name.startswith(c.executable)), None)\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E487
+  description: a bare CLI invocation counts as a launch
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if piped and cli.piped_stdin:\n"
+  replace: "    if True:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E488
+  description: any flag counts as an agent mode
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        word == m or (m.startswith(\"--\") and word.startswith(m + \"=\"))\n"
+  replace: "        word.startswith(\"-\")\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E489
+  description: shell lines are not counted at newlines
+  file: src/orthrus/discover/static/shell.py
+  find: "            end_command(single_pipe)\n            if c == \"\\n\":\n                line += 1\n"
+  replace: "            end_command(single_pipe)\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E490
+  description: keyword values are read as launch arguments
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    strings = [s for v in call.args for s in v.strings]\n"
+  replace: "    strings = [s for v in (*call.args, *call.keys.values()) for s in v.strings]\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: E491
+  description: a mode with no agent CLI program in the call counts
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    for cli, literal in exes:\n"
+  replace: "    for cli, literal in exes or [(c, None) for c in clis]:\n"
+  tests: [tests/discover/test_agent_cli.py]

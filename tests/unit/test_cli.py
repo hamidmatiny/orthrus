@@ -19,7 +19,8 @@ def test_version_prints_tool_and_policy_versions(capsys: pytest.CaptureFixture[s
     assert capsys.readouterr().out.splitlines() == [
         f"orthrus {__version__}",
         "policy limits.yaml 2026.12.06-1",
-        "policy surfaces/ci.yaml 2026.12.06-1",
+        "policy surfaces/agent_clis.yaml 2026.12.11-1",
+        "policy surfaces/ci.yaml 2026.12.11-1",
         "policy surfaces/frameworks.yaml 2026.12.11-1",
         "policy surfaces/iac.yaml 2026.12.06-1",
         "policy surfaces/k8s.yaml 2026.12.06-1",

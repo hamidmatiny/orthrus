@@ -21,6 +21,18 @@ def dotted(node: ast.AST) -> str | None:
     return None
 
 
+def _bound_strings(node: ast.AST) -> tuple[str, ...]:
+    """The strings a name is bound to by ``node``: a literal, or a call's literal arguments
+    (``os.environ.get("BIN", "claude")``). ADR-0016."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return (node.value,)
+    if isinstance(node, ast.Call):
+        return tuple(
+            a.value for a in node.args if isinstance(a, ast.Constant) and isinstance(a.value, str)
+        )
+    return ()
+
+
 def value_of(node: ast.AST) -> Value:
     if isinstance(node, ast.List | ast.Tuple | ast.Set):
         if not node.elts:
@@ -87,11 +99,17 @@ class _Visitor(ast.NodeVisitor):
         for t in node.targets:
             if isinstance(t, ast.Attribute):  # params.tools = x (ADR-0015)
                 self.ir.add_key(self.scope, t.attr)
+            name = dotted(t)
+            if name:
+                self.ir.bind(name, _bound_strings(node.value))
             self.visit(t)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         self.assign_target = node.target.id if isinstance(node.target, ast.Name) else None
         if node.value is not None:
+            name = dotted(node.target)
+            if name:
+                self.ir.bind(name, _bound_strings(node.value))
             self.visit(node.value)
         self.assign_target = None
 
@@ -122,9 +140,10 @@ class _Visitor(ast.NodeVisitor):
             self.ir.add_name(self.scope, node.value)
 
     def visit_Dict(self, node: ast.Dict) -> None:
-        for k in node.keys:
+        for k, v in zip(node.keys, node.values, strict=True):
             if isinstance(k, ast.Constant) and isinstance(k.value, str):
                 self.ir.add_key(self.scope, k.value)
+                self.ir.bind(k.value, _bound_strings(v))
         self.generic_visit(node)
 
     visit_FunctionDef = visit_AsyncFunctionDef = _function
@@ -146,6 +165,9 @@ class _Visitor(ast.NodeVisitor):
             if callee in _ENV_CALLS and isinstance(literal, str):
                 self.ir.env_reads.add(literal)
             keys = {kw.arg: value_of(kw.value) for kw in node.keywords if kw.arg}
+            for kw in node.keywords:
+                if kw.arg:
+                    self.ir.bind(kw.arg, _bound_strings(kw.value))
             self.ir.calls.append(
                 Call(
                     callee=callee,

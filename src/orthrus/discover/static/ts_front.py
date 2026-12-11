@@ -409,8 +409,55 @@ class _Front:
             self._names(n, scope)
             stack.extend((c, scope) for c in reversed(n.children))
 
+    def _bound_strings(self, node: Node | None) -> tuple[str, ...]:
+        """A string literal, or a call's string arguments (an env default). ADR-0016."""
+        if node is None:
+            return ()
+        if node.type == "expression_list" and node.named_children:
+            node = node.named_children[0]
+        s = self.string_value(node)
+        if s is not None:
+            return (s,)
+        if node.type in self.lang.calls:
+            out = []
+            for a in self.arg_nodes(node):
+                if a.type == "argument" and a.named_children:
+                    a = a.named_children[-1]
+                v = self.string_value(a)
+                if v is not None:
+                    out.append(v)
+            return tuple(out)
+        return ()
+
+    def _binding(self, n: Node) -> None:
+        t = n.type
+        name: Node | None = None
+        value: Node | None = None
+        if t in ("variable_declarator", "const_spec", "var_spec"):
+            name = n.child_by_field_name("name") or (
+                n.named_children[0] if n.named_children else None
+            )
+            value = n.child_by_field_name("value")
+        elif t in ("assignment_expression", "assignment_statement", "short_var_declaration"):
+            name, value = n.child_by_field_name("left"), n.child_by_field_name("right")
+        elif t == "pair":
+            name, value = n.child_by_field_name("key"), n.child_by_field_name("value")
+        elif t == "keyed_element" and len(n.named_children) >= 2:
+            name, value = n.named_children[0], n.named_children[-1]
+            if name.type == "literal_element" and name.named_children:  # Go wraps both sides
+                name = name.named_children[0]
+            if value.type == "literal_element" and value.named_children:
+                value = value.named_children[0]
+        if name is None or value is None:
+            return
+        if name.type in ("expression_list", "identifier_list") and name.named_children:
+            name = name.named_children[0]
+        key = self.string_value(name) if name.type in self.lang.strings else _text(name)
+        self.ir.bind((key or "").strip("\"'"), self._bound_strings(value))
+
     def _names(self, n: Node, scope: int) -> None:
         t = n.type
+        self._binding(n)
         if t in self.lang.member:
             for fname in _MEMBER_NAME:
                 c = n.child_by_field_name(fname)

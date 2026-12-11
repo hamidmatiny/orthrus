@@ -82,6 +82,15 @@ class FileIR:
     scope_names: dict[int, set[str]] = field(default_factory=dict)
     scope_keys: dict[int, set[str]] = field(default_factory=dict)  # object/dict/struct keys
 
+    # ADR-0016: name (last dotted segment) -> string literals bound to it anywhere in the file, by
+    # assignment, a keyed field or a call holding strings (an env default: getenv("X", "codex")).
+    bindings: dict[str, set[str]] = field(default_factory=dict)
+
+    def bind(self, name: str, values: tuple[str, ...]) -> None:
+        last = name.rsplit(".", 1)[-1]
+        if last and values:
+            self.bindings.setdefault(last, set()).update(values)
+
     def add_name(self, scope: int, name: str) -> None:
         if name:
             self.scope_names.setdefault(scope, set()).add(name)

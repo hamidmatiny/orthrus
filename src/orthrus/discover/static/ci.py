@@ -31,20 +31,31 @@ class CiSpec:
 
 
 def load_ci(policy: PolicySet) -> tuple[CiSpec, ...]:
-    return tuple(
+    """CI actions and the Copilot job from ci.yaml; `run:` CLIs from agent_clis.yaml (ADR-0016)."""
+    own = tuple(
         CiSpec(
             id=e["id"],
             type=e["type"],
             framework=e["framework"],
             uses=e.get("uses", ""),
-            executable=e.get("executable", ""),
-            flags=tuple(e.get("flags", ())),
             workflow=e.get("workflow", ""),
             job=e.get("job", ""),
             provider=e.get("provider", "unknown"),
         )
         for e in policy.get("surfaces/ci.yaml").entries
     )
+    clis = tuple(
+        CiSpec(
+            id=e["id"],
+            type="cli",
+            framework=e.get("framework", ""),
+            executable=e["executable"],
+            flags=tuple(e["modes"]),
+            provider=e.get("provider", "unknown"),
+        )
+        for e in policy.get("surfaces/agent_clis.yaml").entries
+    )
+    return own + clis
 
 
 def is_workflow(relpath: str) -> bool:
@@ -181,7 +192,7 @@ def detect_ci(
                             uses if hit_key == "uses" and isinstance(uses, str) else "run:",
                         ),
                         declared_name=f"{job_id}/{step_name}",
-                        framework=spec.framework,
+                        framework=spec.framework or None,
                         provider=spec.provider,
                         credentials=_secrets(step),
                         autonomy="triggered",

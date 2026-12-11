@@ -683,3 +683,38 @@
   find: "            return  # a docstring or a bare string statement is not code\n"
   replace: "            pass\n"
   tests: [tests/discover/test_raw_sdk.py]
+- id: M98
+  check: P5-A4
+  description: a CLI launch with every tool turned off is still reported
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if tools_off(cli, args):\n        return None\n"
+  replace: ""
+  tests: [tests/discover/test_agent_cli.py]
+- id: M99
+  check: P5-A4
+  description: a mode subcommand counts in any position (codex sandbox ... exec)
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        if i == first_positional and a in cli.modes and not a.startswith(\"-\"):\n"
+  replace: "        if a in cli.modes and not a.startswith(\"-\"):\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: M100
+  check: P5-A4
+  description: a piped prompt counts for a CLI whose vendor does not document it
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if piped and cli.piped_stdin:\n"
+  replace: "    if piped:\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: M101
+  check: P5-A4
+  description: a call naming an agent CLI is reported without an agent mode
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        if not tools_off(cli, args) and mode_index(cli, args) is not None:\n"
+  replace: "        if not tools_off(cli, args):\n"
+  tests: [tests/discover/test_agent_cli.py]
+- id: M102
+  check: P5-A4
+  description: a commented-out shell launch is read as a command
+  file: src/orthrus/discover/static/shell.py
+  find: "        if c == \"#\" and not in_word:\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_agent_cli.py]
