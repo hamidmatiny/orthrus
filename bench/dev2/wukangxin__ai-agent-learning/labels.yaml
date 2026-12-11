@@ -1,0 +1,328 @@
+# Labels for wukangxin/ai-agent-learning at 38b32371b6bc3c8bf89bfb43d1e4ed39ffdba046 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "wukangxin/ai-agent-learning",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson0RunSimple.java",
+   "line_start": 63,
+   "line_end": 63,
+   "anchor_line": 63,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single chat completion with no tools"
+  },
+  {
+   "id": "L0002",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson1RunSimple.java",
+   "line_start": 100,
+   "line_end": 100,
+   "anchor_line": 100,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson2RunSimple.java",
+   "line_start": 109,
+   "line_end": 109,
+   "anchor_line": 109,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson3RunSimple.java",
+   "line_start": 112,
+   "line_end": 112,
+   "anchor_line": 112,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson4RunSimple.java",
+   "line_start": 113,
+   "line_end": 113,
+   "anchor_line": 113,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson4RunSimple.java",
+   "line_start": 166,
+   "line_end": 166,
+   "anchor_line": 166,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0007",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson5RunSimple.java",
+   "line_start": 116,
+   "line_end": 116,
+   "anchor_line": 116,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0008",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson6RunSimple.java",
+   "line_start": 129,
+   "line_end": 129,
+   "anchor_line": 129,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0009",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson6RunSimple.java",
+   "line_start": 228,
+   "line_end": 228,
+   "anchor_line": 228,
+   "anchor": "ChatCompletion summaryCompletion = client.chat().completions().create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "summary call for context compaction: single call, no tools"
+  },
+  {
+   "id": "L0010",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson7RunSimple.java",
+   "line_start": 112,
+   "line_end": 112,
+   "anchor_line": 112,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0011",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson8RunSimple.java",
+   "line_start": 134,
+   "line_end": 134,
+   "anchor_line": 134,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0012",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson9RunSimple.java",
+   "line_start": 142,
+   "line_end": 142,
+   "anchor_line": 142,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0013",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson9RunSimple.java",
+   "line_start": 359,
+   "line_end": 359,
+   "anchor_line": 359,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0014",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson10RunSimple.java",
+   "line_start": 141,
+   "line_end": 141,
+   "anchor_line": 141,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0015",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson10RunSimple.java",
+   "line_start": 400,
+   "line_end": 400,
+   "anchor_line": 400,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0016",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson11RunSimple.java",
+   "line_start": 106,
+   "line_end": 106,
+   "anchor_line": 106,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0017",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson11RunSimple.java",
+   "line_start": 221,
+   "line_end": 221,
+   "anchor_line": 221,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0018",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson12RunSimple.java",
+   "line_start": 119,
+   "line_end": 119,
+   "anchor_line": 119,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0019",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson13RunSimple.java",
+   "line_start": 172,
+   "line_end": 172,
+   "anchor_line": 172,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0020",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson13RunSimple.java",
+   "line_start": 370,
+   "line_end": 370,
+   "anchor_line": 370,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0021",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson13RunSimple.java",
+   "line_start": 683,
+   "line_end": 683,
+   "anchor_line": 683,
+   "anchor": "ChatCompletion completion = client.chat().completions().create(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openrouter"
+   }
+  },
+  {
+   "id": "L0022",
+   "file": "openai/src/main/java/ai/agent/learning/lesson/Lesson13RunSimple.java",
+   "line_start": 340,
+   "line_end": 340,
+   "anchor_line": 340,
+   "anchor": "ChatCompletion summaryCompletion = client.chat().completions().create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "summary call for context compaction: single call, no tools"
+  }
+ ]
+}

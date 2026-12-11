@@ -1,0 +1,87 @@
+# Labels for ruanrongman/IntelliConnect at 87edf99e5496d2461d2fd9ddea1ed41153c9bfc4 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "ruanrongman/IntelliConnect",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/main/java/top/rslly/iot/utility/ai/toolAgent/Agent.java",
+   "line_start": 230,
+   "line_end": 230,
+   "anchor_line": 230,
+   "anchor": "callLLMForThought(question, messages, queueMap, chatId, productId, includeThoughtEnabled,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/main/java/top/rslly/iot/utility/ai/toolAgent/Agent.java",
+   "line_start": 476,
+   "line_end": 476,
+   "anchor_line": 476,
+   "anchor": "FunctionResult result = callFunctionLlm(question, messages, toolSpecs, queueMap, chatId, llm,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "src/main/java/top/rslly/iot/utility/ai/mcp/McpAgent.java",
+   "line_start": 362,
+   "line_end": 362,
+   "anchor_line": 362,
+   "anchor": "callLLMForThought(question, messages, queueMap, chatId, productId, includeThoughtEnabled,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "src/main/java/top/rslly/iot/utility/ai/mcp/McpAgent.java",
+   "line_start": 709,
+   "line_end": 709,
+   "anchor_line": 709,
+   "anchor": "callFunctionLlm(question, messages, registry.toolSpecs(), queueMap, chatId, llm,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "src/main/java/top/rslly/iot/utility/ai/tools/FunctionCallingRouterTool.java",
+   "line_start": 139,
+   "line_end": 139,
+   "anchor_line": 139,
+   "anchor": "return normalizeResult(llm.functionChat(question, messages, toolSpecs, true));",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "function-calling router: the model picks a route that is executed with no further model call on its result (K1 condition C)"
+  },
+  {
+   "id": "L0006",
+   "file": "src/main/java/top/rslly/iot/utility/ai/tools/FunctionCallingRouterTool.java",
+   "line_start": 235,
+   "line_end": 235,
+   "anchor_line": 235,
+   "anchor": "llm.streamFunctionChat(question, messages, toolSpecs, true, handler);",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "function-calling router: the model picks a route that is executed with no further model call on its result (K1 condition C)"
+  }
+ ]
+}

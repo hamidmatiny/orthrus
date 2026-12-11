@@ -1,0 +1,106 @@
+# Labels for antvis/AVA at 5b75559d8cd0d365fededab8299909f1f02b4099 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "antvis/AVA",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "site/ai/core/session.ts",
+   "line_start": 26,
+   "line_end": 26,
+   "anchor_line": 26,
+   "anchor": "const agent = new ToolLoopAgent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "vercel-ai",
+    "tools": [
+     "analyze",
+     "profile",
+     "schema",
+     "semantic",
+     "source",
+     "suggest",
+     "visualize"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/analysis/loop.ts",
+   "line_start": 217,
+   "line_end": 217,
+   "anchor_line": 217,
+   "anchor": "const { text: responseText, usage: responseUsage } = await generateText({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "vercel-ai"
+   },
+   "note": "hand-written loop: the model proposes queries, the code runs them and sends the results back"
+  },
+  {
+   "id": "L0003",
+   "file": "evals/ava-agent/agent/agent.ts",
+   "line_start": 9,
+   "line_end": 9,
+   "anchor_line": 9,
+   "anchor": "export default defineAgent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {},
+   "note": "eve agent with the python tool from agent/tools; framework value not in the schema enum, so not assessed"
+  },
+  {
+   "id": "L0004",
+   "file": "src/visualization/generator.ts",
+   "line_start": 93,
+   "line_end": 93,
+   "anchor_line": 93,
+   "anchor": "const { text } = await generateText({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single generation call, no tools"
+  },
+  {
+   "id": "L0005",
+   "file": "src/visualization/advisor.ts",
+   "line_start": 117,
+   "line_end": 117,
+   "anchor_line": 117,
+   "anchor": "const { text } = await generateText({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single generation call, no tools"
+  },
+  {
+   "id": "L0006",
+   "file": "src/util/structured-output.ts",
+   "line_start": 64,
+   "line_end": 64,
+   "anchor_line": 64,
+   "anchor": "const result = await generateText({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured output, no tools"
+  },
+  {
+   "id": "L0007",
+   "file": "src/query/duckdb-sql.ts",
+   "line_start": 57,
+   "line_end": 57,
+   "anchor_line": 57,
+   "anchor": "const { text, usage, finishReason } = await generateText({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "one code-generation call; the generated query is executed with no further model call on its result (K1 condition C)"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+# Labels for mudler/LocalAGI at 7aa0c8fea076722b277ca521038ae9f132d3f4d1 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "mudler/LocalAGI",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "core/agent/agent.go",
+   "line_start": 1619,
+   "line_end": 1619,
+   "anchor_line": 1619,
+   "anchor": "fragment, err = cogito.ExecuteTools(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {},
+   "note": "cogito tool loop over the agent's actions and MCP tools; framework value not in the schema enum, so not assessed"
+  },
+  {
+   "id": "L0002",
+   "file": "core/agent/agent.go",
+   "line_start": 583,
+   "line_end": 583,
+   "anchor_line": 583,
+   "anchor": "resp, err := a.client.CreateChatCompletion(ctx,",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "image description: single call, no tools"
+  },
+  {
+   "id": "L0003",
+   "file": "pkg/llm/json.go",
+   "line_start": 43,
+   "line_end": 43,
+   "anchor_line": 43,
+   "anchor": "resp, err := client.CreateChatCompletion(ctx, decision)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool schema forced only for structured output; the tool is never executed"
+  },
+  {
+   "id": "L0004",
+   "file": "core/state/compaction.go",
+   "line_start": 116,
+   "line_end": 116,
+   "anchor_line": 116,
+   "anchor": "resp, err := s.client.CreateChatCompletion(ctx, openai.ChatCompletionRequest{",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "conversation compaction summary: single call, no tools"
+  },
+  {
+   "id": "L0005",
+   "file": "core/agent/knowledgebase.go",
+   "line_start": 149,
+   "line_end": 149,
+   "anchor_line": 149,
+   "anchor": "fragment, err := a.llm.Ask(a.context.Context, fragment)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "conversation summary for memory: single call, no tools"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+# Labels for joshyorko/rcc at 55c58f98c77c3d27e512d9a3e05285a9c8ce967c (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "joshyorko/rcc",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": ".github/workflows/copilot-setup-steps.yml",
+   "line_start": 16,
+   "line_end": 16,
+   "anchor_line": 16,
+   "anchor": "copilot-setup-steps:",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "copilot-coding-agent"
+   },
+   "note": "copilot-setup-steps job provisions the Copilot coding agent (K3)"
+  },
+  {
+   "id": "L0002",
+   "file": ".github/workflows/codex-pr-review.txt",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "uses: openai/codex-action@v1",
+   "polarity": "negative",
+   "kind": "ci_agent",
+   "rule": "D2",
+   "note": "parked .txt copy of a workflow: GitHub Actions only runs .yml/.yaml files"
+  }
+ ]
+}

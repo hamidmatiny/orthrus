@@ -1,0 +1,123 @@
+# Labels for travisjeffery/radar at ff2d5002c4ca2bff25ea5f882aaaa28b5a4bdf5c (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "travisjeffery/radar",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "acr_fireworks.go",
+   "line_start": 384,
+   "line_end": 384,
+   "anchor_line": 384,
+   "anchor": "fr, err := a.chat(roundCtx, fireworksChatReq{Messages: messages, Tools: tools, ToolChoice: \"auto\"",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "bedrock/agent.go",
+   "line_start": 160,
+   "line_end": 160,
+   "anchor_line": 160,
+   "anchor": "msg, err := send(ctx, a.params(d, messages))",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "anthropic-sdk",
+    "model_provider": "aws"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "bedrock/codex_exec.go",
+   "line_start": 268,
+   "line_end": 268,
+   "anchor_line": 268,
+   "anchor": "cmd := exec.CommandContext(ctx, a.Binary, \"exec\",",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "codex"
+   },
+   "note": "runs codex exec in a read-only sandbox; tools not turned off (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0004",
+   "file": "acr_openai.go",
+   "line_start": 223,
+   "line_end": 223,
+   "anchor_line": 223,
+   "anchor": "reqBody := openAIResponsesReq{",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single structured-output call, no tools"
+  },
+  {
+   "id": "L0005",
+   "file": "acr_llm.go",
+   "line_start": 188,
+   "line_end": 188,
+   "anchor_line": 188,
+   "anchor": "reqBody := anthropicReq{",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call, no tools"
+  },
+  {
+   "id": "L0006",
+   "file": "cmd/radar-mcp/server.go",
+   "line_start": 103,
+   "line_end": 103,
+   "anchor_line": 103,
+   "anchor": "s.mcp = mcp.NewServer(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  },
+  {
+   "id": "L0007",
+   "file": "cmd/radar-gh/repo_tools_mcp.go",
+   "line_start": 49,
+   "line_end": 49,
+   "anchor_line": 49,
+   "anchor": "server := mcp.NewServer(&mcp.Implementation{Name: \"radar\", Version: \"1\"}, nil)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  },
+  {
+   "id": "L0008",
+   "file": "cmd/radar-mcp/runner.go",
+   "line_start": 334,
+   "line_end": 334,
+   "anchor_line": 334,
+   "anchor": "cmd := exec.CommandContext(ctx, codex, \"sandbox\", \"--\", \"true\")",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "codex sandbox probe: not an agent mode (K1 agent-CLI rule, not covered)"
+  },
+  {
+   "id": "L0009",
+   "file": "examples/github-actions/radar-review.yml",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "run: >-",
+   "polarity": "negative",
+   "kind": "ci_agent",
+   "rule": "D2",
+   "note": "example workflow to copy; not under .github/workflows, so no CI runs it"
+  }
+ ]
+}

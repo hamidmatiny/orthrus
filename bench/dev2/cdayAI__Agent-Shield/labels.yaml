@@ -1,0 +1,67 @@
+# Labels for cdayAI/Agent-Shield at 63b15b59bd84287948329fcda1e009fc2c4271b5 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "cdayAI/Agent-Shield",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "examples/anthropic-agent.js",
+   "line_start": 164,
+   "line_end": 164,
+   "anchor_line": 164,
+   "anchor": "const msg = await client.messages.create({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tools run locally but their results never go back to the model: no second model call (K1 condition C)"
+  },
+  {
+   "id": "L0002",
+   "file": "examples/openai-agent.js",
+   "line_start": 133,
+   "line_end": 133,
+   "anchor_line": 133,
+   "anchor": "const completion = await client.chat.completions.create({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tools run locally but their results never go back to the model: no second model call (K1 condition C)"
+  },
+  {
+   "id": "L0003",
+   "file": "src/integrations.js",
+   "line_start": 152,
+   "line_end": 152,
+   "anchor_line": 152,
+   "anchor": "client.messages.create = async function shieldedCreate(params) {",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "wrapper that scans a client's calls; it makes no agent of its own"
+  },
+  {
+   "id": "L0004",
+   "file": "src/integrations.js",
+   "line_start": 315,
+   "line_end": 315,
+   "anchor_line": 315,
+   "anchor": "client.chat.completions.create = async function shieldedCreate(params) {",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "wrapper that scans a client's calls; it makes no agent of its own"
+  },
+  {
+   "id": "L0005",
+   "file": "src/mcp-server.js",
+   "line_start": 491,
+   "line_end": 491,
+   "anchor_line": 491,
+   "anchor": "case 'tools/call':",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  }
+ ]
+}

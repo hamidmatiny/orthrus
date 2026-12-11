@@ -1,0 +1,391 @@
+# Labels for tryethernal/ethernal at e3e9e52765b2b51c19380f07bda5d99a4978d13a (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "tryethernal/ethernal",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "blog/pipeline/draft.sh",
+   "line_start": 192,
+   "line_end": 192,
+   "anchor_line": 192,
+   "anchor": "REFRESH_OUTPUT=$(claude -p \"Refresh the existing blog post at $REFRESH_FILE in place",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0002",
+   "file": "blog/pipeline/draft.sh",
+   "line_start": 325,
+   "line_end": 325,
+   "anchor_line": 325,
+   "anchor": "PHASE1_OUTPUT=$(claude -p \"$(cat \"$PROMPTS_DIR/1-research.md\")\" \\",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0003",
+   "file": "blog/pipeline/draft.sh",
+   "line_start": 346,
+   "line_end": 346,
+   "anchor_line": 346,
+   "anchor": "PHASE2_OUTPUT=$(claude -p \"$(cat \"$PROMPTS_DIR/2-draft.md\")\" \\",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0004",
+   "file": "blog/pipeline/draft.sh",
+   "line_start": 380,
+   "line_end": 380,
+   "anchor_line": 380,
+   "anchor": "PHASE3_OUTPUT=$(claude -p \"Polish the article at $ARTICLE_PATH.",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0005",
+   "file": "blog/pipeline/draft.sh",
+   "line_start": 414,
+   "line_end": 414,
+   "anchor_line": 414,
+   "anchor": "claude -p \"Verify the sources in the blog post at $ARTICLE_PATH.",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0006",
+   "file": "blog/pipeline/draft.sh",
+   "line_start": 424,
+   "line_end": 424,
+   "anchor_line": 424,
+   "anchor": "claude -p \"Score the blog post at $ARTICLE_PATH against the rubric.",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0007",
+   "file": "blog/pipeline/draft.sh",
+   "line_start": 459,
+   "line_end": 459,
+   "anchor_line": 459,
+   "anchor": "claude -p \"The blog post at $ARTICLE_PATH scored below the GEO quality threshold",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0008",
+   "file": "blog/pipeline/draft.sh",
+   "line_start": 512,
+   "line_end": 512,
+   "anchor_line": 512,
+   "anchor": "claude -p \"The blog article at $ARTICLE_PATH failed Astro validation with these errors:",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0009",
+   "file": "tweet-pipeline/draft.sh",
+   "line_start": 228,
+   "line_end": 228,
+   "anchor_line": 228,
+   "anchor": "PHASE1_OUTPUT=$(claude -p \"$(cat \"$PROMPTS_DIR/tweet-1-research.md\")\" \\",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0010",
+   "file": "tweet-pipeline/draft.sh",
+   "line_start": 251,
+   "line_end": 251,
+   "anchor_line": 251,
+   "anchor": "PHASE2_OUTPUT=$(claude -p \"$(cat \"$PROMPTS_DIR/tweet-2-draft.md\")\" \\",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0011",
+   "file": "tweet-pipeline/draft.sh",
+   "line_start": 281,
+   "line_end": 281,
+   "anchor_line": 281,
+   "anchor": "PHASE3_OUTPUT=$(claude -p \"$(cat \"$PROMPTS_DIR/tweet-3-humanize.md\")\" \\",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0012",
+   "file": "tweet-pipeline/draft.sh",
+   "line_start": 298,
+   "line_end": 298,
+   "anchor_line": 298,
+   "anchor": "PHASE4_OUTPUT=$(claude -p \"$(cat \"$PROMPTS_DIR/tweet-4-audit.md\")\" \\",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0013",
+   "file": "tweet-pipeline/promote-blog.sh",
+   "line_start": 106,
+   "line_end": 106,
+   "anchor_line": 106,
+   "anchor": "HOOK=$(claude -p \"${PROMPT}",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0014",
+   "file": "blog/pipeline/gen-cover-prompt.sh",
+   "line_start": 64,
+   "line_end": 64,
+   "anchor_line": 64,
+   "anchor": "PROMPT_OUT=$(claude -p \"$INSTRUCTIONS",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p with default tools, none turned off (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0015",
+   "file": "blog/pipeline/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"context7\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "claude-code",
+    "enabled": true
+   },
+   "note": "read by claude -p --mcp-config in blog/pipeline/draft.sh"
+  },
+  {
+   "id": "L0016",
+   "file": "blog/pipeline/mcp.json",
+   "line_start": 7,
+   "line_end": 7,
+   "anchor_line": 7,
+   "anchor": "\"nano-banana\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "claude-code",
+    "credential_refs": [
+     "GEMINI_API_KEY"
+    ],
+    "enabled": true
+   },
+   "note": "read by claude -p --mcp-config in blog/pipeline/draft.sh"
+  },
+  {
+   "id": "L0017",
+   "file": "tweet-pipeline/mcp.json",
+   "line_start": 3,
+   "line_end": 3,
+   "anchor_line": 3,
+   "anchor": "\"context7\": {",
+   "polarity": "positive",
+   "kind": "mcp_server_config",
+   "rule": "D1.K2",
+   "attributes": {
+    "framework": "claude-code",
+    "enabled": true
+   },
+   "note": "read by claude -p --mcp-config in tweet-pipeline/draft.sh"
+  },
+  {
+   "id": "L0018",
+   "file": ".github/workflows/infra-auto-remediation.yml",
+   "line_start": 45,
+   "line_end": 45,
+   "anchor_line": 45,
+   "anchor": "uses: anthropics/claude-code-action@9469d113c6afd29550c402740f22d1a97dd1209b",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code-action",
+    "tools": [
+     "Bash",
+     "Glob",
+     "Grep",
+     "Read"
+    ]
+   }
+  },
+  {
+   "id": "L0019",
+   "file": ".github/workflows/sentry-auto-fix.yml",
+   "line_start": 233,
+   "line_end": 233,
+   "anchor_line": 233,
+   "anchor": "uses: anthropics/claude-code-action@v1",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code-action",
+    "tools": [
+     "Bash",
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ]
+   }
+  },
+  {
+   "id": "L0020",
+   "file": ".github/workflows/sentry-auto-fix.yml",
+   "line_start": 642,
+   "line_end": 642,
+   "anchor_line": 642,
+   "anchor": "uses: anthropics/claude-code-action@v1",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code-action",
+    "tools": [
+     "Bash",
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ]
+   }
+  },
+  {
+   "id": "L0021",
+   "file": ".github/workflows/sentry-scanner.yml",
+   "line_start": 37,
+   "line_end": 37,
+   "anchor_line": 37,
+   "anchor": "uses: anthropics/claude-code-action@v1",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code-action",
+    "tools": [
+     "Bash",
+     "Glob",
+     "Grep",
+     "Read"
+    ]
+   }
+  },
+  {
+   "id": "L0022",
+   "file": ".github/workflows/blog-draft.yml",
+   "line_start": 94,
+   "line_end": 94,
+   "anchor_line": 94,
+   "anchor": "run: blog/pipeline/draft.sh",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs this repo's draft.sh, which launches claude -p agents"
+  },
+  {
+   "id": "L0023",
+   "file": "run/lib/enrichment.js",
+   "line_start": 137,
+   "line_end": 137,
+   "anchor_line": 137,
+   "anchor": "const response = await client.messages.create({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "forced tool used only for structured output; the tool is never executed"
+  },
+  {
+   "id": "L0024",
+   "file": "run/lib/prospectEmail.js",
+   "line_start": 45,
+   "line_end": 45,
+   "anchor_line": 45,
+   "anchor": "const response = await client.messages.create({",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "forced tool used only for structured output; the tool is never executed"
+  }
+ ]
+}

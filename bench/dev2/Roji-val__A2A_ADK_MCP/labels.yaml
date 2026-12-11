@@ -1,0 +1,436 @@
+# Labels for Roji-val/A2A_ADK_MCP at d32c623cd17c22f07b5614e3b2891b750ec8598e (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "Roji-val/A2A_ADK_MCP",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "agents/agent.py",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "judge_agent = LlmAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "evaluator"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "agents/agent.py",
+   "line_start": 50,
+   "line_end": 50,
+   "anchor_line": 50,
+   "anchor": "mask_agent = LlmAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "mask_text"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "agents/agent.py",
+   "line_start": 62,
+   "line_end": 62,
+   "anchor_line": 62,
+   "anchor": "sql_agent = LlmAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "query_data"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "agents/agent.py",
+   "line_start": 84,
+   "line_end": 84,
+   "anchor_line": 84,
+   "anchor": "root_agent = SequentialAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK workflow agent (Sequential/Loop): no model client of its own; its LLM sub-agents are labelled separately"
+  },
+  {
+   "id": "L0005",
+   "file": "agents/mcp_agent.py",
+   "line_start": 50,
+   "line_end": 50,
+   "anchor_line": 50,
+   "anchor": "root_agent = LlmAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google"
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "clients/query_MCP_ADK_A2A.py",
+   "line_start": 98,
+   "line_end": 98,
+   "anchor_line": 98,
+   "anchor": "sql_agent = LlmAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "query_data"
+    ]
+   }
+  },
+  {
+   "id": "L0007",
+   "file": "clients/query_MCP_ADK_A2A.py",
+   "line_start": 151,
+   "line_end": 151,
+   "anchor_line": 151,
+   "anchor": "judge_agent = LlmAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "evaluator"
+    ]
+   }
+  },
+  {
+   "id": "L0008",
+   "file": "clients/query_MCP_ADK_A2A.py",
+   "line_start": 163,
+   "line_end": 163,
+   "anchor_line": 163,
+   "anchor": "mask_agent = LlmAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "mask_text"
+    ]
+   }
+  },
+  {
+   "id": "L0009",
+   "file": "servers/server_mcp.py",
+   "line_start": 27,
+   "line_end": 27,
+   "anchor_line": 27,
+   "anchor": "mcp = FastMCP(\"security-hub\")",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  },
+  {
+   "id": "L0010",
+   "file": "servers/server_mcp.py",
+   "line_start": 82,
+   "line_end": 82,
+   "anchor_line": 82,
+   "anchor": "mcp = FastMCP(\"security-hub\")",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation"
+  },
+  {
+   "id": "L0011",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 261,
+   "line_end": 261,
+   "anchor_line": 261,
+   "anchor": "\"weather_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "id": "L0012",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 550,
+   "line_end": 550,
+   "anchor_line": 550,
+   "anchor": "weather_agent_gpt = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "openai",
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "id": "L0013",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 625,
+   "line_end": 625,
+   "anchor_line": 625,
+   "anchor": "weather_agent_claude = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "anthropic",
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "id": "L0014",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 813,
+   "line_end": 813,
+   "anchor_line": 813,
+   "anchor": "greeting_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "openai",
+    "tools": [
+     "say_hello"
+    ]
+   }
+  },
+  {
+   "id": "L0015",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 831,
+   "line_end": 831,
+   "anchor_line": 831,
+   "anchor": "farewell_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "openai",
+    "tools": [
+     "say_goodbye"
+    ]
+   }
+  },
+  {
+   "id": "L0016",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 886,
+   "line_end": 886,
+   "anchor_line": 886,
+   "anchor": "weather_agent_team = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "id": "L0017",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1239,
+   "line_end": 1239,
+   "anchor_line": 1239,
+   "anchor": "greeting_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "say_hello"
+    ]
+   }
+  },
+  {
+   "id": "L0018",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1253,
+   "line_end": 1253,
+   "anchor_line": 1253,
+   "anchor": "farewell_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "say_goodbye"
+    ]
+   }
+  },
+  {
+   "id": "L0019",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1273,
+   "line_end": 1273,
+   "anchor_line": 1273,
+   "anchor": "root_agent_stateful = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "get_weather_stateful"
+    ]
+   }
+  },
+  {
+   "id": "L0020",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1575,
+   "line_end": 1575,
+   "anchor_line": 1575,
+   "anchor": "greeting_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "say_hello"
+    ]
+   }
+  },
+  {
+   "id": "L0021",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1589,
+   "line_end": 1589,
+   "anchor_line": 1589,
+   "anchor": "farewell_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "say_goodbye"
+    ]
+   }
+  },
+  {
+   "id": "L0022",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1611,
+   "line_end": 1611,
+   "anchor_line": 1611,
+   "anchor": "root_agent_model_guardrail = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "id": "L0023",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1880,
+   "line_end": 1880,
+   "anchor_line": 1880,
+   "anchor": "greeting_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "say_hello"
+    ]
+   }
+  },
+  {
+   "id": "L0024",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1894,
+   "line_end": 1894,
+   "anchor_line": 1894,
+   "anchor": "farewell_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "say_goodbye"
+    ]
+   }
+  },
+  {
+   "id": "L0025",
+   "file": "examples/adk_tutorial.ipynb",
+   "line_start": 1917,
+   "line_end": 1917,
+   "anchor_line": 1917,
+   "anchor": "root_agent_tool_guardrail = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "get_weather_stateful"
+    ]
+   }
+  }
+ ]
+}

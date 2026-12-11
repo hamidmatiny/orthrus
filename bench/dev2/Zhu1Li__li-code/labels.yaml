@@ -1,0 +1,129 @@
+# Labels for Zhu1Li/li-code at c524d169d9d1f3818cf22ecc50151ebead73bf38 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "Zhu1Li/li-code",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/main/java/com/licode/agent/Agent.java",
+   "line_start": 272,
+   "line_end": 272,
+   "anchor_line": 272,
+   "anchor": "BlockingQueue<StreamEvent> streamQueue = client.stream(apiConv, toolSchemas);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/main/java/com/licode/compact/ContextCompactor.java",
+   "line_start": 623,
+   "line_end": 623,
+   "anchor_line": 623,
+   "anchor": "BlockingQueue<StreamEvent> events = client.stream(summaryConv, null);",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "context-compaction summary call, no tools: single call"
+  },
+  {
+   "id": "L0003",
+   "file": "src/main/java/com/licode/memory/MemoryManager.java",
+   "line_start": 182,
+   "line_end": 182,
+   "anchor_line": 182,
+   "anchor": "BlockingQueue<StreamEvent> queue = client.stream(sideConv, List.of());",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "side call with no tools: single call"
+  },
+  {
+   "id": "L0004",
+   "file": "src/main/java/com/licode/gui/SessionTitleGenerator.java",
+   "line_start": 54,
+   "line_end": 54,
+   "anchor_line": 54,
+   "anchor": "BlockingQueue<StreamEvent> queue = client.stream(conv, List.of());",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "session-title generation, no tools: single call"
+  },
+  {
+   "id": "L0005",
+   "file": "harbor/harbor_licode/agent.py",
+   "line_start": 95,
+   "line_end": 95,
+   "anchor_line": 95,
+   "anchor": "command=f\"java -jar {LICODE_JAR} --print {shlex.quote(instruction)}\",",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   },
+   "note": "launches this repo's LiCode agent CLI in headless --print mode (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0006",
+   "file": "harbor/swebench_live/run_licode.py",
+   "line_start": 141,
+   "line_end": 141,
+   "anchor_line": 141,
+   "anchor": "\"/opt/jre/bin/java\", \"-jar\", LICODE_JAR_CONT, \"--print\", problem],",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "custom"
+   },
+   "note": "launches this repo's LiCode agent CLI in headless --print mode (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0007",
+   "file": "harbor/swebench_live/run_claudecode.py",
+   "line_start": 127,
+   "line_end": 127,
+   "anchor_line": 127,
+   "anchor": "CC_BIN, \"-p\", problem, \"--dangerously-skip-permissions\"],",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0008",
+   "file": "harbor/swebench_live/rerun_failed.py",
+   "line_start": 86,
+   "line_end": 86,
+   "anchor_line": 86,
+   "anchor": "CC_BIN, \"-p\", problem, \"--dangerously-skip-permissions\"],",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p (K1 agent-CLI rule)"
+  },
+  {
+   "id": "L0009",
+   "file": ".licode/config.example.yaml",
+   "line_start": 52,
+   "line_end": 52,
+   "anchor_line": 52,
+   "anchor": "- name: context7",
+   "polarity": "negative",
+   "kind": "mcp_server_config",
+   "rule": "D2",
+   "note": "reference config: LiCode reads .licode/config.yaml (ConfigLoader), not config.example.yaml"
+  }
+ ]
+}

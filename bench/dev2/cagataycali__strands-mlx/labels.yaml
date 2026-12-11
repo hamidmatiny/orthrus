@@ -1,0 +1,378 @@
+# Labels for cagataycali/strands-mlx at 2cf382bbf82904beeb18a76360f8666bec443354 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "cagataycali/strands-mlx",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "agent.py",
+   "line_start": 43,
+   "line_end": 43,
+   "anchor_line": 43,
+   "anchor": "agent = Agent(model=model, tools=[calculator, current_time])",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator",
+     "current_time"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "test.py",
+   "line_start": 5,
+   "line_end": 5,
+   "anchor_line": 5,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator"
+    ]
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "strands_mlx/cli.py",
+   "line_start": 42,
+   "line_end": 42,
+   "anchor_line": 42,
+   "anchor": "agent = Agent(model=model, tools=[calculator, current_time])",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator",
+     "current_time"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "strands_mlx/tools/mlx_invoke.py",
+   "line_start": 172,
+   "line_end": 172,
+   "anchor_line": 172,
+   "anchor": "mlx_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "strands_mlx/tools/mlx_vision_invoke.py",
+   "line_start": 185,
+   "line_end": 185,
+   "anchor_line": 185,
+   "anchor": "vision_agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands"
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "examples/01_basic_inference.py",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": "agent = Agent(model=model)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Strands Agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0007",
+   "file": "examples/02_tool_usage.py",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": "agent = Agent(model=model, tools=[calculator])",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator"
+    ]
+   }
+  },
+  {
+   "id": "L0008",
+   "file": "examples/03_vision_image.py",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": "agent = Agent(model=model)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Strands Agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0009",
+   "file": "examples/04_vision_audio.py",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": "agent = Agent(model=model)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Strands Agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0010",
+   "file": "examples/05_vision_video.py",
+   "line_start": 28,
+   "line_end": 28,
+   "anchor_line": 28,
+   "anchor": "agent = Agent(model=model)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Strands Agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0011",
+   "file": "examples/06_training_pipeline.py",
+   "line_start": 34,
+   "line_end": 34,
+   "anchor_line": 34,
+   "anchor": "    agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator",
+     "dataset_splitter",
+     "mlx_trainer"
+    ]
+   }
+  },
+  {
+   "id": "L0012",
+   "file": "examples/06_training_pipeline.py",
+   "line_start": 152,
+   "line_end": 152,
+   "anchor_line": 152,
+   "anchor": "trained_agent = Agent(model=trained_model, tools=[calculator])",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator"
+    ]
+   }
+  },
+  {
+   "id": "L0013",
+   "file": "examples/07_adapter_loading.py",
+   "line_start": 33,
+   "line_end": 33,
+   "anchor_line": 33,
+   "anchor": "agent = Agent(model=model, tools=[calculator])",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator"
+    ]
+   }
+  },
+  {
+   "id": "L0014",
+   "file": "examples/07_adapter_loading.py",
+   "line_start": 49,
+   "line_end": 49,
+   "anchor_line": 49,
+   "anchor": "agent = Agent(model=model, tools=[calculator])",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator"
+    ]
+   }
+  },
+  {
+   "id": "L0015",
+   "file": "examples/08_runtime_switching.py",
+   "line_start": 27,
+   "line_end": 27,
+   "anchor_line": 27,
+   "anchor": "agent = Agent(model=model, tools=[calculator, mlx_invoke])",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator",
+     "mlx_invoke"
+    ]
+   }
+  },
+  {
+   "id": "L0016",
+   "file": "examples/09_session_manager.py",
+   "line_start": 31,
+   "line_end": 31,
+   "anchor_line": 31,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator",
+     "dataset_splitter",
+     "mlx_trainer"
+    ]
+   }
+  },
+  {
+   "id": "L0017",
+   "file": "examples/10_advanced_training.py",
+   "line_start": 31,
+   "line_end": 31,
+   "anchor_line": 31,
+   "anchor": "agent = Agent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "strands",
+    "tools": [
+     "calculator",
+     "dataset_splitter",
+     "mlx_trainer"
+    ]
+   }
+  },
+  {
+   "id": "L0018",
+   "file": "tests/test.py",
+   "line_start": 11,
+   "line_end": 11,
+   "anchor_line": 11,
+   "anchor": "agent = Agent(model=model, tools=[calculator], session_manager=session_manager)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0019",
+   "file": "tests/test_inference.py",
+   "line_start": 12,
+   "line_end": 12,
+   "anchor_line": 12,
+   "anchor": "agent = Agent(model=model, tools=[calculator])",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0020",
+   "file": "tests/test_training.py",
+   "line_start": 25,
+   "line_end": 25,
+   "anchor_line": 25,
+   "anchor": "agent = Agent(model=model, tools=[calculator], session_manager=session)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0021",
+   "file": "tests/test_training.py",
+   "line_start": 45,
+   "line_end": 45,
+   "anchor_line": 45,
+   "anchor": "agent = Agent(model=model, tools=[calculator], session_manager=session)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0022",
+   "file": "tests/test_training.py",
+   "line_start": 62,
+   "line_end": 62,
+   "anchor_line": 62,
+   "anchor": "agent = Agent(model=model, tools=[calculator], session_manager=session)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0023",
+   "file": "tests/test_vision_invoke.py",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "agent = Agent(model=model, tools=[mlx_vision_invoke])",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0024",
+   "file": "tests/test_vision_invoke.py",
+   "line_start": 61,
+   "line_end": 61,
+   "anchor_line": 61,
+   "anchor": "agent = Agent(model=model, tools=[mlx_vision_invoke])",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0025",
+   "file": ".github/workflows/agent.yml",
+   "line_start": 89,
+   "line_end": 89,
+   "anchor_line": 89,
+   "anchor": "run: |",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "strands"
+   },
+   "note": "run step executes strands_mlx/cli.py, a K1 agent in the same repo (K3 script clause)"
+  }
+ ]
+}

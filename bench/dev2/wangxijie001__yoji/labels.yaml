@@ -1,0 +1,74 @@
+# Labels for wangxijie001/yoji at 8057787b2a13fde8b8a441fa9783039e553d531e (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "wangxijie001/yoji",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/main/agent/create-agent.ts",
+   "line_start": 57,
+   "line_end": 57,
+   "anchor_line": 57,
+   "anchor": "_agent = createDeepAgent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "src/main/agent/children-agent/async/index.ts",
+   "line_start": 100,
+   "line_end": 100,
+   "anchor_line": 100,
+   "anchor": "const agent = createAgent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "src/main/agent/children-agent/sync/index.ts",
+   "line_start": 46,
+   "line_end": 46,
+   "anchor_line": 46,
+   "anchor": "return syncAgents.map((agent) => {",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain"
+   },
+   "note": "deepagents sub-agent specs with tools, each run as an agent by the deep agent's task tool"
+  },
+  {
+   "id": "L0004",
+   "file": "src/main/agent/utils/chat-history.ts",
+   "line_start": 266,
+   "line_end": 266,
+   "anchor_line": 266,
+   "anchor": "const result = await structured.invoke(`",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured output, no tools"
+  },
+  {
+   "id": "L0005",
+   "file": "src/main/agent/emotion/emotion_model.ts",
+   "line_start": 66,
+   "line_end": 66,
+   "anchor_line": 66,
+   "anchor": "const result = await structured.invoke([",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured output, no tools"
+  }
+ ]
+}

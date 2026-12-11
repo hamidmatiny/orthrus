@@ -1,0 +1,193 @@
+# Labels for leestott/agentframework--foundrylocal at 47dcfe29a523259c298390e75a3d3b139b19d347 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "leestott/agentframework--foundrylocal",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/app/agents.py",
+   "line_start": 81,
+   "line_end": 81,
+   "anchor_line": 81,
+   "anchor": "return ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework ChatAgent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0002",
+   "file": "src/app/agents.py",
+   "line_start": 96,
+   "line_end": 96,
+   "anchor_line": 96,
+   "anchor": "return ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework ChatAgent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0003",
+   "file": "src/app/agents.py",
+   "line_start": 112,
+   "line_end": 112,
+   "anchor_line": 112,
+   "anchor": "return ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework ChatAgent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0004",
+   "file": "src/app/agents.py",
+   "line_start": 133,
+   "line_end": 133,
+   "anchor_line": 133,
+   "anchor": "return ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework ChatAgent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0005",
+   "file": "src/app/agents.py",
+   "line_start": 151,
+   "line_end": 151,
+   "anchor_line": 151,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "extract_keywords",
+     "word_count"
+    ]
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "src/app/demos/code_reviewer.py",
+   "line_start": 250,
+   "line_end": 250,
+   "anchor_line": 250,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "analyze_complexity",
+     "check_code_style",
+     "count_elements",
+     "find_potential_bugs",
+     "suggest_improvements"
+    ]
+   }
+  },
+  {
+   "id": "L0007",
+   "file": "src/app/demos/math_agent.py",
+   "line_start": 177,
+   "line_end": 177,
+   "anchor_line": 177,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "calculate",
+     "compound_interest",
+     "convert_units",
+     "percentage",
+     "percentage_change",
+     "statistics"
+    ]
+   }
+  },
+  {
+   "id": "L0008",
+   "file": "src/app/demos/sentiment_analyzer.py",
+   "line_start": 236,
+   "line_end": 236,
+   "anchor_line": 236,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "analyze_sentiment",
+     "compare_sentiment",
+     "detect_emotions",
+     "extract_key_phrases",
+     "word_frequency"
+    ]
+   }
+  },
+  {
+   "id": "L0009",
+   "file": "src/app/demos/weather_tools.py",
+   "line_start": 155,
+   "line_end": 155,
+   "anchor_line": 155,
+   "anchor": "return ChatAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "compare_weather",
+     "get_current_weather",
+     "get_forecast",
+     "recommend_activity"
+    ]
+   }
+  },
+  {
+   "id": "L0010",
+   "file": "src/app/demos/multi_agent_debate.py",
+   "line_start": 44,
+   "line_end": 44,
+   "anchor_line": 44,
+   "anchor": "return ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework ChatAgent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0011",
+   "file": "src/app/demos/multi_agent_debate.py",
+   "line_start": 61,
+   "line_end": 61,
+   "anchor_line": 61,
+   "anchor": "return ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework ChatAgent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0012",
+   "file": "src/app/demos/multi_agent_debate.py",
+   "line_start": 78,
+   "line_end": 78,
+   "anchor_line": 78,
+   "anchor": "return ChatAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework ChatAgent with no tools: chat wrapper"
+  }
+ ]
+}

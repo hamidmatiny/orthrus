@@ -1,0 +1,55 @@
+# Labels for appleboy/CodeGPT at fe85deb464a2fed3c6cc790f76be93e5c4df3b55 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "appleboy/CodeGPT",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "provider/anthropic/anthropic.go",
+   "line_start": 143,
+   "line_end": 143,
+   "anchor_line": 143,
+   "anchor": "resp, err := c.client.CreateMessages(ctx, request)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool schema used only to force structured output (summary prefix); the tool is never executed"
+  },
+  {
+   "id": "L0002",
+   "file": "provider/openai/openai.go",
+   "line_start": 202,
+   "line_end": 202,
+   "anchor_line": 202,
+   "anchor": "return c.client.CreateChatCompletion(ctx, req)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool schema used only to force structured output (summary prefix); the tool is never executed"
+  },
+  {
+   "id": "L0003",
+   "file": "provider/litellm/litellm.go",
+   "line_start": 156,
+   "line_end": 156,
+   "anchor_line": 156,
+   "anchor": "resp, err := c.client.CreateChatCompletion(ctx, req)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool schema used only to force structured output (summary prefix); the tool is never executed"
+  },
+  {
+   "id": "L0004",
+   "file": "provider/gemini/gemini.go",
+   "line_start": 162,
+   "line_end": 162,
+   "anchor_line": 162,
+   "anchor": "resp, err := c.client.Models.GenerateContent(ctx, c.model, data, cfg)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool schema used only to force structured output (summary prefix); the tool is never executed"
+  }
+ ]
+}

@@ -1,0 +1,218 @@
+# Labels for gabrielpreda/adk-sql-agent at ef9206ea3d5c4a89b956481043a1508ff433a0fc (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "gabrielpreda/adk-sql-agent",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "subagents/generator.py",
+   "line_start": 59,
+   "line_end": 59,
+   "anchor_line": 59,
+   "anchor": "generator_agent = LlmAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "google-adk",
+    "model_provider": "google",
+    "tools": [
+     "get_schema",
+     "run_sql_query"
+    ]
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "subagents/analyzer.py",
+   "line_start": 31,
+   "line_end": 31,
+   "anchor_line": 31,
+   "anchor": "analyzer_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0003",
+   "file": "subagents/reflexion.py",
+   "line_start": 31,
+   "line_end": 31,
+   "anchor_line": 31,
+   "anchor": "reflexion_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0004",
+   "file": "subagents/rewrite_prompt.py",
+   "line_start": 34,
+   "line_end": 34,
+   "anchor_line": 34,
+   "anchor": "rewrite_prompt_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0005",
+   "file": "subagents/routing.py",
+   "line_start": 22,
+   "line_end": 22,
+   "anchor_line": 22,
+   "anchor": "routing_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0006",
+   "file": "subagents/safety_decision_router.py",
+   "line_start": 41,
+   "line_end": 41,
+   "anchor_line": 41,
+   "anchor": "safety_decision_router = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0007",
+   "file": "subagents/safety_gate.py",
+   "line_start": 59,
+   "line_end": 59,
+   "anchor_line": 59,
+   "anchor": "safety_gate_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0008",
+   "file": "subagents/safety_routing.py",
+   "line_start": 21,
+   "line_end": 21,
+   "anchor_line": 21,
+   "anchor": "safety_routing_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0009",
+   "file": "subagents/safety_validator.py",
+   "line_start": 52,
+   "line_end": 52,
+   "anchor_line": 52,
+   "anchor": "safety_validator_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0010",
+   "file": "sql_agent/agent.py",
+   "line_start": 51,
+   "line_end": 51,
+   "anchor_line": 51,
+   "anchor": "safety_check_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0011",
+   "file": "sql_agent/agent.py",
+   "line_start": 95,
+   "line_end": 95,
+   "anchor_line": 95,
+   "anchor": "security_router_agent = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0012",
+   "file": "sql_agent/agent.py",
+   "line_start": 107,
+   "line_end": 107,
+   "anchor_line": 107,
+   "anchor": "refinement_loop = LoopAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK workflow agent (Sequential/Loop): no model client of its own; its LLM sub-agents are labelled separately"
+  },
+  {
+   "id": "L0013",
+   "file": "sql_agent/agent.py",
+   "line_start": 134,
+   "line_end": 134,
+   "anchor_line": 134,
+   "anchor": "root_agent = SequentialAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK workflow agent (Sequential/Loop): no model client of its own; its LLM sub-agents are labelled separately"
+  },
+  {
+   "id": "L0014",
+   "file": "sql_agent/agent_v2.py",
+   "line_start": 58,
+   "line_end": 58,
+   "anchor_line": 58,
+   "anchor": "safety_validator = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0015",
+   "file": "sql_agent/agent_v2.py",
+   "line_start": 94,
+   "line_end": 94,
+   "anchor_line": 94,
+   "anchor": "conditional_router = LlmAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK LlmAgent with no tools and no sub-agents: single structured step in a workflow"
+  },
+  {
+   "id": "L0016",
+   "file": "sql_agent/agent_v2.py",
+   "line_start": 103,
+   "line_end": 103,
+   "anchor_line": 103,
+   "anchor": "refinement_loop = LoopAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK workflow agent (Sequential/Loop): no model client of its own; its LLM sub-agents are labelled separately"
+  },
+  {
+   "id": "L0017",
+   "file": "sql_agent/agent_v2.py",
+   "line_start": 119,
+   "line_end": 119,
+   "anchor_line": 119,
+   "anchor": "root_agent = SequentialAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "ADK workflow agent (Sequential/Loop): no model client of its own; its LLM sub-agents are labelled separately"
+  }
+ ]
+}

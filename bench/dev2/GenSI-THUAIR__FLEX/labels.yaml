@@ -1,0 +1,93 @@
+# Labels for GenSI-THUAIR/FLEX at b749fc351f81d834b71edb13bc7bc0e51cfdc15d (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "GenSI-THUAIR/FLEX",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "actor.py",
+   "line_start": 68,
+   "line_end": 68,
+   "anchor_line": 68,
+   "anchor": "self.agent = CodeAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "smolagents"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "build/lib/actor.py",
+   "line_start": 68,
+   "line_end": 68,
+   "anchor_line": 68,
+   "anchor": "self.agent = CodeAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "smolagents"
+   }
+  },
+  {
+   "id": "L0003",
+   "file": "memory_retriever.py",
+   "line_start": 702,
+   "line_end": 702,
+   "anchor_line": 702,
+   "anchor": "return MemoryRetrieverAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "smolagents",
+    "tools": [
+     "get_exploration_state",
+     "get_memory_statistics",
+     "get_partition_methods",
+     "get_partition_rules",
+     "get_partition_trajectories",
+     "update_exploration_state"
+    ]
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "icl.py",
+   "line_start": 97,
+   "line_end": 97,
+   "anchor_line": 97,
+   "anchor": "resp = await client.chat.completions.create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single chat completion with no tools"
+  },
+  {
+   "id": "L0005",
+   "file": "rate_limiter.py",
+   "line_start": 23,
+   "line_end": 23,
+   "anchor_line": 23,
+   "anchor": "response = await self.client.chat.completions.create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single chat completion with no tools"
+  },
+  {
+   "id": "L0006",
+   "file": "rate_limiter.py",
+   "line_start": 41,
+   "line_end": 41,
+   "anchor_line": 41,
+   "anchor": "response = await self.client.chat.completions.create(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single chat completion with no tools"
+  }
+ ]
+}

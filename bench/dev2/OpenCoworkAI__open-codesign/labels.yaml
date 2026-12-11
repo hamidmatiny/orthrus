@@ -1,0 +1,96 @@
+# Labels for OpenCoworkAI/open-codesign at 8895609c92847365aae88983b121415430072366 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "OpenCoworkAI/open-codesign",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "packages/core/src/agent.ts",
+   "line_start": 1428,
+   "line_end": 1428,
+   "anchor_line": 1428,
+   "anchor": "const retryAgent = new Agent({",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {},
+   "note": "pi-agent-core Agent with design tools (text editor, preview, scaffold, done…); framework value not in the schema enum, so not assessed"
+  },
+  {
+   "id": "L0002",
+   "file": "apps/desktop/src/main/connection-ipc.ts",
+   "line_start": 618,
+   "line_end": 618,
+   "anchor_line": 618,
+   "anchor": "const result = await complete(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "connection probe: single call, no tools"
+  },
+  {
+   "id": "L0003",
+   "file": "apps/desktop/src/main/ipc/generate.ts",
+   "line_start": 882,
+   "line_end": 882,
+   "anchor_line": 882,
+   "anchor": "const result = await complete(input.model, judgeMessages, judgeOpts);",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "judge: single call, no tools"
+  },
+  {
+   "id": "L0004",
+   "file": ".github/workflows/codex-pr-review.yml",
+   "line_start": 163,
+   "line_end": 163,
+   "anchor_line": 163,
+   "anchor": "uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "codex-action"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": ".github/workflows/issue-auto-response.yml",
+   "line_start": 172,
+   "line_end": 172,
+   "anchor_line": 172,
+   "anchor": "uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec",
+   "polarity": "positive",
+   "kind": "ci_agent",
+   "rule": "D1.K3",
+   "attributes": {
+    "framework": "codex-action"
+   }
+  },
+  {
+   "id": "L0006",
+   "file": ".github/workflows/codex-pr-review.yml",
+   "line_start": 158,
+   "line_end": 158,
+   "anchor_line": 158,
+   "anchor": "run: node .github/scripts/deepseek-pr-review.mjs",
+   "polarity": "negative",
+   "kind": "ci_agent",
+   "rule": "D2",
+   "note": "runs a repo script that makes one DeepSeek chat-completions call with no tools"
+  },
+  {
+   "id": "L0007",
+   "file": ".github/workflows/issue-auto-response.yml",
+   "line_start": 168,
+   "line_end": 168,
+   "anchor_line": 168,
+   "anchor": "run: node .github/scripts/deepseek-issue-response.mjs",
+   "polarity": "negative",
+   "kind": "ci_agent",
+   "rule": "D2",
+   "note": "runs a repo script that makes one DeepSeek chat-completions call with no tools"
+  }
+ ]
+}

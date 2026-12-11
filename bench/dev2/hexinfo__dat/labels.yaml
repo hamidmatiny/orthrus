@@ -1,0 +1,141 @@
+# Labels for hexinfo/dat at 0f02caa188d2dcce32281fc7dde7b92f7a6da365 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "hexinfo/dat",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "dat-agents/dat-agent-agentic/src/main/java/ai/dat/agent/agentic/AgenticAskdataAgent.java",
+   "line_start": 214,
+   "line_end": 214,
+   "anchor_line": 214,
+   "anchor": "AiServices<MainAgent> aiServices = AiServices.builder(MainAgent.class)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain4j"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "dat-agents/dat-agent-agentic/src/main/java/ai/dat/agent/agentic/AgenticAskdataAgent.java",
+   "line_start": 398,
+   "line_end": 398,
+   "anchor_line": 398,
+   "anchor": "return AiServices.builder(Text2SqlAgent.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation; exposed as a tool of the main agent"
+  },
+  {
+   "id": "L0003",
+   "file": "dat-agents/dat-agent-agentic/src/main/java/ai/dat/agent/agentic/AgenticAskdataAgent.java",
+   "line_start": 410,
+   "line_end": 410,
+   "anchor_line": 410,
+   "anchor": "return AiServices.builder(DataAssistanceAgent.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation; exposed as a tool of the main agent"
+  },
+  {
+   "id": "L0004",
+   "file": "dat-agents/dat-agent-agentic/src/main/java/ai/dat/agent/agentic/AgenticAskdataAgent.java",
+   "line_start": 422,
+   "line_end": 422,
+   "anchor_line": 422,
+   "anchor": "return AiServices.builder(MisleadingAssistanceAgent.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation; exposed as a tool of the main agent"
+  },
+  {
+   "id": "L0005",
+   "file": "dat-core/src/main/java/ai/dat/core/agent/DefaultAskdataAgent.java",
+   "line_start": 112,
+   "line_end": 112,
+   "anchor_line": 112,
+   "anchor": "this.streamingAssistant = AiServices.builder(Assistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation"
+  },
+  {
+   "id": "L0006",
+   "file": "dat-core/src/main/java/ai/dat/core/agent/DefaultAskdataAgent.java",
+   "line_start": 115,
+   "line_end": 115,
+   "anchor_line": 115,
+   "anchor": "this.intentClassificationAssistant = AiServices.builder(Assistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation"
+  },
+  {
+   "id": "L0007",
+   "file": "dat-core/src/main/java/ai/dat/core/agent/DefaultAskdataAgent.java",
+   "line_start": 118,
+   "line_end": 118,
+   "anchor_line": 118,
+   "anchor": "this.sqlGenerationReasoningAssistant = AiServices.builder(Assistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation"
+  },
+  {
+   "id": "L0008",
+   "file": "dat-core/src/main/java/ai/dat/core/agent/DefaultAskdataAgent.java",
+   "line_start": 121,
+   "line_end": 121,
+   "anchor_line": 121,
+   "anchor": "this.sqlGenerationAssistant = AiServices.builder(Assistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation"
+  },
+  {
+   "id": "L0009",
+   "file": "dat-core/src/main/java/ai/dat/core/contentstore/DefaultContentStore.java",
+   "line_start": 158,
+   "line_end": 158,
+   "anchor_line": 158,
+   "anchor": "this.mdlHyQEAssistant = AiServices.builder(MdlHyQEAssistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation"
+  },
+  {
+   "id": "L0010",
+   "file": "dat-core/src/main/java/ai/dat/core/scoring/LlmScoringModel.java",
+   "line_start": 25,
+   "line_end": 25,
+   "anchor_line": 25,
+   "anchor": "this.assistant = AiServices.builder(Assistant.class)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangChain4j AiServices with no tools: single call per invocation"
+  },
+  {
+   "id": "L0011",
+   "file": "dat-servers/dat-server-mcp/src/main/java/ai/dat/server/mcp/Application.java",
+   "line_start": 23,
+   "line_end": 23,
+   "anchor_line": 23,
+   "anchor": "return MethodToolCallbackProvider.builder().toolObjects(mcpToolsService).build();",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider: MCP server implementation (Spring AI)"
+  }
+ ]
+}

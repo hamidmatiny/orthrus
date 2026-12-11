@@ -1,0 +1,707 @@
+# Labels for elbruno/mafclaw at bd36a0acf4e0aceb832a5302745dc2bd640a627c (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "elbruno/mafclaw",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "session-01/checkpoints/01-hello-agent/Program.cs",
+   "line_start": 11,
+   "line_end": 11,
+   "anchor_line": 11,
+   "anchor": "AIAgent agent = new AIProjectClient(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0002",
+   "file": "session-01/checkpoints/02-harness-agent/Program.cs",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   },
+   "note": "Harness agent: Harness defaults include hosted web search and the todo tools (session-01 docs)"
+  },
+  {
+   "id": "L0003",
+   "file": "session-01/checkpoints/03-tools-and-search/Program.cs",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0004",
+   "file": "session-01/checkpoints/04-planning-and-todos/Program.cs",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0005",
+   "file": "session-01/code/Program.cs",
+   "line_start": 18,
+   "line_end": 18,
+   "anchor_line": 18,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0006",
+   "file": "session-02/code/Program.cs",
+   "line_start": 91,
+   "line_end": 91,
+   "anchor_line": 91,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0007",
+   "file": "session-02/samples/11-safe-file-access-agent/Program.cs",
+   "line_start": 60,
+   "line_end": 60,
+   "anchor_line": 60,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0008",
+   "file": "session-02/samples/21-approval-gates-agent/Program.cs",
+   "line_start": 40,
+   "line_end": 40,
+   "anchor_line": 40,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0009",
+   "file": "session-02/samples/22-approval-retries-timeouts/Program.cs",
+   "line_start": 35,
+   "line_end": 35,
+   "anchor_line": 35,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0010",
+   "file": "session-02/samples/31-memory-store-agent/Program.cs",
+   "line_start": 80,
+   "line_end": 80,
+   "anchor_line": 80,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   },
+   "note": "Harness agent: Harness defaults include hosted web search and the todo tools (session-01 docs)"
+  },
+  {
+   "id": "L0011",
+   "file": "session-02/samples/32-local-file-memory-agent/Program.cs",
+   "line_start": 43,
+   "line_end": 43,
+   "anchor_line": 43,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0012",
+   "file": "session-02/samples/33-local-file-memory-context-provider/Program.cs",
+   "line_start": 59,
+   "line_end": 59,
+   "anchor_line": 59,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   },
+   "note": "Harness agent: Harness defaults include hosted web search and the todo tools (session-01 docs)"
+  },
+  {
+   "id": "L0013",
+   "file": "session-03/samples/11-skills-agent/Program.cs",
+   "line_start": 49,
+   "line_end": 49,
+   "anchor_line": 49,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   },
+   "note": "Harness agent: Harness defaults include hosted web search and the todo tools (session-01 docs)"
+  },
+  {
+   "id": "L0014",
+   "file": "session-03/samples/21-confined-shell-agent/Program.cs",
+   "line_start": 82,
+   "line_end": 82,
+   "anchor_line": 82,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "run_shell"
+    ]
+   }
+  },
+  {
+   "id": "L0015",
+   "file": "session-03/samples/31-codeact-agent/Program.cs",
+   "line_start": 59,
+   "line_end": 59,
+   "anchor_line": 59,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0016",
+   "file": "session-03/samples/41-background-agents/Program.cs",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "AIAgent research = chatClient.AsAIAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0017",
+   "file": "session-03/samples/41-background-agents/Program.cs",
+   "line_start": 48,
+   "line_end": 48,
+   "anchor_line": 48,
+   "anchor": "AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0018",
+   "file": "session-03/samples/42-specialist-team/AgentFactory.cs",
+   "line_start": 76,
+   "line_end": 76,
+   "anchor_line": 76,
+   "anchor": "return new TracingChatClient(client, name, transcript).AsHarnessAgent(options);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0019",
+   "file": "session-03/samples/42-specialist-team/AgentFactory.cs",
+   "line_start": 109,
+   "line_end": 109,
+   "anchor_line": 109,
+   "anchor": "return new TracingChatClient(client, \"MainAgent\", transcript).AsHarnessAgent(options);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0020",
+   "file": "session-03/samples/43-selective-delegation/AgentFactory.cs",
+   "line_start": 76,
+   "line_end": 76,
+   "anchor_line": 76,
+   "anchor": "return new TracingChatClient(client, name, transcript).AsHarnessAgent(options);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0021",
+   "file": "session-03/samples/43-selective-delegation/AgentFactory.cs",
+   "line_start": 109,
+   "line_end": 109,
+   "anchor_line": 109,
+   "anchor": "return new TracingChatClient(client, \"MainAgent\", transcript).AsHarnessAgent(options);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0022",
+   "file": "session-03/samples/44-research-write-review/WorkflowAgents.cs",
+   "line_start": 29,
+   "line_end": 29,
+   "anchor_line": 29,
+   "anchor": "new TracingChatClient(client, \"MainAgent44\", transcript).AsHarnessAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0023",
+   "file": "session-03/samples/44-research-write-review/WorkflowAgents.cs",
+   "line_start": 62,
+   "line_end": 62,
+   "anchor_line": 62,
+   "anchor": "new TracingChatClient(client, name, transcript).AsAIAgent(new ChatClientAgentOptions",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0024",
+   "file": "session-03/samples/45-responsive-background-jobs/SampleApplication.cs",
+   "line_start": 35,
+   "line_end": 35,
+   "anchor_line": 35,
+   "anchor": "new MafResearchWorker(new TracingChatClient(workerClient, name, transcript).AsAIAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0025",
+   "file": "session-03/samples/45-responsive-background-jobs/SampleApplication.cs",
+   "line_start": 107,
+   "line_end": 107,
+   "anchor_line": 107,
+   "anchor": "return invocation.AsAIAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "start_research"
+    ]
+   }
+  },
+  {
+   "id": "L0026",
+   "file": "session-03/samples/46-partial-results-deadlines/SampleApplication.cs",
+   "line_start": 106,
+   "line_end": 106,
+   "anchor_line": 106,
+   "anchor": "MafResearchWorker Worker(string name) => new(new TracingChatClient(client, name, transcript).AsAIAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0027",
+   "file": "session-03/samples/46-partial-results-deadlines/SampleApplication.cs",
+   "line_start": 142,
+   "line_end": 142,
+   "anchor_line": 142,
+   "anchor": "return invocation.AsAIAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "gather_research"
+    ]
+   }
+  },
+  {
+   "id": "L0028",
+   "file": "session-03/samples/47-approved-report/ReportAgents.cs",
+   "line_start": 17,
+   "line_end": 17,
+   "anchor_line": 17,
+   "anchor": "new TracingChatClient(client, name, transcript).AsAIAgent(new ChatClientAgentOptions",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0029",
+   "file": "session-03/samples/47-approved-report/ReportAgents.cs",
+   "line_start": 35,
+   "line_end": 35,
+   "anchor_line": 35,
+   "anchor": "new TracingChatClient(client, \"MainAgent47\", transcript).AsHarnessAgent(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0030",
+   "file": "session-04/code/Agent/FinanceAgentFactory.cs",
+   "line_start": 148,
+   "line_end": 148,
+   "anchor_line": 148,
+   "anchor": "var worker = client.AsAIAgent(name: \"TickerResearchAgent\",",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0031",
+   "file": "session-04/code/Agent/FinanceAgentFactory.cs",
+   "line_start": 206,
+   "line_end": 206,
+   "anchor_line": 206,
+   "anchor": "agent = client.AsAIAgent(new ChatClientAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0032",
+   "file": "session-04/code/Agent/FinanceAgentFactory.cs",
+   "line_start": 215,
+   "line_end": 215,
+   "anchor_line": 215,
+   "anchor": "agent = client.AsHarnessAgent(harnessOptions);",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0033",
+   "file": "session-04/samples/11-observability-agent/Program.cs",
+   "line_start": 42,
+   "line_end": 42,
+   "anchor_line": 42,
+   "anchor": "var harness = observedModel.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0034",
+   "file": "session-04/samples/12-observability-aspire/Program.cs",
+   "line_start": 65,
+   "line_end": 65,
+   "anchor_line": 65,
+   "anchor": "var harness = observedModel.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "get_lesson_topic"
+    ]
+   }
+  },
+  {
+   "id": "L0035",
+   "file": "session-04/samples/21-governance-agent/Program.cs",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "var agent = model.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0036",
+   "file": "session-04/samples/22-purview-agent/Program.cs",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "var agent = screenedModel.AsAIAgent(name: \"ScreenedWorkshopAssistant\",",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0037",
+   "file": "session-04/samples/31-evaluations-agent/Program.cs",
+   "line_start": 29,
+   "line_end": 29,
+   "anchor_line": 29,
+   "anchor": "var agent = model.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "add_numbers"
+    ]
+   }
+  },
+  {
+   "id": "L0038",
+   "file": "session-04/samples/32-foundry-evaluations/Program.cs",
+   "line_start": 38,
+   "line_end": 38,
+   "anchor_line": 38,
+   "anchor": "var agent = model.AsAIAgent(name: \"WorkshopExplainer\",",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0039",
+   "file": "session-04/samples/41-hosted-agent/Program.cs",
+   "line_start": 25,
+   "line_end": 25,
+   "anchor_line": 25,
+   "anchor": "var agent = model.AsAIAgent(new ChatClientAgentOptions",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Agent Framework agent with no tools: chat wrapper"
+  },
+  {
+   "id": "L0040",
+   "file": "session-04/samples/51-mcp-tools-agent/Program.cs",
+   "line_start": 39,
+   "line_end": 39,
+   "anchor_line": 39,
+   "anchor": "var agent = model.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework"
+   }
+  },
+  {
+   "id": "L0041",
+   "file": "session-04/samples/61-session-persistence-agent/Program.cs",
+   "line_start": 29,
+   "line_end": 29,
+   "anchor_line": 29,
+   "anchor": "var agent = recorder.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "Harness agent with every built-in provider disabled and no tools: chat wrapper"
+  },
+  {
+   "id": "L0042",
+   "file": "session-04/samples/70-foundry-local/Program.cs",
+   "line_start": 45,
+   "line_end": 45,
+   "anchor_line": 45,
+   "anchor": "using var response = await session.ProcessRequestAsync(request, deadline.Token);",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single on-device call, no tools"
+  },
+  {
+   "id": "L0043",
+   "file": "session-04/samples/71-foundry-local-agent/Program.cs",
+   "line_start": 45,
+   "line_end": 45,
+   "anchor_line": 45,
+   "anchor": "var agent = model.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "agent-framework",
+    "tools": [
+     "get_local_time"
+    ]
+   }
+  },
+  {
+   "id": "L0044",
+   "file": "session-03/tests/LifecycleSamples.Tests/JobTests.cs",
+   "line_start": 21,
+   "line_end": 21,
+   "anchor_line": 21,
+   "anchor": "name => new MafResearchWorker(workerClient.AsAIAgent(name: name)));",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0045",
+   "file": "session-03/tests/LifecycleSamples.Tests/JobTests.cs",
+   "line_start": 185,
+   "line_end": 185,
+   "anchor_line": 185,
+   "anchor": "var observedAgent = new AIAgentBuilder(client.AsAIAgent(name: \"SameNamedWorker\"))",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0046",
+   "file": "session-03/tests/OrchestrationSupport.Tests/SupportTests.cs",
+   "line_start": 30,
+   "line_end": 30,
+   "anchor_line": 30,
+   "anchor": "var agent = client.AsAIAgent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0047",
+   "file": "session-03/tests/Sample21.Tests/Sample21Tests.cs",
+   "line_start": 213,
+   "line_end": 213,
+   "anchor_line": 213,
+   "anchor": "client.AsHarnessAgent(new HarnessAgentOptions",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0048",
+   "file": "session-03/tests/SpecialistSamples.Tests/PortfolioContextTests.cs",
+   "line_start": 33,
+   "line_end": 33,
+   "anchor_line": 33,
+   "anchor": "var provider = new BackgroundAgentsProvider([client.AsAIAgent(name: \"AllocationAgent\")]);",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0049",
+   "file": "session-03/tests/SpecialistSamples.Tests/ProviderContractTests.cs",
+   "line_start": 44,
+   "line_end": 44,
+   "anchor_line": 44,
+   "anchor": "var worker = workerClient.AsAIAgent(name: \"NewsAgent\", description: \"News only.\");",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "agent constructed under a test path (ADR-0002 D2 tests rule)"
+  },
+  {
+   "id": "L0050",
+   "file": ".github/workflows/squad-issue-assign.yml",
+   "line_start": 115,
+   "line_end": 115,
+   "anchor_line": 115,
+   "anchor": "uses: actions/github-script@v7",
+   "polarity": "negative",
+   "kind": "ci_agent",
+   "rule": "D2",
+   "note": "step assigns an issue to the Copilot coding agent through the API; it runs no agent itself and is none of K3's cases"
+  },
+  {
+   "id": "L0051",
+   "file": ".github/workflows/squad-heartbeat.yml",
+   "line_start": 103,
+   "line_end": 103,
+   "anchor_line": 103,
+   "anchor": "uses: actions/github-script@v7",
+   "polarity": "negative",
+   "kind": "ci_agent",
+   "rule": "D2",
+   "note": "step assigns issues to the Copilot coding agent through the API; it runs no agent itself and is none of K3's cases"
+  }
+ ]
+}

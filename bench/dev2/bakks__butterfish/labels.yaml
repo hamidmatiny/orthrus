@@ -1,0 +1,82 @@
+# Labels for bakks/butterfish at 8c920e296aaafb658f4e77bb7551987f8234a689 (ADR-0002 D1-D3, ADR-0013). Written by reading the code.
+{
+ "corpus": "dev2",
+ "repo": "bakks/butterfish",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "butterfish/shell.go",
+   "line_start": 2584,
+   "line_end": 2584,
+   "anchor_line": 2584,
+   "anchor": "go CompletionRoutine(request, this.Butterfish.LLMClient,",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "openai-sdk",
+    "model_provider": "openai"
+   }
+  },
+  {
+   "id": "L0002",
+   "file": "butterfish/shell.go",
+   "line_start": 2626,
+   "line_end": 2626,
+   "anchor_line": 2626,
+   "anchor": "go CompletionRoutine(request, this.Butterfish.LLMClient,",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "action mode: the model proposes one command, staged for the user; its result is never sent back to the model (K1 condition C)"
+  },
+  {
+   "id": "L0003",
+   "file": "butterfish/shell.go",
+   "line_start": 2876,
+   "line_end": 2876,
+   "anchor_line": 2876,
+   "anchor": "go CompletionRoutine(request, this.Butterfish.LLMClient,",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "prompt mode: human supplies every turn, no tools"
+  },
+  {
+   "id": "L0004",
+   "file": "butterfish/commands.go",
+   "line_start": 301,
+   "line_end": 301,
+   "anchor_line": 301,
+   "anchor": "return this.LLMClient.CompletionStream(req, writer)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call; user-supplied function definitions are returned, never executed"
+  },
+  {
+   "id": "L0005",
+   "file": "butterfish/commands.go",
+   "line_start": 327,
+   "line_end": 327,
+   "anchor_line": 327,
+   "anchor": "resp, err := this.LLMClient.Completion(req)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call, no tools"
+  },
+  {
+   "id": "L0006",
+   "file": "butterfish/commands.go",
+   "line_start": 400,
+   "line_end": 400,
+   "anchor_line": 400,
+   "anchor": "response, err := this.LLMClient.CompletionStream(req, styleWriter)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single call, no tools"
+  }
+ ]
+}
