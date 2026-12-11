@@ -1,26 +1,39 @@
-"""P3-A5: scan each dev stratum with static discovery v1 and score it; write dev_v1.json.
+"""Score the dev sets with the current static detectors (P3-A5, ADR-0013, ADR-0014).
 
-Dev only (ADR-0010 O7): refuses any holdout corpus. Each ``bench/dev/<stratum>`` is scanned as
-its own root. Output is canonical JSON, byte-identical across runs. Scans run with
-``continue_on_limit`` and every report carries ``files_skipped_limit`` (ADR-0011).
+Dev only (ADR-0010 O7): refuses any holdout corpus. ``--set dev`` scans each
+``bench/dev/<stratum>`` as its own root. ``--set dev2`` scans each fetched dev-2 repository
+(ADR-0013) and groups its reports by the manifest stratum. Output is canonical JSON,
+byte-identical across runs. Scans run with ``continue_on_limit`` and every report carries
+``files_skipped_limit`` (ADR-0011).
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from bench.labels import BENCH, load_label_file
-from bench.scorer.score import HOLDOUT_CORPORA, micro, parse_findings, score, sha256_of
+from bench.corpora import MARKER, load_manifest
+from bench.labels import BENCH, LabelFile, load_label_file
+from bench.scorer.score import (
+    HOLDOUT_CORPORA,
+    Counter,
+    _counter_of,
+    micro,
+    parse_findings,
+    score,
+    sha256_of,
+)
 from orthrus.discover.static.finding import StaticFinding
 from orthrus.discover.static.scan import scan
 from orthrus.policy.loader import PolicySet, load_policy
 from orthrus.report.canonical_json import canonicalize
 from orthrus.resources import default_policy_dir
 
-DEFAULT_OUT = BENCH / "results" / "dev_v1.json"
+DETECTOR = "static-v1"  # ADR-0014 O6: static-v2 from the first Phase 5 fix
+DEV_SETS = ("dev", "dev2")
 # The labels schema's model_provider enum; anything else is reported as unassessable, not wrong.
 PROVIDERS = frozenset(
     {
@@ -68,42 +81,84 @@ def findings_doc(root: Path, policy: PolicySet) -> dict[str, Any]:
     }
 
 
-def build(bench: Path = BENCH, policy_dir: Path | None = None) -> dict[str, Any]:
-    policy = load_policy(policy_dir or default_policy_dir())
-    reports = []
+def _score_one(lf: LabelFile, policy: PolicySet) -> dict[str, Any]:
+    doc = findings_doc(lf.root, policy)
+    return score(
+        lf,
+        parse_findings(doc),
+        findings_sha256=sha256_of(doc),
+        files_skipped_limit=doc["files_skipped_limit"],
+    )
+
+
+def _dev_files(bench: Path) -> list[tuple[LabelFile, str]]:
+    out = []
     for path in sorted((bench / "dev").glob("*/labels.yaml")):
         lf = load_label_file(path)
         if lf.corpus in HOLDOUT_CORPORA or not lf.corpus.startswith("dev/"):
             raise SystemExit(f"run_dev: refusing non-dev corpus {lf.corpus}")
-        doc = findings_doc(lf.root, policy)
-        reports.append(
-            score(
-                lf,
-                parse_findings(doc),
-                findings_sha256=sha256_of(doc),
-                files_skipped_limit=doc["files_skipped_limit"],
-            )
-        )
-    return {
-        "corpus_set": "dev",
-        "detector": "static-v1",
+        out.append((lf, lf.corpus.removeprefix("dev/")))
+    return out
+
+
+def _dev2_files(bench: Path) -> list[tuple[LabelFile, str]]:
+    """Every dev-2 manifest repository, labelled and fetched, sorted by repository (ADR-0013)."""
+    out = []
+    for entry in sorted(load_manifest("dev2", bench), key=lambda e: e.repo):
+        path = bench / "dev2" / entry.dirname / "labels.yaml"
+        if not path.is_file():
+            raise SystemExit(f"run_dev: dev2 repository {entry.repo} has no labels file")
+        lf = load_label_file(path)
+        if lf.corpus != "dev2":
+            raise SystemExit(f"run_dev: refusing non-dev corpus {lf.corpus}")
+        if not (lf.root.is_dir() and (lf.root.parent / MARKER).is_file()):
+            raise SystemExit(f"run_dev: dev2 repository {entry.repo} is not fetched")
+        out.append((lf, entry.stratum))
+    return out  # each report's label_file_sha256 and the sorted order identify the repository
+
+
+def by_stratum(reports: Sequence[dict[str, Any]], strata: Sequence[str]) -> dict[str, Any]:
+    """Report totals summed per stratum, never merged: dev strata are reported whole (ADR-0014)."""
+    pooled: dict[str, Counter] = {}
+    for rep, name in zip(reports, strata, strict=True):
+        pooled.setdefault(name, Counter()).add(_counter_of(rep["totals"]))
+    return {name: pooled[name].to_dict() for name in sorted(pooled)}
+
+
+def build(
+    bench: Path = BENCH, policy_dir: Path | None = None, corpus_set: str = "dev"
+) -> dict[str, Any]:
+    if corpus_set not in DEV_SETS:
+        raise SystemExit(f"run_dev: refusing non-dev set {corpus_set}")
+    policy = load_policy(policy_dir or default_policy_dir())
+    files = _dev_files(bench) if corpus_set == "dev" else _dev2_files(bench)
+    reports = [_score_one(lf, policy) for lf, _ in files]
+    out: dict[str, Any] = {
+        "corpus_set": corpus_set,
+        "detector": DETECTOR,
         "files_skipped_limit": sum(r["files_skipped_limit"] for r in reports),
         "policy_versions": policy.versions(),
         "micro": micro(reports),
         "reports": reports,
     }
+    if corpus_set == "dev2":
+        out["by_stratum"] = by_stratum(reports, [s for _, s in files])
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--set", dest="corpus_set", choices=DEV_SETS, default="dev")
+    parser.add_argument("--out", type=Path, help="write the report here (default: print only)")
     args = parser.parse_args(argv)
-    report = build()
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_bytes(canonicalize(report) + b"\n")
+    report = build(corpus_set=args.corpus_set)
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_bytes(canonicalize(report) + b"\n")
     m = report["micro"]
     print(
-        f"static-v1 on dev: corpora={len(report['reports'])} positives={m['labels_positive']} "
+        f"{report['detector']} on {args.corpus_set}: corpora={len(report['reports'])} "
+        f"positives={m['labels_positive']} "
         f"tp={m['tp']} fp={m['fp']} fn={m['fn']} precision={m['precision']} "
         f"recall={m['recall']} f1={m['f1']} limit_skipped={report['files_skipped_limit']}",
         file=sys.stdout,

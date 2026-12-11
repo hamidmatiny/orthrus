@@ -1446,8 +1446,8 @@
 - id: E231
   description: dev report differs between runs
   file: bench/scorer/run_dev.py
-  find: "        \"detector\": \"static-v1\",\n"
-  replace: "        \"detector\": \"static-v1-\" + str(build.__dict__.setdefault(\"n\", []).append(0) or len(build.__dict__[\"n\"])),\n"
+  find: "        \"detector\": DETECTOR,\n"
+  replace: "        \"detector\": DETECTOR + str(build.__dict__.setdefault(\"n\", []).append(0) or len(build.__dict__[\"n\"])),\n"
   tests: [tests/bench/test_run_dev.py]
 - id: E232
   description: providers outside the label enum passed through
@@ -2601,3 +2601,100 @@
   find: "                out.append(f'    tree_sha256: \"{tree}\"')\n"
   replace: "                out.append(f'    tree_sha256: {tree}')\n"
   tests: [tests/bench/test_tree_hashes.py]
+# ---- Phase 5: dev-2 scoring and per-fix deltas (ADR-0014)
+- id: E422
+  description: dev-2 reports are grouped under one stratum
+  file: bench/scorer/run_dev.py
+  find: "        out[\"by_stratum\"] = by_stratum(reports, [s for _, s in files])\n"
+  replace: "        out[\"by_stratum\"] = by_stratum(reports, [\"python\" for _ in files])\n"
+  tests: [tests/bench/test_run_dev.py]
+- id: E423
+  description: an unfetched dev-2 repository is scanned anyway
+  file: bench/scorer/run_dev.py
+  find: "        if not (lf.root.is_dir() and (lf.root.parent / MARKER).is_file()):\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_run_dev.py]
+- id: E424
+  description: a dev-2 repository without labels is not refused
+  file: bench/scorer/run_dev.py
+  find: "        if not path.is_file():\n            raise SystemExit(f\"run_dev: dev2 repository {entry.repo} has no labels file\")\n"
+  replace: ""
+  tests: [tests/bench/test_run_dev.py]
+- id: E425
+  description: a set other than dev and dev2 is accepted
+  file: bench/scorer/run_dev.py
+  find: "    if corpus_set not in DEV_SETS:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_dev.py]
+- id: E426
+  description: the frozen dev-2 starting point is edited
+  file: bench/results/dev2_v1.json
+  find: "\"detector\":\"static-v1\""
+  replace: "\"detector\":\"static-v2\""
+  tests: [tests/bench/test_run_dev.py]
+- id: E427
+  description: dev java is pooled on its own, not with csharp and dev-2 jvm_dotnet
+  file: bench/scorer/deltas.py
+  find: "        \"java\": \"jvm_dotnet\",\n"
+  replace: "        \"java\": \"java\",\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E428
+  description: a stratum without a pooled group is not refused
+  file: bench/scorer/deltas.py
+  find: "            if name not in POOL[group]:\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E429
+  description: positive deltas lose their sign
+  file: bench/scorer/deltas.py
+  find: "    return text if text is None or text.startswith(\"-\") else \"+\" + text\n"
+  replace: "    return text\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E430
+  description: dev-2 rows do not name their corpus, so the history check cannot see them
+  file: bench/scorer/deltas.py
+  find: "            elif group == \"dev2\":\n                row[\"corpus\"] = \"dev2\"\n"
+  replace: ""
+  tests: [tests/bench/test_deltas.py]
+- id: E431
+  description: the F1 loss allowed is ten times too large
+  file: bench/scorer/deltas.py
+  find: "            if d is not None and d < -MAX_F1_LOSS:\n"
+  replace: "            if d is not None and d < -MAX_F1_LOSS * 10:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E432
+  description: helps_only_dev2 ignores bench/dev
+  file: bench/scorer/deltas.py
+  find: "    return before[\"dev\"] == after[\"dev\"] and d2 is not None and d2 > 0\n"
+  replace: "    return d2 is not None and d2 > 0\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E433
+  description: any fix id is accepted
+  file: bench/scorer/deltas.py
+  find: "    if not FIX_RE.fullmatch(fix):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E434
+  description: a fix id already in the ledger is accepted again
+  file: bench/scorer/deltas.py
+  find: "        if any(x[\"fix\"] == args.fix for x in ledger):\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E435
+  description: the line is appended without --append
+  file: bench/scorer/deltas.py
+  find: "    if args.append:\n"
+  replace: "    if True:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E436
+  description: before is taken from the first ledger line, not the last
+  file: bench/scorer/deltas.py
+  find: "    return after_of(ledger[-1]) if ledger else starting_counts(results)\n"
+  replace: "    return after_of(ledger[0]) if ledger else starting_counts(results)\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E437
+  description: the current dev-2 score is read from the frozen starting point
+  file: bench/scorer/deltas.py
+  find: "    dev2 = run_dev.build(bench, corpus_set=\"dev2\")\n"
+  replace: "    dev2 = run_dev.build(bench, corpus_set=\"dev2\")\n    dev2[\"by_stratum\"][\"go\"][\"tp\"] += 1\n"
+  tests: [tests/bench/test_deltas.py]

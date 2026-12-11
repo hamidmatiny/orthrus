@@ -50,7 +50,8 @@ bench-null:
 	$(UV) run python -m bench.scorer.run_null
 
 bench-dev:
-	$(UV) run python -m bench.scorer.run_dev
+	$(UV) run python -m bench.scorer.run_dev --set dev
+	$(UV) run python -m bench.scorer.run_dev --set dev2
 
 # ADR-0012 O9: sealed holdout scoring, once per phase id; appends one totals line to the ledger.
 bench-holdout:

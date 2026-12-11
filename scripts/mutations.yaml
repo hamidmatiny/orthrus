@@ -620,3 +620,17 @@
   find: "    pairs = sorted([rel, sha256_file(root / rel)] for rel in files)\n"
   replace: "    pairs = sorted([rel, \"\"] for rel in files)\n"
   tests: [tests/bench/test_corpora.py]
+- id: M89
+  check: P5-A1
+  description: a fix that costs exactly the allowed 0.02 F1 is refused (boundary moved)
+  file: bench/scorer/deltas.py
+  find: "            if d is not None and d < -MAX_F1_LOSS:\n"
+  replace: "            if d is not None and d <= -MAX_F1_LOSS:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: M90
+  check: P5-A1
+  description: a fix that breaks the 0.02 F1 rule is still appended to the ledger
+  file: bench/scorer/deltas.py
+  find: "    bad = violations(before, after)\n"
+  replace: "    bad: list[str] = []\n"
+  tests: [tests/bench/test_deltas.py]

@@ -1,0 +1,87 @@
+# ADR-0014: Phase 5 fix protocol: the dev-2 starting point and per-fix deltas
+
+## Context
+
+Phase 5 makes general accuracy fixes to the static detectors (BUILD_PROMPT §10 Phase 5, A1 to A4). §0.11 and §8.4 require every fix commit to append one line to `bench/results/dev_deltas.jsonl` with the fix id and per-stratum ΔP, ΔR and ΔF1. A fix that costs a stratum more than 0.02 F1 is reverted or reworked. ADR-0013 O8 adds dev-2 as a second dev set: the rule applies to each set alone and to both sets pooled per stratum.
+
+Three things are not yet fixed:
+- the scores every delta starts from;
+- what a "stratum" is in each set, and how the two sets pool;
+- how a reader can check that the ledger's numbers are real.
+
+The operator's instruction for Phase 5 Step 2 (2026-12-11) asks for dev-2 to be scored once with the current detectors and committed as `bench/results/dev2_v1.json`, the starting point for every per-fix delta. Only dev and dev-2 are scored. The holdout is never scored for a fix.
+
+## Options considered
+
+### O1. Starting points
+- **(a) `bench/results/dev_v1.json`, the untuned Phase 3 dev score (ADR-0010), and a new `bench/results/dev2_v1.json`, dev-2 scored with the same detectors (`static-v1`) before any Phase 5 fix.**
+  - A fresh run reproduces `dev_v1.json` byte for byte at the start of Phase 5, so no detector change happened between Phase 3 and now.
+  - Both files are frozen from this commit on: a test pins their SHA-256 and checks that they name `static-v1`.
+  - **Chosen.**
+- (b) Re-score dev at the start of Phase 5 into a new file. Rejected: the result would equal `dev_v1.json`, and a second file with the same numbers invites confusion over which one deltas start from.
+
+### O2. dev-2 scoring
+- **(a) `python -m bench.scorer.run_dev --set dev2`.**
+  - Scans each fetched dev-2 repository (ADR-0013) as its own root, with `continue_on_limit` (ADR-0011).
+  - Scores it with the unchanged scorer and keeps the full per-repository report, which a dev set allows (ADR-0013 O8).
+  - Sums the totals per manifest stratum into `by_stratum`, with **no** merging of small strata: the ADR-0007 O9 merge exists to protect holdout totals and does not apply to a dev set.
+  - Refuses any set other than `dev` and `dev2`, a manifest repository without labels, and a repository that is not fetched and verified.
+  - **Chosen.**
+- (b) Reuse the holdout runner with a dev-2 flag. Rejected: that runner exists to print totals only and to refuse most things. Mixing a dev path into it weakens the guard it is built around.
+
+### O3. Strata and pooling
+- (a) Pool by language of the labelled file. Rejected: dev-2 strata are repository strata (ADR-0013 O4). A Python repository can hold CI labels, and the per-repository strata are what the holdout ledger reports.
+- **(b) Three groups.**
+  - **dev:** each `bench/dev/<stratum>` corpus, plus an `all` row.
+  - **dev2:** each manifest stratum, plus an `all` row.
+  - **pooled:** dev and dev-2 summed per language family, plus an `all` row:
+
+    | Pooled stratum | dev | dev-2 |
+    |---|---|---|
+    | `python` | `python` | `python` |
+    | `ts_js` | `ts_js` | `ts_js` |
+    | `go` | `go` | `go` |
+    | `jvm_dotnet` | `java`, `csharp` | `jvm_dotnet` |
+    | `config_only` | `ci`, `mcp_config`, `k8s`, `iac` | `config_only` |
+
+  A stratum with no row in this table is an error, not a silent omission. **Chosen.**
+
+### O4. Ledger line and consistency
+- **(a) One canonical JSON line per fix**, written by `python -m bench.scorer.deltas --fix Fnn --title "…" --append`.
+  - **Content:** for every stratum of every group, the counts before and after (positives, TP, FP, FN), P, R and F1 after, and the signed ΔP, ΔR and ΔF1.
+  - **Undefined metrics:** a metric undefined on either side (precision with no findings) has no delta.
+  - **"Before":** the previous line's "after", or the O1 starting points for the first line.
+  - **Refusal:** the command refuses, and appends nothing, when any stratum in any group loses more than 0.02 F1 (exactly 0.02 is allowed: "more than"). It also refuses a fix id already in the ledger.
+  - **The check a reader can run:** a test walks the committed ledger. Each line's "before" must equal the previous "after", no line may break the 0.02 rule, and the last "after" must equal a fresh dev and dev-2 run of the current code. A hand-edited line, or a fix committed without its line, fails that test.
+  - **Chosen.**
+- (b) Store only the deltas. Rejected: a delta cannot be checked without the counts it came from.
+
+### O5. Reporting
+- **(a) Each fix reports its table in the STOP block.** The line carries `helps_only_dev2`: true when `bench/dev` is unchanged and dev-2 F1 rose. The operator asked to be told plainly when a fix only helps dev-2. **Chosen.**
+- (b) Leave that judgement to prose. Rejected: a computed flag cannot be forgotten.
+
+### O6. Detector name
+- **(a) `static-v1` until the first Phase 5 fix lands, then `static-v2` for the rest of the phase.** The Phase 5 holdout line (`phase-5`) records `static-v2`. **Chosen.**
+- (b) A new name per fix. Rejected: the fix id in the ledger already identifies each step.
+
+## Decision
+
+Adopt O1(a), O2(a), O3(b), O4(a), O5(a) and O6(a).
+
+The 0.02 rule is enforced by the tool that writes the ledger, and re-checked by a test over the committed ledger. No holdout corpus is read by any part of this protocol.
+
+## Consequences
+
+- Every per-fix number in a STOP block comes from a command whose output is committed, and a test can recompute it.
+- The consistency test scans dev and dev-2 (about 20 s), so it needs `make fetch-corpora`, as the label-integrity checks already do.
+- Small dev-2 strata (go has 5 positive labels) move in large steps: one label changes their F1 by more than 0.02. A fix that trades one go label for another can therefore be refused on noise. That is accepted. The rule is the operator's, and a refused fix is reworked, not forced.
+- `dev_v1.json` no longer has to match a fresh run once the first fix lands. Its role moves from "the current dev score" to "the frozen starting point".
+
+## Sources
+
+- BUILD_PROMPT §0.11, §8.4, §10 Phase 5; ADR-0007 O9; ADR-0010 A5; ADR-0011; ADR-0013 O4 and O8.
+- Operator instruction for Phase 5 Step 2 (2026-12-11).
+
+## Status
+
+Accepted, 2026-12-11 (operator instruction for Phase 5 Step 2).

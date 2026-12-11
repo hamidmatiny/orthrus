@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from bench.corpora import fetch, load_manifest
 from bench.scorer import run_dev
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRef
 from orthrus.policy.loader import load_policy
 from orthrus.report.canonical_json import canonicalize
+from tests.bench.tarballs import gz_tarball, tree_sha256
 from tests.conftest import REPO
 
 AGENT = "from agents import Agent\n\nsupport = Agent(name='s', tools=[lookup], model='gpt-4o')\n"
@@ -111,9 +114,107 @@ def test_provider_outside_label_enum_is_omitted() -> None:
     assert "model_provider" not in run_dev.to_bench_finding(f, 1)["attributes"]
 
 
-def test_committed_dev_v1_matches_a_fresh_run() -> None:
-    committed = (REPO / "bench" / "results" / "dev_v1.json").read_bytes()
-    assert committed == canonicalize(run_dev.build()) + b"\n"
+# ADR-0014 O1: the static-v1 starting points are frozen; the current state is checked against the
+# last dev_deltas.jsonl line instead (tests/bench/test_deltas.py).
+STARTING_POINTS = {
+    "dev_v1.json": "f830c690eb124226b0661c5da98392c8d0e1e3b2994efd3bfb60dfba18900db4",
+    "dev2_v1.json": "9034fcce2e0a71eef21038993cc9fd1e9ed0ed68b0a0f017b3d039dc5cfe59cf",
+}
+
+
+@pytest.mark.parametrize("name", sorted(STARTING_POINTS))
+def test_starting_points_are_frozen(name: str) -> None:
+    data = (REPO / "bench" / "results" / name).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == STARTING_POINTS[name]
+    doc = json.loads(data)
+    assert doc["detector"] == "static-v1"
+    assert data == canonicalize(doc) + b"\n"
+
+
+def _dev2_bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A bench/ whose dev2 set holds two fetched repositories in two strata."""
+    bench = tmp_path / "bench"
+    (bench / "dev2").mkdir(parents=True)
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("ORTHRUS_CACHE", str(cache))
+    limits = load_policy(REPO / "policy").limits()
+    lines = ["repos:"]
+    blobs = {}
+    for repo, stratum, line in (("acme/bot", "python", 3), ("zeta/cfg", "config_only", 3)):
+        body = AGENT.encode() if stratum == "python" else b"x = 1\n\n\n"
+        blob = gz_tarball({f"top-{stratum}/app.py": body})
+        blobs[repo] = blob
+        commit = ("b" if stratum == "python" else "c") * 40
+        lines += [
+            f'  - repo: "{repo}"',
+            f'    stratum: "{stratum}"',
+            f'    commit: "{commit}"',
+            f'    tarball_url: "https://codeload.github.com/{repo}/tar.gz/{commit}"',
+            f'    tarball_sha256: "{hashlib.sha256(blob).hexdigest()}"',
+            f"    tarball_bytes: {len(blob)}",
+            f'    tree_sha256: "{tree_sha256({"t/app.py": body})}"',
+        ]
+        anchor = "Agent(" if stratum == "python" else "x = 1"
+        polarity = "positive" if stratum == "python" else "negative"
+        doc = {
+            "corpus": "dev2",
+            "repo": repo,
+            "labels": [
+                {
+                    **_label(
+                        "L0001",
+                        line if polarity == "positive" else 1,
+                        anchor,
+                        polarity,
+                        framework="openai-agents",
+                    )
+                }
+            ],
+        }
+        d = bench / "dev2" / repo.replace("/", "__")
+        d.mkdir()
+        (d / "labels.yaml").write_text(json.dumps(doc), encoding="utf-8")
+    (bench / "dev2" / "manifest.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for entry in load_manifest("dev2", bench):
+        blob = blobs[entry.repo]
+        fetch(entry, cache, limits, lambda _u, dest, _m, b=blob: dest.write_bytes(b))
+    return bench
+
+
+def test_dev2_scores_every_repository_by_stratum(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    report = run_dev.build(_dev2_bench(tmp_path, monkeypatch), REPO / "policy", "dev2")
+    assert report["corpus_set"] == "dev2"
+    assert [r["corpus"] for r in report["reports"]] == ["dev2", "dev2"]
+    strata = report["by_stratum"]
+    assert sorted(strata) == ["config_only", "python"]
+    assert (strata["python"]["tp"], strata["python"]["fn"]) == (1, 0)
+    assert strata["config_only"]["labels_negative"] == 1
+    assert (report["micro"]["tp"], report["micro"]["fp"]) == (1, 0)
+
+
+def test_dev2_refuses_an_unfetched_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bench = _dev2_bench(tmp_path, monkeypatch)
+    monkeypatch.setenv("ORTHRUS_CACHE", str(tmp_path / "empty"))
+    with pytest.raises(SystemExit, match="is not fetched"):
+        run_dev.build(bench, REPO / "policy", "dev2")
+
+
+def test_dev2_refuses_a_repository_without_labels(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bench = _dev2_bench(tmp_path, monkeypatch)
+    (bench / "dev2" / "zeta__cfg" / "labels.yaml").unlink()
+    with pytest.raises(SystemExit, match="has no labels file"):
+        run_dev.build(bench, REPO / "policy", "dev2")
+
+
+def test_refuses_a_set_that_is_not_a_dev_set(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="refusing non-dev set oss_holdout"):
+        run_dev.build(make_bench(tmp_path), REPO / "policy", "oss_holdout")
 
 
 def test_findings_doc_scans_past_limits_and_counts_them(tmp_path: Path) -> None:
