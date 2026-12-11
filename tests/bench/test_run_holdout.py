@@ -8,7 +8,8 @@ import json
 import subprocess
 import tarfile
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
@@ -276,3 +277,40 @@ def test_pooled_attributes_sum_and_recompute_rate() -> None:
     out = pooled_attributes([_rep({}, tools=1), _rep({}, tools=2)])
     assert out["tools"] == {"assessed": 3, "matched": 3, "unassessed": 0, "rate": "1.0000"}
     assert out["enabled"]["rate"] == "1.0000"
+
+
+def _set_report(stratum: str, language: str, framework: str, kind: str, pos: int) -> Any:
+    zero = {"tp": pos, "fp": 0, "fn": 0, "uncertain_matched": 0}
+    counters = {**zero, "labels_positive": pos, "labels_negative": 0, "labels_uncertain": 0}
+    rep = _rep({language: pos})
+    rep["totals"] = counters
+    rep["by_framework"] = {framework: counters}
+    rep["by_kind"] = {kind: counters}
+    rep["files_skipped_limit"] = 0
+    return SimpleNamespace(stratum=stratum), rep
+
+
+def test_every_breakdown_merges_small_buckets_in_every_set(repo: Path) -> None:
+    """ADR-0012 O9: the under-10 merge applies to all four breakdowns, OSS and synthetic alike."""
+    big = _set_report("python", "python", "openai-agents", "framework_agent", 12)
+    small = _set_report("go", "go", "langchain", "mcp_server_config", 3)
+    corpora = cast(Any, [big[0], small[0]])
+    for corpus in ("oss_holdout", "synthetic_holdout"):
+        out = run_holdout.set_totals(corpus, corpora, [big[1], small[1]])
+        for key, kept in (
+            ("by_stratum", "python"),
+            ("by_language", "python"),
+            ("by_framework", "openai-agents"),
+            ("by_kind", "framework_agent"),
+        ):
+            assert list(out[key]) == [kept, "other"], (corpus, key)
+            assert out[key][kept]["labels_positive"] == 12
+            assert out[key]["other"]["labels_positive"] == 3
+            assert out[key]["other"]["merged_strata"] == 1
+    line = _build(repo)
+    for entry in (line["sets"][0], line["sets"][2]):
+        for key in ("by_stratum", "by_language", "by_framework", "by_kind"):
+            assert all(
+                name == "other" or bucket["labels_positive"] >= 10
+                for name, bucket in entry[key].items()
+            ), (entry["corpus"], key)

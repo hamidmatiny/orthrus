@@ -599,3 +599,17 @@
   find: "scoring failed ({type(exc).__name__})"
   replace: "scoring failed ({exc})"
   tests: [tests/bench/test_run_holdout.py]
+- id: M86
+  check: P4-A5
+  description: by_stratum in the holdout ledger keeps strata under 10 positives unmerged
+  file: bench/scorer/score.py
+  find: "        pooled.setdefault(group[i], Counter()).add(_counter_of(rep[\"totals\"]))\n    return _merge_small(pooled)\n"
+  replace: "        pooled.setdefault(group[i], Counter()).add(_counter_of(rep[\"totals\"]))\n    return {k: pooled[k].to_dict() for k in sorted(pooled)}\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: M87
+  check: P4-A5
+  description: by_language, by_framework and by_kind in the holdout ledger keep small buckets unmerged
+  file: bench/scorer/score.py
+  find: "            pooled.setdefault(name, Counter()).add(_counter_of(counters))\n    return _merge_small(pooled)\n"
+  replace: "            pooled.setdefault(name, Counter()).add(_counter_of(counters))\n    return {k: pooled[k].to_dict() for k in sorted(pooled)}\n"
+  tests: [tests/bench/test_run_holdout.py]
