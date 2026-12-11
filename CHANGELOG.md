@@ -9,14 +9,45 @@ by hand.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
 ### Added
 
-- Phase 4 (in progress): the real open-source holdout and the clean corpus, selected by a seeded
-  draw and pinned by commit and tarball hash (ADR-0012); a corpus fetcher that refuses tarballs
-  whose hash does not match.
+- Phase 4, the real open-source holdout and the clean corpus (ADR-0012): selected by a seeded
+  draw, pinned by commit and tarball hash, fetched into a cache outside the repository; the
+  fetcher refuses a tarball whose hash does not match.
+- Labels for the OSS holdout and the clean corpus, committed before any tool ran on them, and
+  checked by the operator's seeded sample review (ADR-0002).
 - `make bench-holdout` (ADR-0012): scores the OSS holdout, clean corpus and synthetic holdout
   once per phase id and appends one line of pooled totals to the holdout ledger; it refuses a
   dirty tree, an unfetched or unlabelled repository, and a second scoring of the same phase.
+- The sealed baseline: scored once, before any accuracy fixes; its commit is recorded in the
+  ADR-0003 Baseline appendix, and its totals appear in the README from the ledger.
+- `make evidence-full` (ADR-0009 amendment): the per-release cross-check where every break runs
+  against the whole suite; ordinary evidence runs use each break's declared test selection.
+
+### Fixed
+
+- The scorer reads anchors with the anchor size limit, not the scan limit.
+- The test-evidence file is byte-identical across runs and machines.
+
+<!-- generated:v0.4.0:start -->
+Results at this tag (the `make metrics` table in `README.md`):
+
+| Metric | Value | Source |
+|---|---|---|
+| Tests passing | 670 / 670 | `make test` |
+| Line and branch coverage of `src/orthrus` | 94% | `make cov` |
+| Named mutations caught | 81 / 81 | `make mutation` |
+| Supported discovery surfaces (policy entries) | 96 | `policy/surfaces/` |
+| Holdout ledger entries (totals only) | 1 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.8387 / 0.3190 / 0.4622 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.7917 / 0.3824 / 0.4193 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (sealed baseline, phase-4 at `e4baa02`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 1.0000 / 0.8727 / 0.9320 | `bench/results/holdout_ledger.jsonl` |
+
+Holdout figures are totals only; per-file holdout results are never published.
+<!-- generated:v0.4.0:end -->
 
 ## [0.3.0] - 2026-12-10
 
@@ -118,6 +149,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
   release gate (ADR-0003) and the threat model.
 
 <!-- generated:links -->
+[0.4.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.4.0
 [0.3.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.3.0
 [0.2.1]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.2.1
 [0.2.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.2.0
