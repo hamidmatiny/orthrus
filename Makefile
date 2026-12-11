@@ -6,7 +6,7 @@ PHASE ?= 1
 JOBS ?=
 JOBS_FLAG = $(if $(JOBS),--jobs $(JOBS),)
 
-.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed metrics bench-null bench-dev fetch-corpora label-stats
+.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed metrics bench-null bench-dev bench-holdout fetch-corpora label-stats
 
 setup:
 	$(UV) sync --locked
@@ -47,6 +47,10 @@ bench-null:
 
 bench-dev:
 	$(UV) run python -m bench.scorer.run_dev
+
+# ADR-0012 O9: sealed holdout scoring, once per phase id; appends one totals line to the ledger.
+bench-holdout:
+	$(UV) run python -m bench.scorer.run_holdout
 
 # ADR-0012 O8: verified, extracted OSS holdout and clean corpora in $ORTHRUS_CACHE (not vendored).
 fetch-corpora:

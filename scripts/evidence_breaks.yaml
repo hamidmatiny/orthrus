@@ -2177,3 +2177,77 @@
   find: "    if not neg:\n"
   replace: "    if False:\n"
   tests: [tests/bench/test_sample_labels.py]
+
+# ---- bench-holdout runner (P4-A5, ADR-0012 O9)
+- id: E352
+  description: a dirty working tree is scored
+  file: bench/scorer/run_holdout.py
+  find: "    if git_dirty(repo):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E353
+  description: a manifest repository without a labels file is not refused up front
+  file: bench/scorer/run_holdout.py
+  find: "        if not path.is_file():\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E354
+  description: already-merged strata are pooled
+  file: bench/scorer/score.py
+  find: "            if \"merged_strata\" in counters:\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E355
+  description: pooling keeps the last report's stratum instead of the sum
+  file: bench/scorer/score.py
+  find: "            pooled.setdefault(name, Counter()).add(_counter_of(counters))\n"
+  replace: "            pooled[name] = _counter_of(counters)\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E356
+  description: attribute counters are overwritten, not summed
+  file: bench/scorer/score.py
+  find: "                sums[name][field_name] += rep[\"attributes\"][name][field_name]\n"
+  replace: "                sums[name][field_name] = rep[\"attributes\"][name][field_name]\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E357
+  description: repositories are grouped by index, not by their stratum
+  file: bench/scorer/score.py
+  find: "        pooled.setdefault(group[i], Counter()).add(_counter_of(rep[\"totals\"]))\n"
+  replace: "        pooled.setdefault(str(i), Counter()).add(_counter_of(rep[\"totals\"]))\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E358
+  description: the ledger line lacks the per-repository average
+  file: bench/scorer/run_holdout.py
+  find: "    oss_entry[\"per_repo_average\"] = per_repo_average(oss_reports)\n"
+  replace: "    oss_entry[\"per_repo_average\"] = {}\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E359
+  description: clean-corpus findings count true positives instead of false positives
+  file: bench/scorer/run_holdout.py
+  find: "        \"findings\": clean_micro[\"fp\"],\n"
+  replace: "        \"findings\": clean_micro[\"tp\"],\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E360
+  description: the ledger records a symbolic ref instead of the commit SHA
+  file: bench/scorer/run_holdout.py
+  find: "    commit = git_head(repo)\n"
+  replace: "    commit = \"HEAD\"\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E361
+  description: bench-holdout accepts arguments
+  file: bench/scorer/run_holdout.py
+  find: "    if argv:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E362
+  description: label file paths leak into the ledger line
+  file: bench/scorer/run_holdout.py
+  find: "        \"corpora\": len(reports),\n"
+  replace: "        \"corpora\": len(reports),\n        \"label_files\": [str(c.labels.path) for c in corpora],\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E363
+  description: by_stratum ignores the manifest stratum
+  file: bench/scorer/run_holdout.py
+  find: "{i: c.stratum for i, c in enumerate(corpora)}"
+  replace: "{i: \"all\" for i, c in enumerate(corpora)}"
+  tests: [tests/bench/test_run_holdout.py]

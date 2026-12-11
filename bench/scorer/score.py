@@ -237,8 +237,13 @@ def score(
     files_skipped_limit: int,
     window: int = WINDOW,
     totals_only: bool = False,
+    merge_strata: bool = True,
 ) -> dict[str, Any]:
-    """Score one corpus. Returns a JSON-ready report (ADR-0007 O9)."""
+    """Score one corpus. Returns a JSON-ready report (ADR-0007 O9).
+
+    ``merge_strata=False`` keeps a totals-only report's strata unmerged, for a caller that pools
+    them over several corpora and merges small strata afterwards (ADR-0012 O9).
+    """
     anchors = resolved_anchors(lf, window)
     matched = {} if lf.clean else match(lf.labels, anchors, findings, window)
     matched_label_ids = {lab.id for lab in matched.values()}
@@ -328,7 +333,7 @@ def score(
         },
     }
     for name, buckets in strata.items():
-        if totals_only:
+        if totals_only and merge_strata:
             report[name] = _merge_small(buckets)
         else:
             report[name] = {k: buckets[k].to_dict() for k in sorted(buckets)}
@@ -337,11 +342,54 @@ def score(
     return report
 
 
+def _counter_of(d: Mapping[str, Any]) -> Counter:
+    return Counter(**{k: d[k] for k in vars(Counter())})
+
+
+def pooled_strata(reports: Iterable[Mapping[str, Any]], key: str) -> dict[str, Any]:
+    """Sum the unmerged ``key`` strata (e.g. ``by_language``) over reports, then merge small ones.
+
+    The reports must come from ``score(..., totals_only=True, merge_strata=False)``: merging
+    happens once, after pooling (ADR-0012 O9, ADR-0007 O9).
+    """
+    pooled: dict[str, Counter] = {}
+    for rep in reports:
+        for name, counters in rep[key].items():
+            if "merged_strata" in counters:
+                raise ScoreError(f"{key} is already merged; score with merge_strata=False")
+            pooled.setdefault(name, Counter()).add(_counter_of(counters))
+    return _merge_small(pooled)
+
+
+def pooled_by(reports: Iterable[Mapping[str, Any]], group: Mapping[int, str]) -> dict[str, Any]:
+    """Sum report totals into the named groups (``group`` maps report index to its group name),
+    then merge groups with fewer than 10 positive labels into ``other``."""
+    pooled: dict[str, Counter] = {}
+    for i, rep in enumerate(reports):
+        pooled.setdefault(group[i], Counter()).add(_counter_of(rep["totals"]))
+    return _merge_small(pooled)
+
+
+def pooled_attributes(reports: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    """Attribute counters summed over reports, with the rate recomputed (ADR-0007 O7)."""
+    sums = {name: {"assessed": 0, "matched": 0, "unassessed": 0} for name in ATTRIBUTES}
+    for rep in reports:
+        for name in ATTRIBUTES:
+            for field_name in ("assessed", "matched", "unassessed"):
+                sums[name][field_name] += rep["attributes"][name][field_name]
+    return {
+        name: {
+            **v,
+            "rate": fmt(Fraction(v["matched"], v["assessed"]) if v["assessed"] else None),
+        }
+        for name, v in sums.items()
+    }
+
+
 def micro(reports: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     total = Counter()
     for rep in reports:
-        t = rep["totals"]
-        total.add(Counter(**{k: t[k] for k in vars(Counter())}))
+        total.add(_counter_of(rep["totals"]))
     return total.to_dict()
 
 

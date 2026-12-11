@@ -571,3 +571,31 @@
   find: "AVERAGES = (\"micro\", \"per_repo_average\")\n"
   replace: "AVERAGES = (\"micro\",)\n"
   tests: [tests/bench/test_per_repo_average.py]
+- id: M82
+  check: P4-A5
+  description: bench-holdout scores the same phase id a second time
+  file: bench/scorer/run_holdout.py
+  find: "    if phase in ledger_phases(ledger):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: M83
+  check: P4-A5
+  description: bench-holdout runs without ORTHRUS_HOLDOUT_UNSEAL=phase-<n>
+  file: bench/scorer/run_holdout.py
+  find: "    if not PHASE_RE.fullmatch(phase):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: M84
+  check: P4-A5
+  description: an unfetched holdout tree is scanned (and scores as zero findings)
+  file: bench/scorer/run_holdout.py
+  find: "        if not _tree_ready(lf):\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: M85
+  check: P4-A5
+  description: a scan failure prints its message, which may name a holdout file
+  file: bench/scorer/run_holdout.py
+  find: "scoring failed ({type(exc).__name__})"
+  replace: "scoring failed ({exc})"
+  tests: [tests/bench/test_run_holdout.py]

@@ -14,6 +14,9 @@ by hand.
 - Phase 4 (in progress): the real open-source holdout and the clean corpus, selected by a seeded
   draw and pinned by commit and tarball hash (ADR-0012); a corpus fetcher that refuses tarballs
   whose hash does not match.
+- `make bench-holdout` (ADR-0012): scores the OSS holdout, clean corpus and synthetic holdout
+  once per phase id and appends one line of pooled totals to the holdout ledger; it refuses a
+  dirty tree, an unfetched or unlabelled repository, and a second scoring of the same phase.
 
 ## [0.3.0] - 2026-12-10
 

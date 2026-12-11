@@ -123,6 +123,18 @@ ADR-0002 D7 requires labelling **every** agent and hard negative in each reposit
     - `files_skipped_limit`.
   - **What it never writes:** per-file or per-label results, to disk, to logs or to the terminal (§0.11). It prints only the ledger line.
 - The Phase 4 baseline runs once, before any accuracy fix. Its commit SHA is recorded in ADR-0003's Baseline appendix. **Chosen.**
+- **Implementation notes (P4-A5, 2026-12-10).** These follow from O9; no rule changes.
+  - **More refusals, all checked before any scan starts:**
+    - a phase id that is not `phase-<n>`;
+    - a working tree with uncommitted changes, so the recorded `HEAD` SHA is the code that ran;
+    - an OSS-holdout or clean repository in the manifest with no labels file, or a labels file whose tree is not fetched and verified (`make fetch-corpora`). A missing tree would otherwise score as zero findings.
+  - **Errors.** If a scan or the scorer fails, the run stops with the corpus set and the error type only, never a message that could name a file. Nothing is appended.
+  - **Pooled strata.** Each repository is scored with `--totals-only` semantics but with its strata left unmerged in memory. The strata are summed over the set first, and only then is every stratum with fewer than 10 positive labels merged into `other` (ADR-0007 O9). Merging per repository first would put almost everything into `other`. The ledger reports four stratifications: `by_stratum` (the manifest stratum of the repository, ADR-0012 O5), `by_language`, `by_framework` and `by_kind`. Attribute counters are summed the same way.
+  - **Ledger line.** One canonical JSON line (RFC 8785) with `phase`, `commit`, `detector`, `scorer_version`, `policy_versions`, `continue_on_limit: true`, `files_skipped_limit` (all sets) and one entry per set, each naming its `corpus`:
+    - `oss_holdout`: the number of repositories, `micro` totals (which include the uncertain label count and `uncertain_matched`), `per_repo_average` (ADR-0003 A1), the pooled strata, attributes and `files_skipped_limit`;
+    - `clean`: the number of repositories, `findings` (every finding on a clean repository is a false positive) and `files_skipped_limit`;
+    - `synthetic_holdout`: the same fields as `oss_holdout`, without `per_repo_average` (it is one corpus).
+  - **Tests** run the runner only on corpora built inside the tests and on synthetic fixtures, never on the holdout.
 
 ### O10. Amendment after the first draw (operator decision, 2026-12-10)
 The first draw (seed commit `1823451f…`, same candidates) put several repositories into the sample that D6.3 meant to exclude, but that the first-pass checks missed. The first-pass checks read only the description, the topics and the first README heading, and a list of vendor organisations:
