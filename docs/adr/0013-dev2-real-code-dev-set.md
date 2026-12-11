@@ -86,6 +86,14 @@ Adopt O1(a), O2(a), O3(b), O4(b), O5(a), O6(a), O7(b) and O8(a).
 
 dev-2 **may guide fixes**. Its repositories and their owners are **disjoint from every holdout set**: the OSS holdout, the clean corpus, the clean reserves and the swapped-out clean repository. A test checks this.
 
+## Review record
+
+**dev-2 review (2026-12-11).**
+- **Sample:** drawn with seed `322e177e27e2859cf3899694cd9862eef98ad6ac`, the dev-2 `bench(labels)` commit. Accepted attempt 3; output SHA-256 `c7934d85c67d17bd37fb7bd24e7b37e7b5e6a4fb2ba0ae9c4dfa8cd14cb949fb`.
+- **Result:** 10 of 10 correct, so the review passes and no relabelling is needed.
+- **Reviewer:** the operator, together with a separate Claude session that read the pinned source for every row. It was not a purely human review.
+- **Follow-up:** two clarifications from the review went into ADR-0002 (2026-12-11): prompt-protocol tools under K1 condition B, and the job key line as the anchor of a per-job K3 label. Neither changes a dev-2 label.
+
 ## Consequences
 
 - Fixes are developed on real code from the same pool as the holdout, while the holdout stays sealed until the end of Phase 5 (one scoring, `phase-5`).
