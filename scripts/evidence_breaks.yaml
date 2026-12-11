@@ -3067,3 +3067,82 @@
   find: "    b, a = per_repo_average(before), per_repo_average(after)\n"
   replace: "    a, b = per_repo_average(before), per_repo_average(after)\n"
   tests: [tests/bench/test_deltas.py]
+# ---- ADR-0017: K3 steps that run an in-repo K1 script (F03)
+- id: E499
+  description: CI script findings are never added to the scan
+  file: src/orthrus/discover/static/scan.py
+  find: "            result.findings += detect_ci_scripts(rel, data, k1, _is_code, limits, taken)\n"
+  replace: "            pass\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E500
+  description: any run step is linked to the first K1 file, whatever it runs
+  file: src/orthrus/discover/static/ci.py
+  find: "                (k1[p] for p in script_paths(step[\"run\"], workdir, is_code) if p in k1), None\n"
+  replace: "                iter(k1.values()), None\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E501
+  description: a step that already has a K3 finding is reported again
+  file: src/orthrus/discover/static/ci.py
+  find: "            if line in taken:\n                continue\n"
+  replace: ""
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E502
+  description: the step's working directory is ignored
+  file: src/orthrus/discover/static/ci.py
+  find: "            workdir = step.get(\"working-directory\", job_dir)\n"
+  replace: "            workdir = \"\"\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E503
+  description: the job's defaults.run working directory is ignored
+  file: src/orthrus/discover/static/ci.py
+  find: "        job_dir = (\n"
+  replace: "        job_dir = \"\" and (\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E504
+  description: python -m modules are not resolved
+  file: src/orthrus/discover/static/ci.py
+  find: "            if w == \"-m\" and i + 1 < len(words):\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E505
+  description: files outside .github/workflows are linked
+  file: src/orthrus/discover/static/ci.py
+  find: "    if not is_workflow(relpath):\n        return []\n    docs = load_yaml_documents_with_lines(data, limits)\n    if not docs or not isinstance(docs[0], Mapping) or not isinstance(docs[0].get(\"jobs\"), Mapping):\n"
+  replace: "    docs = load_yaml_documents_with_lines(data, limits)\n    if not docs or not isinstance(docs[0], Mapping) or not isinstance(docs[0].get(\"jobs\"), Mapping):\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E506
+  description: the finding loses the step's secret references
+  file: src/orthrus/discover/static/ci.py
+  find: "                    credentials=_secrets(step),\n                    autonomy=\"triggered\",\n                    signature=\"ci-runs-k1-script\",\n"
+  replace: "                    credentials=(),\n                    autonomy=\"triggered\",\n                    signature=\"ci-runs-k1-script\",\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E507
+  description: shell scripts are not treated as code a run step executes
+  file: src/orthrus/discover/static/scan.py
+  find: "    return word.endswith((\".py\", *SHELL_SUFFIXES)) or grammar_for(word) is not None\n"
+  replace: "    return word.endswith(\".py\")\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E508
+  description: the anchor runs past the run token (S1)
+  file: src/orthrus/discover/static/ci.py
+  find: "                    anchor=anchor_text(src, line, \"run:\"),\n"
+  replace: "                    anchor=src[line - 1].strip(),\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E509
+  description: every word of a run step is taken as a script path
+  file: src/orthrus/discover/static/scan.py
+  find: "    return word.endswith((\".py\", *SHELL_SUFFIXES)) or grammar_for(word) is not None\n"
+  replace: "    return True\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E510
+  description: a path that leaves the repository is "sanitised" by stripping its leading ../
+  file: src/orthrus/discover/static/ci.py
+  find: "                path = posixpath.normpath(posixpath.join(workdir or \".\", c))\n"
+  replace: "                path = posixpath.normpath(posixpath.join(workdir or \".\", c))\n                while path.startswith(\"../\"):\n                    path = path[3:]\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: E511
+  description: paths are not normalised against the working directory
+  file: src/orthrus/discover/static/ci.py
+  find: "                path = posixpath.normpath(posixpath.join(workdir or \".\", c))\n"
+  replace: "                path = posixpath.join(workdir, c) if workdir else c\n"
+  tests: [tests/discover/test_ci_scripts.py]

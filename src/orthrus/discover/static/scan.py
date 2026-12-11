@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 
 from orthrus import __version__
 from orthrus.discover.static.agent_cli import SHELL_SUFFIXES, detect_code, detect_shell, load_clis
-from orthrus.discover.static.ci import detect_ci, is_workflow, load_ci
+from orthrus.discover.static.ci import detect_ci, detect_ci_scripts, is_workflow, load_ci
 from orthrus.discover.static.finding import StaticFinding
 from orthrus.discover.static.frameworks import detect_frameworks, load_signatures
 from orthrus.discover.static.iac import detect_iac, load_iac
@@ -63,6 +63,11 @@ def _limit_hit(result: ScanResult, rel: str, exc: LimitExceeded, keep_going: boo
     result.skipped.append((rel, LIMIT_REASON + exc.limit_id))
 
 
+def _is_code(word: str) -> bool:
+    """A word that names a file the K1 detectors read (ADR-0017)."""
+    return word.endswith((".py", *SHELL_SUFFIXES)) or grammar_for(word) is not None
+
+
 def _spans(found: Sequence[StaticFinding]) -> list[tuple[int, int]]:
     return [(f.line_start, f.line_end) for f in found]
 
@@ -80,6 +85,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
     walked = walk(root, limits, ScanBudget(limits))
     result = ScanResult(skipped=list(walked.skipped))
     yaml_candidates: list[tuple[str, bytes]] = []
+    workflows: list[tuple[str, bytes]] = []
     for entry in walked.entries:
         rel = entry.relpath
         if scope.is_vendored(rel):
@@ -90,6 +96,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                 result.findings += detect_mcp(rel, data, clients, limits)
             elif is_workflow(rel):
                 result.findings += detect_ci(rel, data, ci_specs, limits)
+                workflows.append((rel, data))
             elif rel.endswith((".yaml", ".yml")):
                 yaml_candidates.append((rel, data))
             elif rel.endswith(SHELL_SUFFIXES):
@@ -116,6 +123,14 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
             # Fixed text only: parser messages can quote file content, including secrets (S1).
             result.skipped.append((rel, f"unparseable: {type(exc).__name__}"))
     k1 = {f.file: f for f in result.findings if f.kind == "framework_agent"}
+    for rel, data in workflows:  # ADR-0017: K3 steps that run an in-repo K1 script
+        taken = {f.line_start for f in result.findings if f.file == rel}
+        try:
+            result.findings += detect_ci_scripts(rel, data, k1, _is_code, limits, taken)
+        except LimitExceeded as exc:
+            _limit_hit(result, rel, exc, continue_on_limit)
+        except (ParseError, UnicodeDecodeError) as exc:
+            result.skipped.append((rel, f"unparseable: {type(exc).__name__}"))
     for rel, data in yaml_candidates:
         try:
             result.findings += detect_k8s(rel, data, kinds, images, links, k1, limits)

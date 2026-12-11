@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import posixpath
 import re
 import shlex
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from typing import Any
 
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, anchor_text
+from orthrus.discover.static.shell import commands
 from orthrus.policy.loader import PolicySet
 from orthrus.safety.limits import Limits, load_yaml_documents_with_lines
 
@@ -201,4 +203,93 @@ def detect_ci(
                     )
                 )
                 break
+    return out
+
+
+# ---------------------------------------------------------------- K3 script clause (ADR-0017)
+def script_paths(run: str, workdir: str, is_code: Callable[[str], bool]) -> list[str]:
+    """Repository paths a `run:` script executes: any word naming a code or script file the
+    scanner reads (``python agents/x.py``, ``./tools/run.sh``), or ``python -m pkg.mod``.
+
+    Paths are joined to the step's working directory and normalised. A path that leaves the
+    repository (``..``) or is absolute is ignored, never followed (§0.8).
+    """
+    out: list[str] = []
+    for cmd in commands(run):
+        words = [w.text for w in cmd.words]
+        for i, w in enumerate(words):
+            cands = []
+            if w == "-m" and i + 1 < len(words):
+                mod = words[i + 1].replace(".", "/")
+                cands = [mod + ".py", mod + "/__main__.py"]
+            elif is_code(w):
+                cands = [w]
+            for c in cands:
+                if c.startswith("/") or "$" in c:
+                    continue
+                path = posixpath.normpath(posixpath.join(workdir or ".", c))
+                if path == ".." or path.startswith("../") or path.startswith("/"):
+                    continue
+                out.append(path)
+    return out
+
+
+def detect_ci_scripts(
+    relpath: str,
+    data: bytes,
+    k1: Mapping[str, StaticFinding],
+    is_code: Callable[[str], bool],
+    limits: Limits,
+    taken: set[int],
+) -> list[StaticFinding]:
+    """K3 third clause: a `run:` step that executes a script in this repository which is itself
+    a K1 agent (``k1`` maps a file to one of its K1 findings). ``taken`` holds lines that
+    already carry a K3 finding in this workflow."""
+    if not is_workflow(relpath):
+        return []
+    docs = load_yaml_documents_with_lines(data, limits)
+    if not docs or not isinstance(docs[0], Mapping) or not isinstance(docs[0].get("jobs"), Mapping):
+        return []
+    wf, src = docs[0], data.decode("utf-8").split("\n")
+    out: list[StaticFinding] = []
+    for job_id, job in wf["jobs"].items():
+        if not isinstance(job, Mapping):
+            continue
+        defaults = job.get("defaults")
+        run_defaults = defaults.get("run") if isinstance(defaults, Mapping) else None
+        job_dir = (
+            run_defaults.get("working-directory", "") if isinstance(run_defaults, Mapping) else ""
+        )
+        steps = job.get("steps")
+        for idx, step in enumerate(steps if isinstance(steps, list) else []):
+            if not isinstance(step, Mapping) or not isinstance(step.get("run"), str):
+                continue
+            line = _line_of_key(step, "run")
+            if line in taken:
+                continue
+            workdir = step.get("working-directory", job_dir)
+            workdir = workdir if isinstance(workdir, str) and "$" not in workdir else ""
+            agent = next(
+                (k1[p] for p in script_paths(step["run"], workdir, is_code) if p in k1), None
+            )
+            if agent is None:
+                continue
+            taken.add(line)
+            step_name = step.get("id") or step.get("name") or str(idx)
+            out.append(
+                replace(
+                    agent,
+                    kind="ci_agent",
+                    file=relpath,
+                    line_start=line,
+                    line_end=line,
+                    anchor=anchor_text(src, line, "run:"),
+                    declared_name=f"{job_id}/{step_name}",
+                    credentials=_secrets(step),
+                    autonomy="triggered",
+                    signature="ci-runs-k1-script",
+                    notes=(_permissions(job, wf), f"runs {agent.file}"),
+                    tools=agent.tools,
+                )
+            )
     return out

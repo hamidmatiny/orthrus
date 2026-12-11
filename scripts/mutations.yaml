@@ -442,8 +442,8 @@
   check: S5
   description: per-file YAML limit in a k8s candidate skipped instead of stopping the scan
   file: src/orthrus/discover/static/scan.py
-  find: "            _limit_hit(result, rel, exc, continue_on_limit)\n        except (ParseError,"
-  replace: "            result.skipped.append((rel, \"limit\"))\n        except (ParseError,"
+  find: "            result.findings += detect_k8s(rel, data, kinds, images, links, k1, limits)\n        except LimitExceeded as exc:\n            _limit_hit(result, rel, exc, continue_on_limit)\n"
+  replace: "            result.findings += detect_k8s(rel, data, kinds, images, links, k1, limits)\n        except LimitExceeded as exc:\n            result.skipped.append((rel, \"limit\"))\n"
   tests: [tests/discover/test_scan.py]
 - id: M64
   check: P3-A2
@@ -725,3 +725,17 @@
   find: "    bad = [] if line[\"relabel\"] else violations(before, after)\n"
   replace: "    bad = [] if True else violations(before, after)\n"
   tests: [tests/bench/test_deltas.py]
+- id: M104
+  check: P5-A5
+  description: a CI script path that normalises outside the repository is linked (ADR-0017, §0.8)
+  file: src/orthrus/discover/static/ci.py
+  find: "                if path == \"..\" or path.startswith(\"../\") or path.startswith(\"/\"):\n"
+  replace: "                if path.startswith(\"/\"):\n"
+  tests: [tests/discover/test_ci_scripts.py]
+- id: M105
+  check: P5-A5
+  description: an absolute or variable CI script path is linked (ADR-0017, §0.8)
+  file: src/orthrus/discover/static/ci.py
+  find: "                if c.startswith(\"/\") or \"$\" in c:\n"
+  replace: "                if False:\n"
+  tests: [tests/discover/test_ci_scripts.py]
