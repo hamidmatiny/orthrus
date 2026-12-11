@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import io
 import tarfile
@@ -14,10 +15,16 @@ from bench import corpora
 from bench.corpora import MARKER, Entry, FetchError, extracted_root, fetch
 from orthrus.errors import PathEscape
 from orthrus.policy.loader import load_policy
+from orthrus.safety.limits import Limits
 from tests.conftest import REPO
 
 COMMIT = "a" * 40
-LIMITS = load_policy(REPO / "policy").limits()
+
+
+@functools.cache
+def _limits() -> Limits:
+    # Loaded lazily: a policy that fails to load must fail tests, not abort collection.
+    return load_policy(REPO / "policy").limits()
 
 
 def _tarball(path: Path, members: dict[str, bytes]) -> bytes:
@@ -71,7 +78,7 @@ def test_fetch_verifies_extracts_and_marks(
 ) -> None:
     entry, dl = good
     cache = tmp_path / "cache"
-    root = fetch(entry, cache, LIMITS, dl)
+    root = fetch(entry, cache, _limits(), dl)
     assert (
         root
         == extracted_root(entry, cache)
@@ -82,7 +89,7 @@ def test_fetch_verifies_extracts_and_marks(
     # inner archives stay files, exactly as in the repository
     assert (root / "fixtures" / "data.zip").is_file()
     assert not (root / "fixtures" / "data.zip.d").exists()
-    assert fetch(entry, cache, LIMITS, dl) == root
+    assert fetch(entry, cache, _limits(), dl) == root
     assert dl.calls == 1
 
 
@@ -93,7 +100,7 @@ def test_tampered_hash_is_refused_deleted_and_never_extracted(
     tampered = replace(entry, tarball_sha256="0" * 64)
     cache = tmp_path / "cache"
     with pytest.raises(FetchError, match="does not match the pinned"):
-        fetch(tampered, cache, LIMITS, dl)
+        fetch(tampered, cache, _limits(), dl)
     assert list((cache / "tarballs").iterdir()) == []
     assert not (cache / "corpora").exists()
     assert extracted_root(tampered, cache).name == "NOT-FETCHED-run-make-fetch-corpora"
@@ -102,7 +109,7 @@ def test_tampered_hash_is_refused_deleted_and_never_extracted(
 def test_size_mismatch_is_refused(tmp_path: Path, good: tuple[Entry, FakeDownload]) -> None:
     entry, dl = good
     with pytest.raises(FetchError, match="manifest pins"):
-        fetch(replace(entry, tarball_bytes=entry.tarball_bytes + 1), tmp_path / "c", LIMITS, dl)
+        fetch(replace(entry, tarball_bytes=entry.tarball_bytes + 1), tmp_path / "c", _limits(), dl)
     assert list((tmp_path / "c" / "tarballs").iterdir()) == []
 
 
@@ -111,14 +118,14 @@ def test_cached_tarball_is_rechecked_before_extraction(
 ) -> None:
     entry, dl = good
     cache = tmp_path / "cache"
-    fetch(entry, cache, LIMITS, dl)
+    fetch(entry, cache, _limits(), dl)
     tarball = cache / "tarballs" / f"{entry.tarball_sha256}.tar.gz"
     data = bytearray(tarball.read_bytes())
     data[-1] ^= 0xFF  # same size, different bytes
     tarball.write_bytes(bytes(data))
     (cache / "corpora" / entry.tarball_sha256 / MARKER).unlink()  # force re-extraction
     with pytest.raises(FetchError, match="does not match the pinned"):
-        fetch(entry, cache, LIMITS, dl)
+        fetch(entry, cache, _limits(), dl)
     assert not tarball.exists()
 
 
@@ -130,7 +137,7 @@ def test_failed_download_leaves_nothing(tmp_path: Path, good: tuple[Entry, FakeD
         raise FetchError("connection reset")
 
     with pytest.raises(FetchError, match="connection reset"):
-        fetch(entry, tmp_path / "c", LIMITS, broken)
+        fetch(entry, tmp_path / "c", _limits(), broken)
     assert list((tmp_path / "c" / "tarballs").iterdir()) == []
 
 
@@ -139,7 +146,7 @@ def test_hostile_member_refused_and_no_partial_tree(tmp_path: Path) -> None:
     entry = _entry(blob)
     cache = tmp_path / "cache"
     with pytest.raises(PathEscape):
-        fetch(entry, cache, LIMITS, FakeDownload(blob))
+        fetch(entry, cache, _limits(), FakeDownload(blob))
     assert list((cache / "corpora").iterdir()) == []
     assert not (tmp_path / "escape.py").exists()
 
@@ -148,7 +155,7 @@ def test_tarball_must_hold_one_top_directory(tmp_path: Path) -> None:
     blob = _tarball(tmp_path / "two.tar.gz", {"a/x.py": b"x", "b/y.py": b"y"})
     cache = tmp_path / "cache"
     with pytest.raises(FetchError, match="exactly one top directory"):
-        fetch(_entry(blob), cache, LIMITS, FakeDownload(blob))
+        fetch(_entry(blob), cache, _limits(), FakeDownload(blob))
     assert list((cache / "corpora").iterdir()) == []
 
 

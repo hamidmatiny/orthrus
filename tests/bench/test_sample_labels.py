@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import inspect
 import sys
 from collections import Counter
 from types import ModuleType
@@ -90,7 +91,9 @@ def test_repo_cap_and_new_rule_minimum_are_enforced() -> None:
 
 def test_impossible_constraints_fail_without_a_sample() -> None:
     with pytest.raises(sl.SampleError, match="no sample meets"):
-        sl.draw(_pop(new_rule=2), SEED)
+        sl.draw(_pop(new_rule=2), SEED, max_attempts=50)
+    # The real draw keeps the full attempt budget: only tests pass a smaller one.
+    assert inspect.signature(sl.draw).parameters["max_attempts"].default == sl.MAX_ATTEMPTS
     with pytest.raises(sl.SampleError, match="seed"):
         sl.draw(_pop(), "")
 

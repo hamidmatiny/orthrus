@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import io
 import json
@@ -20,9 +21,16 @@ from bench.scorer.run_holdout import HoldoutError, build, main
 from bench.scorer.score import ScoreError, pooled_attributes, pooled_by, pooled_strata
 from orthrus.errors import ParseError
 from orthrus.policy.loader import PolicySet, load_policy
+from orthrus.safety.limits import Limits
 from tests.conftest import REPO
 
-LIMITS = load_policy(REPO / "policy").limits()
+
+@functools.cache
+def _limits() -> Limits:
+    # Loaded lazily: a policy that fails to load must fail tests, not abort collection.
+    return load_policy(REPO / "policy").limits()
+
+
 AGENT = b"from agents import Agent\n\nsupport = Agent(name='s', tools=[lookup], model='gpt-4o')\n"
 PLAIN = b"def add(a, b):\n    return a + b\n"
 REPOS = {  # repo -> (stratum, file content, polarity of the label on line 3, or None)
@@ -87,7 +95,7 @@ def _remote_set(bench: Path, set_name: str, repos: dict[str, Any], cache: Path) 
     (bench / set_name / "manifest.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     for entry in load_manifest(set_name, bench):
         blob = blobs[entry.repo]
-        fetch(entry, cache, LIMITS, lambda _u, dest, _m, b=blob: dest.write_bytes(b))
+        fetch(entry, cache, _limits(), lambda _u, dest, _m, b=blob: dest.write_bytes(b))
         pol = repos[entry.repo][2]
         labels = [_label("L0001", pol, 3, "Agent(")] if pol else []
         doc: dict[str, Any] = {"corpus": set_name, "repo": entry.repo, "labels": labels}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import io
 import json
@@ -14,10 +15,16 @@ from bench import labels as labels_mod
 from bench.corpora import fetch, load_manifest
 from bench.labels import LabelError, check_anchors, load_label_file, set_uncertain_problems
 from orthrus.policy.loader import load_policy
+from orthrus.safety.limits import Limits
 from tests.conftest import REPO
 
 COMMIT = "b" * 40
-LIMITS = load_policy(REPO / "policy").limits()
+
+
+@functools.cache
+def _limits() -> Limits:
+    # Loaded lazily: a policy that fails to load must fail tests, not abort collection.
+    return load_policy(REPO / "policy").limits()
 
 
 def _label(lid: str, polarity: str, line: int = 2) -> dict[str, object]:
@@ -62,7 +69,7 @@ def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     cache = tmp_path / "cache"
     monkeypatch.setenv("ORTHRUS_CACHE", str(cache))
     entry = load_manifest("oss_holdout", bench)[0]
-    fetch(entry, cache, LIMITS, lambda _u, dest, _m: dest.write_bytes(blob))
+    fetch(entry, cache, _limits(), lambda _u, dest, _m: dest.write_bytes(blob))
     return bench
 
 

@@ -79,16 +79,22 @@ def acceptable(sample: Sequence[Item]) -> bool:
     return max(per_repo.values()) <= PER_REPO and sum(it.new_rule for it in sample) >= MIN_NEW_RULE
 
 
-def draw(population: Sequence[Item], seed: str) -> tuple[int, list[Item]]:
-    """Return (accepted attempt, sample in stratum order)."""
+def draw(
+    population: Sequence[Item], seed: str, *, max_attempts: int = MAX_ATTEMPTS
+) -> tuple[int, list[Item]]:
+    """Return (accepted attempt, sample in stratum order).
+
+    ``max_attempts`` exists so tests of the give-up path stay fast; the CLI always uses
+    ``MAX_ATTEMPTS`` (ADR-0002 D8.2).
+    """
     if not seed:
         raise SampleError("a committed seed is required")
     by_stratum = {s: [it for it in population if it.stratum == s] for s in STRATA}
-    for attempt in range(MAX_ATTEMPTS):
+    for attempt in range(max_attempts):
         sample = [it for s in STRATA for it in _stratum_pick(by_stratum[s], seed, attempt)]
         if acceptable(sample):
             return attempt, sample
-    raise SampleError(f"no sample meets the constraints within {MAX_ATTEMPTS} attempts")
+    raise SampleError(f"no sample meets the constraints within {max_attempts} attempts")
 
 
 def load_population(holdout: Path = HOLDOUT) -> list[Item]:
