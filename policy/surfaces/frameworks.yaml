@@ -6,7 +6,7 @@
 # model_keys, implies_loop, builtin_actions (tools not required), provider (framework default).
 # Only APIs verified in ADR-0001 Appendix A (A.2, A.10) appear here. Raw SDK tool loops moved to
 # surfaces/raw_sdks.yaml (ADR-0015).
-policy_version: "2026.12.11-1"
+policy_version: "2026.12.11-2"
 entries:
   # ---------------------------------------------------------------- Python (stdlib ast)
   - id: py-openai-agents
@@ -27,9 +27,52 @@ entries:
     imports: [langchain.agents, langchain]
     constructors: [create_agent]
     tool_keys: [tools]
+    tool_arg_index: 1
     model_keys: [model]
     implies_loop: true
-    source: {url: "https://docs.langchain.com/oss/python/langchain/agents", accessed: "2026-12-06"}
+    source: {url: "https://reference.langchain.com/python/langchain/agents/factory/create_agent", accessed: "2026-12-11"}
+  - id: py-langgraph-react-agent
+    language: python
+    framework: langchain
+    kind: constructor
+    imports: [langgraph.prebuilt]
+    constructors: [create_react_agent]
+    tool_keys: [tools]
+    tool_arg_index: 1
+    model_keys: [model]
+    implies_loop: true
+    source: {url: "https://github.com/langchain-ai/langgraph/blob/main/libs/prebuilt/langgraph/prebuilt/chat_agent_executor.py", accessed: "2026-12-11"}
+  - id: py-langchain-agent-executor
+    language: python
+    framework: langchain
+    kind: constructor
+    imports: [langchain.agents, langchain_classic.agents]
+    constructors: [AgentExecutor, AgentExecutor.from_agent_and_tools]
+    tool_keys: [tools]
+    implies_loop: true
+    source: {url: "https://reference.langchain.com/python/langchain-classic/agents/agent/AgentExecutor", accessed: "2026-12-11"}
+  - id: py-langchain-initialize-agent
+    language: python
+    framework: langchain
+    kind: constructor
+    imports: [langchain.agents, langchain_classic.agents]
+    constructors: [initialize_agent]
+    tool_keys: [tools]
+    tool_arg_index: 0
+    implies_loop: true
+    source: {url: "https://github.com/langchain-ai/langchain/blob/master/libs/langchain/langchain_classic/agents/initialize.py", accessed: "2026-12-11"}
+  - id: py-deepagents
+    language: python
+    framework: langchain
+    kind: constructor
+    imports: [deepagents]
+    constructors: [create_deep_agent]
+    tool_keys: [tools]
+    tool_arg_index: 1
+    model_keys: [model]
+    implies_loop: true
+    builtin_actions: true
+    source: {url: "https://reference.langchain.com/python/deepagents/graph/create_deep_agent", accessed: "2026-12-11"}
   - id: py-crewai
     language: python
     framework: crewai
@@ -136,6 +179,45 @@ entries:
     model_keys: [model]
     implies_loop: true
     source: {url: "https://docs.langchain.com/oss/javascript/langchain/agents", accessed: "2026-12-06"}
+  - id: ts-langgraph-react-agent
+    language: ts_js
+    framework: langchain
+    kind: constructor
+    imports: ["@langchain/langgraph/prebuilt", "@langchain/langgraph"]
+    constructors: [createReactAgent]
+    tool_keys: [tools]
+    model_keys: [llm, model]
+    implies_loop: true
+    source: {url: "https://github.com/langchain-ai/langgraphjs/blob/main/libs/langgraph-core/src/prebuilt/react_agent_executor.ts", accessed: "2026-12-11"}
+  - id: ts-langchain-agent-executor
+    language: ts_js
+    framework: langchain
+    kind: constructor
+    imports: [langchain/agents]
+    constructors: [AgentExecutor, AgentExecutor.fromAgentAndTools]
+    tool_keys: [tools]
+    implies_loop: true
+    source: {url: "https://github.com/langchain-ai/langchainjs/blob/v0.3/langchain/src/agents/executor.ts", accessed: "2026-12-11"}
+  - id: ts-langchain-initialize-agent
+    language: ts_js
+    framework: langchain
+    kind: constructor
+    imports: [langchain/agents]
+    constructors: [initializeAgentExecutorWithOptions]
+    tool_arg_index: 0
+    implies_loop: true
+    source: {url: "https://github.com/langchain-ai/langchainjs/blob/v0.3/langchain/src/agents/initialize.ts", accessed: "2026-12-11"}
+  - id: ts-deepagents
+    language: ts_js
+    framework: langchain
+    kind: constructor
+    imports: [deepagents]
+    constructors: [createDeepAgent]
+    tool_keys: [tools]
+    model_keys: [model]
+    implies_loop: true
+    builtin_actions: true
+    source: {url: "https://docs.langchain.com/oss/javascript/deepagents/overview", accessed: "2026-12-11"}
   - id: ts-vercel-ai-agent
     language: ts_js
     framework: vercel-ai

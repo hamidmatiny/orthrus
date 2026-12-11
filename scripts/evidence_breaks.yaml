@@ -3146,3 +3146,88 @@
   find: "                path = posixpath.normpath(posixpath.join(workdir or \".\", c))\n"
   replace: "                path = posixpath.join(workdir, c) if workdir else c\n"
   tests: [tests/discover/test_ci_scripts.py]
+# ---- ADR-0018: LangChain, LangGraph and Deep Agents entry points (F04)
+- id: E512
+  description: create_agent no longer reads positional tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [create_agent]\n    tool_keys: [tools]\n    tool_arg_index: 1\n"
+  replace: "    constructors: [create_agent]\n    tool_keys: [tools]\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E513
+  description: the LangGraph prebuilt agent is not known
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [create_react_agent]\n"
+  replace: "    constructors: [create_react_agent_v0]\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E514
+  description: the LangGraph entry accepts the classic langchain.agents import
+  file: policy/surfaces/frameworks.yaml
+  find: "    imports: [langgraph.prebuilt]\n"
+  replace: "    imports: [langgraph.prebuilt, langchain.agents]\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E515
+  description: the LangGraph agent counts without tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [create_react_agent]\n"
+  replace: "    constructors: [create_react_agent]\n    builtin_actions: true\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E516
+  description: the Python AgentExecutor is not known
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AgentExecutor, AgentExecutor.from_agent_and_tools]\n"
+  replace: "    constructors: []\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E517
+  description: initialize_agent no longer reads positional tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [initialize_agent]\n    tool_keys: [tools]\n    tool_arg_index: 0\n"
+  replace: "    constructors: [initialize_agent]\n    tool_keys: [tools]\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E518
+  description: initialize_agent counts without tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [initialize_agent]\n"
+  replace: "    constructors: [initialize_agent]\n    builtin_actions: true\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E519
+  description: a Python deep agent needs explicit tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [create_deep_agent]\n    tool_keys: [tools]\n    tool_arg_index: 1\n    model_keys: [model]\n    implies_loop: true\n    builtin_actions: true\n"
+  replace: "    constructors: [create_deep_agent]\n    tool_keys: [tools]\n    tool_arg_index: 1\n    model_keys: [model]\n    implies_loop: true\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E520
+  description: the JS LangGraph prebuilt agent is not known
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [createReactAgent]\n"
+  replace: "    constructors: [createReactAgentV0]\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E521
+  description: the JS AgentExecutor is not known
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AgentExecutor, AgentExecutor.fromAgentAndTools]\n"
+  replace: "    constructors: []\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E522
+  description: the JS AgentExecutor reads its options object as the tool list
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [AgentExecutor, AgentExecutor.fromAgentAndTools]\n    tool_keys: [tools]\n"
+  replace: "    constructors: [AgentExecutor, AgentExecutor.fromAgentAndTools]\n    tool_keys: [tools]\n    tool_arg_index: 0\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E523
+  description: initializeAgentExecutorWithOptions no longer reads positional tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [initializeAgentExecutorWithOptions]\n    tool_arg_index: 0\n"
+  replace: "    constructors: [initializeAgentExecutorWithOptions]\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E524
+  description: a JS deep agent needs explicit tools
+  file: policy/surfaces/frameworks.yaml
+  find: "    constructors: [createDeepAgent]\n    tool_keys: [tools]\n    model_keys: [model]\n    implies_loop: true\n    builtin_actions: true\n"
+  replace: "    constructors: [createDeepAgent]\n    tool_keys: [tools]\n    model_keys: [model]\n    implies_loop: true\n"
+  tests: [tests/discover/test_langchain_family.py]
+- id: E525
+  description: a bare constructor name need not resolve to the framework's import
+  file: src/orthrus/discover/static/frameworks.py
+  find: "        if bare and not any(\n"
+  replace: "        if False and not any(\n"
+  tests: [tests/discover/test_langchain_family.py]
