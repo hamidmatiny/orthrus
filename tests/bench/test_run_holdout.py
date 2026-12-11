@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import functools
 import hashlib
-import io
 import json
 import subprocess
-import tarfile
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -22,6 +20,7 @@ from bench.scorer.score import ScoreError, pooled_attributes, pooled_by, pooled_
 from orthrus.errors import ParseError
 from orthrus.policy.loader import PolicySet, load_policy
 from orthrus.safety.limits import Limits
+from tests.bench.tarballs import gz_tarball
 from tests.conftest import REPO
 
 
@@ -61,12 +60,7 @@ def _label(lid: str, polarity: str, line: int, anchor: str) -> dict[str, Any]:
 
 
 def _tarball(top: str, content: bytes) -> bytes:
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-        info = tarfile.TarInfo(f"{top}/app.py")
-        info.size = len(content)
-        tf.addfile(info, io.BytesIO(content))
-    return buf.getvalue()
+    return gz_tarball({f"{top}/app.py": content})
 
 
 def _git(repo: Path, *args: str) -> str:

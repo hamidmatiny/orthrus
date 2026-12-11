@@ -65,7 +65,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E52 | `tests/security/test_paths.py` | invert: traversal test resolves a harmless path (lexical check and resolve check both guard) | 10 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[../etc/passwd]`: Failed: DID NOT RAISE PathEscape |
 | E53 | `src/orthrus/safety/paths.py` | Windows drive and root forms not rejected | 2 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[C:\\Windows]`: Failed: DID NOT RAISE PathEscape |
 | E54 | `src/orthrus/safety/paths.py` | NUL bytes not rejected | 1 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[a\x00b]`: ValueError: lstat: embedded null character in path |
-| E55 | `src/orthrus/safety/paths.py` | resolve_within returns the root | 114 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: FileExistsError: [Errno 17] File exists: '<tmp>/test_cached_tarball_is_recheck0/cache/corpora/<hex>.tmp' |
+| E55 | `src/orthrus/safety/paths.py` | resolve_within returns the root | 115 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: FileExistsError: [Errno 17] File exists: '<tmp>/test_cached_tarball_is_recheck0/cache/corpora/<hex>.tmp' |
 | E56 | `src/orthrus/safety/paths.py` | walker reports absolute paths | 25 | `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run`: bench.scorer.score.ScoreError: findings: schema violation at findings/0/file: '<repo>/bench/dev/ci/.github/workflows/codex.yml' should not be valid under {'patt |
 | E57 | `src/orthrus/safety/paths.py` | walker does not skip oversized files | 1 | `tests/security/test_paths.py::test_walk_skips_files_over_max_file_bytes`: AssertionError: assert ['big.bin', 'fits.bin'] == ['fits.bin'] |
 | E58 | `src/orthrus/safety/paths.py` | walker depth limit refuses exactly at the limit | 1 | `tests/security/test_paths.py::test_walk_dir_depth_boundary`: orthrus.errors.LimitExceeded: safety limit max_dir_depth exceeded: 3 > 3 |
@@ -117,12 +117,12 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E104 | `scripts/mutations.yaml` | two mutations share an id | 1 | `tests/meta/test_mutation_harness.py::test_mutations_file_loads_in_natural_order`: mutation.HarnessError: duplicate ids in mutations.yaml |
 | E105 | `src/orthrus/safety/limits.py` | JSON depth limit refuses a document exactly at the limit | 2 | `tests/security/test_limits.py::test_json_at_depth_limit_parses`: orthrus.errors.LimitExceeded: safety limit max_json_depth exceeded: nesting deeper than 4 |
 | E106 | `bench/labels.py` | label discovery looks for the wrong file name | 1 | `tests/bench/test_labels.py::test_label_files_discovered`: AssertionError: assert ['synthetic_h.../labels.yaml'] == ['dev/ci/labe...ls.yaml', ...] |
-| E107 | `bench/labels.py` | every label file reported as having a semantic problem | 179 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: |
-| E108 | `bench/labels.py` | anchor search returns nothing | 87 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: assert 6 == 1 |
-| E109 | `bench/labels.py` | every loaded label becomes positive | 26 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: AssertionError: assert {'negative', 'positive'} <= {'positive'} |
+| E107 | `bench/labels.py` | every label file reported as having a semantic problem | 180 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: |
+| E108 | `bench/labels.py` | anchor search returns nothing | 88 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: assert 6 == 1 |
+| E109 | `bench/labels.py` | every loaded label becomes positive | 27 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: AssertionError: assert {'negative', 'positive'} <= {'positive'} |
 | E110 | `bench/labels.py` | language stratum is case-sensitive | 1 | `tests/bench/test_labels.py::test_language_of_follows_adr_0007_table`: AssertionError: assert {'a/b.py': 'p... 'ts_js', ...} == {'a/b.py': 'p... 'ts_js', ...} |
 | E111 | `bench/labels.py` | unreadable corpus files not reported | 2 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: assert 0 == 1 |
-| E112 | `bench/labels.py` | single-line labels flagged as reversed | 174 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: dev/go:L0004: line_end before line_start; dev/go:L0005: line_end before line_star |
+| E112 | `bench/labels.py` | single-line labels flagged as reversed | 175 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: dev/go:L0004: line_end before line_start; dev/go:L0005: line_end before line_star |
 | E113 | `bench/labels.py` | duplicate label ids accepted | 2 | `tests/bench/test_labels.py::test_semantic_problem_raises`: Failed: DID NOT RAISE LabelError |
 | E114 | `bench/labels.py` | reversed line ranges accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[lines]`: AssertionError: assert 'line_end before line_start' in 't:L0001: anchor_line outside line_start..line_end' |
 | E115 | `bench/labels.py` | positive labels without attributes accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[pos-attrs]`: assert 0 == 1 |
@@ -298,8 +298,8 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E285 | `scripts/select_holdout.py` | presenting window widened beyond the first six words | 1 | `tests/bench/test_select_holdout.py::test_teaching_repo_rule[acme/x-One two three four five six examples-False]`: AssertionError: assert ('tutorial, sample or book' == 'tutorial, sample or book' |
 | E286 | `scripts/select_holdout.py` | google-github-actions not treated as a vendor organisation | 1 | `tests/bench/test_select_holdout.py::test_google_github_actions_is_a_vendor_org`: AssertionError: assert None == 'framework vendor' |
 | E287 | `bench/corpora.py` | fetch accepts a tarball of the wrong size | 1 | `tests/bench/test_corpora.py::test_size_mismatch_is_refused`: Failed: DID NOT RAISE FetchError |
-| E288 | `bench/corpora.py` | a failed download leaves its partial file behind | 1 | `tests/bench/test_corpora.py::test_failed_download_leaves_nothing`: AssertionError: assert [PosixPath('/...a7.tar.part')] == [] |
-| E289 | `bench/corpora.py` | a failed extraction leaves its staging tree behind | 2 | `tests/bench/test_corpora.py::test_hostile_member_refused_and_no_partial_tree`: AssertionError: assert [PosixPath('/...ec50b8b.tmp')] == [] |
+| E288 | `bench/corpora.py` | a failed download leaves its partial file behind | 1 | `tests/bench/test_corpora.py::test_failed_download_leaves_nothing`: AssertionError: assert [PosixPath('/...b6.tar.part')] == [] |
+| E289 | `bench/corpora.py` | a failed extraction leaves its staging tree behind | 2 | `tests/bench/test_corpora.py::test_hostile_member_refused_and_no_partial_tree`: AssertionError: assert [PosixPath('/...4cb3d63.tmp')] == [] |
 | E290 | `bench/corpora.py` | a tarball with several top directories is accepted | 1 | `tests/bench/test_corpora.py::test_tarball_must_hold_one_top_directory`: Failed: DID NOT RAISE FetchError |
 | E291 | `bench/corpora.py` | fetched trees are not cached (always re-downloaded) | 0 | `(none)`:  |
 | E292 | `bench/corpora.py` | downloads accepted from any URL | 1 | `tests/bench/test_corpora.py::test_only_pinned_codeload_urls`: urllib.error.HTTPError: HTTP Error 404: Not Found |
@@ -318,7 +318,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E305 | `bench/labels.py` | label_files omits the remote sets | 1 | `tests/bench/test_remote_labels.py::test_label_files_lists_remote_sets`: AssertionError: assert [] == ['oss_holdout.../labels.yaml'] |
 | E306 | `bench/labels.py` | unfetched corpus reported per label instead of once | 1 | `tests/bench/test_remote_labels.py::test_unfetched_corpus_fails_with_a_clear_message`: assert 'NOT-FETCHED-run-make-fetch-corpora' in "oss_holdout:L0001: cannot read app.py: [Errno 2] No such file or directory: '<tmp>/test_unfetched_corpus_fails_w |
 | E307 | `bench/history.py` | history only checks the first labels file of a remote set | 1 | `tests/bench/test_history.py::test_remote_set_repo_labelled_after_results_is_caught`: assert 0 == 1 |
-| E308 | `bench/history.py` | history treats a remote set as one labels.yaml | 3 | `tests/bench/test_history.py::test_remote_set_needs_every_repo_labelled_before_results`: AssertionError: assert ['bench/resul.../labels.yaml'] == [] |
+| E308 | `bench/history.py` | history treats a remote set as one labels.yaml | 4 | `tests/bench/test_history.py::test_real_repository_history_is_clean`: AssertionError: assert ['bench/resul.../labels.yaml'] == [] |
 | E309 | `bench/history.py` | history silent when a remote set has no labels at all | 1 | `tests/bench/test_history.py::test_remote_set_with_no_labels_is_caught`: AssertionError: assert [] == ['bench/resul...acked labels'] |
 | E310 | `bench/clean/manifest.yaml` | a committed manifest pins a truncated tarball hash | 1 | `tests/bench/test_corpora.py::test_committed_manifests_are_pinned`: assert False |
 | E311 | `bench/labels.py` | anchor checker bound by the scan's file-size limit | 2 | `tests/bench/test_labels.py::test_anchor_in_file_over_scan_limit_is_checked`: AssertionError: assert ['dev/go:L000...81 > 1048576'] == [] |
@@ -375,16 +375,19 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E362 | `bench/scorer/run_holdout.py` | label file paths leak into the ledger line | 2 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set`: AttributeError: 'types.SimpleNamespace' object has no attribute 'labels' |
 | E363 | `bench/scorer/run_holdout.py` | by_stratum ignores the manifest stratum | 2 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set`: AssertionError: ('oss_holdout', 'by_stratum') |
 | E364 | `scripts/test_evidence.py` | a break runs the whole suite instead of its declared selection | 1 | `tests/meta/test_parallel_harness.py::test_breaks_run_their_declared_selection`: AssertionError: assert [('tests',), ('tests',)] == [('tests/unit...), ('tests',)] |
-| E365 | `scripts/test_evidence.py` | --whole-suite is ignored (no release cross-check) | 1 | `tests/meta/test_parallel_harness.py::test_whole_suite_flag_picks_the_cross_check`: assert [<function ru... 0x1066b0540>] == [<function ru... 0x1066b05e0>] |
+| E365 | `scripts/test_evidence.py` | --whole-suite is ignored (no release cross-check) | 1 | `tests/meta/test_parallel_harness.py::test_whole_suite_flag_picks_the_cross_check`: assert [<function ru... 0x<addr>>] == [<function ru... 0x<addr>>] |
 | E366 | `scripts/test_evidence.py` | the whole-suite pass overwrites the declared-selection evidence file | 1 | `tests/meta/test_parallel_harness.py::test_whole_suite_evidence_goes_to_its_own_file`: AssertionError: assert ('phase-9.md', 'phase-9.md') == ('phase-9.md'...ole-suite.md') |
 | E367 | `scripts/test_evidence.py` | a declared selection naming a missing path is accepted | 1 | `tests/meta/test_parallel_harness.py::test_missing_declared_selection_is_refused`: AssertionError: assert [] == ['E1: tests/u...e.py::test_x'] |
 | E368 | `scripts/test_evidence.py` | directory selections are reported missing | 4 | `tests/meta/test_parallel_harness.py::test_committed_selections_all_exist`: AssertionError: assert ['E291: tests'] == [] |
 | E369 | `scripts/test_evidence.py` | the evidence file is not told which mode ran | 1 | `tests/meta/test_parallel_harness.py::test_whole_suite_flag_picks_the_cross_check`: IndexError: tuple index out of range |
+| E370 | `bench/scorer/score.py` | the scorer reads anchors with the scan's 1 MiB file limit, not the anchor cap | 1 | `tests/bench/test_scorer.py::test_anchors_in_files_over_the_scan_limit_still_resolve`: orthrus.errors.LimitExceeded: safety limit max_file_bytes exceeded: 1049146 > 1048576 |
+| E371 | `scripts/test_evidence.py` | object addresses in failure messages are not masked | 1 | `tests/meta/test_parallel_harness.py::test_evidence_messages_mask_object_addresses`: AssertionError: assert {'assert [<fu...x10ac5cc20>]'} == {'assert [<fu.... 0x<addr>>]'} |
+| E372 | `tests/bench/tarballs.py` | test tarballs carry the wall-clock time in their gzip header | 1 | `tests/meta/test_parallel_harness.py::test_test_tarballs_are_byte_identical_across_runs`: AssertionError: gzip header carries a clock time |
 | M01 | `src/orthrus/discover/static/mcp.py` | MCP env parser emits the value with the name (redaction off) | 5 | `tests/discover/test_mcp.py::test_codex_toml_lines_and_env_names`: AssertionError: assert [('DOCS_TOKEN...56789', True)] == [('DOCS_TOKEN', True)] |
 | M03 | `src/orthrus/safety/paths.py` | skip symlink resolution in resolve_within | 2 | `tests/security/test_paths.py::test_symlink_escaping_root_rejected`: Failed: DID NOT RAISE PathEscape |
 | M07 | `src/orthrus/safety/limits.py` | JSON depth limit off by one | 1 | `tests/security/test_limits.py::test_json_one_past_depth_limit_is_refused`: Failed: DID NOT RAISE LimitExceeded |
 | M09 | `src/orthrus/model/agent.py` | remove the sort of agents in inventory serialisation | 3 | `tests/golden/test_determinism.py::test_construction_order_does_not_change_output`: AssertionError: seed 1 |
-| M10 | `bench/scorer/score.py` | add a datetime.now() call in the scorer (BUILD_PROMPT §9; moved here in Phase 2, ADR-0007 O11) | 1 | `tests/meta/test_wallclock.py::test_no_wall_clock_in_bench_code`: assert ['score.py:43...tetime.now()'] == [] |
+| M10 | `bench/scorer/score.py` | add a datetime.now() call in the scorer (BUILD_PROMPT §9; moved here in Phase 2, ADR-0007 O11) | 1 | `tests/meta/test_wallclock.py::test_no_wall_clock_in_bench_code`: assert ['score.py:44...tetime.now()'] == [] |
 | M12 | `tests/fixtures/workflows/pinned.yml` | unpin one uses in the fixture workflow | 1 | `tests/meta/test_pins.py::test_fixture_workflow_is_fully_pinned`: AssertionError: assert ['actions/checkout@v7.0.1'] == [] |
 | M13 | `src/orthrus/report/canonical_json.py` | JCS sorts keys by code point instead of UTF-16 code units | 2 | `tests/unit/test_canonical_json.py::test_keys_sort_by_utf16_code_units_not_code_points`: assert b'{"\xef\xac\...f\x98\x80":2}' == b'{"\xf0\x9f\...f\xac\xb3":1}' |
 | M14 | `src/orthrus/policy/loader.py` | policy loader skips JSON Schema validation | 3 | `tests/unit/test_policy_loader.py::test_invalid_schema_document_rejected`: Failed: DID NOT RAISE PolicyError |
@@ -482,7 +485,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_history.py::test_label_commit_touching_two_sets_fails` | M53 |
 | `tests/bench/test_history.py::test_labels_added_by_a_non_label_commit_fail` | M55 |
 | `tests/bench/test_history.py::test_labels_then_results_is_clean` | E144 |
-| `tests/bench/test_history.py::test_real_repository_history_is_clean` | E144 |
+| `tests/bench/test_history.py::test_real_repository_history_is_clean` | E144, E308 |
 | `tests/bench/test_history.py::test_remote_set_needs_every_repo_labelled_before_results` | E144, E308 |
 | `tests/bench/test_history.py::test_remote_set_repo_labelled_after_results_is_caught` | E144, E307, E308, M52 |
 | `tests/bench/test_history.py::test_remote_set_with_no_labels_is_caught` | E308, E309 |
@@ -712,6 +715,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_sample_labels.py::test_repo_cap_and_new_rule_minimum_are_enforced` | E345, E346 |
 | `tests/bench/test_sample_labels.py::test_sample_meets_every_constraint` | E343, E344, E345, E346 |
 | `tests/bench/test_sample_labels.py::test_stratum_without_negatives_is_refused` | E351 |
+| `tests/bench/test_scorer.py::test_anchors_in_files_over_the_scan_limit_still_resolve` | E55, E107, E108, E109, E112, E370 |
 | `tests/bench/test_scorer.py::test_attribute_accuracy_counts_unassessed_separately` | E55, E107, E108, E109, E112, M47 |
 | `tests/bench/test_scorer.py::test_cli_holdout_guard_runs_before_findings_are_read` | E107, E112, E154, M46 |
 | `tests/bench/test_scorer.py::test_cli_missing_findings_file` | E153 |
@@ -965,6 +969,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/meta/test_parallel_harness.py::test_copy_that_imports_from_outside_is_refused` | E157 |
 | `tests/meta/test_parallel_harness.py::test_evidence_fails_when_a_test_never_fails` | E164, E368 |
 | `tests/meta/test_parallel_harness.py::test_evidence_messages_carry_no_run_specific_paths` | E169 |
+| `tests/meta/test_parallel_harness.py::test_evidence_messages_mask_object_addresses` | E371 |
 | `tests/meta/test_parallel_harness.py::test_evidence_messages_mask_run_specific_hashes` | E235 |
 | `tests/meta/test_parallel_harness.py::test_jobs_must_be_positive` | E162 |
 | `tests/meta/test_parallel_harness.py::test_missing_declared_selection_is_refused` | E367, E368 |
@@ -973,6 +978,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/meta/test_parallel_harness.py::test_real_copy_imports_from_itself` | E158 |
 | `tests/meta/test_parallel_harness.py::test_results_come_back_in_natural_order` | E100, E159, E161 |
 | `tests/meta/test_parallel_harness.py::test_select_changed` | E165, E166, E168 |
+| `tests/meta/test_parallel_harness.py::test_test_tarballs_are_byte_identical_across_runs` | E372 |
 | `tests/meta/test_parallel_harness.py::test_whole_suite_evidence_goes_to_its_own_file` | E366 |
 | `tests/meta/test_parallel_harness.py::test_whole_suite_flag_picks_the_cross_check` | E365, E368, E369 |
 | `tests/meta/test_parallel_harness.py::test_whole_suite_selection_alone_does_not_select` | E168 |
@@ -1131,4 +1137,4 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/unit/test_policy_loader.py::test_value_with_wrong_type_rejected_by_schema` | M14 |
 | `tests/unit/test_policy_loader.py::test_yaml_aliases_not_allowed_in_policy` | M15 |
 
-Tests collected: 664. Tests never failed: 0.
+Tests collected: 667. Tests never failed: 0.

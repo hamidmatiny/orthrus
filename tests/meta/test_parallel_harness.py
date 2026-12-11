@@ -255,6 +255,40 @@ def test_evidence_messages_mask_run_specific_hashes() -> None:
     assert evidence.normalise(kept) == kept
 
 
+def test_evidence_messages_mask_object_addresses() -> None:
+    """ADR-0009 O3: E365's first failure from the committed run and from the operator's run."""
+    runs = [
+        "assert [<function ru... 0x1066b0540>] == [<function ru... 0x1066b05e0>]",
+        "assert [<function ru... 0x10ac5cb80>] == [<function ru... 0x10ac5cc20>]",
+    ]
+    assert {evidence.normalise(m) for m in runs} == {
+        "assert [<function ru... 0x<addr>>] == [<function ru... 0x<addr>>]"
+    }
+    kept = "assert 56 == 0xff and 0x1234 != 0"
+    assert evidence.normalise(kept) == kept
+
+
+def test_test_tarballs_are_byte_identical_across_runs() -> None:
+    """ADR-0009 O3: no clock time in a test tarball, so cache paths named by its hash repeat."""
+    from tests.bench.tarballs import gz_tarball
+
+    blob = gz_tarball({"top/a.py": b"x = 1\n"})
+    # gzip header MTIME (RFC 1952). A fixed message: the clock bytes must not reach the evidence.
+    assert blob[4:8] == b"\x00\x00\x00\x00", "gzip header carries a clock time"
+    out = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from tests.bench.tarballs import gz_tarball; "
+            "sys.stdout.buffer.write(gz_tarball({'top/a.py': b'x = 1\\n'}))",
+        ],
+        cwd=REPO,
+        capture_output=True,
+        check=True,
+    ).stdout
+    assert out == blob
+
+
 # ---------------------------------------------------------------- declared selections (A1)
 def test_breaks_run_their_declared_selection(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch

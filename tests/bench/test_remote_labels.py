@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
-import io
 import json
-import tarfile
 from pathlib import Path
 
 import pytest
@@ -16,6 +14,7 @@ from bench.corpora import fetch, load_manifest
 from bench.labels import LabelError, check_anchors, load_label_file, set_uncertain_problems
 from orthrus.policy.loader import load_policy
 from orthrus.safety.limits import Limits
+from tests.bench.tarballs import gz_tarball
 from tests.conftest import REPO
 
 COMMIT = "b" * 40
@@ -49,13 +48,7 @@ def _label(lid: str, polarity: str, line: int = 2) -> dict[str, object]:
 @pytest.fixture
 def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A bench/ with one fetched OSS repo, `acme/bot`, in a private cache."""
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-        data = b"from agents import Agent\nbot = Agent(name='b')\n"
-        info = tarfile.TarInfo("bot-bbbb/app.py")
-        info.size = len(data)
-        tf.addfile(info, io.BytesIO(data))
-    blob = buf.getvalue()
+    blob = gz_tarball({"bot-bbbb/app.py": b"from agents import Agent\nbot = Agent(name='b')\n"})
     bench = tmp_path / "bench"
     for set_name in ("oss_holdout", "clean"):
         (bench / set_name).mkdir(parents=True)

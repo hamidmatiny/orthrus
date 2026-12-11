@@ -2297,3 +2297,17 @@
   find: "            cache[label.file] = read_lines(lf.root, label.file, ANCHOR_LIMITS)\n"
   replace: "            cache[label.file] = read_lines(lf.root, label.file)\n"
   tests: [tests/bench/test_scorer.py]
+
+# ---- evidence determinism across machines (ADR-0009 O3)
+- id: E371
+  description: object addresses in failure messages are not masked
+  file: scripts/test_evidence.py
+  find: "    message = ADDRESS.sub(\"0x<addr>\", message)\n"
+  replace: ""
+  tests: [tests/meta/test_parallel_harness.py]
+- id: E372
+  description: test tarballs carry the wall-clock time in their gzip header
+  file: tests/bench/tarballs.py
+  find: "    return gzip.compress(buf.getvalue(), mtime=0)\n"
+  replace: "    return gzip.compress(buf.getvalue())\n"
+  tests: [tests/meta/test_parallel_harness.py, tests/bench/test_corpora.py]

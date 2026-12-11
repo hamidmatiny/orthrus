@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import functools
 import hashlib
-import io
-import tarfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -16,6 +14,7 @@ from bench.corpora import MARKER, Entry, FetchError, extracted_root, fetch
 from orthrus.errors import PathEscape
 from orthrus.policy.loader import load_policy
 from orthrus.safety.limits import Limits
+from tests.bench.tarballs import gz_tarball
 from tests.conftest import REPO
 
 COMMIT = "a" * 40
@@ -28,14 +27,9 @@ def _limits() -> Limits:
 
 
 def _tarball(path: Path, members: dict[str, bytes]) -> bytes:
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-        for name, data in members.items():
-            info = tarfile.TarInfo(name)
-            info.size = len(data)
-            tf.addfile(info, io.BytesIO(data))
-    path.write_bytes(buf.getvalue())
-    return buf.getvalue()
+    blob = gz_tarball(members)
+    path.write_bytes(blob)
+    return blob
 
 
 def _entry(blob: bytes) -> Entry:

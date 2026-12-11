@@ -51,18 +51,22 @@ TEMP_DIR = re.compile(
 # A digest-like hex run. Breaks that inject nondeterminism make tests quote fresh hashes on
 # every run, so the message keeps only the fact that a hash was there (ADR-0009 O3).
 HEX_RUN = re.compile(r"\b[0-9a-f]{12,}\b")
+# An object address in a repr ("<function f at 0x1066b0540>"): different in every process.
+ADDRESS = re.compile(r"\b0x[0-9a-f]{6,}\b")
 
 
 def normalise(message: str, roots: Iterable[Path] = ()) -> str:
     """ADR-0009 O3: strip run-specific absolute paths so the evidence file is byte-identical.
 
     The copy's root (and the working tree) become <repo>; temp and pytest tmp dirs become <tmp>/;
-    hex runs of 12 or more characters (digests, IDs) become <hex>.
+    hex runs of 12 or more characters (digests, IDs) become <hex>; object addresses (0x plus six
+    or more hex digits) become 0x<addr>.
     """
     for root in roots:
         for form in sorted({str(root), str(root.resolve())}, key=len, reverse=True):
             message = message.replace(form, "<repo>")
     message = TEMP_DIR.sub("<tmp>/", message)
+    message = ADDRESS.sub("0x<addr>", message)
     message = HEX_RUN.sub("<hex>", message)
     return re.sub(r"(?:<tmp>/)+", "<tmp>/", message)
 
