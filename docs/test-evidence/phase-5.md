@@ -13,15 +13,15 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 |---|---|---|---|---|
 | E01 | `src/orthrus/report/canonical_json.py` | control characters escaped with upper-case hex | 1 | `tests/unit/test_canonical_json.py::test_string_escapes_match_ecmascript`: assert b'"\\u000F\\n...\xe2\x80\xa8"' == b'"\\u000f\\n...\xe2\x80\xa8"' |
 | E02 | `src/orthrus/report/canonical_json.py` | newline no longer has its short escape | 3 | `tests/unit/test_canonical_json.py::test_reference_vector_reproduced_byte_for_byte[structures]`: assert b'{"":"empty"...A":{},"a":{}}' == b'{"":"empty"...A":{},"a":{}}' |
-| E03 | `src/orthrus/report/canonical_json.py` | space after the colon in objects | 11 | `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...ndow": 3}]}\n' |
+| E03 | `src/orthrus/report/canonical_json.py` | space after the colon in objects | 12 | `tests/bench/test_run_dev.py::test_starting_points_are_frozen[dev2_v1.json]`: assert b'{"by_stratu...indow":3}]}\n' == b'{"by_stratu...ndow": 3}]}\n' |
 | E04 | `src/orthrus/report/canonical_json.py` | floats written with repr instead of being checked | 7 | `tests/unit/test_canonical_json.py::test_integral_float_written_as_integer`: AssertionError: assert b'56.0' == b'56' |
 | E05 | `src/orthrus/report/canonical_json.py` | integer range check off by one | 1 | `tests/unit/test_canonical_json.py::test_integer_range_boundary`: Failed: DID NOT RAISE CanonicalJSONError |
-| E06 | `src/orthrus/report/canonical_json.py` | true written as 1 | 7 | `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...indow":3}]}\n' |
+| E06 | `src/orthrus/report/canonical_json.py` | true written as 1 | 6 | `tests/discover/test_scan.py::test_inventory_is_schema_valid_and_secret_free`: orthrus.errors.OrthrusError: inventory fails its schema at agents/4/credentials/0/inline_secret_present: 1 is not of type 'boolean' |
 | E07 | `tests/unit/test_canonical_json.py` | invert: lone-surrogate test calls canonicalize on a valid string (two guards: explicit check and strict UTF-8 encode) | 1 | `tests/unit/test_canonical_json.py::test_lone_surrogate_rejected`: Failed: DID NOT RAISE CanonicalJSONError |
 | E08 | `src/orthrus/report/canonical_json.py` | non-string object keys not checked | 1 | `tests/unit/test_canonical_json.py::test_non_string_key_and_unknown_type_rejected`: AttributeError: 'int' object has no attribute 'encode' |
 | E09 | `tests/unit/test_canonical_json.py` | vector list forgets one accepted vector | 1 | `tests/unit/test_canonical_json.py::test_every_vector_file_is_classified`: AssertionError: assert ['arrays', 'f...ues', 'weird'] == ['arrays', 'f...de', 'values'] |
-| E10 | `src/orthrus/report/canonical_json.py` | closing quote of strings gets a stray space | 30 | `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...ndow ":3}]}\n' |
-| E11 | `src/orthrus/report/canonical_json.py` | object keys emitted in insertion order | 10 | `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...ral":[]}}]}\n' |
+| E10 | `src/orthrus/report/canonical_json.py` | closing quote of strings gets a stray space | 34 | `tests/bench/test_run_dev.py::test_dev2_refuses_a_repository_without_labels`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
+| E11 | `src/orthrus/report/canonical_json.py` | object keys emitted in insertion order | 9 | `tests/bench/test_scorer.py::test_committed_null_result_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...ral":[]}}]}\n' |
 | E12 | `src/orthrus/model/ids.py` | identity tuple drops kind, repo and path | 8 | `tests/discover/test_scan.py::test_ids_independent_of_checkout_location`: AssertionError: assert 'urn:orthrus:agent:static:<hex>' != 'urn:orthrus:agent:static:<hex>' |
 | E13 | `src/orthrus/model/ids.py` | identity tuple drops the declared name | 4 | `tests/discover/test_scan.py::test_s7_determinism_twice_and_fresh_process`: AssertionError: assert '<hex>...<hex>' == '<hex>...<hex>' |
 | E14 | `src/orthrus/model/ids.py` | agent id uses 15 hex characters | 10 | `tests/discover/test_scan.py::test_continue_on_limit_is_a_clean_exit_when_nothing_hits_a_limit`: AssertionError: assert 2 == 0 |
@@ -46,7 +46,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E33 | `src/orthrus/policy/loader.py` | duplicate entry ids accepted | 1 | `tests/unit/test_policy_loader.py::test_duplicate_entry_id_rejected`: AssertionError: Regex pattern did not match. |
 | E34 | `src/orthrus/policy/loader.py` | any policy_version accepted by the envelope check | 1 | `tests/unit/test_policy_loader.py::test_bad_version_rejected_by_envelope_check`: Failed: DID NOT RAISE PolicyError |
 | E35 | `src/orthrus/policy/loader.py` | missing policy directory not detected | 1 | `tests/unit/test_policy_loader.py::test_missing_policy_dir_rejected`: AssertionError: Regex pattern did not match. |
-| E36 | `src/orthrus/policy/loader.py` | schema path convention uses underscores | 108 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: orthrus.errors.PolicyError: surfaces/ci.yaml: no schema at surfaces_ci.schema.json |
+| E36 | `src/orthrus/policy/loader.py` | schema path convention uses underscores | 109 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: orthrus.errors.PolicyError: surfaces/agent_clis.yaml: no schema at surfaces_agent_clis.schema.json |
 | E37 | `src/orthrus/policy/loader.py` | missing schema file not detected | 1 | `tests/unit/test_policy_loader.py::test_policy_file_without_schema_rejected`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_policy_file_without_schem0/policy/schema/surfaces.extra.schema.json' |
 | E38 | `src/orthrus/policy/loader.py` | schema documents not checked | 1 | `tests/unit/test_policy_loader.py::test_invalid_schema_document_rejected`: TypeError: 'int' object is not iterable |
 | E39 | `src/orthrus/safety/limits.py` | JSON depth guard not called | 6 | `tests/bench/test_run_dev.py::test_findings_doc_scans_past_limits_and_counts_them`: assert 0 == 1 |
@@ -65,8 +65,8 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E52 | `tests/security/test_paths.py` | invert: traversal test resolves a harmless path (lexical check and resolve check both guard) | 10 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[../etc/passwd]`: Failed: DID NOT RAISE PathEscape |
 | E53 | `src/orthrus/safety/paths.py` | Windows drive and root forms not rejected | 2 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[C:\\Windows]`: Failed: DID NOT RAISE PathEscape |
 | E54 | `src/orthrus/safety/paths.py` | NUL bytes not rejected | 1 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[a\x00b]`: ValueError: lstat: embedded null character in path |
-| E55 | `src/orthrus/safety/paths.py` | resolve_within returns the root | 143 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: FileExistsError: [Errno 17] File exists: '<tmp>/test_cached_tarball_is_recheck0/cache/corpora/<hex>.tmp' |
-| E56 | `src/orthrus/safety/paths.py` | walker reports absolute paths | 25 | `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run`: bench.scorer.score.ScoreError: findings: schema violation at findings/0/file: '<repo>/bench/dev/ci/.github/workflows/codex.yml' should not be valid under {'patt |
+| E55 | `src/orthrus/safety/paths.py` | resolve_within returns the root | 145 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: FileExistsError: [Errno 17] File exists: '<tmp>/test_cached_tarball_is_recheck0/cache/corpora/<hex>.tmp' |
+| E56 | `src/orthrus/safety/paths.py` | walker reports absolute paths | 25 | `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum`: bench.scorer.score.ScoreError: findings: schema violation at findings/0/file: '<tmp>/test_dev2_scores_every_reposit0/cache/corpora/<hex>/top-python/app.py' shou |
 | E57 | `src/orthrus/safety/paths.py` | walker does not skip oversized files | 1 | `tests/security/test_paths.py::test_walk_skips_files_over_max_file_bytes`: AssertionError: assert ['big.bin', 'fits.bin'] == ['fits.bin'] |
 | E58 | `src/orthrus/safety/paths.py` | walker depth limit refuses exactly at the limit | 1 | `tests/security/test_paths.py::test_walk_dir_depth_boundary`: orthrus.errors.LimitExceeded: safety limit max_dir_depth exceeded: 3 > 3 |
 | E59 | `src/orthrus/safety/paths.py` | walker does not charge the scan budget | 1 | `tests/security/test_paths.py::test_walk_file_count_limit`: Failed: DID NOT RAISE LimitExceeded |
@@ -81,7 +81,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E68 | `src/orthrus/safety/archives.py` | absolute tar link targets accepted | 1 | `tests/security/test_archives.py::test_tar_absolute_link_rejected`: Failed: DID NOT RAISE PathEscape |
 | E69 | `src/orthrus/safety/archives.py` | symlink targets not resolved relative to the link's directory | 1 | `tests/security/test_archives.py::test_tar_internal_symlink_is_skipped_not_extracted`: orthrus.errors.PathEscape: link escapes destination: 'dir/sub/link' -> '../real.txt' |
 | E70 | `src/orthrus/safety/archives.py` | archive total bytes not limited | 1 | `tests/security/test_archives.py::test_total_bytes_limit_applies_to_extraction`: Failed: DID NOT RAISE LimitExceeded |
-| E71 | `src/orthrus/cli.py` | --version omits policy versions | 1 | `tests/unit/test_cli.py::test_version_prints_tool_and_policy_versions`: AssertionError: assert ['orthrus 0.4...8s.yaml', ...] == ['orthrus 0.4...12.06-1', ...] |
+| E71 | `src/orthrus/cli.py` | --version omits policy versions | 1 | `tests/unit/test_cli.py::test_version_prints_tool_and_policy_versions`: AssertionError: assert ['orthrus 0.4...ac.yaml', ...] == ['orthrus 0.4...12.06-1', ...] |
 | E72 | `src/orthrus/cli.py` | OrthrusError mapped to exit 0 | 8 | `tests/discover/test_scan.py::test_bad_as_of_is_usage_error`: AssertionError: assert 0 == 2 |
 | E73 | `src/orthrus/cli.py` | no command exits 0 | 1 | `tests/unit/test_cli.py::test_no_command_and_unknown_option_are_usage_errors`: assert 0 == 2 |
 | E74 | `src/orthrus/cli.py` | module entry point exits with a wrong code | 1 | `tests/unit/test_cli.py::test_console_entry_point_in_a_fresh_process`: AssertionError: assert 7 == 0 |
@@ -91,7 +91,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E78 | `docs/adr/0006-policy-format-and-inventory-schema.md` | an ADR loses a template heading | 1 | `tests/meta/test_adrs.py::test_every_adr_has_template_headings`: AssertionError: assert {'0006-policy...onsequences']} == {} |
 | E79 | `tests/meta/test_adrs.py` | ADR name pattern in the test expects five digits | 2 | `tests/meta/test_adrs.py::test_helpers_detect_problems`: assert [] == [2] |
 | E80 | `docs/adr/0006-policy-format-and-inventory-schema.md` | an ADR title does not match its number | 1 | `tests/meta/test_adrs.py::test_title_line_matches_file_number`: AssertionError: 0006-policy-format-and-inventory-schema.md |
-| E81 | `tests/meta/test_adrs.py` | gap detector looks one number too far | 2 | `tests/meta/test_adrs.py::test_adr_numbers_are_contiguous_and_unique`: assert [14] == [] |
+| E81 | `tests/meta/test_adrs.py` | gap detector looks one number too far | 2 | `tests/meta/test_adrs.py::test_adr_numbers_are_contiguous_and_unique`: assert [17] == [] |
 | E82 | `README.md` | README makes an overclaim outside Limitations | 1 | `tests/meta/test_framing.py::test_no_forbidden_claim_words`: AssertionError: assert ['README.md:6...E](LICENSE).'] == [] |
 | E83 | `tests/meta/framing_allowlist.txt` | allowlist line no longer a negation | 2 | `tests/meta/test_framing.py::test_allowlisted_lines_are_negations_in_limitations`: assert '**not**' in '- Aligned with H.R. 10362 (119th) **as introduced**. That bill is not law, it lapses on 2027-01-03 unless reintroduced, and no NIST standar |
 | E84 | `tests/meta/test_framing.py` | framing pattern misspelt | 1 | `tests/meta/test_framing.py::test_detector_catches_a_claim_and_honours_the_allowlist`: AssertionError: assert ['x.md:2: It ...* certified.'] == ['x.md:1: ORT...* certified.'] |
@@ -117,12 +117,12 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E104 | `scripts/mutations.yaml` | two mutations share an id | 1 | `tests/meta/test_mutation_harness.py::test_mutations_file_loads_in_natural_order`: mutation.HarnessError: duplicate ids in mutations.yaml |
 | E105 | `src/orthrus/safety/limits.py` | JSON depth limit refuses a document exactly at the limit | 2 | `tests/security/test_limits.py::test_json_at_depth_limit_parses`: orthrus.errors.LimitExceeded: safety limit max_json_depth exceeded: nesting deeper than 4 |
 | E106 | `bench/labels.py` | label discovery looks for the wrong file name | 1 | `tests/bench/test_labels.py::test_label_files_discovered`: AssertionError: assert ['synthetic_h.../labels.yaml'] == ['dev/ci/labe...ls.yaml', ...] |
-| E107 | `bench/labels.py` | every label file reported as having a semantic problem | 221 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: |
+| E107 | `bench/labels.py` | every label file reported as having a semantic problem | 223 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: |
 | E108 | `bench/labels.py` | anchor search returns nothing | 109 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: assert 6 == 1 |
 | E109 | `bench/labels.py` | every loaded label becomes positive | 27 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: AssertionError: assert {'negative', 'positive'} <= {'positive'} |
 | E110 | `bench/labels.py` | language stratum is case-sensitive | 1 | `tests/bench/test_labels.py::test_language_of_follows_adr_0007_table`: AssertionError: assert {'a/b.py': 'p... 'ts_js', ...} == {'a/b.py': 'p... 'ts_js', ...} |
 | E111 | `bench/labels.py` | unreadable corpus files not reported | 2 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: assert 0 == 1 |
-| E112 | `bench/labels.py` | single-line labels flagged as reversed | 216 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: dev/go:L0004: line_end before line_start; dev/go:L0005: line_end before line_star |
+| E112 | `bench/labels.py` | single-line labels flagged as reversed | 218 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: dev/go:L0004: line_end before line_start; dev/go:L0005: line_end before line_star |
 | E113 | `bench/labels.py` | duplicate label ids accepted | 2 | `tests/bench/test_labels.py::test_semantic_problem_raises`: Failed: DID NOT RAISE LabelError |
 | E114 | `bench/labels.py` | reversed line ranges accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[lines]`: AssertionError: assert 'line_end before line_start' in 't:L0001: anchor_line outside line_start..line_end' |
 | E115 | `bench/labels.py` | positive labels without attributes accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[pos-attrs]`: assert 0 == 1 |
@@ -148,10 +148,10 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E135 | `bench/synthetic_holdout/generate.py` | one instance per template dropped | 3 | `tests/bench/test_synthetic.py::test_every_template_is_instantiated`: AssertionError: assert 144 == (48 * 4) |
 | E136 | `bench/synthetic_holdout/templates.py` | generator imports the random module | 1 | `tests/bench/test_synthetic.py::test_generator_uses_no_random_module`: AssertionError: templates.py |
 | E137 | `bench/synthetic_holdout/generate.py` | instances numbered in template order | 2 | `tests/bench/test_synthetic.py::test_project_numbers_do_not_follow_template_order`: AssertionError: assert ['.github/workflows/fjord.yml', '.github/workflows/tundra.yml', '.github/workflows/vertex.yml', '.github/workflows/fjord.yml', '.github/w |
-| E138 | `bench/dev/python/strands_app/agent.py` | P2-A4: a dev fixture shifted down four lines | 7 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 0 == 1 |
+| E138 | `bench/dev/python/strands_app/agent.py` | P2-A4: a dev fixture shifted down four lines | 6 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 0 == 1 |
 | E139 | `bench/labels.py` | anchor_line outside the span accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[anchor-line]`: assert 0 == 1 |
 | E140 | `bench/labels.py` | resolve_anchor accepts the first of several hits | 1 | `tests/bench/test_labels.py::test_resolve_anchor_needs_exactly_one_hit`: AssertionError: assert 10 is None |
-| E141 | `bench/dev/python/support_bot/agent.py` | P2-A4: the six-line dev label L0001 shifted down four lines | 7 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 2 == 1 |
+| E141 | `bench/dev/python/support_bot/agent.py` | P2-A4: the six-line dev label L0001 shifted down four lines | 6 | `tests/bench/test_labels.py::test_duplicate_anchor_in_window_is_ambiguous`: assert 2 == 1 |
 | E142 | `src/orthrus/model/ids.py` | datetime.now() in src/ outside clock.py (M10's Phase 1 placement, kept for the src grep) | 1 | `tests/meta/test_wallclock.py::test_no_wall_clock_outside_clock_py`: assert ['ids.py:10: ...tetime.now()'] == [] |
 | E143 | `bench/history.py` | corpus names with .. or a leading / accepted | 1 | `tests/bench/test_history.py::test_corpus_names_and_paths`: Failed: DID NOT RAISE HistoryError |
 | E144 | `bench/history.py` | label commits flagged whatever they touch (over-strict scope check) | 7 | `tests/bench/test_history.py::test_dev2_labels_then_results_is_clean`: assert ["31dddf8 'be...] outside=[]"] == [] |
@@ -159,7 +159,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E146 | `bench/scorer/score.py` | findings schema violations ignored | 7 | `tests/bench/test_scorer.py::test_findings_schema_rejects[absolute]`: Failed: DID NOT RAISE ScoreError |
 | E147 | `bench/scorer/score.py` | duplicate finding ids accepted | 1 | `tests/bench/test_scorer.py::test_findings_semantic_checks`: Failed: DID NOT RAISE ScoreError |
 | E148 | `bench/scorer/score.py` | metrics rounded half up instead of half to even | 1 | `tests/bench/test_scorer.py::test_fmt_rounds_half_to_even_with_four_places`: AssertionError: assert '0.0001' == '0.0000' |
-| E149 | `bench/scorer/score.py` | F1 computed without the factor 2 | 6 | `tests/bench/test_per_repo_average.py::test_f1_is_the_mean_of_per_repository_f1_not_f1_of_the_means`: AssertionError: assert '0.3333' == '0.6667' |
+| E149 | `bench/scorer/score.py` | F1 computed without the factor 2 | 5 | `tests/bench/test_per_repo_average.py::test_f1_is_the_mean_of_per_repository_f1_not_f1_of_the_means`: AssertionError: assert '0.3333' == '0.6667' |
 | E150 | `bench/scorer/score.py` | findings default to non-empty attributes | 1 | `tests/bench/test_scorer.py::test_null_finding_type_is_empty`: AssertionError: assert {'x': 1} == {} |
 | E151 | `bench/history.py` | result files that name no corpus accepted | 1 | `tests/bench/test_history.py::test_corpus_names_and_paths`: Failed: DID NOT RAISE HistoryError |
 | E152 | `scripts/mutation.py` | harness accepts mutants that are not valid Python | 1 | `tests/meta/test_mutation_harness.py::test_mutant_must_be_valid_python`: Failed: DID NOT RAISE HarnessError |
@@ -183,21 +183,21 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E170 | `tests/bench/test_history.py` | throwaway test commits use the wall-clock date (hashes differ per run) | 1 | `tests/bench/test_history.py::test_throwaway_commits_are_reproducible`: AssertionError: throwaway commit hash not reproducible |
 | E171 | `src/orthrus/discover/static/python_front.py` | python from-import not resolved | 10 | `tests/discover/test_frameworks.py::test_anchor_is_prefix_ending_at_callee`: ValueError: not enough values to unpack (expected 1, got 0) |
 | E172 | `src/orthrus/discover/static/python_front.py` | python import-as alias not resolved | 1 | `tests/discover/test_frontends.py::test_imports_resolve_callee[a.py-import agents as ag\nag.Agent()\n-agents.Agent]`: AssertionError: assert ['ag.Agent'] == ['agents.Agent'] |
-| E173 | `src/orthrus/discover/static/python_front.py` | python keyword arguments dropped | 9 | `tests/discover/test_frameworks.py::test_anchor_is_prefix_ending_at_callee`: ValueError: not enough values to unpack (expected 1, got 0) |
-| E174 | `src/orthrus/discover/static/python_front.py` | python loop context lost | 2 | `tests/discover/test_frameworks.py::test_positive[a.py-src3-anthropic-sdk-r-4]`: AssertionError: assert [] == [('anthropic-sdk', 'r', 4)] |
+| E173 | `src/orthrus/discover/static/python_front.py` | python keyword arguments dropped | 8 | `tests/discover/test_frameworks.py::test_anchor_is_prefix_ending_at_callee`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E174 | `src/orthrus/discover/static/python_front.py` | python loop context lost | 1 | `tests/discover/test_frontends.py::test_equivalent_constructor_ir[a.py]`: AssertionError: assert False is True |
 | E175 | `src/orthrus/discover/static/python_front.py` | python assigned variable lost | 1 | `tests/discover/test_frontends.py::test_equivalent_constructor_ir[a.py]`: AssertionError: assert None == 'built' |
 | E176 | `src/orthrus/discover/static/python_front.py` | python decorators not recorded | 1 | `tests/discover/test_frontends.py::test_python_decorators_recorded`: AssertionError: assert [] == [('lookup', '...nction_tool')] |
 | E177 | `src/orthrus/discover/static/python_front.py` | python os.environ[...] reads ignored | 1 | `tests/discover/test_frontends.py::test_env_reads[a.py-import os\nos.environ['A_KEY']\nos.getenv('B_TOKEN')\nos.environ.get('C')\n-names0]`: AssertionError: assert {'B_TOKEN', 'C'} == {'A_KEY', 'B_TOKEN', 'C'} |
 | E178 | `src/orthrus/discover/static/python_front.py` | python comments and string literals parsed as code | 3 | `tests/discover/test_frontends.py::test_comments_and_strings_never_produce_calls[a.py-# Agent(tools=[x])\ns = 'Agent(tools=[x])'\n"""Agent(tools=[x])"""\n]`:   File "a.py", line 1 |
 | E179 | `src/orthrus/discover/static/python_front.py` | python syntax errors swallowed | 1 | `tests/discover/test_frontends.py::test_python_syntax_error_raises`: Failed: DID NOT RAISE SyntaxError |
-| E180 | `src/orthrus/discover/static/ts_front.py` | TS named import resolves to the module only | 3 | `tests/discover/test_frameworks.py::test_positive[a.ts-src5-openai-agents-triage-2]`: AssertionError: assert [] == [('openai-age... 'triage', 2)] |
+| E180 | `src/orthrus/discover/static/ts_front.py` | TS named import resolves to the module only | 3 | `tests/discover/test_frameworks.py::test_positive[a.ts-src4-openai-agents-triage-2]`: AssertionError: assert [] == [('openai-age... 'triage', 2)] |
 | E181 | `src/orthrus/discover/static/ts_front.py` | TS namespace import not bound | 1 | `tests/discover/test_frontends.py::test_imports_resolve_callee[a.ts-import * as ag from '@openai/agents';\nnew ag.Agent();\n-@openai/agents.Agent]`: AssertionError: assert ['ag.Agent'] == ['@openai/agents.Agent'] |
 | E182 | `src/orthrus/discover/static/ts_front.py` | JS require() not bound | 1 | `tests/discover/test_frontends.py::test_imports_resolve_callee[a.js-const ag = require('@openai/agents');\nnew ag.Agent();\n-@openai/agents.Agent]`: AssertionError: assert ['ag.Agent'] == ['@openai/agents.Agent'] |
 | E183 | `src/orthrus/discover/static/ts_front.py` | Go import alias ignored | 1 | `tests/discover/test_frontends.py::test_imports_resolve_callee[a.go-package m\nimport x "google.golang.org/adk/agent/llmagent"\nfunc f(){ x.New() }\n-google.golang.org/adk/agent/llmagent.New]`: AssertionError: assert ['x.New'] == ['google.gola...llmagent.New'] |
 | E184 | `src/orthrus/discover/static/ts_front.py` | Go major-version suffix taken as the package name | 1 | `tests/discover/test_frontends.py::test_imports_resolve_callee[a.go-package m\nimport "github.com/acme/agentkit/v2"\nfunc f(){ agentkit.New() }\n-github.com/acme/agentkit/v2.New]`: AssertionError: assert ['agentkit.New'] == ['github.com/...ntkit/v2.New'] |
 | E185 | `src/orthrus/discover/static/ts_front.py` | Java single-type import not bound | 2 | `tests/discover/test_frontends.py::test_imports_resolve_callee[A.java-import dev.x.AiServices;\nclass C { void f(){ AiServices.builder(); } }\n-dev.x.AiServices.builder]`: AssertionError: assert ['AiServices.builder'] == ['dev.x.AiServices.builder'] |
-| E186 | `src/orthrus/discover/static/ts_front.py` | TS object keys / Go composite literal fields dropped | 5 | `tests/discover/test_frameworks.py::test_positive[a.go-src7-google-adk-goagent-3]`: AssertionError: assert [] == [('google-adk', 'goagent', 3)] |
-| E187 | `src/orthrus/discover/static/ts_front.py` | C# named arguments dropped | 2 | `tests/discover/test_frameworks.py::test_positive[a.cs-src9-agent-framework-writer-2]`: AssertionError: assert [] == [('agent-fram... 'writer', 2)] |
+| E186 | `src/orthrus/discover/static/ts_front.py` | TS object keys / Go composite literal fields dropped | 5 | `tests/discover/test_frameworks.py::test_positive[a.go-src6-google-adk-goagent-3]`: AssertionError: assert [] == [('google-adk', 'goagent', 3)] |
+| E187 | `src/orthrus/discover/static/ts_front.py` | C# named arguments dropped | 2 | `tests/discover/test_frameworks.py::test_positive[a.cs-src8-agent-framework-writer-2]`: AssertionError: assert [] == [('agent-fram... 'writer', 2)] |
 | E188 | `src/orthrus/discover/static/ts_front.py` | tree-sitter loop context lost | 3 | `tests/discover/test_frontends.py::test_equivalent_constructor_ir[a.cs]`: AssertionError: assert False is True |
 | E189 | `src/orthrus/discover/static/ts_front.py` | tree-sitter assigned variable lost | 3 | `tests/discover/test_frontends.py::test_equivalent_constructor_ir[a.cs]`: AssertionError: assert None == 'built' |
 | E190 | `src/orthrus/discover/static/ts_front.py` | Go short variable declaration not assigned | 1 | `tests/discover/test_frontends.py::test_equivalent_constructor_ir[a.go]`: AssertionError: assert None == 'built' |
@@ -205,13 +205,13 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E192 | `src/orthrus/discover/static/ts_front.py` | process.env reads ignored | 1 | `tests/discover/test_frontends.py::test_env_reads[a.ts-const a = process.env.A_KEY;\n-names1]`: AssertionError: assert set() == {'A_KEY'} |
 | E193 | `src/orthrus/discover/static/ts_front.py` | Go/Java/C# env reads ignored | 3 | `tests/discover/test_frontends.py::test_env_reads[A.java-class C { void f(){ System.getenv("A_KEY"); } }\n-names3]`: AssertionError: assert set() == {'A_KEY'} |
 | E194 | `src/orthrus/discover/static/ts_front.py` | fluent chains not collected | 3 | `tests/discover/test_frameworks.py::test_negative[A.java-src8]`: ValueError: zip() argument 2 is shorter than argument 1 |
-| E195 | `src/orthrus/discover/static/ts_front.py` | unknown suffixes parsed as TypeScript | 1 | `tests/discover/test_frontends.py::test_unsupported_suffix_returns_none`: AssertionError: assert FileIR(language='ts_js', path='a.rb', imports={}, modules=set(), calls=[], decorators=[], env_reads=set()) is None |
+| E195 | `src/orthrus/discover/static/ts_front.py` | unknown suffixes parsed as TypeScript | 1 | `tests/discover/test_frontends.py::test_unsupported_suffix_returns_none`: AssertionError: assert FileIR(language='ts_js', path='a.rb', imports={}, modules=set(), calls=[], decorators=[], env_reads=set(), scope_names={}, scope_keys={}, |
 | E196 | `src/orthrus/discover/static/frameworks.py` | model string ignored for provider inference | 1 | `tests/discover/test_frameworks.py::test_model_and_provider_from_string`: AssertionError: assert ('claude-sonnet-x', 'openai') == ('claude-sonn..., 'anthropic') |
 | E197 | `src/orthrus/discover/static/frameworks.py` | every env read reported as a credential | 1 | `tests/discover/test_frameworks.py::test_credentials_are_names_only`: AssertionError: assert [('OPENAI_API...'env', False)] == [('OPENAI_API...'env', False)] |
 | E198 | `src/orthrus/discover/static/frameworks.py` | tool names keep their module prefix | 1 | `tests/discover/test_frameworks.py::test_tool_names_recorded`: AssertionError: assert [('mod.lookup..., 'function')] == [('lookup', '..., 'function')] |
 | E199 | `src/orthrus/discover/static/frameworks.py` | unnamed agents all numbered 1 | 1 | `tests/discover/test_frameworks.py::test_unnamed_agents_numbered_by_order`: AssertionError: assert ['Agent#1', 'Agent#1'] == ['Agent#1', 'Agent#2'] |
 | E200 | `src/orthrus/discover/static/frameworks.py` | an empty tools list counts as tools bound | 1 | `tests/discover/test_frameworks.py::test_negative[a.py-from agents import Agent\nsupport = Agent(name='support', tools=[])\n]`: AssertionError: assert [StaticFindin...s', notes=())] == [] |
-| E201 | `src/orthrus/discover/static/frameworks.py` | framework import gate skipped | 1 | `tests/discover/test_frameworks.py::test_negative[a.py-while True:\n    r = client.messages.create(model='m', tools=TOOLS)\n]`: AssertionError: assert [StaticFindin...p', notes=())] == [] |
+| E201 | `src/orthrus/discover/static/frameworks.py` | framework import gate skipped | 0 | `(none)`:  |
 | E202 | `src/orthrus/discover/static/frameworks.py` | required keys ignored | 1 | `tests/discover/test_frameworks.py::test_negative[a.ts-import { generateText } from 'ai';\nconst out = await generateText({ model, tools: { weather } });\n]`: AssertionError: assert [StaticFindin...p', notes=())] == [] |
 | E203 | `src/orthrus/discover/static/frameworks.py` | chain accepted without a tool method | 0 | `(none)`:  |
 | E204 | `src/orthrus/discover/static/frameworks.py` | constructors never treated as loops | 14 | `tests/discover/test_frameworks.py::test_anchor_is_prefix_ending_at_callee`: ValueError: not enough values to unpack (expected 1, got 0) |
@@ -241,7 +241,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E228 | `src/orthrus/discover/static/scan.py` | merged agents lose locations | 1 | `tests/discover/test_scan.py::test_same_id_records_merge_locations`: assert [2] == [2, 3] |
 | E229 | `src/orthrus/discover/static/scan.py` | schema errors ignored | 2 | `tests/discover/test_scan.py::test_cli_refuses_a_schema_invalid_inventory`: AssertionError: assert 0 != 0 |
 | E230 | `bench/scorer/run_dev.py` | bench finding kind replaced | 3 | `tests/bench/test_run_dev.py::test_bench_finding_never_carries_values`: AssertionError: assert {'id': 'f0007..._end': 3, ...} == {'id': 'f0007..._end': 3, ...} |
-| E231 | `bench/scorer/run_dev.py` | dev report differs between runs | 3 | `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...indow":3}]}\n' |
+| E231 | `bench/scorer/run_dev.py` | dev report differs between runs | 2 | `tests/bench/test_run_dev.py::test_output_is_byte_identical`: assert b'{"corpus_se..."window":3}]}' == b'{"corpus_se..."window":3}]}' |
 | E232 | `bench/scorer/run_dev.py` | providers outside the label enum passed through | 1 | `tests/bench/test_run_dev.py::test_provider_outside_label_enum_is_omitted`: AssertionError: assert 'model_provider' not in {'tools': [], 'credential_refs': [], 'model_provider': 'cohere'} |
 | E233 | `src/orthrus/discover/static/ts_front.py` | Go -go suffix kept in the package name | 1 | `tests/discover/test_frontends.py::test_imports_resolve_callee[a.go-package m\nimport "github.com/acme/agentkit-go"\nfunc f(){ agentkit.New() }\n-github.com/acme/agentkit-go.New]`: AssertionError: assert ['agentkit.New'] == ['github.com/...ntkit-go.New'] |
 | E234 | `src/orthrus/discover/static/ts_front.py` | Go go- prefix kept in the package name | 1 | `tests/discover/test_frontends.py::test_imports_resolve_callee[a.go-package m\nimport "github.com/acme/go-agentkit"\nfunc f(){ agentkit.New() }\n-github.com/acme/go-agentkit.New]`: AssertionError: assert ['agentkit.New'] == ['github.com/...agentkit.New'] |
@@ -253,7 +253,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E240 | `schemas/inventory-v1.schema.json` | inventory schema no longer requires the skipped section | 1 | `tests/unit/test_model.py::test_schema_requires_the_skipped_section`: AssertionError: assert [] |
 | E241 | `src/orthrus/model/agent.py` | inventory from_dict drops skipped entries | 2 | `tests/unit/test_model.py::test_round_trip_dict_model_dict`: AssertionError: assert {'schema_vers...2.06-1'}, ...} == {'schema_vers...2.06-1'}, ...} |
 | E242 | `bench/scorer/findings.schema.json` | findings schema no longer requires files_skipped_limit | 1 | `tests/bench/test_scorer.py::test_findings_without_a_limit_skip_count_are_refused`: Failed: DID NOT RAISE ScoreError |
-| E243 | `bench/scorer/score.py` | scorer report omits files_skipped_limit | 11 | `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run`: KeyError: 'files_skipped_limit' |
+| E243 | `bench/scorer/score.py` | scorer report omits files_skipped_limit | 11 | `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum`: KeyError: 'files_skipped_limit' |
 | E244 | `src/orthrus/discover/static/scan.py` | every skipped file counts as a limit skip | 4 | `tests/discover/test_scan.py::test_continue_on_limit_is_a_clean_exit_when_nothing_hits_a_limit`: AssertionError: assert 3 == 0 |
 | E245 | `scripts/select_holdout.py` | holdout selection accepts non-permissive licences | 2 | `tests/bench/test_select_holdout.py::test_cheap_pass_rejections[change0-licence]`: AssertionError: assert None == 'licence' |
 | E246 | `scripts/select_holdout.py` | holdout selection star threshold off by one | 20 | `tests/bench/test_select_holdout.py::test_cheap_pass_accepts_a_repo_at_every_boundary`: AssertionError: assert 'stars' is None |
@@ -399,7 +399,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E386 | `scripts/select_holdout.py` | the draw ignores a per-stratum quota | 1 | `tests/bench/test_select_holdout.py::test_draw_takes_a_quota_per_stratum_and_walks_in_the_given_order`: AssertionError: assert 'python-o0/r0' in ['go-o11/r11', 'go-o8/r8'] |
 | E387 | `scripts/select_holdout.py` | the draw ignores the given walk order | 1 | `tests/bench/test_select_holdout.py::test_draw_takes_a_quota_per_stratum_and_walks_in_the_given_order`: KeyError: 'ts_js' |
 | E388 | `scripts/select_holdout.py` | the activity cutoff argument is ignored | 1 | `tests/bench/test_select_holdout.py::test_expensive_pass_takes_the_activity_cutoff`: AssertionError: assert None == 'inactive' |
-| E389 | `bench/history.py` | history treats dev2 as a single-file corpus | 3 | `tests/bench/test_history.py::test_dev2_is_a_remote_set_and_its_labels_must_precede_its_results`: AssertionError: assert ['bench/resul.../labels.yaml'] == ['bench/resul...acked labels'] |
+| E389 | `bench/history.py` | history treats dev2 as a single-file corpus | 4 | `tests/bench/test_history.py::test_dev2_is_a_remote_set_and_its_labels_must_precede_its_results`: AssertionError: assert ['bench/resul.../labels.yaml'] == ['bench/resul...acked labels'] |
 | E390 | `bench/history.py` | results whose corpus has no labels are not reported | 2 | `tests/bench/test_history.py::test_dev2_is_a_remote_set_and_its_labels_must_precede_its_results`: AssertionError: assert [] == ['bench/resul...acked labels'] |
 | E391 | `bench/labels.py` | label loading treats dev2 as a local corpus | 2 | `tests/bench/test_remote_labels.py::test_every_module_agrees_on_the_remote_sets`: AssertionError: assert ('oss_holdout', 'clean') == ('oss_holdout...lean', 'dev2') |
 | E392 | `bench/corpora.py` | corpus fetching does not know dev2 | 1 | `tests/bench/test_remote_labels.py::test_every_module_agrees_on_the_remote_sets`: AssertionError: assert ('oss_holdout...lean', 'dev2') == ('oss_holdout', 'clean') |
@@ -430,6 +430,76 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E418 | `scripts/select_holdout.py` | re-selection carries a pin to a different commit | 1 | `tests/bench/test_tree_hashes.py::test_reselection_carries_a_pin_only_at_the_same_commit`: AssertionError: assert 'tree_sha256' not in {'repo': 'acme/one', 'commit': 'c9', 'tarball_bytes': 1, 'tree_sha256': '<hex>'} |
 | E420 | `bench/corpora.py` | load_manifest reads the tree pin from the wrong field | 2 | `tests/bench/test_corpora.py::test_committed_manifests_are_pinned`: bench.corpora.FetchError: oss_holdout/cohen-liel/hivemind: no valid tree_sha256 pinned (ADR-0012 O12) |
 | E421 | `scripts/tree_hashes.py` | tree_hashes.py writes the pin unquoted | 3 | `tests/bench/test_tree_hashes.py::test_a_changed_pin_is_refused`: Failed: DID NOT RAISE FetchError |
+| E422 | `bench/scorer/run_dev.py` | dev-2 reports are grouped under one stratum | 1 | `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum`: AssertionError: assert ['python'] == ['config_only', 'python'] |
+| E423 | `bench/scorer/run_dev.py` | an unfetched dev-2 repository is scanned anyway | 1 | `tests/bench/test_run_dev.py::test_dev2_refuses_an_unfetched_repository`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_dev2_refuses_an_unfetched0/empty' |
+| E424 | `bench/scorer/run_dev.py` | a dev-2 repository without labels is not refused | 1 | `tests/bench/test_run_dev.py::test_dev2_refuses_a_repository_without_labels`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_dev2_refuses_a_repository0/bench/dev2/zeta__cfg/labels.yaml' |
+| E425 | `bench/scorer/run_dev.py` | a set other than dev and dev2 is accepted | 1 | `tests/bench/test_run_dev.py::test_refuses_a_set_that_is_not_a_dev_set`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_refuses_a_set_that_is_not0/dev2/manifest.yaml' |
+| E426 | `bench/results/dev2_v1.json` | the frozen dev-2 starting point is edited | 1 | `tests/bench/test_run_dev.py::test_starting_points_are_frozen[dev2_v1.json]`: AssertionError: assert '<hex>...<hex>' == '<hex>...<hex>' |
+| E427 | `bench/scorer/deltas.py` | dev java is pooled on its own, not with csharp and dev-2 jvm_dotnet | 2 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: F01 |
+| E428 | `bench/scorer/deltas.py` | a stratum without a pooled group is not refused | 1 | `tests/bench/test_deltas.py::test_a_stratum_without_a_pooled_group_is_refused`: KeyError: 'rust' |
+| E429 | `bench/scorer/deltas.py` | positive deltas lose their sign | 2 | `tests/bench/test_deltas.py::test_delta_rows_are_signed_and_undefined_metrics_have_no_delta`: AssertionError: assert ('0.2500', '0.0000', '0.7500') == ('+0.2500', '...00', '0.7500') |
+| E430 | `bench/scorer/deltas.py` | dev-2 rows do not name their corpus, so the history check cannot see them | 1 | `tests/bench/test_deltas.py::test_delta_rows_are_signed_and_undefined_metrics_have_no_delta`: KeyError: 'corpus' |
+| E431 | `bench/scorer/deltas.py` | the F1 loss allowed is ten times too large | 2 | `tests/bench/test_deltas.py::test_a_loss_of_exactly_002_is_allowed`: AssertionError: assert [] == ['dev/ci: dF1 -0.0291'] |
+| E432 | `bench/scorer/deltas.py` | helps_only_dev2 ignores bench/dev | 1 | `tests/bench/test_deltas.py::test_helps_only_dev2_flags_a_fix_that_leaves_dev_unchanged`: AssertionError: assert not True |
+| E433 | `bench/scorer/deltas.py` | any fix id is accepted | 1 | `tests/bench/test_deltas.py::test_fix_ids_are_checked`: Failed: DID NOT RAISE DeltaError |
+| E434 | `bench/scorer/deltas.py` | a fix id already in the ledger is accepted again | 1 | `tests/bench/test_deltas.py::test_main_appends_one_canonical_line`: AssertionError: assert 0 == 2 |
+| E435 | `bench/scorer/deltas.py` | the line is appended without --append | 1 | `tests/bench/test_deltas.py::test_main_without_append_prints_only`: AssertionError: assert not True |
+| E436 | `bench/scorer/deltas.py` | before is taken from the first ledger line, not the last | 1 | `tests/bench/test_deltas.py::test_previous_counts_chain_from_the_last_line`: assert 10 == 19 |
+| E437 | `bench/scorer/deltas.py` | the current dev-2 score is read from the frozen starting point | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...n': 37}, ...}} == {'dev': {'all...p': 31}, ...}} |
+| E438 | `src/orthrus/discover/static/raw_sdk.py` | feedback names are not folded, so toolCalls and TOOL_CALLS never match | 6 | `tests/discover/test_raw_sdk.py::test_anchor_stops_at_the_call_token`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E439 | `src/orthrus/discover/static/raw_sdk.py` | the model string no longer sets the provider | 1 | `tests/discover/test_raw_sdk.py::test_model_string_sets_model_and_provider`: AssertionError: assert ('claude-sonnet-x', 'openai') == ('claude-sonn..., 'anthropic') |
+| E440 | `src/orthrus/discover/static/raw_sdk.py` | the anchor runs past the call token | 1 | `tests/discover/test_raw_sdk.py::test_anchor_stops_at_the_call_token`: AssertionError: assert 'ChatCompleti...e(b.build());' == 'ChatCompleti...= client.chat' |
+| E441 | `src/orthrus/discover/static/raw_sdk.py` | unassigned calls are not numbered | 1 | `tests/discover/test_raw_sdk.py::test_unassigned_calls_are_numbered`: AssertionError: assert 'create' == 'create#1' |
+| E442 | `src/orthrus/discover/static/raw_sdk.py` | claimed spans are ignored, so a framework finding is reported twice | 1 | `tests/discover/test_raw_sdk.py::test_a_span_already_claimed_by_a_framework_finding_is_skipped`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| E443 | `src/orthrus/discover/static/raw_sdk.py` | a call shape matches anywhere in the path, not at its tail | 1 | `tests/discover/test_raw_sdk.py::test_negative[other method]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| E444 | `src/orthrus/discover/static/raw_sdk.py` | tool-builder methods are not recognised | 2 | `tests/discover/test_raw_sdk.py::test_anchor_stops_at_the_call_token`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E445 | `src/orthrus/discover/static/raw_sdk.py` | tools on a config call in the same scope are not seen | 1 | `tests/discover/test_raw_sdk.py::test_positive[a.py-src2-custom-google-8-tools2]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E446 | `src/orthrus/discover/static/raw_sdk.py` | literal and assigned keys never bind tools | 2 | `tests/discover/test_raw_sdk.py::test_positive[a.go-src4-openai-sdk-openai-6-tools4]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E447 | `src/orthrus/discover/static/ir.py` | a fluent chain's path drops its links | 3 | `tests/discover/test_raw_sdk.py::test_anchor_stops_at_the_call_token`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E448 | `src/orthrus/discover/static/python_front.py` | a nested Python function opens its own scope | 1 | `tests/discover/test_raw_sdk.py::test_scope_is_the_outermost_function_and_skips_docstrings`: KeyError: 1 |
+| E449 | `src/orthrus/discover/static/python_front.py` | Python attribute names are not recorded | 2 | `tests/discover/test_raw_sdk.py::test_positive[a.py-src2-custom-google-8-tools2]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E450 | `src/orthrus/discover/static/python_front.py` | Python string literals are not recorded as scope names | 2 | `tests/discover/test_raw_sdk.py::test_positive[a.py-src1-anthropic-sdk-anthropic-6-tools1]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E451 | `src/orthrus/discover/static/ts_front.py` | tree-sitter calls all land in the module scope | 2 | `tests/discover/test_raw_sdk.py::test_tools_bound_in_another_function_do_not_count`: AssertionError: assert [StaticFindin...c', notes=())] == [] |
+| E452 | `src/orthrus/discover/static/ts_front.py` | tree-sitter member names are not recorded | 5 | `tests/discover/test_raw_sdk.py::test_anchor_stops_at_the_call_token`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E453 | `src/orthrus/discover/static/ts_front.py` | tree-sitter string literals are not recorded | 3 | `tests/discover/test_raw_sdk.py::test_positive[a.go-src5-anthropic-sdk-anthropic-6-tools5]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E454 | `src/orthrus/discover/static/ts_front.py` | tree-sitter literal keys are not recorded | 2 | `tests/discover/test_raw_sdk.py::test_positive[a.go-src5-anthropic-sdk-anthropic-6-tools5]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E455 | `src/orthrus/discover/static/ts_front.py` | assigned members are not recorded as keys | 1 | `tests/discover/test_raw_sdk.py::test_positive[a.go-src4-openai-sdk-openai-6-tools4]`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E456 | `src/orthrus/discover/static/ts_front.py` | C# object initialiser members are not recorded as keys | 0 | `(none)`:  |
+| E457 | `src/orthrus/discover/static/scan.py` | the raw SDK detector is not wired into the scan | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...n': 56}, ...}} == {'dev': {'all...p': 31}, ...}} |
+| E458 | `policy/surfaces/raw_sdks.yaml` | the Python OpenAI entry loses its Chat Completions shape | 3 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...n': 37}, ...}} == {'dev': {'all...p': 31}, ...}} |
+| E459 | `src/orthrus/discover/static/shell.py` | command substitution does not start a new command | 3 | `tests/discover/test_agent_cli.py::test_anchor_ends_at_the_mode_word`: ValueError: not enough values to unpack (expected 1, got 0) |
+| E460 | `src/orthrus/discover/static/shell.py` | backslash-newline continuations are not joined | 2 | `tests/discover/test_agent_cli.py::test_commands_split_on_substitution_pipes_and_lists`: AssertionError: assert [['OUT='], ['...], ['gemini']] == [['OUT='], ['...], ['gemini']] |
+| E461 | `src/orthrus/discover/static/shell.py` | quotes are not honoured, so quoted text splits into words | 5 | `tests/discover/test_agent_cli.py::test_commands_split_on_substitution_pipes_and_lists`: assert [['OUT='], ['...], ['gemini']] == [['OUT='], ['...], ['gemini']] |
+| E462 | `src/orthrus/discover/static/shell.py` | newlines inside quotes are not counted | 1 | `tests/discover/test_agent_cli.py::test_quoted_newlines_keep_one_word_and_count_lines`: AssertionError: assert 2 == 3 |
+| E463 | `src/orthrus/discover/static/shell.py` | a single pipe is not recorded | 2 | `tests/discover/test_agent_cli.py::test_commands_split_on_substitution_pipes_and_lists`: assert [False, False... False, False] == [False, False..., False, True] |
+| E464 | `src/orthrus/discover/static/shell.py` | the $ of $( stays in the word before it | 1 | `tests/discover/test_agent_cli.py::test_commands_split_on_substitution_pipes_and_lists`: AssertionError: assert [['OUT=$'], [...], ['gemini']] == [['OUT='], ['...], ['gemini']] |
+| E465 | `src/orthrus/discover/static/shell.py` | an empty quoted word is dropped | 5 | `tests/discover/test_agent_cli.py::test_commands_split_on_substitution_pipes_and_lists`: AssertionError: assert [['OUT='], ['...], ['gemini']] == [['OUT='], ['...], ['gemini']] |
+| E466 | `src/orthrus/discover/static/agent_cli.py` | VAR= prefixes and wrappers are not skipped | 2 | `tests/discover/test_agent_cli.py::test_shell_positive[env prefix]`: AssertionError: assert [] == [('gemini-cli', 1)] |
+| E467 | `src/orthrus/discover/static/agent_cli.py` | the executable is compared with its path | 2 | `tests/discover/test_agent_cli.py::test_code_positive[a.py-src0-expected0]`: AssertionError: assert [] == [('claude-code', 5, 7)] |
+| E468 | `src/orthrus/discover/static/agent_cli.py` | a .exe suffix is kept | 1 | `tests/discover/test_agent_cli.py::test_program_names_drop_paths_and_exe`: AssertionError: assert 'claude' == 'claude.exe' |
+| E469 | `src/orthrus/discover/static/agent_cli.py` | long mode flags written --flag=value are not recognised | 1 | `tests/discover/test_agent_cli.py::test_shell_positive[long flag with value]`: AssertionError: assert [] == [('gemini-cli', 1)] |
+| E470 | `src/orthrus/discover/static/agent_cli.py` | mode subcommands are never recognised | 5 | `tests/discover/test_agent_cli.py::test_code_positive[a.go-src1-expected1]`: AssertionError: assert [] == [('codex', 5, 6)] |
+| E471 | `src/orthrus/discover/static/agent_cli.py` | --tools= with an empty value does not turn tools off | 1 | `tests/discover/test_agent_cli.py::test_shell_negative[tools turned off]`: AssertionError: assert [('claude-code', 2)] == [] |
+| E472 | `src/orthrus/discover/static/agent_cli.py` | the same shell command is reported twice | 1 | `tests/discover/test_agent_cli.py::test_one_finding_per_command_line`: AssertionError: assert [('claude-cod...ude-code', 1)] == [('claude-code', 1)] |
+| E473 | `src/orthrus/discover/static/agent_cli.py` | the shell anchor runs to the end of the line | 1 | `tests/discover/test_agent_cli.py::test_anchor_ends_at_the_mode_word`: assert 'X=$(claude -...cret prompt")' == 'X=$(claude -p' |
+| E474 | `src/orthrus/discover/static/agent_cli.py` | command templates in one string are not read | 1 | `tests/discover/test_agent_cli.py::test_code_positive[a.py-import os\nos.system("claude -p hello")\n-expected3]`: AssertionError: assert [] == [('claude-code', 2, 2)] |
+| E475 | `src/orthrus/discover/static/agent_cli.py` | string literal executables in code are not read | 3 | `tests/discover/test_agent_cli.py::test_code_positive[A.java-class A { void f() { new ProcessBuilder("claude", "--print", p).start(); } }\n-expected5]`: AssertionError: assert [] == [('claude-code', 1, 1)] |
+| E476 | `src/orthrus/discover/static/agent_cli.py` | names bound to an executable are not resolved | 2 | `tests/discover/test_agent_cli.py::test_code_positive[a.go-src1-expected1]`: AssertionError: assert [] == [('codex', 5, 6)] |
+| E477 | `src/orthrus/discover/static/agent_cli.py` | claimed spans are ignored in code | 1 | `tests/discover/test_agent_cli.py::test_a_claimed_span_is_skipped`: AssertionError: assert [StaticFindin...LI launch',))] == [] |
+| E478 | `src/orthrus/discover/static/python_front.py` | Python env defaults are not recorded as bindings | 2 | `tests/discover/test_agent_cli.py::test_bindings_record_env_defaults_and_keyed_fields`: KeyError: 'CC_BIN' |
+| E479 | `src/orthrus/discover/static/ts_front.py` | Go keyed fields keep their literal_element wrapper | 0 | `(none)`:  |
+| E480 | `src/orthrus/discover/static/ts_front.py` | tree-sitter variable declarations are not recorded as bindings | 1 | `tests/discover/test_agent_cli.py::test_bindings_record_env_defaults_and_keyed_fields`: AssertionError: assert {'bin': {'gemini'}} == {'bin': {'gem...'b': {'kimi'}} |
+| E481 | `src/orthrus/discover/static/ci.py` | CI no longer reads CLIs from the shared policy | 9 | `tests/discover/test_agent_cli.py::test_ci_reads_its_clis_from_the_shared_policy`: AssertionError: assert [] == ['agy', 'clau...mini', 'kimi'] |
+| E482 | `src/orthrus/discover/static/scan.py` | shell scripts are not scanned | 1 | `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run`: AssertionError: assert {'dev': {'all...n': 37}, ...}} == {'dev': {'all...p': 31}, ...}} |
+| E483 | `policy/surfaces/agent_clis.yaml` | kimi loses its documented acp subcommand | 1 | `tests/discover/test_agent_cli.py::test_shell_positive[acp subcommand]`: assert [] == [(None, 1)] |
+| E484 | `src/orthrus/discover/static/agent_cli.py` | tools turned off are ignored for launches in code | 1 | `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["claude", "--tools", "", "-p", q])\n]`: AssertionError: assert [('claude-code', 2, 2)] == [] |
+| E485 | `src/orthrus/discover/static/agent_cli.py` | a name resolves through every binding in the file, not its own | 2 | `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["-p", q], executable="claude")\n]`: AssertionError: assert [('claude-code', 2, 2)] == [] |
+| E486 | `src/orthrus/discover/static/agent_cli.py` | a program whose name only starts with the CLI's counts | 1 | `tests/discover/test_agent_cli.py::test_shell_negative[another program]`: AssertionError: assert [('claude-code', 1)] == [] |
+| E487 | `src/orthrus/discover/static/agent_cli.py` | a bare CLI invocation counts as a launch | 7 | `tests/discover/test_agent_cli.py::test_a_claimed_span_is_skipped`: AssertionError: assert [StaticFindin...LI launch',))] == [] |
+| E488 | `src/orthrus/discover/static/agent_cli.py` | any flag counts as an agent mode | 1 | `tests/discover/test_agent_cli.py::test_shell_negative[not a mode]`: AssertionError: assert [('claude-code', 1)] == [] |
+| E489 | `src/orthrus/discover/static/shell.py` | shell lines are not counted at newlines | 3 | `tests/discover/test_agent_cli.py::test_one_finding_per_command_line`: AssertionError: assert [('claude-code', 1)] == [('claude-cod...ude-code', 2)] |
+| E490 | `src/orthrus/discover/static/agent_cli.py` | keyword values are read as launch arguments | 1 | `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["-p", q], executable="claude")\n]`: AssertionError: assert [('claude-code', 2, 2)] == [] |
+| E491 | `src/orthrus/discover/static/agent_cli.py` | a mode with no agent CLI program in the call counts | 3 | `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["-p", q])\n]`: AssertionError: assert [('claude-code', 2, 2)] == [] |
 | M01 | `src/orthrus/discover/static/mcp.py` | MCP env parser emits the value with the name (redaction off) | 5 | `tests/discover/test_mcp.py::test_codex_toml_lines_and_env_names`: AssertionError: assert [('DOCS_TOKEN...56789', True)] == [('DOCS_TOKEN', True)] |
 | M03 | `src/orthrus/safety/paths.py` | skip symlink resolution in resolve_within | 2 | `tests/security/test_paths.py::test_symlink_escaping_root_rejected`: Failed: DID NOT RAISE PathEscape |
 | M07 | `src/orthrus/safety/limits.py` | JSON depth limit off by one | 1 | `tests/security/test_limits.py::test_json_one_past_depth_limit_is_refused`: Failed: DID NOT RAISE LimitExceeded |
@@ -490,7 +560,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | M64 | `src/orthrus/discover/static/scan.py` | test paths scanned for framework agents (ADR-0002 D2) | 3 | `tests/discover/test_scan.py::test_inventory_is_schema_valid_and_secret_free`: AssertionError: assert 8 == 6 |
 | M65 | `src/orthrus/discover/static/scan.py` | vendored directories scanned | 3 | `tests/discover/test_scan.py::test_inventory_is_schema_valid_and_secret_free`: AssertionError: assert 8 == 6 |
 | M66 | `src/orthrus/discover/static/frameworks.py` | bare constructor name accepted without resolving to the framework import | 2 | `tests/discover/test_frameworks.py::test_negative[a.py-import agents\nclass Agent: ...\nsupport = Agent(name='s', tools=[x])\n]`: AssertionError: assert [StaticFindin...s', notes=())] == [] |
-| M67 | `src/orthrus/discover/static/frameworks.py` | raw SDK call accepted outside a loop | 1 | `tests/discover/test_frameworks.py::test_negative[a.py-import anthropic\nr = client.messages.create(model='m', tools=TOOLS)\n]`: AssertionError: assert [StaticFindin...p', notes=())] == [] |
+| M67 | `src/orthrus/discover/static/raw_sdk.py` | raw SDK call accepted outside a loop | 1 | `tests/discover/test_raw_sdk.py::test_negative[no loop]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
 | M68 | `src/orthrus/discover/static/frameworks.py` | agent accepted with no tools bound | 2 | `tests/discover/test_frameworks.py::test_negative[a.py-from agents import Agent\nsupport = Agent(name='support')\n]`: AssertionError: assert [StaticFindin...s', notes=())] == [] |
 | M69 | `src/orthrus/cli.py` | CLI writes the inventory without schema validation | 1 | `tests/discover/test_scan.py::test_cli_refuses_a_schema_invalid_inventory`: AssertionError: assert 0 != 0 |
 | M70 | `bench/scorer/run_dev.py` | dev runner accepts a holdout corpus | 1 | `tests/bench/test_run_dev.py::test_refuses_a_holdout_corpus_placed_under_dev`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_refuses_a_holdout_corpus_0/dev/python/corpus' |
@@ -512,6 +582,20 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | M86 | `bench/scorer/score.py` | by_stratum in the holdout ledger keeps strata under 10 positives unmerged | 2 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set`: AssertionError: ('oss_holdout', 'by_stratum') |
 | M87 | `bench/scorer/score.py` | by_language, by_framework and by_kind in the holdout ledger keep small buckets unmerged | 3 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set`: AssertionError: ('oss_holdout', 'by_language') |
 | M88 | `bench/corpora.py` | tree_sha256 covers paths only, so a changed file still verifies (ADR-0012 O12) | 6 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
+| M89 | `bench/scorer/deltas.py` | a fix that costs exactly the allowed 0.02 F1 is refused (boundary moved) | 1 | `tests/bench/test_deltas.py::test_a_loss_of_exactly_002_is_allowed`: AssertionError: assert ['dev/ci: dF1 -0.0200'] == [] |
+| M90 | `bench/scorer/deltas.py` | a fix that breaks the 0.02 F1 rule is still appended to the ledger | 1 | `tests/bench/test_deltas.py::test_main_refuses_a_violating_fix_and_appends_nothing`: AssertionError: assert 0 == 1 |
+| M91 | `src/orthrus/discover/static/raw_sdk.py` | a raw SDK loop is accepted with no tools bound | 5 | `tests/discover/test_raw_sdk.py::test_a_tool_key_on_a_call_in_another_function_does_not_count`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| M92 | `src/orthrus/discover/static/raw_sdk.py` | a raw SDK loop is accepted without reading the tools the model chose | 3 | `tests/discover/test_raw_sdk.py::test_negative[feedback elsewhere]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| M93 | `src/orthrus/discover/static/raw_sdk.py` | a same-shaped call counts although the SDK is never imported | 1 | `tests/discover/test_raw_sdk.py::test_negative[not imported]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| M94 | `src/orthrus/discover/static/raw_sdk.py` | feedback read in another function counts | 1 | `tests/discover/test_raw_sdk.py::test_negative[feedback elsewhere]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| M95 | `src/orthrus/discover/static/raw_sdk.py` | tools bound in another function count | 1 | `tests/discover/test_raw_sdk.py::test_a_tool_key_on_a_call_in_another_function_does_not_count`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| M96 | `src/orthrus/discover/static/raw_sdk.py` | an empty tool list binds tools | 1 | `tests/discover/test_raw_sdk.py::test_negative[empty tools]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| M97 | `src/orthrus/discover/static/python_front.py` | a docstring's words become scope names, so text that is not code is evidence | 1 | `tests/discover/test_raw_sdk.py::test_negative[feedback in comments]`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
+| M98 | `src/orthrus/discover/static/agent_cli.py` | a CLI launch with every tool turned off is still reported | 1 | `tests/discover/test_agent_cli.py::test_shell_negative[tools turned off]`: AssertionError: assert [('claude-cod...ude-code', 2)] == [] |
+| M99 | `src/orthrus/discover/static/agent_cli.py` | a mode subcommand counts in any position (codex sandbox ... exec) | 3 | `tests/discover/test_agent_cli.py::test_code_negative[a.go-src0]`: AssertionError: assert [('codex', 5, 6)] == [] |
+| M100 | `src/orthrus/discover/static/agent_cli.py` | a piped prompt counts for a CLI whose vendor does not document it | 1 | `tests/discover/test_agent_cli.py::test_shell_negative[piped to a CLI without documented stdin mode]`: AssertionError: assert [('claude-code', 1)] == [] |
+| M101 | `src/orthrus/discover/static/agent_cli.py` | a call naming an agent CLI is reported without an agent mode | 3 | `tests/discover/test_agent_cli.py::test_a_claimed_span_is_skipped`: AssertionError: assert [StaticFindin...LI launch',))] == [] |
+| M102 | `src/orthrus/discover/static/shell.py` | a commented-out shell launch is read as a command | 2 | `tests/discover/test_agent_cli.py::test_comments_and_empty_quotes`: AssertionError: assert [['#', 'claud...x', '#', ...]] == [['claude', '...', '-p', 'x']] |
 
 ## Every test and the breaks that made it fail
 
@@ -535,6 +619,18 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_corpora.py::test_tarball_hash_and_size_are_informational` | E36, E55, E408, M77, M88 |
 | `tests/bench/test_corpora.py::test_tarball_must_hold_one_top_directory` | E36, E55, E289, E290 |
 | `tests/bench/test_corpora.py::test_tree_sha256_is_jcs_of_sorted_path_and_file_hash_pairs` | E36, E55, E408, M77, M88 |
+| `tests/bench/test_deltas.py::test_a_loss_of_exactly_002_is_allowed` | E431, M89 |
+| `tests/bench/test_deltas.py::test_a_loss_of_more_than_002_in_any_group_is_a_violation` | E431 |
+| `tests/bench/test_deltas.py::test_a_stratum_without_a_pooled_group_is_refused` | E428 |
+| `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run` | E427, E437, E457, E458, E482 |
+| `tests/bench/test_deltas.py::test_delta_rows_are_signed_and_undefined_metrics_have_no_delta` | E429, E430 |
+| `tests/bench/test_deltas.py::test_fix_ids_are_checked` | E433 |
+| `tests/bench/test_deltas.py::test_helps_only_dev2_flags_a_fix_that_leaves_dev_unchanged` | E432 |
+| `tests/bench/test_deltas.py::test_main_appends_one_canonical_line` | E429, E434 |
+| `tests/bench/test_deltas.py::test_main_refuses_a_violating_fix_and_appends_nothing` | M90 |
+| `tests/bench/test_deltas.py::test_main_without_append_prints_only` | E435 |
+| `tests/bench/test_deltas.py::test_pooled_groups_join_the_two_sets_by_language_family` | E427 |
+| `tests/bench/test_deltas.py::test_previous_counts_chain_from_the_last_line` | E436 |
 | `tests/bench/test_history.py::test_corpus_names_and_paths` | E143, E151 |
 | `tests/bench/test_history.py::test_dev2_is_a_remote_set_and_its_labels_must_precede_its_results` | E308, E309, E389, E390 |
 | `tests/bench/test_history.py::test_dev2_labels_then_results_is_clean` | E144, E308, E389 |
@@ -543,7 +639,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_history.py::test_label_commit_touching_two_sets_fails` | M53 |
 | `tests/bench/test_history.py::test_labels_added_by_a_non_label_commit_fail` | M55 |
 | `tests/bench/test_history.py::test_labels_then_results_is_clean` | E144 |
-| `tests/bench/test_history.py::test_real_repository_history_is_clean` | E144, E308 |
+| `tests/bench/test_history.py::test_real_repository_history_is_clean` | E144, E308, E389 |
 | `tests/bench/test_history.py::test_remote_set_needs_every_repo_labelled_before_results` | E144, E308 |
 | `tests/bench/test_history.py::test_remote_set_repo_labelled_after_results_is_caught` | E144, E307, E308, M52 |
 | `tests/bench/test_history.py::test_remote_set_with_no_labels_is_caught` | E308, E309, E390 |
@@ -789,12 +885,17 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_remote_labels.py::test_uncertain_cap_applies_to_the_set_not_each_repo` | E36, E55, E107, E109, E112, E131, E302, E303, E304 |
 | `tests/bench/test_remote_labels.py::test_unfetched_corpus_fails_with_a_clear_message` | E36, E55, E107, E112, E297, E306 |
 | `tests/bench/test_run_dev.py::test_bench_finding_never_carries_values` | E230 |
-| `tests/bench/test_run_dev.py::test_committed_dev_v1_matches_a_fresh_run` | E03, E06, E10, E11, E36, E55, E56, E107, E108, E109, E112, E138, E141, E149, E230, E231, E243 |
+| `tests/bench/test_run_dev.py::test_dev2_refuses_a_repository_without_labels` | E10, E36, E55, E107, E112, E424 |
+| `tests/bench/test_run_dev.py::test_dev2_refuses_an_unfetched_repository` | E10, E36, E55, E107, E112, E423 |
+| `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum` | E10, E36, E55, E56, E107, E108, E109, E112, E230, E243, E422 |
 | `tests/bench/test_run_dev.py::test_findings_doc_scans_past_limits_and_counts_them` | E36, E39, E56, M75 |
 | `tests/bench/test_run_dev.py::test_output_is_byte_identical` | E36, E55, E56, E107, E108, E112, E231, E243 |
 | `tests/bench/test_run_dev.py::test_provider_outside_label_enum_is_omitted` | E232 |
 | `tests/bench/test_run_dev.py::test_refuses_a_holdout_corpus_placed_under_dev` | E36, E107, E112, M70 |
+| `tests/bench/test_run_dev.py::test_refuses_a_set_that_is_not_a_dev_set` | E425 |
 | `tests/bench/test_run_dev.py::test_scores_temporary_bench` | E36, E55, E56, E107, E108, E109, E112, E230, E231, E243 |
+| `tests/bench/test_run_dev.py::test_starting_points_are_frozen[dev2_v1.json]` | E03, E10, E426 |
+| `tests/bench/test_run_dev.py::test_starting_points_are_frozen[dev_v1.json]` | E03, E10 |
 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set` | E10, E36, E55, E56, E107, E108, E112, E243, E294, E296, E297, E304, E357, E362, E363, M86, M87 |
 | `tests/bench/test_run_holdout.py::test_ledger_line_has_every_total` | E10, E36, E55, E56, E107, E108, E109, E112, E149, E243, E294, E296, E297, E304, E356, E358, E359, E360 |
 | `tests/bench/test_run_holdout.py::test_main_appends_once_and_refuses_the_same_phase` | E10, E36, E55, E56, E107, E108, E112, E243, E294, E296, E297, E304, E361, M82 |
@@ -951,19 +1052,57 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_tree_hashes.py::test_reselection_carries_a_pin_only_at_the_same_commit` | E417, E418 |
 | `tests/bench/test_tree_hashes.py::test_tarball_flag_prints_the_tree_hash` | E416 |
 | `tests/bench/test_tree_hashes.py::test_tree_hash_goes_after_tarball_bytes_and_is_idempotent` | E413, E421 |
+| `tests/discover/test_agent_cli.py::test_a_claimed_span_is_skipped` | E477, E487, M101 |
+| `tests/discover/test_agent_cli.py::test_anchor_ends_at_the_mode_word` | E459, E473 |
+| `tests/discover/test_agent_cli.py::test_bindings_record_env_defaults_and_keyed_fields` | E478, E480 |
+| `tests/discover/test_agent_cli.py::test_ci_reads_its_clis_from_the_shared_policy` | E481 |
+| `tests/discover/test_agent_cli.py::test_code_negative[a.go-src0]` | M99, M101 |
+| `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["-p", q])\n]` | E491 |
+| `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["-p", q], executable="claude")\n]` | E485, E490, E491 |
+| `tests/discover/test_agent_cli.py::test_code_negative[a.py-import subprocess\nsubprocess.run(["claude", "--tools", "", "-p", q])\n]` | E484, E487 |
+| `tests/discover/test_agent_cli.py::test_code_negative[a.py-src1]` | E485, E491 |
+| `tests/discover/test_agent_cli.py::test_code_positive[A.java-class A { void f() { new ProcessBuilder("claude", "--print", p).start(); } }\n-expected5]` | E475 |
+| `tests/discover/test_agent_cli.py::test_code_positive[a.go-src1-expected1]` | E470, E476 |
+| `tests/discover/test_agent_cli.py::test_code_positive[a.py-import os\nos.system("claude -p hello")\n-expected3]` | E474 |
+| `tests/discover/test_agent_cli.py::test_code_positive[a.py-import subprocess\nsubprocess.run(["gemini", "-p", q])\n-expected2]` | E475 |
+| `tests/discover/test_agent_cli.py::test_code_positive[a.py-src0-expected0]` | E467, E476, E478, E487, M101 |
+| `tests/discover/test_agent_cli.py::test_code_positive[a.ts-import { spawn } from "child_process";\nspawn("codex", ["exec", task]);\n-expected4]` | E470, E475 |
+| `tests/discover/test_agent_cli.py::test_commands_split_on_substitution_pipes_and_lists` | E459, E460, E461, E463, E464, E465 |
+| `tests/discover/test_agent_cli.py::test_comments_and_empty_quotes` | E461, E465, M102 |
+| `tests/discover/test_agent_cli.py::test_mode_index_takes_subcommands_only_in_first_position` | E470, M99 |
+| `tests/discover/test_agent_cli.py::test_one_finding_per_command_line` | E472, E489 |
+| `tests/discover/test_agent_cli.py::test_program_names_drop_paths_and_exe` | E468 |
+| `tests/discover/test_agent_cli.py::test_quoted_newlines_keep_one_word_and_count_lines` | E461, E462, E465, E489 |
+| `tests/discover/test_agent_cli.py::test_shell_negative[another program]` | E486 |
+| `tests/discover/test_agent_cli.py::test_shell_negative[in a comment]` | M102 |
+| `tests/discover/test_agent_cli.py::test_shell_negative[interactive session]` | E487 |
+| `tests/discover/test_agent_cli.py::test_shell_negative[not a mode]` | E487, E488 |
+| `tests/discover/test_agent_cli.py::test_shell_negative[piped to a CLI without documented stdin mode]` | E487, M100 |
+| `tests/discover/test_agent_cli.py::test_shell_negative[quoted in an echo]` | E461 |
+| `tests/discover/test_agent_cli.py::test_shell_negative[subcommand not first]` | E487, M99 |
+| `tests/discover/test_agent_cli.py::test_shell_negative[tools turned off]` | E461, E465, E471, M98 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[acp subcommand]` | E470, E483 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[env prefix]` | E466 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[flag on a continuation line]` | E460 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[long flag with value]` | E469 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[path and wrapper]` | E466, E467 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[piped prompt]` | E463, E465 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[plain]` | E489 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[subcommand]` | E470 |
+| `tests/discover/test_agent_cli.py::test_shell_positive[substitution]` | E459 |
 | `tests/discover/test_config_detectors.py::test_anchor_never_extends_past_token[  "github": {"env": {"T": "sk-1"}}-"github"-"github"]` | M56 |
 | `tests/discover/test_config_detectors.py::test_anchor_never_extends_past_token[a = Agent(key='sk-1')-Agent-a = Agent]` | M56 |
 | `tests/discover/test_config_detectors.py::test_anchor_never_extends_past_token[no token here-Agent-Agent]` | E205 |
 | `tests/discover/test_config_detectors.py::test_anchor_never_extends_past_token[x = 'sk-1'; a = Agent(-Agent-Agent]` | E205, M57 |
-| `tests/discover/test_config_detectors.py::test_ci_action_and_cli_steps` | E36, E215, M56 |
+| `tests/discover/test_config_detectors.py::test_ci_action_and_cli_steps` | E36, E215, E481, M56 |
 | `tests/discover/test_config_detectors.py::test_ci_only_under_github_workflows` | E36, E214 |
-| `tests/discover/test_config_detectors.py::test_cli_match[A=1 claude -p x-True]` | E36, E215 |
-| `tests/discover/test_config_detectors.py::test_cli_match[claude --help-False]` | E36, E216 |
-| `tests/discover/test_config_detectors.py::test_cli_match[claude -p "x"-True]` | E36, E215 |
-| `tests/discover/test_config_detectors.py::test_cli_match[claude-p -p x-False]` | E36, E217 |
-| `tests/discover/test_config_detectors.py::test_cli_match[echo claude -p x-False]` | E36, E218 |
-| `tests/discover/test_config_detectors.py::test_cli_match[echo hi && /usr/local/bin/claude -p x-True]` | E36, E215 |
-| `tests/discover/test_config_detectors.py::test_cli_match[npx claude --print x-True]` | E36, E215 |
+| `tests/discover/test_config_detectors.py::test_cli_match[A=1 claude -p x-True]` | E36, E215, E481 |
+| `tests/discover/test_config_detectors.py::test_cli_match[claude --help-False]` | E36, E216, E481 |
+| `tests/discover/test_config_detectors.py::test_cli_match[claude -p "x"-True]` | E36, E215, E481 |
+| `tests/discover/test_config_detectors.py::test_cli_match[claude-p -p x-False]` | E36, E217, E481 |
+| `tests/discover/test_config_detectors.py::test_cli_match[echo claude -p x-False]` | E36, E218, E481 |
+| `tests/discover/test_config_detectors.py::test_cli_match[echo hi && /usr/local/bin/claude -p x-True]` | E36, E215, E481 |
+| `tests/discover/test_config_detectors.py::test_cli_match[npx claude --print x-True]` | E36, E215, E481 |
 | `tests/discover/test_config_detectors.py::test_copilot_setup_steps_job` | E36, E219 |
 | `tests/discover/test_config_detectors.py::test_iac_agents_tools_and_comment_masking` | E36, M56 |
 | `tests/discover/test_config_detectors.py::test_iac_invalid_hcl_is_parse_error` | E36, E220 |
@@ -985,20 +1124,19 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_frameworks.py::test_negative[a.py-from agents import Agent\nsupport = Agent(name='support', tools=[])\n]` | E36, E200, M68 |
 | `tests/discover/test_frameworks.py::test_negative[a.py-import agents\nclass Agent: ...\nsupport = Agent(name='s', tools=[x])\n]` | E36, M66 |
 | `tests/discover/test_frameworks.py::test_negative[a.py-import agents\nfrom mylib import Agent\nsupport = Agent(name='s', tools=[x])\n]` | E36, M66 |
-| `tests/discover/test_frameworks.py::test_negative[a.py-import anthropic\nr = client.messages.create(model='m', tools=TOOLS)\n]` | E36, M67 |
-| `tests/discover/test_frameworks.py::test_negative[a.py-while True:\n    r = client.messages.create(model='m', tools=TOOLS)\n]` | E36, E201 |
+| `tests/discover/test_frameworks.py::test_negative[a.py-import anthropic\nr = client.messages.create(model='m', tools=TOOLS)\n]` | E36 |
+| `tests/discover/test_frameworks.py::test_negative[a.py-while True:\n    r = client.messages.create(model='m', tools=TOOLS)\n]` | E36 |
 | `tests/discover/test_frameworks.py::test_negative[a.ts-import { Agent } from '@openai/agents';\n// new Agent({ tools: [x] })\n]` | E36, E191 |
 | `tests/discover/test_frameworks.py::test_negative[a.ts-import { generateText } from 'ai';\nconst out = await generateText({ model, tools: { weather } });\n]` | E36, E202 |
-| `tests/discover/test_frameworks.py::test_positive[A.java-src8-langchain4j-build#1-2]` | E36, E194, E204 |
-| `tests/discover/test_frameworks.py::test_positive[a.cs-src9-agent-framework-writer-2]` | E36, E187, E204 |
-| `tests/discover/test_frameworks.py::test_positive[a.go-src7-google-adk-goagent-3]` | E36, E186, E204 |
+| `tests/discover/test_frameworks.py::test_positive[A.java-src7-langchain4j-build#1-2]` | E36, E194, E204 |
+| `tests/discover/test_frameworks.py::test_positive[a.cs-src8-agent-framework-writer-2]` | E36, E187, E204 |
+| `tests/discover/test_frameworks.py::test_positive[a.go-src6-google-adk-goagent-3]` | E36, E186, E204 |
 | `tests/discover/test_frameworks.py::test_positive[a.py-from agents import Agent\nsupport = Agent(name='support', tools=[lookup])\n-openai-agents-support-2]` | E36, E171, E173, E204 |
 | `tests/discover/test_frameworks.py::test_positive[a.py-from langchain.agents import create_agent\nbot = create_agent(model='gpt-4o', tools=[search])\n-langchain-bot-2]` | E36, E171, E173, E204 |
 | `tests/discover/test_frameworks.py::test_positive[a.py-from pydantic_ai import Agent\nagent = Agent('openai:gpt-4o')\n@agent.tool\ndef lookup(ctx): ...\n-pydantic-ai-agent-2]` | E36, E171, E204 |
 | `tests/discover/test_frameworks.py::test_positive[a.py-from smolagents import CodeAgent\ncoder = CodeAgent(model=m, tools=[])\n-smolagents-coder-2]` | E36, E171, E204 |
-| `tests/discover/test_frameworks.py::test_positive[a.py-src3-anthropic-sdk-r-4]` | E36, E173, E174 |
-| `tests/discover/test_frameworks.py::test_positive[a.ts-src5-openai-agents-triage-2]` | E36, E180, E186, E204 |
-| `tests/discover/test_frameworks.py::test_positive[a.ts-src6-vercel-ai-out-2]` | E36, E180, E186, E204 |
+| `tests/discover/test_frameworks.py::test_positive[a.ts-src4-openai-agents-triage-2]` | E36, E180, E186, E204 |
+| `tests/discover/test_frameworks.py::test_positive[a.ts-src5-vercel-ai-out-2]` | E36, E180, E186, E204 |
 | `tests/discover/test_frameworks.py::test_tool_names_recorded` | E36, E171, E173, E198, E204 |
 | `tests/discover/test_frameworks.py::test_unnamed_agents_numbered_by_order` | E36, E171, E173, E199, E204 |
 | `tests/discover/test_frontends.py::test_comments_and_strings_never_produce_calls[A.java-// AiServices.builder()\nclass C { String s = "AiServices.builder()"; }\n]` | E191 |
@@ -1045,6 +1183,33 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_mcp.py::test_transport_note_keeps_host_only` | E36, E206, E207, E208, E210, E211 |
 | `tests/discover/test_mcp.py::test_unlisted_path_ignored` | E36, E212 |
 | `tests/discover/test_mcp.py::test_vscode_uses_servers_key_and_nested_path` | E36, E208, E212, E213 |
+| `tests/discover/test_raw_sdk.py::test_a_span_already_claimed_by_a_framework_finding_is_skipped` | E442 |
+| `tests/discover/test_raw_sdk.py::test_a_tool_key_on_a_call_in_another_function_does_not_count` | M91, M95 |
+| `tests/discover/test_raw_sdk.py::test_anchor_stops_at_the_call_token` | E438, E440, E444, E447, E452 |
+| `tests/discover/test_raw_sdk.py::test_call_path_spells_out_a_fluent_chain` | E447 |
+| `tests/discover/test_raw_sdk.py::test_feedback_names_fold_case_and_underscores` | E438 |
+| `tests/discover/test_raw_sdk.py::test_java_builder_without_add_tool_is_negative` | M91 |
+| `tests/discover/test_raw_sdk.py::test_model_string_sets_model_and_provider` | E439, E458 |
+| `tests/discover/test_raw_sdk.py::test_negative[empty tools]` | M91, M96 |
+| `tests/discover/test_raw_sdk.py::test_negative[feedback elsewhere]` | M92, M94 |
+| `tests/discover/test_raw_sdk.py::test_negative[feedback in comments]` | M92, M97 |
+| `tests/discover/test_raw_sdk.py::test_negative[no feedback]` | M92 |
+| `tests/discover/test_raw_sdk.py::test_negative[no loop]` | M67 |
+| `tests/discover/test_raw_sdk.py::test_negative[no tools]` | M91 |
+| `tests/discover/test_raw_sdk.py::test_negative[not imported]` | M93 |
+| `tests/discover/test_raw_sdk.py::test_negative[other method]` | E443 |
+| `tests/discover/test_raw_sdk.py::test_positive[Loop.cs-src7-openai-sdk-openai-6-tools7]` | E438, E452 |
+| `tests/discover/test_raw_sdk.py::test_positive[Loop.java-src6-openai-sdk-openai-9-tools6]` | E438, E444, E447, E452 |
+| `tests/discover/test_raw_sdk.py::test_positive[a.go-src4-openai-sdk-openai-6-tools4]` | E438, E446, E452, E455 |
+| `tests/discover/test_raw_sdk.py::test_positive[a.go-src5-anthropic-sdk-anthropic-6-tools5]` | E438, E446, E453, E454 |
+| `tests/discover/test_raw_sdk.py::test_positive[a.py-src0-openai-sdk-openai-6-tools0]` | E458 |
+| `tests/discover/test_raw_sdk.py::test_positive[a.py-src1-anthropic-sdk-anthropic-6-tools1]` | E450 |
+| `tests/discover/test_raw_sdk.py::test_positive[a.py-src2-custom-google-8-tools2]` | E445, E449 |
+| `tests/discover/test_raw_sdk.py::test_positive[a.ts-src3-anthropic-sdk-anthropic-5-tools3]` | E453 |
+| `tests/discover/test_raw_sdk.py::test_scope_is_the_outermost_function_and_skips_docstrings` | E448, E449 |
+| `tests/discover/test_raw_sdk.py::test_tools_bound_in_another_function_do_not_count` | E451, M91 |
+| `tests/discover/test_raw_sdk.py::test_tree_sitter_scopes_names_and_keys` | E451, E452, E453, E454 |
+| `tests/discover/test_raw_sdk.py::test_unassigned_calls_are_numbered` | E441, E450 |
 | `tests/discover/test_scan.py::test_bad_as_of_is_usage_error` | E72 |
 | `tests/discover/test_scan.py::test_cli_refuses_a_schema_invalid_inventory` | E23, E36, E72, E229, M69 |
 | `tests/discover/test_scan.py::test_continue_on_limit_is_a_clean_exit_when_nothing_hits_a_limit` | E10, E14, E19, E23, E36, E56, E244 |
@@ -1268,4 +1433,4 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/unit/test_policy_loader.py::test_value_with_wrong_type_rejected_by_schema` | M14 |
 | `tests/unit/test_policy_loader.py::test_yaml_aliases_not_allowed_in_policy` | M15 |
 
-Tests collected: 750. Tests never failed: 0.
+Tests collected: 831. Tests never failed: 0.
