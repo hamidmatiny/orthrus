@@ -2311,3 +2311,27 @@
   find: "    return gzip.compress(buf.getvalue(), mtime=0)\n"
   replace: "    return gzip.compress(buf.getvalue())\n"
   tests: [tests/meta/test_parallel_harness.py, tests/bench/test_corpora.py]
+- id: E373
+  description: README holdout rows read the latest ledger line as the sealed baseline
+  file: scripts/metrics.py
+  find: "    picked = [(\"sealed baseline\", entries[0])] if entries else []\n"
+  replace: "    picked = [(\"sealed baseline\", entries[-1])] if entries else []\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E374
+  description: README shows only the sealed baseline once later phases are scored
+  file: scripts/metrics.py
+  find: "    if len(entries) > 1:\n"
+  replace: "    if False:\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E375
+  description: README per-repository row shows the micro totals
+  file: scripts/metrics.py
+  find: "                _prf(oss[\"per_repo_average\"]),\n"
+  replace: "                _prf(oss[\"micro\"]),\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E376
+  description: README note claims results exist when the ledger is empty
+  file: scripts/metrics.py
+  find: "    if not entries:\n        return \"No holdout has been scored yet.\"\n"
+  replace: ""
+  tests: [tests/meta/test_metrics_holdout.py]

@@ -15,6 +15,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET  # parsing our own pytest junit output
 from pathlib import Path
+from typing import Any
 
 from ruamel.yaml import YAML
 
@@ -71,13 +72,52 @@ def surfaces() -> int:
     return sum(len(yaml.load(f.read_text("utf-8")).get("entries", [])) for f in files)
 
 
-def holdout_lines() -> int:
-    ledger = REPO / "bench" / "results" / "holdout_ledger.jsonl"
-    return len(ledger.read_text("utf-8").splitlines()) if ledger.exists() else 0
+LEDGER = REPO / "bench" / "results" / "holdout_ledger.jsonl"
+LEDGER_SOURCE = "`bench/results/holdout_ledger.jsonl`"
+
+
+def ledger_entries(ledger: Path = LEDGER) -> list[dict[str, Any]]:
+    if not ledger.exists():
+        return []
+    return [json.loads(line) for line in ledger.read_text("utf-8").splitlines() if line.strip()]
+
+
+def _prf(totals: dict[str, Any]) -> str:
+    return f"{totals['precision']} / {totals['recall']} / {totals['f1']}"
+
+
+def holdout_rows(entries: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
+    """Totals from the sealed baseline (first ledger line) and, once there is one, the latest."""
+    picked = [("sealed baseline", entries[0])] if entries else []
+    if len(entries) > 1:
+        picked.append(("latest", entries[-1]))
+    rows: list[tuple[str, str, str]] = []
+    for name, entry in picked:
+        sets = {s["corpus"]: s for s in entry["sets"]}
+        tag = f"{name}, {entry['phase']} at `{entry['commit'][:7]}`"
+        oss, synthetic = sets["oss_holdout"], sets["synthetic_holdout"]
+        rows += [
+            (f"OSS holdout micro P / R / F1 ({tag})", _prf(oss["micro"]), LEDGER_SOURCE),
+            (
+                f"OSS holdout per-repository average P / R / F1 ({tag})",
+                _prf(oss["per_repo_average"]),
+                LEDGER_SOURCE,
+            ),
+            (f"Clean-corpus findings ({tag})", str(sets["clean"]["findings"]), LEDGER_SOURCE),
+            (f"Synthetic holdout P / R / F1 ({tag})", _prf(synthetic["micro"]), LEDGER_SOURCE),
+        ]
+    return rows
+
+
+def holdout_note(entries: list[dict[str, Any]]) -> str:
+    if not entries:
+        return "No holdout has been scored yet."
+    return "Holdout figures are totals only; per-file holdout results are never published."
 
 
 def block() -> str:
     passed, total, cov = tests_and_coverage()
+    entries = ledger_entries()
     rows = [
         ("Tests passing", f"{passed} / {total}", "`make test`"),
         ("Line and branch coverage of `src/orthrus`", f"{cov}%", "`make cov`"),
@@ -85,13 +125,14 @@ def block() -> str:
         ("Supported discovery surfaces (policy entries)", str(surfaces()), "`policy/surfaces/`"),
         (
             "Holdout ledger entries (totals only)",
-            str(holdout_lines()),
-            "`bench/results/holdout_ledger.jsonl`",
+            str(len(entries)),
+            LEDGER_SOURCE,
         ),
+        *holdout_rows(entries),
     ]
     lines = ["| Metric | Value | Source |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
-    lines += ["", "No benchmark or accuracy results exist yet: there are no detectors."]
+    lines += ["", holdout_note(entries)]
     return "\n".join(lines)
 
 

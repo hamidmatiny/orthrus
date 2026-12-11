@@ -383,6 +383,10 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E370 | `bench/scorer/score.py` | the scorer reads anchors with the scan's 1 MiB file limit, not the anchor cap | 1 | `tests/bench/test_scorer.py::test_anchors_in_files_over_the_scan_limit_still_resolve`: orthrus.errors.LimitExceeded: safety limit max_file_bytes exceeded: 1049146 > 1048576 |
 | E371 | `scripts/test_evidence.py` | object addresses in failure messages are not masked | 1 | `tests/meta/test_parallel_harness.py::test_evidence_messages_mask_object_addresses`: AssertionError: assert {'assert [<fu...x10ac5cc20>]'} == {'assert [<fu.... 0x<addr>>]'} |
 | E372 | `tests/bench/tarballs.py` | test tarballs carry the wall-clock time in their gzip header | 1 | `tests/meta/test_parallel_harness.py::test_test_tarballs_are_byte_identical_across_runs`: AssertionError: gzip header carries a clock time |
+| E373 | `scripts/metrics.py` | README holdout rows read the latest ledger line as the sealed baseline | 1 | `tests/meta/test_metrics_holdout.py::test_later_phases_add_latest_rows_and_keep_the_baseline`: KeyError: 'OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `aaaaaaa`)' |
+| E374 | `scripts/metrics.py` | README shows only the sealed baseline once later phases are scored | 1 | `tests/meta/test_metrics_holdout.py::test_later_phases_add_latest_rows_and_keep_the_baseline`: KeyError: 'OSS holdout micro P / R / F1 (latest, phase-5 at `bbbbbbb`)' |
+| E375 | `scripts/metrics.py` | README per-repository row shows the micro totals | 1 | `tests/meta/test_metrics_holdout.py::test_baseline_rows_come_from_the_first_ledger_line`: AssertionError: assert [('OSS holdou...00 / 0.9000')] == [('OSS holdou...00 / 0.9000')] |
+| E376 | `scripts/metrics.py` | README note claims results exist when the ledger is empty | 1 | `tests/meta/test_metrics_holdout.py::test_no_ledger_gives_no_rows_and_says_so`: AssertionError: assert 'Holdout figu...er published.' == 'No holdout h...n scored yet.' |
 | M01 | `src/orthrus/discover/static/mcp.py` | MCP env parser emits the value with the name (redaction off) | 5 | `tests/discover/test_mcp.py::test_codex_toml_lines_and_env_names`: AssertionError: assert [('DOCS_TOKEN...56789', True)] == [('DOCS_TOKEN', True)] |
 | M03 | `src/orthrus/safety/paths.py` | skip symlink resolution in resolve_within | 2 | `tests/security/test_paths.py::test_symlink_escaping_root_rejected`: Failed: DID NOT RAISE PathEscape |
 | M07 | `src/orthrus/safety/limits.py` | JSON depth limit off by one | 1 | `tests/security/test_limits.py::test_json_one_past_depth_limit_is_refused`: Failed: DID NOT RAISE LimitExceeded |
@@ -955,6 +959,9 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/meta/test_framing.py::test_allowlisted_lines_are_negations_in_limitations` | E83 |
 | `tests/meta/test_framing.py::test_detector_catches_a_claim_and_honours_the_allowlist` | E84 |
 | `tests/meta/test_framing.py::test_no_forbidden_claim_words` | E82, E83 |
+| `tests/meta/test_metrics_holdout.py::test_baseline_rows_come_from_the_first_ledger_line` | E375 |
+| `tests/meta/test_metrics_holdout.py::test_later_phases_add_latest_rows_and_keep_the_baseline` | E373, E374 |
+| `tests/meta/test_metrics_holdout.py::test_no_ledger_gives_no_rows_and_says_so` | E376 |
 | `tests/meta/test_mutation_harness.py::test_applied_restores_bytes` | E101 |
 | `tests/meta/test_mutation_harness.py::test_find_must_occur_exactly_once[nothing here\n]` | E102 |
 | `tests/meta/test_mutation_harness.py::test_find_must_occur_exactly_once[x = 1\nx = 1\n]` | E102 |
@@ -1137,4 +1144,4 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/unit/test_policy_loader.py::test_value_with_wrong_type_rejected_by_schema` | M14 |
 | `tests/unit/test_policy_loader.py::test_yaml_aliases_not_allowed_in_policy` | M15 |
 
-Tests collected: 667. Tests never failed: 0.
+Tests collected: 670. Tests never failed: 0.
