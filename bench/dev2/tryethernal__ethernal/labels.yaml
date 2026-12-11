@@ -386,6 +386,36 @@
    "kind": "framework_agent",
    "rule": "D2",
    "note": "forced tool used only for structured output; the tool is never executed"
+  },
+  {
+   "id": "L0025",
+   "file": "tweet-pipeline/scan-competitors.sh",
+   "line_start": 75,
+   "line_end": 75,
+   "anchor_line": 75,
+   "anchor": "SCORE_OUTPUT=$(claude -p \"$PROMPT\" \\",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p with default tools, none turned off (K1 agent-CLI rule); added after the dev-2 review, found through a detector false positive (ADR-0013)"
+  },
+  {
+   "id": "L0026",
+   "file": "tweet-pipeline/scan-newsletter.sh",
+   "line_start": 182,
+   "line_end": 182,
+   "anchor_line": 182,
+   "anchor": "SCORE_OUTPUT=$(claude -p \"${SCORING_PROMPT}",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "claude-code"
+   },
+   "note": "runs claude -p with default tools, none turned off (K1 agent-CLI rule); added after the dev-2 review, found through a detector false positive (ADR-0013)"
   }
  ]
 }
