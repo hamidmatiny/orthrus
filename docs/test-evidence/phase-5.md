@@ -574,7 +574,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E563 | `policy/surfaces/frameworks.yaml` | the positional model string is not read | 1 | `tests/discover/test_attribute_extraction.py::test_positional_model_string_sets_the_provider`: AssertionError: assert 'unknown' == 'anthropic' |
 | E564 | `src/orthrus/discover/static/scope.py` | hosting calls are ignored | 3 | `tests/discover/test_attribute_extraction.py::test_azure_hosting_call_beats_the_model_prefix`: AssertionError: assert 'openai' == 'azure' |
 | E565 | `policy/surfaces/scope.yaml` | Azure.AI.Projects is not a hosting module | 1 | `tests/discover/test_attribute_extraction.py::test_azure_hosting_module_beats_the_model_prefix`: AssertionError: assert 'unknown' == 'azure' |
-| E566 | `src/orthrus/discover/static/frameworks.py` | fluent-chain methods are not callee names | 0 | `(none)`:  |
+| E566 | `src/orthrus/discover/static/frameworks.py` | no call name in the file is seen, so hosting calls never set the provider | 3 | `tests/discover/test_attribute_extraction.py::test_azure_hosting_call_beats_the_model_prefix`: AssertionError: assert 'openai' == 'azure' |
 | E567 | `policy/surfaces/scope.yaml` | the LlamaIndex Anthropic package is not a provider module | 1 | `tests/discover/test_attribute_extraction.py::test_provider_package_sets_the_provider`: AssertionError: assert 'unknown' == 'anthropic' |
 | E568 | `src/orthrus/discover/static/raw_sdk.py` | raw SDK loops ignore the hosting provider | 1 | `tests/discover/test_attribute_extraction.py::test_raw_sdk_loop_uses_the_hosting_provider`: AssertionError: assert 'openai' == 'azure' |
 | E569 | `policy/surfaces/ci.yaml` | the allowed_tools input is not read | 1 | `tests/discover/test_attribute_extraction.py::test_ci_allowed_tools_input`: AssertionError: assert [()] == [('Bash', 'Glob', 'Read')] |
@@ -1223,8 +1223,8 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src5-cs-agent-framework-harness-tools5]` | E529, E530, E534, E535, E538, E539, E540 |
 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-using Microsoft.Agents.AI;\nusing Microsoft.Extensions.AI;\nvar a = client.AsHarnessAgent(options);\n-cs-agent-framework-harness-tools4]` | E529, E538, E539 |
 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.py-src6-py-agent-framework-chat-agent-tools6]` | E541 |
-| `tests/discover/test_attribute_extraction.py::test_azure_hosting_call_beats_the_model_prefix` | E564, M108 |
-| `tests/discover/test_attribute_extraction.py::test_azure_hosting_chain_method_beats_the_signature_default` | E564 |
+| `tests/discover/test_attribute_extraction.py::test_azure_hosting_call_beats_the_model_prefix` | E564, E566, M108 |
+| `tests/discover/test_attribute_extraction.py::test_azure_hosting_chain_method_beats_the_signature_default` | E564, E566 |
 | `tests/discover/test_attribute_extraction.py::test_azure_hosting_module_beats_the_model_prefix` | E565 |
 | `tests/discover/test_attribute_extraction.py::test_ci_allowed_tools_input` | E569 |
 | `tests/discover/test_attribute_extraction.py::test_ci_claude_args_allowed_tools_flag` | E570 |
@@ -1236,7 +1236,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_attribute_extraction.py::test_positional_model_string_sets_the_provider` | E563 |
 | `tests/discover/test_attribute_extraction.py::test_provider_package_sets_the_provider` | E567 |
 | `tests/discover/test_attribute_extraction.py::test_python_function_tool_reports_the_wrapped_function_name` | E558, E560 |
-| `tests/discover/test_attribute_extraction.py::test_raw_sdk_loop_uses_the_hosting_provider` | E564, E568 |
+| `tests/discover/test_attribute_extraction.py::test_raw_sdk_loop_uses_the_hosting_provider` | E564, E566, E568 |
 | `tests/discover/test_attribute_extraction.py::test_ts_tool_variable_reports_its_declared_name` | E556, E560 |
 | `tests/discover/test_attribute_extraction.py::test_two_declared_names_for_one_variable_keep_the_variable_name` | E560, E561 |
 | `tests/discover/test_attribute_extraction.py::test_unlisted_factory_keeps_the_variable_name` | E560 |
