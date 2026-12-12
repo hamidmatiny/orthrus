@@ -51,6 +51,7 @@ Holdout figures are totals only; per-file holdout results are never published.
 - Benchmark limits: corpus size, labeller (Claude Code), checked by one 20-label sample review done by the operator with a separate Claude session (not a purely human review), and stratum shortfalls.
 - Permission-class accuracy is not measured in v1 holdout labels; the risk score's inputs are unvalidated until Phase 9 labels exist.
 - Holdout labels may undercount agent-CLI launches in shell scripts. The Phase 4 sweep for them read `.sh` files and code, but not `.bash` or `.zsh` scripts, Makefiles or scripts without an extension. Its pattern also found a launch only when the mode flag directly follows the program name (`claude -p`), and only for some CLIs. A launch the labels miss turns a correct detection into a false positive, which makes holdout precision look lower than it is.
+- User- and system-scope MCP client files (Claude Desktop, Claude Code managed config, Cline) are reported only at their vendor-documented directories (ADR-0020). A copy kept elsewhere in a repository, for example in a provisioning role that installs it, is not reported, even if it is later deployed.
 - The real-code holdout leans towards small and medium repositories: repositories with more than two thousand files are excluded so that every agent in a holdout repository can be labelled by hand (ADR-0012 O4). Its scores say nothing about very large monorepos.
 
 ## Roadmap

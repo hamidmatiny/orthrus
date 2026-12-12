@@ -3352,3 +3352,63 @@
   find: "    constructors: [AgenticServices.agentBuilder]\n    chain_methods: [tools, toolProvider]\n"
   replace: "    constructors: [AgenticServices.agentBuilder]\n    chain_methods: [tools, toolProvider, chatModel]\n"
   tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: E546
+  description: an MCP client path matches as an exact path only, never as a directory suffix
+  file: src/orthrus/discover/static/mcp.py
+  find: "        return relpath == self.path or relpath.endswith(\"/\" + self.path)\n"
+  replace: "        return relpath == self.path\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E547
+  description: Claude Desktop is matched only at its macOS directory
+  file: policy/surfaces/mcp_clients.yaml
+  find: "    path: Claude/claude_desktop_config.json\n"
+  replace: "    path: Library/Application Support/Claude/claude_desktop_config.json\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E548
+  description: the Claude Code project file name is misspelt
+  file: policy/surfaces/mcp_clients.yaml
+  find: "    path: .mcp.json\n"
+  replace: "    path: mcp.json\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E549
+  description: Cline is matched by bare file name again (F06 undone for one entry)
+  file: policy/surfaces/mcp_clients.yaml
+  find: "    path: .cline/data/settings/cline_mcp_settings.json\n"
+  replace: "    path: cline_mcp_settings.json\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E550
+  description: JSONC line comments are not blanked before parsing
+  file: src/orthrus/discover/static/mcp.py
+  find: "        elif text.startswith(\"//\", i):\n"
+  replace: "        elif False:\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E551
+  description: commented-out TOML tables are uncommented before parsing
+  file: src/orthrus/discover/static/mcp.py
+  find: "            data = tomllib.loads(text)\n"
+  replace: "            data = tomllib.loads(re.sub(r\"(?m)^# \", \"\", text))\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E552
+  description: sample and example markers are stripped from a file name before matching
+  file: src/orthrus/discover/static/mcp.py
+  find: "        return relpath == self.path or relpath.endswith(\"/\" + self.path)\n"
+  replace: "        relpath = re.sub(r\"[.](example|sample|template)\", \"\", relpath)\n        return relpath == self.path or relpath.endswith(\"/\" + self.path)\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E553
+  description: commented-out workflow steps are uncommented before parsing
+  file: src/orthrus/discover/static/ci.py
+  find: "    if not is_workflow(relpath):\n        return []\n    docs = load_yaml_documents_with_lines(data, limits)\n    if not docs or not isinstance(docs[0], Mapping):\n        return []\n    wf = docs[0]\n"
+  replace: "    if not is_workflow(relpath):\n        return []\n    docs = load_yaml_documents_with_lines(data.replace(b\"# - uses\", b\"- uses\"), limits)\n    if not docs or not isinstance(docs[0], Mapping):\n        return []\n    wf = docs[0]\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E554
+  description: any file under .github/ is read as a workflow
+  file: src/orthrus/discover/static/ci.py
+  find: "        and p.parts[-3:-1] == (\".github\", \"workflows\")\n"
+  replace: "        and p.parts[-3] == \".github\"\n"
+  tests: [tests/discover/test_d2_false_alarms.py]
+- id: E555
+  description: actions/ai-inference is listed as an agent action
+  file: policy/surfaces/ci.yaml
+  find: "  - id: copilot-setup-steps\n"
+  replace: "  - id: ai-inference\n    type: action\n    framework: claude-code-action\n    uses: actions/ai-inference\n    provider: openai\n    source: {url: \"https://github.com/actions/ai-inference\", accessed: \"2026-12-11\"}\n  - id: copilot-setup-steps\n"
+  tests: [tests/discover/test_d2_false_alarms.py]

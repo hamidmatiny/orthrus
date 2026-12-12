@@ -746,3 +746,10 @@
   find: "            if not has_tools and not builtins_on(sig, call):\n"
   replace: "            if not has_tools and not sig.builtin_actions:\n"
   tests: [tests/discover/test_agent_framework_lc4j.py]
+- id: M107
+  check: P5-A5
+  description: an MCP client file matches by its base name anywhere, so templates outside client-read locations are reported (ADR-0020)
+  file: src/orthrus/discover/static/mcp.py
+  find: "        return relpath == self.path or relpath.endswith(\"/\" + self.path)\n"
+  replace: "        return relpath.endswith(self.path.rsplit(\"/\", 1)[-1])\n"
+  tests: [tests/discover/test_d2_false_alarms.py]

@@ -1,11 +1,12 @@
 # K2 MCP client configuration files (ADR-0010 O4). Only locations verified in ADR-0001 A.1.
 # path: a relative path suffix matched against any file in the scan ("/"-separated);
+# User- and system-scope files carry their documented directory in path (ADR-0020).
 # servers_key: the key holding the server map; disabled_field/disabled_value: documented switch.
-policy_version: "2026.12.06-1"
+policy_version: "2026.12.11-1"
 entries:
   - id: claude-desktop
     framework: claude-desktop
-    path: claude_desktop_config.json
+    path: Claude/claude_desktop_config.json
     format: jsonc
     servers_key: mcpServers
     source: {url: "https://modelcontextprotocol.io/docs/develop/connect-local-servers", accessed: "2026-12-05"}
@@ -17,7 +18,13 @@ entries:
     source: {url: "https://code.claude.com/docs/en/mcp", accessed: "2026-12-05"}
   - id: claude-code-managed
     framework: claude-code
-    path: managed-mcp.json
+    path: ClaudeCode/managed-mcp.json
+    format: jsonc
+    servers_key: mcpServers
+    source: {url: "https://code.claude.com/docs/en/managed-mcp", accessed: "2026-12-05"}
+  - id: claude-code-managed-linux
+    framework: claude-code
+    path: claude-code/managed-mcp.json
     format: jsonc
     servers_key: mcpServers
     source: {url: "https://code.claude.com/docs/en/managed-mcp", accessed: "2026-12-05"}
@@ -75,7 +82,7 @@ entries:
     source: {url: "https://kiro.dev/docs/mcp/configuration/", accessed: "2026-12-05"}
   - id: cline
     framework: cline
-    path: cline_mcp_settings.json
+    path: .cline/data/settings/cline_mcp_settings.json
     format: jsonc
     servers_key: mcpServers
     disabled_field: disabled
