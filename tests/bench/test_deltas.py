@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from bench.scorer import deltas
+from bench.scorer import deltas, run_dev
 from bench.scorer.deltas import DeltaError
 
 
@@ -130,7 +130,7 @@ def test_main_refuses_a_violating_fix_and_appends_nothing(
     ledger: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     worse = _counts(dev={**BASE_DEV, "csharp": (6, 1, 0, 5)})
-    monkeypatch.setattr(deltas, "current_counts", lambda: (worse, "static-v2"))
+    monkeypatch.setattr(deltas, "current_state", lambda: (worse, "static-v2", None))
     assert deltas.main(["--fix", "F01", "--title", "t", "--append"]) == 1
     assert not ledger.exists()
     assert "dev/csharp: dF1 -0.2143" in capsys.readouterr().err
@@ -138,7 +138,7 @@ def test_main_refuses_a_violating_fix_and_appends_nothing(
 
 def test_main_appends_one_canonical_line(ledger: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     better = _counts(dev2={**BASE_DEV2, "python": (20, 18, 0, 2)})
-    monkeypatch.setattr(deltas, "current_counts", lambda: (better, "static-v2"))
+    monkeypatch.setattr(deltas, "current_state", lambda: (better, "static-v2", None))
     assert deltas.main(["--fix", "F01", "--title", "t", "--append"]) == 0
     lines = ledger.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 1
@@ -149,7 +149,7 @@ def test_main_appends_one_canonical_line(ledger: Path, monkeypatch: pytest.Monke
 
 
 def test_main_without_append_prints_only(ledger: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(deltas, "current_counts", lambda: (_counts(), "static-v1"))
+    monkeypatch.setattr(deltas, "current_state", lambda: (_counts(), "static-v1", None))
     assert deltas.main(["--fix", "F01", "--title", "t"]) == 0
     assert not ledger.exists()
 
@@ -178,8 +178,12 @@ def test_committed_ledger_chains_and_matches_a_fresh_run() -> None:
             before[deltas.REPOS], after[deltas.REPOS]
         ), line["fix"]
         expected = after
-    now, _detector = deltas.current_counts()
+    now, _detector, rates = deltas.current_state()
     assert now == expected
+    # ADR-0021: the newest line that carries attribute rates matches a fresh run.
+    rated = [x for x in lines if "attribute_rates" in x]
+    if rated and rated[-1] is lines[-1]:
+        assert rated[-1]["attribute_rates"] == rates
 
 
 # ---------------------------------------------------------------- ADR-0014 O7
@@ -217,8 +221,41 @@ def test_a_relabel_line_is_recorded_without_the_002_rule(
     ledger: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     worse = _counts(dev={**BASE_DEV, "csharp": (6, 1, 0, 5)})
-    monkeypatch.setattr(deltas, "current_counts", lambda: (worse, "static-v2"))
+    monkeypatch.setattr(deltas, "current_state", lambda: (worse, "static-v2", None))
     assert deltas.main(["--fix", "R01", "--title", "labels", "--append"]) == 0
     line = json.loads(ledger.read_text(encoding="utf-8"))
     assert (line["fix"], line["relabel"]) == ("R01", True)
     assert deltas.main(["--fix", "F09", "--title", "a fix", "--append"]) == 1
+
+
+# ---------------------------------------------------------------- ADR-0021
+RATES = {
+    "dev": {
+        "model_provider": {"assessed": 4, "matched": 3, "rate": "0.7500"},
+        "tools": {"assessed": 0, "matched": 0, "rate": None},
+    }
+}
+
+
+def test_line_carries_attribute_rates_only_when_given() -> None:
+    c = _counts()
+    assert "attribute_rates" not in deltas.make_line("F01", "t", c, c, "static-v2")
+    line = deltas.make_line("F01", "t", c, c, "static-v2", RATES)
+    assert line["attribute_rates"] == RATES
+    assert "attributes on dev: model_provider=3/4 (0.7500) tools=0/0 (-)" in deltas.table(line)
+
+
+def test_attribute_rates_pool_true_positives_over_reports() -> None:
+    def rep(matched: int, assessed: int) -> dict[str, object]:
+        zero = {"assessed": 0, "matched": 0, "unassessed": 0, "rate": None}
+        attrs = {n: dict(zero) for n in ("framework", "permission_classes", "credential_refs")}
+        attrs["enabled"] = dict(zero)
+        attrs["model_provider"] = {"assessed": assessed, "matched": matched, "unassessed": 1}
+        attrs["tools"] = {"assessed": 1, "matched": 0, "unassessed": 0}
+        return {"attributes": attrs}
+
+    rates = run_dev.attribute_rates({"reports": [rep(1, 2), rep(2, 2)]})
+    assert rates == {
+        "model_provider": {"assessed": 4, "matched": 3, "rate": "0.7500"},
+        "tools": {"assessed": 2, "matched": 0, "rate": "0.0000"},
+    }

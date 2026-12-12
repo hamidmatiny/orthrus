@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from typing import Any
 
-from orthrus.discover.static.finding import CredentialRef, StaticFinding, anchor_text
+from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRef, anchor_text
 from orthrus.discover.static.shell import commands
 from orthrus.policy.loader import PolicySet
 from orthrus.safety.limits import Limits, load_yaml_documents_with_lines
@@ -30,6 +30,9 @@ class CiSpec:
     workflow: str = ""
     job: str = ""
     provider: str = "unknown"
+    tool_inputs: tuple[str, ...] = ()  # ADR-0021: inputs holding a tool allow-list
+    args_inputs: tuple[str, ...] = ()  # ADR-0021: inputs holding CLI arguments
+    tool_flags: tuple[str, ...] = ()  # ADR-0021: CLI flags whose value is a tool allow-list
 
 
 def load_ci(policy: PolicySet) -> tuple[CiSpec, ...]:
@@ -43,6 +46,9 @@ def load_ci(policy: PolicySet) -> tuple[CiSpec, ...]:
             workflow=e.get("workflow", ""),
             job=e.get("job", ""),
             provider=e.get("provider", "unknown"),
+            tool_inputs=tuple(e.get("tool_inputs", ())),
+            args_inputs=tuple(e.get("args_inputs", ())),
+            tool_flags=tuple(e.get("tool_flags", ())),
         )
         for e in policy.get("surfaces/ci.yaml").entries
     )
@@ -125,6 +131,48 @@ def _permissions(job: Any, workflow: Any) -> str:
     return f"permissions: {perms}" if perms is not None else "permissions: default"
 
 
+_LIST_SPLIT = re.compile(r"[,\s]+")
+
+
+def _tool_list(text: str) -> list[str]:
+    """Tool names in an allow-list: comma or space separated; a rule suffix such as
+    ``Bash(git:*)`` is dropped, so the name is the tool's own."""
+    out = []
+    for item in _LIST_SPLIT.split(text):
+        name = item.split("(", 1)[0].strip("\"'")
+        if name:
+            out.append(name)
+    return out
+
+
+def action_tools(spec: CiSpec, step: Mapping[str, Any]) -> tuple[ToolRef, ...]:
+    """The tools an action step allows, from its documented inputs (ADR-0021). Values are
+    only read as text, never expanded; an expression (``${{ … }}``) gives no names."""
+    inputs = step.get("with")
+    if not isinstance(inputs, Mapping):
+        return ()
+    names: set[str] = set()
+    for key in spec.tool_inputs:
+        v = inputs.get(key)
+        if isinstance(v, str) and "${{" not in v:
+            names.update(_tool_list(v))
+    for key in spec.args_inputs:
+        v = inputs.get(key)
+        if not isinstance(v, str):
+            continue
+        for cmd in commands(v):
+            words = [w.text for w in cmd.words]
+            for i, w in enumerate(words):
+                flag, eq, value = w.partition("=")
+                if flag not in spec.tool_flags:
+                    continue
+                vals = [value] if eq else words[i + 1 : i + 2]
+                for val in vals:
+                    if "${{" not in val and not val.startswith("-"):
+                        names.update(_tool_list(val))
+    return tuple(ToolRef(n, "function") for n in sorted(names))
+
+
 def detect_ci(
     relpath: str, data: bytes, specs: Sequence[CiSpec], limits: Limits
 ) -> list[StaticFinding]:
@@ -196,6 +244,7 @@ def detect_ci(
                         declared_name=f"{job_id}/{step_name}",
                         framework=spec.framework or None,
                         provider=spec.provider,
+                        tools=action_tools(spec, step) if hit_key == "uses" else (),
                         credentials=_secrets(step),
                         autonomy="triggered",
                         signature=spec.id,

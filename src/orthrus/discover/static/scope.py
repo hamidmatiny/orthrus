@@ -11,6 +11,17 @@ from orthrus.policy.loader import PolicySet
 
 
 @dataclass(frozen=True)
+class ToolFactory:
+    """A call that creates a tool, and where it keeps the tool's declared name (ADR-0021)."""
+
+    call: str  # dotted tail of the callee, e.g. "functiontool.New"
+    name_key: str | None = None
+    name_arg: int | None = None
+    func_key: str | None = None
+    func_arg: int | None = None
+
+
+@dataclass(frozen=True)
 class Scope:
     test_dirs: frozenset[str]
     test_suffixes: tuple[str, ...]
@@ -20,6 +31,9 @@ class Scope:
     credential_suffixes: tuple[str, ...]
     provider_modules: tuple[tuple[str, str], ...]  # (module prefix, provider), longest first
     provider_prefixes: tuple[tuple[str, str], ...]  # (model string prefix, provider)
+    host_modules: tuple[tuple[str, str], ...] = ()  # ADR-0021: (module prefix, provider)
+    host_calls: tuple[tuple[str, str], ...] = ()  # ADR-0021: (callee last segment, provider)
+    tool_factories: tuple[ToolFactory, ...] = ()  # ADR-0021
 
     @classmethod
     def from_policy(cls, policy: PolicySet) -> Scope:
@@ -48,6 +62,25 @@ class Scope:
                     key=lambda m: (-len(m[0]), m[0]),
                 )
             ),
+            host_modules=tuple(
+                sorted(
+                    ((e["module"], e["provider"]) for e in of("provider_host") if "module" in e),
+                    key=lambda m: (-len(m[0]), m[0]),
+                )
+            ),
+            host_calls=tuple(
+                sorted((e["call"], e["provider"]) for e in of("provider_host") if "call" in e)
+            ),
+            tool_factories=tuple(
+                ToolFactory(
+                    call=e["call"],
+                    name_key=e.get("name_key"),
+                    name_arg=e.get("name_arg"),
+                    func_key=e.get("func_key"),
+                    func_arg=e.get("func_arg"),
+                )
+                for e in of("tool_factory")
+            ),
         )
 
     def is_test(self, relpath: str) -> bool:
@@ -74,5 +107,15 @@ class Scope:
     def provider_for_model(self, model: str) -> str | None:
         for prefix, provider in self.provider_prefixes:
             if model.lower().startswith(prefix):
+                return provider
+        return None
+
+    def host_provider(self, modules: set[str], callees: set[str]) -> str | None:
+        """The provider of a hosting client the file imports or calls (ADR-0021), if any."""
+        for prefix, provider in self.host_modules:
+            if any(m == prefix or m.startswith((prefix + ".", prefix + "/")) for m in modules):
+                return provider
+        for call, provider in self.host_calls:
+            if call in callees:
                 return provider
         return None

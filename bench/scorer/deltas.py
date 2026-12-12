@@ -243,19 +243,33 @@ def previous_counts(ledger: list[dict[str, Any]], results: Path = RESULTS) -> Co
     return after_of(ledger[-1]) if ledger else starting_counts(results)
 
 
-def current_counts(bench: Path = BENCH) -> tuple[Counts, str]:
+def current_state(bench: Path = BENCH) -> tuple[Counts, str, dict[str, Any]]:
+    """Counts, detector and the ADR-0021 attribute rates of both dev sets, from fresh runs."""
     dev = run_dev.build(bench, corpus_set="dev")
     dev2 = run_dev.build(bench, corpus_set="dev2")
     counts = strata_counts(dev, dev2)
     counts[REPOS] = repo_counts(dev2)
-    return counts, str(dev["detector"])
+    rates = {"dev": run_dev.attribute_rates(dev), "dev2": run_dev.attribute_rates(dev2)}
+    return counts, str(dev["detector"]), rates
 
 
-def make_line(fix: str, title: str, before: Counts, after: Counts, detector: str) -> dict[str, Any]:
+def current_counts(bench: Path = BENCH) -> tuple[Counts, str]:
+    counts, detector, _ = current_state(bench)
+    return counts, detector
+
+
+def make_line(
+    fix: str,
+    title: str,
+    before: Counts,
+    after: Counts,
+    detector: str,
+    rates: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
     relabel = bool(RELABEL_RE.fullmatch(fix))
     if not FIX_RE.fullmatch(fix) and not relabel:
         raise DeltaError(f"fix id must look like F01 (a fix) or R01 (a relabel), got {fix!r}")
-    return {
+    line: dict[str, Any] = {
         "fix": fix,
         "title": title,
         "detector": detector,
@@ -266,6 +280,9 @@ def make_line(fix: str, title: str, before: Counts, after: Counts, detector: str
         "dev2_per_repo_average": per_repo_row(before[REPOS], after[REPOS]),
         REPOS: after[REPOS],
     }
+    if rates is not None:  # ADR-0021: attribute rates after the fix (lines from F07 on)
+        line["attribute_rates"] = dict(rates)
+    return line
 
 
 def table(line: Mapping[str, Any]) -> str:
@@ -286,6 +303,8 @@ def table(line: Mapping[str, Any]) -> str:
         + "".join(f"{c:>8}" for c in cells[:3])
         + "".join(f"{c:>9}" for c in cells[3:])
     )
+    for group, rates in line.get("attribute_rates", {}).items():
+        rows.append(run_dev.attributes_line(group, rates))
     rows.append(f"helps only dev-2: {'yes' if line['helps_only_dev2'] else 'no'}")
     if line["relabel"]:
         rows.append("relabel: labels changed, detectors did not; the 0.02 rule does not apply")
@@ -305,8 +324,8 @@ def main(argv: list[str] | None = None) -> int:
         if any(x["fix"] == args.fix for x in ledger):
             raise DeltaError(f"{args.fix} is already in {LEDGER.name}")
         before = previous_counts(ledger)
-        after, detector = current_counts()
-        line = make_line(args.fix, args.title, before, after, detector)
+        after, detector, rates = current_state()
+        line = make_line(args.fix, args.title, before, after, detector, rates)
     except DeltaError as exc:
         print(f"deltas: {exc}", file=sys.stderr)
         return 2

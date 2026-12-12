@@ -753,3 +753,10 @@
   find: "        return relpath == self.path or relpath.endswith(\"/\" + self.path)\n"
   replace: "        return relpath.endswith(self.path.rsplit(\"/\", 1)[-1])\n"
   tests: [tests/discover/test_d2_false_alarms.py]
+- id: M108
+  check: P5-A5
+  description: the model-name prefix beats a hosting client, so an Azure-hosted gpt model is reported as openai (ADR-0021)
+  file: src/orthrus/discover/static/frameworks.py
+  find: "                host\n                or (scope.provider_for_model(model) if model else None)\n"
+  replace: "                (scope.provider_for_model(model) if model else None)\n                or host\n"
+  tests: [tests/discover/test_attribute_extraction.py]

@@ -27,7 +27,9 @@
        "vendored_dir",
        "credential_name",
        "provider_module",
-       "provider_model_prefix"
+       "provider_model_prefix",
+       "provider_host",
+       "tool_factory"
       ]
      },
      "dir": {
@@ -75,6 +77,26 @@
      },
      "source": {
       "$ref": "#/$defs/source"
+     },
+     "call": {
+      "type": "string",
+      "minLength": 1
+     },
+     "name_key": {
+      "type": "string",
+      "minLength": 1
+     },
+     "func_key": {
+      "type": "string",
+      "minLength": 1
+     },
+     "name_arg": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "func_arg": {
+      "type": "integer",
+      "minimum": 0
      }
     },
     "type": "object",

@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRef, anchor_text
-from orthrus.discover.static.frameworks import tool_names
+from orthrus.discover.static.frameworks import callee_names, tool_names
 from orthrus.discover.static.ir import Call, FileIR
 from orthrus.discover.static.scope import Scope
 from orthrus.policy.loader import PolicySet
@@ -112,6 +112,7 @@ def detect_raw_loops(
     taken = set(claimed)
     creds = tuple(CredentialRef(n, "env") for n in sorted(ir.env_reads) if scope.is_credential(n))
     unnamed = 0
+    host = scope.host_provider(ir.modules, callee_names(ir))  # ADR-0021
     sdks = [s for s in rules.sdks if s.language == ir.language and ir.imports_any(s.imports)]
     for call in ir.calls:
         if not call.in_loop or (call.line_start, call.line_end) in taken:
@@ -140,7 +141,9 @@ def detect_raw_loops(
                 anchor=anchor_text(lines, call.line_start, call.anchor_token()),
                 declared_name=name,
                 framework=sdk.framework,
-                provider=(scope.provider_for_model(model) if model else None) or sdk.provider,
+                provider=host
+                or (scope.provider_for_model(model) if model else None)
+                or sdk.provider,
                 model_id=model or "unknown",
                 tools=tools,
                 credentials=creds,

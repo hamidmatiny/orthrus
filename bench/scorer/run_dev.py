@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +23,7 @@ from bench.scorer.score import (
     _counter_of,
     micro,
     parse_findings,
+    pooled_attributes,
     score,
     sha256_of,
 )
@@ -149,15 +150,35 @@ def build(
     return out
 
 
+RATED = ("model_provider", "tools")  # ADR-0021: the attributes F07 reports
+
+
+def attribute_rates(report: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Exact-match rates of the RATED attributes over a set's true positives (ADR-0002 D5)."""
+    pooled = pooled_attributes(report["reports"])
+    return {name: {k: pooled[name][k] for k in ("assessed", "matched", "rate")} for name in RATED}
+
+
+def attributes_line(corpus_set: str, rates: Mapping[str, Mapping[str, Any]]) -> str:
+    cells = [f"{n}={r['matched']}/{r['assessed']} ({r['rate'] or '-'})" for n, r in rates.items()]
+    return f"attributes on {corpus_set}: " + " ".join(cells)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--set", dest="corpus_set", choices=DEV_SETS, default="dev")
     parser.add_argument("--out", type=Path, help="write the report here (default: print only)")
+    parser.add_argument(
+        "--attributes", action="store_true", help="print the attribute-rate line only (ADR-0021)"
+    )
     args = parser.parse_args(argv)
     report = build(corpus_set=args.corpus_set)
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_bytes(canonicalize(report) + b"\n")
+    if args.attributes:
+        print(attributes_line(args.corpus_set, attribute_rates(report)), file=sys.stdout)
+        return 0
     m = report["micro"]
     print(
         f"{report['detector']} on {args.corpus_set}: corpora={len(report['reports'])} "

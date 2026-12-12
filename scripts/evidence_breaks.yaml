@@ -2708,8 +2708,8 @@
 - id: E439
   description: the model string no longer sets the provider
   file: src/orthrus/discover/static/raw_sdk.py
-  find: "                provider=(scope.provider_for_model(model) if model else None) or sdk.provider,\n"
-  replace: "                provider=sdk.provider,\n"
+  find: "                or (scope.provider_for_model(model) if model else None)\n                or sdk.provider,\n"
+  replace: "                or sdk.provider,\n"
   tests: [tests/discover/test_raw_sdk.py]
 - id: E440
   description: the anchor runs past the call token
@@ -3412,3 +3412,117 @@
   find: "  - id: copilot-setup-steps\n"
   replace: "  - id: ai-inference\n    type: action\n    framework: claude-code-action\n    uses: actions/ai-inference\n    provider: openai\n    source: {url: \"https://github.com/actions/ai-inference\", accessed: \"2026-12-11\"}\n  - id: copilot-setup-steps\n"
   tests: [tests/discover/test_d2_false_alarms.py]
+- id: E556
+  description: the tool factory's name key is not read
+  file: policy/surfaces/scope.yaml
+  find: "call: tool, name_key: name,"
+  replace: "call: tool, name_key: title,"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E557
+  description: the ADK Go Config name key is not read
+  file: policy/surfaces/scope.yaml
+  find: "call: functiontool.New, name_key: Name,"
+  replace: "call: functiontool.New, name_key: Label,"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E558
+  description: the ADK Python wrapped-function key is not read
+  file: policy/surfaces/scope.yaml
+  find: "call: FunctionTool, func_key: func, func_arg: 0,"
+  replace: "call: FunctionTool, func_key: fn, func_arg: 1,"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E559
+  description: the MEAI name argument position is wrong
+  file: policy/surfaces/scope.yaml
+  find: "call: AIFunctionFactory.Create, name_arg: 1,"
+  replace: "call: AIFunctionFactory.Create, name_arg: 2,"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E560
+  description: any call is read as a tool factory
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            return fac\n    return None\n"
+  replace: "            return fac\n    return ToolFactory(call=\"*\", name_key=\"name\")\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E561
+  description: a variable with two declared names takes one of them
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            if names is not None and len(names) == 1:\n"
+  replace: "            if names:\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E562
+  description: handoffs are tool keys again (names reported as tools)
+  file: policy/surfaces/frameworks.yaml
+  find: "    tool_keys: [tools, mcpServers]\n    handoff_keys: [handoffs]\n"
+  replace: "    tool_keys: [tools, handoffs, mcpServers]\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E563
+  description: the positional model string is not read
+  file: policy/surfaces/frameworks.yaml
+  find: "    model_keys: [model]\n    model_arg_index: 0\n"
+  replace: "    model_keys: [model]\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E564
+  description: hosting calls are ignored
+  file: src/orthrus/discover/static/scope.py
+  find: "            if call in callees:\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E565
+  description: Azure.AI.Projects is not a hosting module
+  file: policy/surfaces/scope.yaml
+  find: "module: Azure.AI.Projects, provider: azure,"
+  replace: "module: Azure.AI.ProjectsV0, provider: azure,"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E566
+  description: fluent-chain methods are not callee names
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    return {c.last for c in ir.calls} | {m for c in ir.calls for m in c.chain}\n"
+  replace: "    return {c.last for c in ir.calls}\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E567
+  description: the LlamaIndex Anthropic package is not a provider module
+  file: policy/surfaces/scope.yaml
+  find: "module: llama_index.llms.anthropic, provider: anthropic,"
+  replace: "module: llama_index.llms.anthropicV0, provider: anthropic,"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E568
+  description: raw SDK loops ignore the hosting provider
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "                provider=host\n                or (scope"
+  replace: "                provider=(scope"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E569
+  description: the allowed_tools input is not read
+  file: policy/surfaces/ci.yaml
+  find: "    tool_inputs: [allowed_tools]\n"
+  replace: ""
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E570
+  description: the --allowedTools flag is not known
+  file: policy/surfaces/ci.yaml
+  find: "    tool_flags: [--allowedTools, --allowed-tools]\n"
+  replace: "    tool_flags: [--allowed-tools]\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E571
+  description: a flag written with = is not split
+  file: src/orthrus/discover/static/ci.py
+  find: "                flag, eq, value = w.partition(\"=\")\n"
+  replace: "                flag, eq, value = w, \"\", \"\"\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E572
+  description: an expression in a tool input is read as names
+  file: src/orthrus/discover/static/ci.py
+  find: "        if isinstance(v, str) and \"${{\" not in v:\n"
+  replace: "        if isinstance(v, str):\n"
+  tests: [tests/discover/test_attribute_extraction.py]
+- id: E573
+  description: every ledger line carries attribute rates
+  file: bench/scorer/deltas.py
+  find: "    if rates is not None:  # ADR-0021"
+  replace: "    if True:  # ADR-0021"
+  tests: [tests/bench/test_deltas.py]
+- id: E574
+  description: attribute rates drop the rate
+  file: bench/scorer/run_dev.py
+  find: "for k in (\"assessed\", \"matched\", \"rate\")}"
+  replace: "for k in (\"assessed\", \"matched\")}"
+  tests: [tests/bench/test_deltas.py]

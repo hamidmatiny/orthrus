@@ -6,9 +6,11 @@
 # model_keys, implies_loop, builtin_actions (tools not required), provider (framework default).
 # tool_paths (member paths inside an options argument, e.g. ChatOptions.Tools) and builtin_off
 # (member paths that, all literally true, turn built-in actions off): ADR-0019.
+# handoff_keys (bind like tool keys, but their entries are agents, not tool names) and
+# model_arg_index (positional model string): ADR-0021.
 # Only APIs verified in ADR-0001 Appendix A (A.2, A.10) appear here. Raw SDK tool loops moved to
 # surfaces/raw_sdks.yaml (ADR-0015).
-policy_version: "2026.12.11-3"
+policy_version: "2026.12.11-4"
 entries:
   # ---------------------------------------------------------------- Python (stdlib ast)
   - id: py-openai-agents
@@ -17,7 +19,8 @@ entries:
     kind: constructor
     imports: [agents]
     constructors: [Agent]
-    tool_keys: [tools, handoffs, mcp_servers]
+    tool_keys: [tools, mcp_servers]
+    handoff_keys: [handoffs]
     model_keys: [model]
     implies_loop: true
     provider: openai
@@ -146,6 +149,7 @@ entries:
     tool_keys: [tools, toolsets]
     tool_method_decorators: [tool, tool_plain]
     model_keys: [model]
+    model_arg_index: 0
     implies_loop: true
     source: {url: "https://pypi.org/project/pydantic-ai/", accessed: "2026-12-06"}
   - id: py-smolagents
@@ -176,7 +180,8 @@ entries:
     kind: constructor
     imports: ["@openai/agents"]
     constructors: [Agent]
-    tool_keys: [tools, handoffs, mcpServers]
+    tool_keys: [tools, mcpServers]
+    handoff_keys: [handoffs]
     model_keys: [model]
     implies_loop: true
     provider: openai

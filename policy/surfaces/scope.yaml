@@ -3,7 +3,9 @@
 # type vendored_dir: dependency/vendored directories (framework sources, ADR-0002 D2);
 # type credential_name: env var name suffixes treated as credential references (ADR-0007 O7);
 # type provider_module / provider_model_prefix: model provider inference.
-policy_version: "2026.12.06-1"
+# type provider_host: a hosting client (module or call) that decides the provider first (ADR-0021).
+# type tool_factory: a call that creates a tool, and where it keeps the tool's name (ADR-0021).
+policy_version: "2026.12.11-1"
 entries:
   - {id: test-dir-test, type: test_path, dir: test, source: {adr: ADR-0002}}
   - {id: test-dir-tests, type: test_path, dir: tests, source: {adr: ADR-0002}}
@@ -37,7 +39,10 @@ entries:
   - {id: prov-mod-anthropic-go, type: provider_module, module: github.com/anthropics/anthropic-sdk-go, provider: anthropic, source: {adr: ADR-0010}}
   - {id: prov-mod-google-genai, type: provider_module, module: google.genai, provider: google, source: {adr: ADR-0010}}
   - {id: prov-mod-sk-openai, type: provider_module, module: Microsoft.SemanticKernel.Connectors.OpenAI, provider: openai, source: {adr: ADR-0010}}
-  - {id: prov-mod-azure-openai, type: provider_module, module: Azure.AI.OpenAI, provider: azure, source: {adr: ADR-0010}}
+  - {id: prov-mod-llamaindex-openai, type: provider_module, module: llama_index.llms.openai, provider: openai, source: {url: "https://developers.llamaindex.ai/python/examples/llm/openai/", accessed: "2026-12-11"}}
+  - {id: prov-mod-llamaindex-anthropic, type: provider_module, module: llama_index.llms.anthropic, provider: anthropic, source: {url: "https://developers.llamaindex.ai/python/examples/llm/anthropic/", accessed: "2026-12-11"}}
+  - {id: prov-mod-langchaingo-openai, type: provider_module, module: github.com/tmc/langchaingo/llms/openai, provider: openai, source: {url: "https://pkg.go.dev/github.com/tmc/langchaingo/llms/openai", accessed: "2026-12-11"}}
+  - {id: prov-mod-langchaingo-anthropic, type: provider_module, module: github.com/tmc/langchaingo/llms/anthropic, provider: anthropic, source: {url: "https://pkg.go.dev/github.com/tmc/langchaingo/llms/anthropic", accessed: "2026-12-11"}}
   - {id: prov-mod-lc4j-openai, type: provider_module, module: dev.langchain4j.model.openai, provider: openai, source: {adr: ADR-0010}}
   - {id: prov-mod-lc4j-anthropic, type: provider_module, module: dev.langchain4j.model.anthropic, provider: anthropic, source: {adr: ADR-0010}}
   - {id: prov-pfx-openai-colon, type: provider_model_prefix, prefix: "openai:", provider: openai, source: {adr: ADR-0010}}
@@ -49,3 +54,12 @@ entries:
   - {id: prov-pfx-gpt, type: provider_model_prefix, prefix: "gpt-", provider: openai, source: {adr: ADR-0010}}
   - {id: prov-pfx-claude, type: provider_model_prefix, prefix: "claude-", provider: anthropic, source: {adr: ADR-0010}}
   - {id: prov-pfx-gemini, type: provider_model_prefix, prefix: "gemini-", provider: google, source: {adr: ADR-0010}}
+  - {id: prov-host-azure-openai, type: provider_host, module: Azure.AI.OpenAI, provider: azure, source: {adr: ADR-0010}}
+  - {id: prov-host-azure-projects, type: provider_host, module: Azure.AI.Projects, provider: azure, source: {url: "https://learn.microsoft.com/en-us/dotnet/api/overview/azure/ai.projects-readme", accessed: "2026-12-11"}}
+  - {id: prov-host-sk-azure, type: provider_host, call: AddAzureOpenAIChatCompletion, provider: azure, source: {url: "https://learn.microsoft.com/en-us/semantic-kernel/concepts/ai-services/chat-completion/", accessed: "2026-12-11"}}
+  - {id: prov-host-openai-azure, type: provider_host, call: AzureOpenAI, provider: azure, source: {url: "https://github.com/openai/openai-python", accessed: "2026-12-11"}}
+  - {id: prov-host-lc-azure, type: provider_host, call: AzureChatOpenAI, provider: azure, source: {url: "https://docs.langchain.com/oss/python/integrations/chat/azure_chat_openai", accessed: "2026-12-11"}}
+  - {id: tool-factory-tool, type: tool_factory, call: tool, name_key: name, source: {url: "https://openai.github.io/openai-agents-js/guides/tools/", accessed: "2026-12-06"}}
+  - {id: tool-factory-adk-go, type: tool_factory, call: functiontool.New, name_key: Name, source: {url: "https://pkg.go.dev/google.golang.org/adk/v2/tool/functiontool", accessed: "2026-12-06"}}
+  - {id: tool-factory-adk-py, type: tool_factory, call: FunctionTool, func_key: func, func_arg: 0, source: {url: "https://github.com/google/adk-python/blob/main/src/google/adk/tools/function_tool.py", accessed: "2026-12-11"}}
+  - {id: tool-factory-meai, type: tool_factory, call: AIFunctionFactory.Create, name_arg: 1, func_arg: 0, source: {url: "https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.ai.aifunctionfactory.create", accessed: "2026-12-11"}}

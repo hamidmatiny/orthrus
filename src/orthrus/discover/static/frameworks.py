@@ -13,7 +13,7 @@ from typing import Any
 
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRef, anchor_text
 from orthrus.discover.static.ir import Call, FileIR, Value
-from orthrus.discover.static.scope import Scope
+from orthrus.discover.static.scope import Scope, ToolFactory
 from orthrus.policy.loader import PolicySet
 
 RESOLVING = frozenset({"python", "ts_js", "go", "java"})  # languages whose imports name symbols
@@ -40,6 +40,8 @@ class Signature:
     provider: str | None = None
     tool_paths: tuple[str, ...] = ()  # ADR-0019: member paths inside an options argument
     builtin_off: tuple[str, ...] = ()  # ADR-0019: all literally true turns built-ins off
+    handoff_keys: tuple[str, ...] = ()  # ADR-0021: bind like tool keys; entries are not tools
+    model_arg_index: int | None = None  # ADR-0021: positional model string
 
     @classmethod
     def from_entry(cls, e: Mapping[str, Any]) -> Signature:
@@ -66,6 +68,8 @@ class Signature:
             provider=e.get("provider"),
             tool_paths=t("tool_paths"),
             builtin_off=t("builtin_off"),
+            handoff_keys=t("handoff_keys"),
+            model_arg_index=e.get("model_arg_index"),
         )
 
 
@@ -126,6 +130,10 @@ def bound_tools(sig: Signature, call: Call, ir: FileIR) -> tuple[bool, tuple[Too
             found = True
             source = "mcp_server" if "mcp" in key.lower() else "function"
             tools += [ToolRef(n, source) for n in tool_names([v])]
+    for key in sig.handoff_keys:
+        v = call.keys.get(key)
+        if v is not None and v.is_nonempty:
+            found = True
     if sig.tool_arg_index is not None and len(call.args) > sig.tool_arg_index:
         v = call.args[sig.tool_arg_index]
         if v.is_nonempty and (v.identifiers or v.strings or v.keys):
@@ -156,6 +164,68 @@ def bound_tools(sig: Signature, call: Call, ir: FileIR) -> tuple[bool, tuple[Too
     return found, tuple(sorted(set(tools), key=lambda t: (t.name, t.source)))
 
 
+def _factory_of(call: Call, factories: Sequence[ToolFactory]) -> ToolFactory | None:
+    for fac in factories:
+        want = fac.call.split(".")
+        if _tail(call.callee, len(want)) == want or _tail(call.qualname, len(want)) == want:
+            return fac
+    return None
+
+
+def _sole_identifier(v: Value | None) -> str | None:
+    if v is None or len(v.identifiers) != 1 or v.strings:
+        return None
+    return v.identifiers[0].rsplit(".", 1)[-1]
+
+
+def declared_name(fac: ToolFactory, call: Call) -> str | None:
+    """The tool name a factory call declares (ADR-0021): its name key, its name argument, or
+    the name of the function it wraps. None when the call does not spell it out literally."""
+    if fac.name_key is not None:
+        v = call.keys.get(fac.name_key)
+        if v is not None and v.strings:
+            return v.strings[0]
+    if fac.name_arg is not None and len(call.args) > fac.name_arg:
+        v = call.args[fac.name_arg]
+        if v.strings and not v.identifiers:
+            return v.strings[0]
+    if fac.func_key is not None and (name := _sole_identifier(call.keys.get(fac.func_key))):
+        return name
+    if fac.func_arg is not None and len(call.args) > fac.func_arg:
+        return _sole_identifier(call.args[fac.func_arg])
+    return None
+
+
+def resolve_tools(
+    tools: tuple[ToolRef, ...], call: Call, ir: FileIR, factories: Sequence[ToolFactory]
+) -> tuple[ToolRef, ...]:
+    """Rename a tool reference to the name its factory declares (ADR-0021): a variable assigned
+    from a listed factory in this file, or a function wrapped by a listed factory inside the
+    agent's own call. A name with no factory, or with two different declared names, is kept."""
+    assigned: dict[str, set[str]] = {}
+    inline: dict[str, set[str]] = {}
+    for c in ir.calls:
+        fac = _factory_of(c, factories)
+        name = declared_name(fac, c) if fac is not None else None
+        if name is None:
+            continue
+        if c.assigned:
+            assigned.setdefault(c.assigned.rsplit(".", 1)[-1], set()).add(name)
+        if call.line_start <= c.line_start and c.line_end <= call.line_end:
+            for v in (*c.args, *c.keys.values()):
+                for ident in v.identifiers:
+                    inline.setdefault(ident.rsplit(".", 1)[-1], set()).add(name)
+
+    def one(t: ToolRef) -> ToolRef:
+        for table in (inline, assigned):
+            names = table.get(t.name)
+            if names is not None and len(names) == 1:
+                return ToolRef(next(iter(names)), t.source)
+        return t
+
+    return tuple(sorted({one(t) for t in tools}, key=lambda t: (t.name, t.source)))
+
+
 def builtins_on(sig: Signature, call: Call) -> bool:
     """Built-in actions count unless one argument literally sets every ``builtin_off`` path to
     true (ADR-0019). An options value the matcher cannot read leaves them on (the default)."""
@@ -174,7 +244,16 @@ def _model_string(sig: Signature, call: Call) -> str | None:
         v = call.keys.get(key) or call.chain_args.get(key)
         if v is not None and v.strings:
             return v.strings[0]
+    if sig.model_arg_index is not None and len(call.args) > sig.model_arg_index:
+        v = call.args[sig.model_arg_index]
+        if v.strings and not v.identifiers:
+            return v.strings[0]
     return None
+
+
+def callee_names(ir: FileIR) -> set[str]:
+    """Every call's last segment and every fluent-chain method name in the file."""
+    return {c.last for c in ir.calls} | {m for c in ir.calls for m in c.chain}
 
 
 def detect_frameworks(
@@ -185,6 +264,7 @@ def detect_frameworks(
     claimed: set[tuple[int, int]] = set()
     unnamed = 0
     creds = tuple(CredentialRef(n, "env") for n in sorted(ir.env_reads) if scope.is_credential(n))
+    host = scope.host_provider(ir.modules, callee_names(ir))
     for call in ir.calls:
         for sig in signatures:
             if sig.language != ir.language or not ir.imports_any(sig.imports):
@@ -197,6 +277,7 @@ def detect_frameworks(
             if any(k not in call.keys for k in sig.required_keys):
                 continue
             has_tools, tools = bound_tools(sig, call, ir)
+            tools = resolve_tools(tools, call, ir, scope.tool_factories)
             if not has_tools and not builtins_on(sig, call):
                 continue
             if not sig.implies_loop:
@@ -207,7 +288,8 @@ def detect_frameworks(
             claimed.add(span)
             model = _model_string(sig, call)
             provider = (
-                (scope.provider_for_model(model) if model else None)
+                host
+                or (scope.provider_for_model(model) if model else None)
                 or sig.provider
                 or scope.provider_for_module(ir.modules)
                 or "unknown"

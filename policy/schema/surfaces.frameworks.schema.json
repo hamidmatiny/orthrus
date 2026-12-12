@@ -195,6 +195,18 @@
      },
      "source": {
       "$ref": "#/$defs/source"
+     },
+     "handoff_keys": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "uniqueItems": true
+     },
+     "model_arg_index": {
+      "type": "integer",
+      "minimum": 0
      }
     },
     "type": "object",

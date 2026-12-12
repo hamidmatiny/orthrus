@@ -1,14 +1,18 @@
 # K3 CI agents in GitHub Actions workflows (ADR-0010 O5).
 # type action: a step `uses:` prefix; type copilot_job: the Copilot coding agent setup job.
+# tool_inputs / args_inputs + tool_flags: where an action's tool allow-list is written (ADR-0021).
 # `run:` commands that launch an agent CLI are matched from surfaces/agent_clis.yaml (ADR-0016).
-policy_version: "2026.12.11-1"
+policy_version: "2026.12.11-2"
 entries:
   - id: claude-code-action
     type: action
     framework: claude-code-action
     uses: anthropics/claude-code-action
     provider: anthropic
-    source: {url: "https://github.com/anthropics/claude-code-action", accessed: "2026-12-06"}
+    tool_inputs: [allowed_tools]
+    args_inputs: [claude_args]
+    tool_flags: [--allowedTools, --allowed-tools]
+    source: {url: "https://github.com/anthropics/claude-code-action/blob/main/docs/migration-guide.md", accessed: "2026-12-11"}
   - id: codex-action
     type: action
     framework: codex-action
