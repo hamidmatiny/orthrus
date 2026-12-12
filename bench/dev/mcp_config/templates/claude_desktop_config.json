@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "calendar": {
+      "command": "npx",
+      "args": ["-y", "@example/calendar-mcp"],
+      "env": { "CALENDAR_TOKEN": "${CALENDAR_TOKEN}" }
+    }
+  }
+}

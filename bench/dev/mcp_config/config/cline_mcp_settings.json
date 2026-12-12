@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "browser": {
+      "command": "npx",
+      "args": ["-y", "@example/browser-mcp"],
+      "disabled": false
+    }
+  }
+}

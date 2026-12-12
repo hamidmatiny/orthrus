@@ -119,3 +119,64 @@ labels:
     - count_open_issues
     credential_refs: []
   rule: D1.K1
+# F06 fixtures (Phase 5, 2026-12-11), written from the ADR-0002 K3 and D2 rule text before any detector ran on them.
+- id: L0010
+  file: .github/workflows/triage.yml
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: '# - uses: anthropics/claude-code-action@v1'
+  polarity: negative
+  kind: ci_agent
+  rule: D2
+  note: commented-out step
+- id: L0011
+  file: .github/workflow-templates/claude-review.yml
+  line_start: 8
+  line_end: 8
+  anchor_line: 8
+  anchor: 'uses: anthropics/claude-code-action@v1'
+  polarity: negative
+  kind: ci_agent
+  rule: D2
+  note: starter template; workflow-templates are copied into repositories, not run
+- id: L0012
+  file: .github/workflows/release-notes.yml
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: 'uses: actions/ai-inference@v2'
+  polarity: negative
+  kind: ci_agent
+  rule: D2
+  note: single inference call, no tool execution
+- id: L0013
+  file: .github/workflows/release-notes.yml
+  line_start: 17
+  line_end: 17
+  anchor_line: 17
+  anchor: 'run: python scripts/one_shot.py'
+  polarity: negative
+  kind: ci_agent
+  rule: D2
+  note: runs a script that makes one LLM call with no tools; holds an LLM key only
+- id: L0014
+  file: .github/workflows/release-notes.yml
+  line_start: 21
+  line_end: 21
+  anchor_line: 21
+  anchor: 'run: curl -s https://api.anthropic.com/v1/messages'
+  polarity: negative
+  kind: ci_agent
+  rule: D2
+  note: one HTTP call to a model API; holds an LLM key only
+- id: L0015
+  file: scripts/one_shot.py
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: reply = client.chat.completions.create(
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: single LLM call with no tools

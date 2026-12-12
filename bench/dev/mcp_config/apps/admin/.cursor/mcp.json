@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "linear": {
+      "command": "npx",
+      "args": ["-y", "@example/linear-mcp"]
+    }
+    // "jira": {
+    //   "command": "npx",
+    //   "args": ["-y", "@example/jira-mcp"]
+    // }
+  }
+}

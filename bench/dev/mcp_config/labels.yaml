@@ -212,3 +212,112 @@ labels:
   kind: mcp_server_config
   rule: D2
   note: not an MCP client config file
+# F06 fixtures (Phase 5, 2026-12-11), written from the ADR-0002 K2 and D2 rule text before any detector ran on them.
+- id: L0016
+  file: home/.config/Claude/claude_desktop_config.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"notes": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: claude-desktop
+    tools:
+    - notes
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+  note: dotfiles copy at the documented Linux location (ADR-0001 A.1), the path the client reads
+- id: L0017
+  file: templates/claude_desktop_config.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"calendar": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: template outside every client-read location; Claude Desktop reads only its user config directory
+- id: L0018
+  file: config/cline_mcp_settings.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"browser": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: template outside every client-read location; Cline reads only its settings directory
+- id: L0019
+  file: .mcp.json.example
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"sentry": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: sample config; no client reads a .example file
+- id: L0020
+  file: apps/admin/.cursor/mcp.sample.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"slack": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: sample config next to the real one; not a client-read file name
+- id: L0021
+  file: apps/admin/.cursor/mcp.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"linear": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: cursor
+    tools:
+    - linear
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+  note: project config of a nested workspace
+- id: L0022
+  file: apps/admin/.cursor/mcp.json
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: '// "jira": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: commented-out entry
+- id: L0023
+  file: apps/admin/.codex/config.toml
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: '[mcp_servers.docs]'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: codex
+    tools:
+    - docs
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+  note: project config of a nested workspace
+- id: L0024
+  file: apps/admin/.codex/config.toml
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: '# [mcp_servers.legacy]'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: commented-out entry

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sentry": {
+      "command": "npx",
+      "args": ["-y", "@example/sentry-mcp"],
+      "env": { "SENTRY_TOKEN": "<your token>" }
+    }
+  }
+}

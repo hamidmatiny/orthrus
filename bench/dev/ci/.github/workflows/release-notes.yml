@@ -1,0 +1,23 @@
+name: Release notes
+on:
+  release:
+    types: [published]
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    permissions:
+      models: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draft notes
+        uses: actions/ai-inference@v2
+        with:
+          prompt-file: .github/prompts/notes.prompt.yml
+      - name: Title
+        run: python scripts/one_shot.py
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      - name: Tagline
+        run: curl -s https://api.anthropic.com/v1/messages -H "x-api-key: $ANTHROPIC_API_KEY" -d @tagline.json
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

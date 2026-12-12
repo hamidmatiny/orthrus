@@ -1,0 +1,14 @@
+name: Triage
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # - uses: anthropics/claude-code-action@v1
+      #   with:
+      #     prompt: "Triage this issue"
+      - name: Label
+        run: echo "triage disabled"
