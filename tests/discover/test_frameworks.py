@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from orthrus.discover.static.frameworks import Signature, chain_matches
+from orthrus.discover.static.ir import Call, Value
 from tests.discover.helpers import k1
 
 POSITIVES = [
@@ -146,3 +148,52 @@ def test_anchor_is_prefix_ending_at_callee() -> None:
         "from agents import Agent\nsupport = Agent(name='s', api_key='sk-live-123', tools=[t])\n",
     )
     assert f.anchor == "support = Agent"
+
+
+# ---------------------------------------------------------------- ADR-0022 (E203)
+def _chain_sig() -> Signature:
+    return Signature(
+        id="t-chain",
+        language="java",
+        framework="langchain4j",
+        kind="chain",
+        imports=("dev.langchain4j",),
+        constructors=("AiServices.builder",),
+        chain_methods=("tools", "toolProvider"),
+    )
+
+
+def _chain_call(chain: tuple[str, ...], args: dict[str, Value], outermost: bool = True) -> Call:
+    return Call(
+        callee="AiServices.builder",
+        qualname="dev.langchain4j.service.AiServices.builder",
+        line_start=1,
+        line_end=1,
+        chain=chain,
+        chain_root="AiServices",
+        chain_args=args,
+        outermost=outermost,
+    )
+
+
+TOOLS_ARG = Value(identifiers=("new OrderTools",))
+
+
+def test_chain_with_a_tool_method_matches() -> None:
+    call = _chain_call(("builder", "chatModel", "tools", "build"), {"tools": TOOLS_ARG})
+    assert chain_matches(_chain_sig(), call)
+
+
+def test_chain_without_a_tool_method_does_not_match() -> None:
+    call = _chain_call(("builder", "chatModel", "build"), {"chatModel": TOOLS_ARG})
+    assert not chain_matches(_chain_sig(), call)
+
+
+def test_chain_with_an_empty_tool_method_does_not_match() -> None:
+    call = _chain_call(("builder", "tools", "build"), {"tools": Value(empty=True)})
+    assert not chain_matches(_chain_sig(), call)
+
+
+def test_inner_link_of_a_chain_does_not_match() -> None:
+    call = _chain_call(("builder", "tools", "build"), {"tools": TOOLS_ARG}, outermost=False)
+    assert not chain_matches(_chain_sig(), call)

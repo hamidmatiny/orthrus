@@ -95,6 +95,21 @@ def test_fetch_verifies_extracts_and_marks(
     assert dl.max_bytes == [_limits().max_total_bytes]
 
 
+def test_a_completed_tree_is_reused_without_reading_the_tarball(
+    tmp_path: Path, good: tuple[Entry, FakeDownload]
+) -> None:
+    """ADR-0022 (E291): a fetched, marked tree is returned as is; nothing is re-extracted."""
+    entry, dl = good
+    cache = tmp_path / "cache"
+    root = fetch(entry, cache, _limits(), dl)
+    for tarball in (cache / "tarballs").iterdir():
+        tarball.unlink()
+    (root / "local-note.txt").write_text("kept\n", encoding="utf-8")
+    assert fetch(entry, cache, _limits(), dl) == root
+    assert dl.calls == 1
+    assert (root / "local-note.txt").read_text(encoding="utf-8") == "kept\n"
+
+
 def test_tree_sha256_is_jcs_of_sorted_path_and_file_hash_pairs(tmp_path: Path) -> None:
     members = {"t/b.py": b"b", "t/a/z.txt": b"z", "t/a.py": b"\xc3\xa9"}
     blob = _tarball(tmp_path / "x.tar.gz", members)

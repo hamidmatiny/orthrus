@@ -341,6 +341,11 @@ def test_missing_declared_selection_is_refused(
     assert "missing paths" in capsys.readouterr().err
 
 
+def test_a_directory_selection_is_not_missing() -> None:
+    """A selection may name a test directory as well as a file (ADR-0009)."""
+    assert evidence.missing_selections([_m("E1", tests=("tests/meta",))]) == []
+
+
 def test_committed_selections_all_exist() -> None:
     breaks = [b for name in evidence.BREAK_FILES for b in evidence.load(REPO / name)]
     assert evidence.missing_selections(breaks) == []

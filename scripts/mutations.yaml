@@ -596,8 +596,8 @@
   check: P4-A5
   description: a scan failure prints its message, which may name a holdout file
   file: bench/scorer/run_holdout.py
-  find: "scoring failed ({type(exc).__name__})"
-  replace: "scoring failed ({exc})"
+  find: "scoring failed ({name})\""
+  replace: "scoring failed ({exc})\""
   tests: [tests/bench/test_run_holdout.py]
 - id: M86
   check: P4-A5
@@ -760,3 +760,10 @@
   find: "                host\n                or (scope.provider_for_model(model) if model else None)\n"
   replace: "                (scope.provider_for_model(model) if model else None)\n                or host\n"
   tests: [tests/discover/test_attribute_extraction.py]
+- id: M109
+  check: P5-A4
+  description: a failed holdout attempt leaves no ledger line, so a retry hides it (ADR-0022, §0.11)
+  file: bench/scorer/run_holdout.py
+  find: "        append(ledger, failed_line(phase, head_or_unknown(repo), code, exception))\n"
+  replace: "        pass\n"
+  tests: [tests/bench/test_run_holdout.py]

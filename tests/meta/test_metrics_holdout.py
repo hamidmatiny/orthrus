@@ -76,3 +76,15 @@ def test_later_phases_add_latest_rows_and_keep_the_baseline() -> None:
         "0.5000 / 0.2000 / 0.2500"
     )
     assert len(values) == 8
+
+
+def test_failed_attempt_lines_are_not_holdout_results(tmp_path: Path) -> None:
+    """ADR-0022: a failed line carries no totals and never becomes a 'latest' result."""
+    ledger = tmp_path / "ledger.jsonl"
+    failed = {"phase": "phase-5", "commit": "c" * 40, "outcome": "failed", "error": "not_fetched"}
+    scored = dict(_entry("phase-4", "a" * 40, "0.1000"), outcome="scored")
+    lines = [_entry("phase-4", "a" * 40, "0.1000"), failed, scored]
+    ledger.write_text("".join(json.dumps(x) + "\n" for x in lines), "utf-8")
+    entries = metrics.ledger_entries(ledger)
+    assert [e.get("outcome") for e in entries] == [None, "scored"]
+    assert all("failed" not in name for name, _, _ in metrics.holdout_rows(entries))

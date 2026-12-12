@@ -8,6 +8,10 @@ else. No per-file, per-label or per-repository result is written, logged or prin
 Refusals, all checked before any scan: no ``ORTHRUS_HOLDOUT_UNSEAL=phase-<n>``; a ledger line
 for that phase already; uncommitted changes; a manifest repository without labels; a labelled
 tree that is not fetched and verified.
+
+Failed attempts (ADR-0022): once a valid phase id is set, every failure appends a line with the
+phase, the commit, ``"outcome": "failed"`` and an error code from a closed set, and no totals.
+A failed line is not a scoring, so a retry is possible once the line is committed.
 """
 
 from __future__ import annotations
@@ -49,8 +53,28 @@ PHASE_RE = re.compile(r"phase-[0-9]+")
 STRATA_KEYS = ("by_language", "by_framework", "by_kind")
 
 
+ERROR_CODES = frozenset(
+    {
+        "already_scored",
+        "dirty_tree",
+        "missing_labels",
+        "not_fetched",
+        "missing_synthetic",
+        "scoring_failed",
+        "unexpected",
+    }
+)
+
+
 class HoldoutError(Exception):
-    """A refusal or failure. Its message never names a corpus file."""
+    """A refusal or failure. Its message never names a corpus file. ``code`` is the ledger's
+    error code (ADR-0022); ``exception`` is a scoring failure's exception type name."""
+
+    def __init__(self, message: str, code: str = "unexpected", exception: str | None = None):
+        super().__init__(message)
+        assert code in ERROR_CODES, code
+        self.code = code
+        self.exception = exception
 
 
 @dataclass(frozen=True)
@@ -61,6 +85,13 @@ class Corpus:
 
 def git_head(repo: Path) -> str:
     return git(repo, "rev-parse", "HEAD").strip()
+
+
+def head_or_unknown(repo: Path) -> str:
+    try:
+        return git_head(repo) or "unknown"
+    except Exception:  # a failed-attempt line must still be written
+        return "unknown"
 
 
 def git_dirty(repo: Path) -> bool:
@@ -79,11 +110,14 @@ def phase_id(environ: Mapping[str, str]) -> str:
 def ledger_phases(ledger: Path) -> set[str]:
     if not ledger.exists():
         return set()
-    return {
-        str(json.loads(line)["phase"])
-        for line in ledger.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    }
+    """Phases already scored. A failed-attempt line (ADR-0022) is not a scoring."""
+    out = set()
+    for line in ledger.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            doc = json.loads(line)
+            if doc.get("outcome", "scored") == "scored":
+                out.add(str(doc["phase"]))
+    return out
 
 
 def _tree_ready(lf: LabelFile) -> bool:
@@ -97,12 +131,16 @@ def remote_corpora(bench: Path, set_name: str) -> list[Corpus]:
     for entry in sorted(load_manifest(set_name, bench), key=lambda e: e.repo):
         path = bench / set_name / entry.dirname / "labels.yaml"
         if not path.is_file():
-            raise HoldoutError(f"refusing: {set_name} repository {entry.repo} has no labels file")
+            raise HoldoutError(
+                f"refusing: {set_name} repository {entry.repo} has no labels file",
+                "missing_labels",
+            )
         lf = load_label_file(path)
         if not _tree_ready(lf):
             raise HoldoutError(
                 f"refusing: {set_name} repository {entry.repo} is not fetched "
-                "(run make fetch-corpora)"
+                "(run make fetch-corpora)",
+                "not_fetched",
             )
         out.append(Corpus(lf, entry.stratum))
     return out
@@ -111,7 +149,7 @@ def remote_corpora(bench: Path, set_name: str) -> list[Corpus]:
 def synthetic_corpus(bench: Path) -> Corpus:
     lf = load_label_file(bench / "synthetic_holdout" / "labels.yaml")
     if not lf.root.is_dir():
-        raise HoldoutError("refusing: the synthetic holdout corpus is missing")
+        raise HoldoutError("refusing: the synthetic holdout corpus is missing", "missing_synthetic")
     return Corpus(lf, "synthetic")
 
 
@@ -138,7 +176,10 @@ def score_set(
             )
         except (OrthrusError, ScoreError, OSError, KeyError, ValueError) as exc:
             # The type only: an exception message may name a corpus file (§0.11).
-            raise HoldoutError(f"{set_name}: scoring failed ({type(exc).__name__})") from None
+            name = type(exc).__name__
+            raise HoldoutError(
+                f"{set_name}: scoring failed ({name})", "scoring_failed", name
+            ) from None
     return reports
 
 
@@ -172,9 +213,12 @@ def build(
     ledger = ledger or bench / "results" / "holdout_ledger.jsonl"
     phase = phase_id(environ)
     if phase in ledger_phases(ledger):
-        raise HoldoutError(f"refusing: {phase} is already in the ledger; a phase is scored once")
+        raise HoldoutError(
+            f"refusing: {phase} is already in the ledger; a phase is scored once",
+            "already_scored",
+        )
     if git_dirty(repo):
-        raise HoldoutError("refusing: the working tree has uncommitted changes")
+        raise HoldoutError("refusing: the working tree has uncommitted changes", "dirty_tree")
     commit = git_head(repo)
 
     oss = remote_corpora(bench, "oss_holdout")
@@ -204,6 +248,7 @@ def build(
     syn_entry = set_totals("synthetic_holdout", [synthetic], syn_reports)
     line = {
         "phase": phase,
+        "outcome": "scored",
         "commit": commit,
         "detector": DETECTOR,
         "scorer_version": SCORER_VERSION,
@@ -225,14 +270,49 @@ def append(ledger: Path, line: Mapping[str, Any]) -> bytes:
     return data
 
 
-def main(argv: list[str] | None = None, environ: Mapping[str, str] = os.environ) -> int:
+def failed_line(phase: str, commit: str, code: str, exception: str | None) -> dict[str, Any]:
+    """A failed attempt (ADR-0022): phase, commit and error type only, never totals."""
+    line: dict[str, Any] = {"phase": phase, "commit": commit, "outcome": "failed", "error": code}
+    if exception is not None:
+        line["exception"] = exception
+    return line
+
+
+def main(
+    argv: list[str] | None = None,
+    environ: Mapping[str, str] = os.environ,
+    *,
+    bench: Path = BENCH,
+    repo: Path | None = None,
+    policy_dir: Path | None = None,
+    scanner: Scanner | None = None,
+) -> int:
     if argv:
         print("run_holdout: takes no arguments", file=sys.stderr)
         return 2
     try:
-        line, ledger = build(environ)
-    except HoldoutError as exc:
+        phase = phase_id(environ)
+    except HoldoutError as exc:  # not unsealed: nothing to record (ADR-0022)
         print(f"bench-holdout: {exc}", file=sys.stderr)
+        return 2
+    repo = repo or bench.parent
+    ledger = bench / "results" / "holdout_ledger.jsonl"
+    try:
+        line, ledger = build(
+            environ, bench=bench, repo=repo, ledger=ledger, policy_dir=policy_dir, scanner=scanner
+        )
+    except Exception as exc:  # every failure is recorded, by type only (§0.11)
+        if isinstance(exc, HoldoutError):
+            code, exception, message = exc.code, exc.exception, str(exc)
+        else:
+            code, exception = "unexpected", type(exc).__name__
+            message = f"failed ({exception})"
+        append(ledger, failed_line(phase, head_or_unknown(repo), code, exception))
+        print(
+            f"bench-holdout: {message}; failed attempt recorded in {ledger.name}, "
+            "commit it before retrying",
+            file=sys.stderr,
+        )
         return 2
     sys.stdout.write(append(ledger, line).decode("utf-8"))
     return 0

@@ -79,7 +79,8 @@ LEDGER_SOURCE = "`bench/results/holdout_ledger.jsonl`"
 def ledger_entries(ledger: Path = LEDGER) -> list[dict[str, Any]]:
     if not ledger.exists():
         return []
-    return [json.loads(line) for line in ledger.read_text("utf-8").splitlines() if line.strip()]
+    lines = [json.loads(line) for line in ledger.read_text("utf-8").splitlines() if line.strip()]
+    return [x for x in lines if x.get("outcome", "scored") == "scored"]  # ADR-0022
 
 
 def _prf(totals: dict[str, Any]) -> str:

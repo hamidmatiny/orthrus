@@ -215,24 +215,106 @@ def test_main_appends_once_and_refuses_the_same_phase(
     repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     ledger = repo / "bench/results/holdout_ledger.jsonl"
-    real = run_holdout.build
-
-    def at_repo(environ: Any, **kw: Any) -> Any:
-        return real(environ, bench=repo / "bench", repo=repo, policy_dir=REPO / "policy")
-
-    monkeypatch.setattr(run_holdout, "build", at_repo)
-    assert main(["--extra"], ENV) == 2
+    assert _main(repo, ["--extra"]) == 2
     assert not ledger.exists()
-    assert main([], ENV) == 0
+    assert _main(repo) == 0
     first = ledger.read_bytes()
     assert capsys.readouterr().out.encode() == first
     assert first.count(b"\n") == 1
+    assert json.loads(first)["outcome"] == "scored"
     assert corpora_in_result(ledger) == ["clean", "oss_holdout", "synthetic_holdout"]
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "ledger")
-    assert main([], ENV) == 2
+    assert _main(repo) == 2
     assert "phase-4 is already in the ledger" in capsys.readouterr().err
-    assert ledger.read_bytes() == first
+    assert _ledger_lines(ledger)[1:] == [
+        {
+            "phase": "phase-4",
+            "commit": _git(repo, "rev-parse", "HEAD").strip(),
+            "outcome": "failed",
+            "error": "already_scored",
+        }
+    ]
+
+
+# ---------------------------------------------------------------- ADR-0022 failed attempts
+def _main(
+    repo: Path, argv: list[str] | None = None, environ: dict[str, str] = ENV, **kw: Any
+) -> int:
+    return main(
+        argv or [], environ, bench=repo / "bench", repo=repo, policy_dir=REPO / "policy", **kw
+    )
+
+
+def _ledger_lines(ledger: Path) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines()]
+
+
+def test_a_scoring_failure_appends_a_failed_line_without_totals(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def boom(root: Path, policy: PolicySet) -> dict[str, Any]:
+        raise ParseError(f"{root}/app.py: bad")
+
+    ledger = repo / "bench/results/holdout_ledger.jsonl"
+    head = _git(repo, "rev-parse", "HEAD").strip()
+    assert _main(repo, scanner=boom) == 2
+    assert _ledger_lines(ledger) == [
+        {
+            "phase": "phase-4",
+            "commit": head,
+            "outcome": "failed",
+            "error": "scoring_failed",
+            "exception": "ParseError",
+        }
+    ]
+    err = capsys.readouterr().err
+    assert "commit it before retrying" in err and "app.py" not in err
+
+
+def test_an_unexpected_error_is_recorded_by_type_only(repo: Path) -> None:
+    def boom(root: Path, policy: PolicySet) -> dict[str, Any]:
+        raise RuntimeError(f"{root}/secret-path")
+
+    ledger = repo / "bench/results/holdout_ledger.jsonl"
+    assert _main(repo, scanner=boom) == 2
+    (line,) = _ledger_lines(ledger)
+    assert (line["error"], line["exception"]) == ("unexpected", "RuntimeError")
+    assert "secret-path" not in ledger.read_text(encoding="utf-8")
+
+
+def test_a_failed_line_is_not_a_scoring_and_blocks_retry_until_committed(repo: Path) -> None:
+    def boom(root: Path, policy: PolicySet) -> dict[str, Any]:
+        raise OSError("x")
+
+    ledger = repo / "bench/results/holdout_ledger.jsonl"
+    assert _main(repo, scanner=boom) == 2
+    assert run_holdout.ledger_phases(ledger) == set()
+    assert _main(repo) == 2  # the failed line leaves the tree dirty
+    assert [x["error"] for x in _ledger_lines(ledger)] == ["scoring_failed", "dirty_tree"]
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "failed attempts")
+    assert _main(repo) == 0
+    assert [x["outcome"] for x in _ledger_lines(ledger)] == ["failed", "failed", "scored"]
+    assert run_holdout.ledger_phases(ledger) == {"phase-4"}
+
+
+@pytest.mark.parametrize("environ", [{}, {"ORTHRUS_HOLDOUT_UNSEAL": "4"}])
+def test_no_line_without_a_phase_id(repo: Path, environ: dict[str, str]) -> None:
+    assert _main(repo, environ=environ) == 2
+    assert not (repo / "bench/results/holdout_ledger.jsonl").exists()
+
+
+def test_refusals_carry_their_error_code(repo: Path) -> None:
+    (repo / "bench/oss_holdout/acme__util/labels.yaml").unlink()
+    _git(repo, "commit", "-qam", "drop")
+    with pytest.raises(HoldoutError) as info:
+        _build(repo)
+    assert info.value.code == "missing_labels"
+
+
+def test_head_or_unknown_when_git_fails(tmp_path: Path) -> None:
+    assert run_holdout.head_or_unknown(tmp_path / "not-a-repo") == "unknown"
 
 
 def _rep(by_language: dict[str, Any], tools: int = 0) -> dict[str, Any]:

@@ -1808,7 +1808,7 @@
   file: bench/corpora.py
   find: "    if done.is_dir():\n        return done\n"
   replace: ""
-  tests: [tests]
+  tests: [tests/bench/test_corpora.py]
 - id: E292
   description: downloads accepted from any URL
   file: bench/corpora.py
@@ -3526,3 +3526,75 @@
   find: "for k in (\"assessed\", \"matched\", \"rate\")}"
   replace: "for k in (\"assessed\", \"matched\")}"
   tests: [tests/bench/test_deltas.py]
+- id: E575
+  description: a failed holdout attempt appends no ledger line
+  file: bench/scorer/run_holdout.py
+  find: "        append(ledger, failed_line(phase, head_or_unknown(repo), code, exception))\n"
+  replace: ""
+  tests: [tests/bench/test_run_holdout.py]
+- id: E576
+  description: a failed line counts as a scoring of its phase
+  file: bench/scorer/run_holdout.py
+  find: "            if doc.get(\"outcome\", \"scored\") == \"scored\":\n"
+  replace: "            if True:\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E577
+  description: an unexpected error is not caught, so it is not recorded
+  file: bench/scorer/run_holdout.py
+  find: "    except Exception as exc:  # every failure is recorded, by type only (§0.11)\n"
+  replace: "    except HoldoutError as exc:  # every failure is recorded, by type only (§0.11)\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E578
+  description: a failed line keeps the exception message
+  file: bench/scorer/run_holdout.py
+  find: "            code, exception = \"unexpected\", type(exc).__name__\n"
+  replace: "            code, exception = \"unexpected\", f\"{type(exc).__name__}: {exc}\"\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E579
+  description: a run without a phase id records a line
+  file: bench/scorer/run_holdout.py
+  find: "    except HoldoutError as exc:  # not unsealed: nothing to record (ADR-0022)\n        print(f\"bench-holdout: {exc}\", file=sys.stderr)\n        return 2\n"
+  replace: "    except HoldoutError as exc:  # not unsealed: nothing to record (ADR-0022)\n        phase = \"phase-0\"\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E580
+  description: the commit falls back to an empty string when git fails
+  file: bench/scorer/run_holdout.py
+  find: "        return \"unknown\"\n"
+  replace: "        return \"\"\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E581
+  description: a refusal loses its error code
+  file: bench/scorer/run_holdout.py
+  find: "                f\"refusing: {set_name} repository {entry.repo} has no labels file\",\n                \"missing_labels\",\n"
+  replace: "                f\"refusing: {set_name} repository {entry.repo} has no labels file\",\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E582
+  description: metrics reads failed-attempt lines as holdout results
+  file: scripts/metrics.py
+  find: "    return [x for x in lines if x.get(\"outcome\", \"scored\") == \"scored\"]  # ADR-0022\n"
+  replace: "    return lines\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E583
+  description: new scored lines carry no outcome
+  file: bench/scorer/run_holdout.py
+  find: "        \"outcome\": \"scored\",\n"
+  replace: ""
+  tests: [tests/bench/test_run_holdout.py]
+- id: E584
+  description: a chain's tool method is never found
+  file: src/orthrus/discover/static/frameworks.py
+  find: "        m in call.chain and call.chain_args"
+  replace: "        m not in call.chain and call.chain_args"
+  tests: [tests/discover/test_frameworks.py]
+- id: E585
+  description: an inner link of a fluent chain is matched as well as the outermost call
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    if not call.outermost or not call.chain:\n"
+  replace: "    if not call.chain:\n"
+  tests: [tests/discover/test_frameworks.py]
+- id: E586
+  description: only directory selections count as existing
+  file: scripts/test_evidence.py
+  find: "if not (root / t.split(\"::\")[0]).exists()"
+  replace: "if not (root / t.split(\"::\")[0]).is_dir()"
+  tests: [tests/meta/test_parallel_harness.py]
