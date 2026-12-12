@@ -101,6 +101,14 @@ dev-2 **may guide fixes**. Its repositories and their owners are **disjoint from
 - **Records:** the labels went in their own `bench(labels)` commit, touching `bench/dev2/` only. Relabel line `R01` in `bench/results/dev_deltas.jsonl` records the score change, with no fix judged (ADR-0014 O7).
 - **What it means:** labels found this way raise measured precision and recall for whatever detector found them. On dev that is acceptable, because dev labels may be corrected. It is one more reason a dev-2 score is never reported as a holdout result.
 
+**Holdout labels left unchanged (operator decision, 2026-12-11, after the second Phase 5 stop).**
+- **The Phase 4 agent-CLI sweep of the OSS holdout was incomplete.**
+  - File types: it read `.sh` files, code and YAML, but not `.bash` or `.zsh` files, Makefiles, or scripts without an extension.
+  - Pattern: it matched a launch only when the non-interactive flag came straight after the program name (for example `claude -p`), and only for some CLIs.
+- **Consequence:** the holdout may hold real agent-CLI launches that have no label. If the detector finds one, the phase-5 scoring counts it as a false positive, so holdout precision for agent-CLI findings may be understated.
+- **Decision:** no completion sweep. The holdout labels stay as committed. A sweep written now would be designed by the same session that built the agent-CLI detector (ADR-0016), and it could carry the detector's view of what a launch looks like into the ground truth.
+- **When:** decided before the phase-5 holdout scoring, with no holdout file opened and no holdout result seen. README Limitations states the same caveat.
+
 ## Consequences
 
 - Fixes are developed on real code from the same pool as the holdout, while the holdout stays sealed until the end of Phase 5 (one scoring, `phase-5`).
