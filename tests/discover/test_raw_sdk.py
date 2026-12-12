@@ -117,6 +117,11 @@ class Loop {
 }
 """
 
+# C# target-typed new(): no constructor call, so only the initializer's member keys show tools
+CS_TARGET_TYPED = CS_OPENAI.replace(
+    "var options = new ChatCompletionOptions", "ChatCompletionOptions options = new()"
+)
+
 POSITIVES = [
     ("a.py", PY_OPENAI, "openai-sdk", "openai", 6, ["TOOLS"]),
     ("a.py", PY_ANTHROPIC, "anthropic-sdk", "anthropic", 6, ["TOOLS"]),
@@ -126,6 +131,7 @@ POSITIVES = [
     ("a.go", GO_STRUCT, "anthropic-sdk", "anthropic", 6, []),
     ("Loop.java", JAVA_OPENAI, "openai-sdk", "openai", 9, []),
     ("Loop.cs", CS_OPENAI, "openai-sdk", "openai", 6, []),
+    ("Loop.cs", CS_TARGET_TYPED, "openai-sdk", "openai", 6, []),
 ]
 
 

@@ -2946,12 +2946,6 @@
   find: "    if isinstance(node, ast.Call):\n        return tuple(\n"
   replace: "    if False:\n        return tuple(\n"
   tests: [tests/discover/test_agent_cli.py]
-- id: E479
-  description: Go keyed fields keep their literal_element wrapper
-  file: src/orthrus/discover/static/ts_front.py
-  find: "            if name.type == \"literal_element\" and name.named_children:  # Go wraps both sides\n"
-  replace: "            if False:\n"
-  tests: [tests/discover/test_agent_cli.py]
 - id: E480
   description: tree-sitter variable declarations are not recorded as bindings
   file: src/orthrus/discover/static/ts_front.py
@@ -3025,12 +3019,6 @@
   replace: "    for cli, literal in exes or [(c, None) for c in clis]:\n"
   tests: [tests/discover/test_agent_cli.py]
 # ---- ADR-0014 O7: per-repository average and relabel lines
-- id: E492
-  description: the per-repository mean counts repositories with no positive label in recall
-  file: bench/scorer/deltas.py
-  find: "        if c[\"labels_positive\"] and r is not None and f1 is not None:\n"
-  replace: "        if r is not None and f1 is not None:\n"
-  tests: [tests/bench/test_deltas.py]
 - id: E493
   description: precision is averaged over repositories without findings too
   file: bench/scorer/deltas.py

@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -122,6 +123,14 @@ def test_tree_sha256_is_jcs_of_sorted_path_and_file_hash_pairs(tmp_path: Path) -
     other = _tarball(tmp_path / "y.tar.gz", reordered)
     assert other != blob
     assert corpora.archive_tree_sha256(tmp_path / "y.tar.gz", _limits()) == expected
+
+
+def test_tree_sha256_sorts_pairs_whatever_order_files_arrive_in(tmp_path: Path) -> None:
+    for name, data in {"b.py": b"b", "a.py": b"a", "c/d.txt": b"d"}.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(data)
+    in_order = corpora.tree_sha256(tmp_path, ["a.py", "b.py", "c/d.txt"])
+    assert corpora.tree_sha256(tmp_path, ["c/d.txt", "b.py", "a.py"]) == in_order
 
 
 def test_renamed_top_folder_still_verifies(
@@ -254,6 +263,8 @@ def test_committed_manifests_are_pinned() -> None:
         entries = corpora.load_manifest(set_name)
         assert entries
         assert all(len(e.commit) == 40 and len(e.tree_sha256) == 64 for e in entries)
+        # informational, but still a full SHA-256: a truncated pin is a corrupt manifest
+        assert all(re.fullmatch(r"[0-9a-f]{64}", e.tarball_sha256) for e in entries)
         assert len({e.repo for e in entries}) == len(entries)
 
 

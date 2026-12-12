@@ -461,8 +461,8 @@ class _Front:
             name, value = n.child_by_field_name("key"), n.child_by_field_name("value")
         elif t == "keyed_element" and len(n.named_children) >= 2:
             name, value = n.named_children[0], n.named_children[-1]
-            if name.type == "literal_element" and name.named_children:  # Go wraps both sides
-                name = name.named_children[0]
+            # Go wraps both sides in literal_element; a wrapped key has the same text as its
+            # child, so only the value needs unwrapping (ADR-0022 addendum).
             if value.type == "literal_element" and value.named_children:
                 value = value.named_children[0]
         if name is None or value is None:

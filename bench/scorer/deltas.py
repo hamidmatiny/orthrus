@@ -160,7 +160,7 @@ def per_repo_average(repos: Mapping[str, Mapping[str, int]]) -> dict[str, Fracti
         p, r, f1 = _metrics(c)
         if p is not None:
             ps.append(p)
-        if c["labels_positive"] and r is not None and f1 is not None:
+        if r is not None and f1 is not None:  # R is None exactly when no label is positive
             rs.append(r)
             fs.append(f1)
 

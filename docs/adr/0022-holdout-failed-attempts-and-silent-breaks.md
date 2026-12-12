@@ -49,6 +49,19 @@ Options 1 and 3.
 - Every failure of an unsealed holdout run is in the ledger, and in git once committed. A refusal that read no holdout file is also recorded, for example a dirty tree or a phase already scored. It is noise, but it is honest noise: the record shows each time the holdout command was run for a phase.
 - After a failure, the operator commits the ledger line (a `chore(holdout)` commit) and retries. The retry's totals are the phase's result. The failed lines before it stay visible.
 
+## Addendum, 2026-12-12: the six remaining silent breaks
+
+After the Phase 5 STOP, the operator asked for each remaining break that caught nothing to get a test, or for its code to be removed as dead with a note.
+
+- **E201** (framework import gate skipped). Bare constructor names already resolve through imports in `callee_matches`, so every test passed. Gap: a dotted constructor (`AgentExecutor.from_agent_and_tools`) or a fluent chain (`AiServices.builder(...).tools(...)`) with no framework import. Two negatives added to `tests/discover/test_frameworks.py`.
+- **E310** (truncated tarball hash in a manifest). `tarball_sha256` is informational (ADR-0012 O12), so nothing read its form. `test_committed_manifests_are_pinned` now requires 64 lowercase hex digits.
+- **E407** (tree pairs hashed in archive order). Extraction already returned paths in sorted order, so the existing reordered-archive test could not see the change. A direct test calls `tree_sha256` with the files out of order.
+- **E456** (C# initializer members not recorded as keys). The existing C# fixture uses `new ChatCompletionOptions { … }`, whose keys the constructor call also carries. Gap: a target-typed `new() { Tools = … }` has no constructor call, and only the scope keys show its tools. A positive added to `tests/discover/test_raw_sdk.py`.
+- **E479** (Go keyed fields keep their `literal_element` wrapper): **dead code, removed.** In tree-sitter-go a wrapped key has exactly the text of its child, and the key is read as text, so the unwrap changed nothing reachable. The one difference was a raw-string (backtick) map key, which no binding lookup reads, because lookups use identifiers. The value unwrap stays. The break was removed with the code.
+- **E492** (per-repository mean counts repositories without positives): **dead code, removed.** Every positive label adds exactly one TP or one FN, so `prf` returns no recall exactly when a repository has no positive label. The `labels_positive` test in `deltas.per_repo_average` repeated that, and the break was removed with it. The same guard in `bench/scorer/score.py` was left unchanged, because the holdout scorer is not edited before a holdout run, and mutation M80 covers it.
+
+`run_dev --set dev` and `--set dev2`, scores and attribute rates, are byte-identical before and after these changes.
+
 ## Sources
 
 - BUILD_PROMPT §0.3 (every test shown failing), §0.11 (totals only, one scoring per phase); ADR-0009 (evidence breaks); ADR-0010 O3; ADR-0012 O8 and O9.

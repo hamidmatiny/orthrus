@@ -92,6 +92,12 @@ NEGATIVES = [
     # framework never imported: a loop calling a same-shaped method is not the SDK
     ("a.py", "while True:\n    r = client.messages.create(model='m', tools=TOOLS)\n"),
     ("a.py", "import agents\nclass Agent: ...\nsupport = Agent(name='s', tools=[x])\n"),
+    # a dotted constructor or a fluent chain whose framework is never imported (import gate)
+    ("a.py", "executor = AgentExecutor.from_agent_and_tools(agent=a, tools=[search])\n"),
+    (
+        "A.java",
+        "class A { Object f(){ return AiServices.builder(X.class).tools(t).build(); } }\n",
+    ),
     # raw SDK call outside a loop
     ("a.py", "import anthropic\nr = client.messages.create(model='m', tools=TOOLS)\n"),
     # generateText without stopWhen is a single call
