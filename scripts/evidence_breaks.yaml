@@ -3473,10 +3473,10 @@
   replace: "module: Azure.AI.ProjectsV0, provider: azure,"
   tests: [tests/discover/test_attribute_extraction.py]
 - id: E566
-  description: fluent-chain methods are not callee names
+  description: no call name in the file is seen, so hosting calls never set the provider
   file: src/orthrus/discover/static/frameworks.py
-  find: "    return {c.last for c in ir.calls} | {m for c in ir.calls for m in c.chain}\n"
-  replace: "    return {c.last for c in ir.calls}\n"
+  find: "    return {c.last for c in ir.calls}\n"
+  replace: "    return set()\n"
   tests: [tests/discover/test_attribute_extraction.py]
 - id: E567
   description: the LlamaIndex Anthropic package is not a provider module

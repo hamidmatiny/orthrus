@@ -252,8 +252,8 @@ def _model_string(sig: Signature, call: Call) -> str | None:
 
 
 def callee_names(ir: FileIR) -> set[str]:
-    """Every call's last segment and every fluent-chain method name in the file."""
-    return {c.last for c in ir.calls} | {m for c in ir.calls for m in c.chain}
+    """Every call's last segment in the file (each link of a fluent chain is its own call)."""
+    return {c.last for c in ir.calls}
 
 
 def detect_frameworks(

@@ -20,7 +20,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E07 | `tests/unit/test_canonical_json.py` | invert: lone-surrogate test calls canonicalize on a valid string (two guards: explicit check and strict UTF-8 encode) | 1 | `tests/unit/test_canonical_json.py::test_lone_surrogate_rejected`: Failed: DID NOT RAISE CanonicalJSONError |
 | E08 | `src/orthrus/report/canonical_json.py` | non-string object keys not checked | 1 | `tests/unit/test_canonical_json.py::test_non_string_key_and_unknown_type_rejected`: AttributeError: 'int' object has no attribute 'encode' |
 | E09 | `tests/unit/test_canonical_json.py` | vector list forgets one accepted vector | 1 | `tests/unit/test_canonical_json.py::test_every_vector_file_is_classified`: AssertionError: assert ['arrays', 'f...ues', 'weird'] == ['arrays', 'f...de', 'values'] |
-| E10 | `src/orthrus/report/canonical_json.py` | closing quote of strings gets a stray space | 34 | `tests/bench/test_run_dev.py::test_dev2_refuses_a_repository_without_labels`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
+| E10 | `src/orthrus/report/canonical_json.py` | closing quote of strings gets a stray space | 40 | `tests/bench/test_run_dev.py::test_dev2_refuses_a_repository_without_labels`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
 | E11 | `src/orthrus/report/canonical_json.py` | object keys emitted in insertion order | 9 | `tests/bench/test_scorer.py::test_committed_null_result_matches_a_fresh_run`: assert b'{"corpus_se...indow":3}]}\n' == b'{"corpus_se...ral":[]}}]}\n' |
 | E12 | `src/orthrus/model/ids.py` | identity tuple drops kind, repo and path | 8 | `tests/discover/test_scan.py::test_ids_independent_of_checkout_location`: AssertionError: assert 'urn:orthrus:agent:static:<hex>' != 'urn:orthrus:agent:static:<hex>' |
 | E13 | `src/orthrus/model/ids.py` | identity tuple drops the declared name | 4 | `tests/discover/test_scan.py::test_s7_determinism_twice_and_fresh_process`: AssertionError: assert '<hex>...<hex>' == '<hex>...<hex>' |
@@ -46,7 +46,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E33 | `src/orthrus/policy/loader.py` | duplicate entry ids accepted | 1 | `tests/unit/test_policy_loader.py::test_duplicate_entry_id_rejected`: AssertionError: Regex pattern did not match. |
 | E34 | `src/orthrus/policy/loader.py` | any policy_version accepted by the envelope check | 1 | `tests/unit/test_policy_loader.py::test_bad_version_rejected_by_envelope_check`: Failed: DID NOT RAISE PolicyError |
 | E35 | `src/orthrus/policy/loader.py` | missing policy directory not detected | 1 | `tests/unit/test_policy_loader.py::test_missing_policy_dir_rejected`: AssertionError: Regex pattern did not match. |
-| E36 | `src/orthrus/policy/loader.py` | schema path convention uses underscores | 109 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: orthrus.errors.PolicyError: surfaces/agent_clis.yaml: no schema at surfaces_agent_clis.schema.json |
+| E36 | `src/orthrus/policy/loader.py` | schema path convention uses underscores | 116 | `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball`: orthrus.errors.PolicyError: surfaces/agent_clis.yaml: no schema at surfaces_agent_clis.schema.json |
 | E37 | `src/orthrus/policy/loader.py` | missing schema file not detected | 1 | `tests/unit/test_policy_loader.py::test_policy_file_without_schema_rejected`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_policy_file_without_schem0/policy/schema/surfaces.extra.schema.json' |
 | E38 | `src/orthrus/policy/loader.py` | schema documents not checked | 1 | `tests/unit/test_policy_loader.py::test_invalid_schema_document_rejected`: TypeError: 'int' object is not iterable |
 | E39 | `src/orthrus/safety/limits.py` | JSON depth guard not called | 6 | `tests/bench/test_run_dev.py::test_findings_doc_scans_past_limits_and_counts_them`: assert 0 == 1 |
@@ -65,8 +65,8 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E52 | `tests/security/test_paths.py` | invert: traversal test resolves a harmless path (lexical check and resolve check both guard) | 10 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[../etc/passwd]`: Failed: DID NOT RAISE PathEscape |
 | E53 | `src/orthrus/safety/paths.py` | Windows drive and root forms not rejected | 2 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[C:\\Windows]`: Failed: DID NOT RAISE PathEscape |
 | E54 | `src/orthrus/safety/paths.py` | NUL bytes not rejected | 1 | `tests/security/test_paths.py::test_traversal_absolute_and_nul_rejected[a\x00b]`: ValueError: lstat: embedded null character in path |
-| E55 | `src/orthrus/safety/paths.py` | resolve_within returns the root | 145 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: FileExistsError: [Errno 17] File exists: '<tmp>/test_cached_tarball_is_recheck0/cache/corpora/<hex>.tmp' |
-| E56 | `src/orthrus/safety/paths.py` | walker reports absolute paths | 25 | `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum`: bench.scorer.score.ScoreError: findings: schema violation at findings/0/file: '<tmp>/test_dev2_scores_every_reposit0/cache/corpora/<hex>/top-python/app.py' shou |
+| E55 | `src/orthrus/safety/paths.py` | resolve_within returns the root | 152 | `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball`: FileExistsError: [Errno 17] File exists: '<tmp>/test_a_completed_tree_is_reuse0/cache/corpora/<hex>.tmp' |
+| E56 | `src/orthrus/safety/paths.py` | walker reports absolute paths | 26 | `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum`: bench.scorer.score.ScoreError: findings: schema violation at findings/0/file: '<tmp>/test_dev2_scores_every_reposit0/cache/corpora/<hex>/top-python/app.py' shou |
 | E57 | `src/orthrus/safety/paths.py` | walker does not skip oversized files | 1 | `tests/security/test_paths.py::test_walk_skips_files_over_max_file_bytes`: AssertionError: assert ['big.bin', 'fits.bin'] == ['fits.bin'] |
 | E58 | `src/orthrus/safety/paths.py` | walker depth limit refuses exactly at the limit | 1 | `tests/security/test_paths.py::test_walk_dir_depth_boundary`: orthrus.errors.LimitExceeded: safety limit max_dir_depth exceeded: 3 > 3 |
 | E59 | `src/orthrus/safety/paths.py` | walker does not charge the scan budget | 1 | `tests/security/test_paths.py::test_walk_file_count_limit`: Failed: DID NOT RAISE LimitExceeded |
@@ -91,7 +91,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E78 | `docs/adr/0006-policy-format-and-inventory-schema.md` | an ADR loses a template heading | 1 | `tests/meta/test_adrs.py::test_every_adr_has_template_headings`: AssertionError: assert {'0006-policy...onsequences']} == {} |
 | E79 | `tests/meta/test_adrs.py` | ADR name pattern in the test expects five digits | 2 | `tests/meta/test_adrs.py::test_helpers_detect_problems`: assert [] == [2] |
 | E80 | `docs/adr/0006-policy-format-and-inventory-schema.md` | an ADR title does not match its number | 1 | `tests/meta/test_adrs.py::test_title_line_matches_file_number`: AssertionError: 0006-policy-format-and-inventory-schema.md |
-| E81 | `tests/meta/test_adrs.py` | gap detector looks one number too far | 2 | `tests/meta/test_adrs.py::test_adr_numbers_are_contiguous_and_unique`: assert [20] == [] |
+| E81 | `tests/meta/test_adrs.py` | gap detector looks one number too far | 2 | `tests/meta/test_adrs.py::test_adr_numbers_are_contiguous_and_unique`: assert [23] == [] |
 | E82 | `README.md` | README makes an overclaim outside Limitations | 1 | `tests/meta/test_framing.py::test_no_forbidden_claim_words`: AssertionError: assert ['README.md:7...E](LICENSE).'] == [] |
 | E83 | `tests/meta/framing_allowlist.txt` | allowlist line no longer a negation | 2 | `tests/meta/test_framing.py::test_allowlisted_lines_are_negations_in_limitations`: assert '**not**' in '- Aligned with H.R. 10362 (119th) **as introduced**. That bill is not law, it lapses on 2027-01-03 unless reintroduced, and no NIST standar |
 | E84 | `tests/meta/test_framing.py` | framing pattern misspelt | 1 | `tests/meta/test_framing.py::test_detector_catches_a_claim_and_honours_the_allowlist`: AssertionError: assert ['x.md:2: It ...* certified.'] == ['x.md:1: ORT...* certified.'] |
@@ -117,12 +117,12 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E104 | `scripts/mutations.yaml` | two mutations share an id | 1 | `tests/meta/test_mutation_harness.py::test_mutations_file_loads_in_natural_order`: mutation.HarnessError: duplicate ids in mutations.yaml |
 | E105 | `src/orthrus/safety/limits.py` | JSON depth limit refuses a document exactly at the limit | 2 | `tests/security/test_limits.py::test_json_at_depth_limit_parses`: orthrus.errors.LimitExceeded: safety limit max_json_depth exceeded: nesting deeper than 4 |
 | E106 | `bench/labels.py` | label discovery looks for the wrong file name | 1 | `tests/bench/test_labels.py::test_label_files_discovered`: AssertionError: assert ['synthetic_h.../labels.yaml'] == ['dev/ci/labe...ls.yaml', ...] |
-| E107 | `bench/labels.py` | every label file reported as having a semantic problem | 223 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: |
-| E108 | `bench/labels.py` | anchor search returns nothing | 109 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: assert 6 == 1 |
+| E107 | `bench/labels.py` | every label file reported as having a semantic problem | 227 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: |
+| E108 | `bench/labels.py` | anchor search returns nothing | 110 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: assert 6 == 1 |
 | E109 | `bench/labels.py` | every loaded label becomes positive | 27 | `tests/bench/test_labels.py::test_dev_stratum_has_positives_and_negatives[ci]`: AssertionError: assert {'negative', 'positive'} <= {'positive'} |
 | E110 | `bench/labels.py` | language stratum is case-sensitive | 1 | `tests/bench/test_labels.py::test_language_of_follows_adr_0007_table`: AssertionError: assert {'a/b.py': 'p... 'ts_js', ...} == {'a/b.py': 'p... 'ts_js', ...} |
 | E111 | `bench/labels.py` | unreadable corpus files not reported | 2 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: assert 0 == 1 |
-| E112 | `bench/labels.py` | single-line labels flagged as reversed | 218 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: dev/go:L0004: line_end before line_start; dev/go:L0005: line_end before line_star |
+| E112 | `bench/labels.py` | single-line labels flagged as reversed | 222 | `tests/bench/test_labels.py::test_anchor_file_over_anchor_cap_is_refused`: bench.labels.LabelError: <tmp>/test_anchor_file_over_anchor_c0/go/labels.yaml: dev/go:L0004: line_end before line_start; dev/go:L0005: line_end before line_star |
 | E113 | `bench/labels.py` | duplicate label ids accepted | 2 | `tests/bench/test_labels.py::test_semantic_problem_raises`: Failed: DID NOT RAISE LabelError |
 | E114 | `bench/labels.py` | reversed line ranges accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[lines]`: AssertionError: assert 'line_end before line_start' in 't:L0001: anchor_line outside line_start..line_end' |
 | E115 | `bench/labels.py` | positive labels without attributes accepted | 1 | `tests/bench/test_labels.py::test_semantic_rules[pos-attrs]`: assert 0 == 1 |
@@ -213,7 +213,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E200 | `src/orthrus/discover/static/frameworks.py` | an empty tools list counts as tools bound | 1 | `tests/discover/test_frameworks.py::test_negative[a.py-from agents import Agent\nsupport = Agent(name='support', tools=[])\n]`: AssertionError: assert [StaticFindin...s', notes=())] == [] |
 | E201 | `src/orthrus/discover/static/frameworks.py` | framework import gate skipped | 0 | `(none)`:  |
 | E202 | `src/orthrus/discover/static/frameworks.py` | required keys ignored | 1 | `tests/discover/test_frameworks.py::test_negative[a.ts-import { generateText } from 'ai';\nconst out = await generateText({ model, tools: { weather } });\n]`: AssertionError: assert [StaticFindin...p', notes=())] == [] |
-| E203 | `src/orthrus/discover/static/frameworks.py` | chain accepted without a tool method | 0 | `(none)`:  |
+| E203 | `src/orthrus/discover/static/frameworks.py` | chain accepted without a tool method | 2 | `tests/discover/test_frameworks.py::test_chain_with_an_empty_tool_method_does_not_match`: AssertionError: assert not True |
 | E204 | `src/orthrus/discover/static/frameworks.py` | constructors never treated as loops | 14 | `tests/discover/test_frameworks.py::test_anchor_is_prefix_ending_at_callee`: ValueError: not enough values to unpack (expected 1, got 0) |
 | E205 | `src/orthrus/discover/static/finding.py` | anchor falls back to the whole line when the token is absent | 2 | `tests/discover/test_config_detectors.py::test_anchor_never_extends_past_token[no token here-Agent-Agent]`: AssertionError: assert 'no token here' == 'Agent' |
 | E206 | `src/orthrus/discover/static/mcp.py` | JSONC stripper ignores string boundaries | 5 | `tests/discover/test_mcp.py::test_comment_markers_inside_strings_survive`: json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 7 (char 6) |
@@ -253,7 +253,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E240 | `schemas/inventory-v1.schema.json` | inventory schema no longer requires the skipped section | 1 | `tests/unit/test_model.py::test_schema_requires_the_skipped_section`: AssertionError: assert [] |
 | E241 | `src/orthrus/model/agent.py` | inventory from_dict drops skipped entries | 2 | `tests/unit/test_model.py::test_round_trip_dict_model_dict`: AssertionError: assert {'schema_vers...2.06-1'}, ...} == {'schema_vers...2.06-1'}, ...} |
 | E242 | `bench/scorer/findings.schema.json` | findings schema no longer requires files_skipped_limit | 1 | `tests/bench/test_scorer.py::test_findings_without_a_limit_skip_count_are_refused`: Failed: DID NOT RAISE ScoreError |
-| E243 | `bench/scorer/score.py` | scorer report omits files_skipped_limit | 11 | `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum`: KeyError: 'files_skipped_limit' |
+| E243 | `bench/scorer/score.py` | scorer report omits files_skipped_limit | 12 | `tests/bench/test_run_dev.py::test_dev2_scores_every_repository_by_stratum`: KeyError: 'files_skipped_limit' |
 | E244 | `src/orthrus/discover/static/scan.py` | every skipped file counts as a limit skip | 4 | `tests/discover/test_scan.py::test_continue_on_limit_is_a_clean_exit_when_nothing_hits_a_limit`: AssertionError: assert 3 == 0 |
 | E245 | `scripts/select_holdout.py` | holdout selection accepts non-permissive licences | 2 | `tests/bench/test_select_holdout.py::test_cheap_pass_rejections[change0-licence]`: AssertionError: assert None == 'licence' |
 | E246 | `scripts/select_holdout.py` | holdout selection star threshold off by one | 20 | `tests/bench/test_select_holdout.py::test_cheap_pass_accepts_a_repo_at_every_boundary`: AssertionError: assert 'stars' is None |
@@ -301,20 +301,20 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E288 | `bench/corpora.py` | a failed download leaves its partial file behind | 1 | `tests/bench/test_corpora.py::test_failed_download_leaves_nothing`: AssertionError: assert [PosixPath('/...0d.tar.part')] == [] |
 | E289 | `bench/corpora.py` | a failed extraction leaves its staging tree behind | 5 | `tests/bench/test_corpora.py::test_changed_content_is_refused_deleted_and_never_marked[added-file]`: AssertionError: assert [PosixPath('/...830dd0d.tmp')] == [] |
 | E290 | `bench/corpora.py` | a tarball with several top directories is accepted | 1 | `tests/bench/test_corpora.py::test_tarball_must_hold_one_top_directory`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_tarball_must_hold_one_top0/cache/corpora/<hex>.tmp/a/y.py' |
-| E291 | `bench/corpora.py` | fetched trees are not cached (always re-downloaded) | 0 | `(none)`:  |
+| E291 | `bench/corpora.py` | fetched trees are not cached (always re-downloaded) | 1 | `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball`: assert 2 == 1 |
 | E292 | `bench/corpora.py` | downloads accepted from any URL | 1 | `tests/bench/test_corpora.py::test_only_pinned_codeload_urls`: urllib.error.HTTPError: HTTP Error 404: Not Found |
 | E293 | `bench/corpora.py` | manifest URLs not checked against the pinned commit | 1 | `tests/bench/test_corpora.py::test_only_pinned_codeload_urls`: Failed: DID NOT RAISE FetchError |
-| E294 | `bench/corpora.py` | completion marker names a fixed directory | 10 | `tests/bench/test_corpora.py::test_fetch_verifies_extracts_and_marks`: AssertionError: assert PosixPath('<tmp>/test_fetch_verifies_extracts_a0/cache/corpora/<hex>/bot-aaaa') == PosixPath('<tmp>/test_fetch_verifies_extracts_a0/cache |
+| E294 | `bench/corpora.py` | completion marker names a fixed directory | 15 | `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball`: assert 2 == 1 |
 | E295 | `bench/corpora.py` | extracted_root ignores the completion marker | 2 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_cached_tarball_is_recheck0/cache/corpora/<hex>/.orthrus-complete' |
-| E296 | `bench/corpora.py` | ORTHRUS_CACHE ignored | 10 | `tests/bench/test_corpora.py::test_cache_inside_the_repository_is_refused`: AssertionError: assert PosixPath('/Users/hamidrezamatiny/.cache/orthrus') == PosixPath('<tmp>/test_cache_inside_the_reposito0') |
-| E297 | `bench/labels.py` | remote label files resolve to the labels directory, not the fetched tree | 73 | `tests/bench/test_labels.py::test_every_anchor_is_at_its_lines[GenSI-THUAIR__FLEX]`: assert ["dev2:L0001:..._limiter.py'"] == [] |
+| E296 | `bench/corpora.py` | ORTHRUS_CACHE ignored | 14 | `tests/bench/test_corpora.py::test_cache_inside_the_repository_is_refused`: AssertionError: assert PosixPath('/Users/hamidrezamatiny/.cache/orthrus') == PosixPath('<tmp>/test_cache_inside_the_reposito0') |
+| E297 | `bench/labels.py` | remote label files resolve to the labels directory, not the fetched tree | 77 | `tests/bench/test_labels.py::test_every_anchor_is_at_its_lines[GenSI-THUAIR__FLEX]`: assert ["dev2:L0001:..._limiter.py'"] == [] |
 | E298 | `bench/labels.py` | remote labels need not name their repo | 1 | `tests/bench/test_remote_labels.py::test_remote_set_rules[oss_holdout-acme__bot-doc0-must name their repo]`: AttributeError: 'NoneType' object has no attribute 'replace' |
 | E299 | `bench/labels.py` | remote label directory not checked against the repo | 1 | `tests/bench/test_remote_labels.py::test_remote_set_rules[oss_holdout-other__dir-doc1-directory must be acme__bot]`: Failed: DID NOT RAISE LabelError |
 | E300 | `bench/labels.py` | clean flag not tied to the clean set | 2 | `tests/bench/test_remote_labels.py::test_remote_set_rules[clean-acme__bot-doc3-clean: true is required in clean and only there]`: Failed: DID NOT RAISE LabelError |
 | E301 | `bench/labels.py` | a repo missing from the manifest is not a label error | 1 | `tests/bench/test_remote_labels.py::test_remote_set_rules[oss_holdout-acme__gone-doc4-not in the manifest]`: Failed: DID NOT RAISE LabelError |
 | E302 | `bench/labels.py` | set-level uncertain cap never reports | 1 | `tests/bench/test_remote_labels.py::test_uncertain_cap_applies_to_the_set_not_each_repo`: AssertionError: assert [] == ['oss_holdout... the 10% cap'] |
 | E303 | `bench/labels.py` | set-level uncertain cap inclusive at exactly 10% | 1 | `tests/bench/test_remote_labels.py::test_uncertain_cap_applies_to_the_set_not_each_repo`: AssertionError: assert ['oss_holdout... the 10% cap'] == [] |
-| E304 | `bench/labels.py` | per-repo OSS label files capped singly | 12 | `tests/bench/test_labels.py::test_every_anchor_is_at_its_lines[brian901106__FoodKcalNotes]`: bench.labels.LabelError: <repo>/bench/oss_holdout/brian901106__FoodKcalNotes/labels.yaml: 1/1 uncertain is over the 10% cap (ADR-0002 D3): revise the rules befo |
+| E304 | `bench/labels.py` | per-repo OSS label files capped singly | 16 | `tests/bench/test_labels.py::test_every_anchor_is_at_its_lines[brian901106__FoodKcalNotes]`: bench.labels.LabelError: <repo>/bench/oss_holdout/brian901106__FoodKcalNotes/labels.yaml: 1/1 uncertain is over the 10% cap (ADR-0002 D3): revise the rules befo |
 | E305 | `bench/labels.py` | label_files omits the remote sets | 1 | `tests/bench/test_remote_labels.py::test_label_files_lists_remote_sets`: AssertionError: assert [] == ['oss_holdout.../labels.yaml'] |
 | E306 | `bench/labels.py` | unfetched corpus reported per label instead of once | 1 | `tests/bench/test_remote_labels.py::test_unfetched_corpus_fails_with_a_clear_message`: assert 'NOT-FETCHED-run-make-fetch-corpora' in "oss_holdout:L0001: cannot read app.py: [Errno 2] No such file or directory: '<tmp>/test_unfetched_corpus_fails_w |
 | E307 | `bench/history.py` | history only checks the first labels file of a remote set | 1 | `tests/bench/test_history.py::test_remote_set_repo_labelled_after_results_is_caught`: assert 0 == 1 |
@@ -362,8 +362,8 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E349 | `scripts/sample_labels.py` | permalinks point at the start line only | 1 | `tests/bench/test_sample_labels.py::test_render_gives_permalink_at_the_pinned_commit`: assert 'https://github.com/o/r/blob/<hex>/src/a.py#L5-L7' in ' 1. L0001 o/r [python] positive framework_agent rule=D1.K1 agent-CLI-rule\n    https://github.com/ |
 | E350 | `scripts/sample_labels.py` | a later acceptable attempt is taken instead of the first | 1 | `tests/bench/test_sample_labels.py::test_first_acceptable_attempt_is_taken`: AssertionError: assert not True |
 | E351 | `scripts/sample_labels.py` | a stratum without negatives is sampled anyway | 1 | `tests/bench/test_sample_labels.py::test_stratum_without_negatives_is_refused`: IndexError: list index out of range |
-| E352 | `bench/scorer/run_holdout.py` | a dirty working tree is scored | 1 | `tests/bench/test_run_holdout.py::test_refuses_a_dirty_tree`: Failed: DID NOT RAISE HoldoutError |
-| E353 | `bench/scorer/run_holdout.py` | a manifest repository without a labels file is not refused up front | 1 | `tests/bench/test_run_holdout.py::test_refuses_a_manifest_repo_without_labels`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_refuses_a_manifest_repo_w0/repo/bench/oss_holdout/acme__util/labels.yaml' |
+| E352 | `bench/scorer/run_holdout.py` | a dirty working tree is scored | 2 | `tests/bench/test_run_holdout.py::test_a_failed_line_is_not_a_scoring_and_blocks_retry_until_committed`: AssertionError: assert 0 == 2 |
+| E353 | `bench/scorer/run_holdout.py` | a manifest repository without a labels file is not refused up front | 2 | `tests/bench/test_run_holdout.py::test_refusals_carry_their_error_code`: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/test_refusals_carry_their_erro0/repo/bench/oss_holdout/acme__util/labels.yaml' |
 | E354 | `bench/scorer/score.py` | already-merged strata are pooled | 1 | `tests/bench/test_run_holdout.py::test_pooled_strata_refuse_premerged_reports`: Failed: DID NOT RAISE ScoreError |
 | E355 | `bench/scorer/score.py` | pooling keeps the last report's stratum instead of the sum | 1 | `tests/bench/test_run_holdout.py::test_pooled_strata_merge_only_after_summing`: KeyError: 'python' |
 | E356 | `bench/scorer/score.py` | attribute counters are overwritten, not summed | 2 | `tests/bench/test_run_holdout.py::test_ledger_line_has_every_total`: assert 0 == 1 |
@@ -378,7 +378,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E365 | `scripts/test_evidence.py` | --whole-suite is ignored (no release cross-check) | 1 | `tests/meta/test_parallel_harness.py::test_whole_suite_flag_picks_the_cross_check`: assert [<function ru... 0x<addr>>] == [<function ru... 0x<addr>>] |
 | E366 | `scripts/test_evidence.py` | the whole-suite pass overwrites the declared-selection evidence file | 1 | `tests/meta/test_parallel_harness.py::test_whole_suite_evidence_goes_to_its_own_file`: AssertionError: assert ('phase-9.md', 'phase-9.md') == ('phase-9.md'...ole-suite.md') |
 | E367 | `scripts/test_evidence.py` | a declared selection naming a missing path is accepted | 1 | `tests/meta/test_parallel_harness.py::test_missing_declared_selection_is_refused`: AssertionError: assert [] == ['E1: tests/u...e.py::test_x'] |
-| E368 | `scripts/test_evidence.py` | directory selections are reported missing | 4 | `tests/meta/test_parallel_harness.py::test_committed_selections_all_exist`: AssertionError: assert ['E291: tests'] == [] |
+| E368 | `scripts/test_evidence.py` | directory selections are reported missing | 4 | `tests/meta/test_parallel_harness.py::test_a_directory_selection_is_not_missing`: AssertionError: assert ['E1: tests/meta'] == [] |
 | E369 | `scripts/test_evidence.py` | the evidence file is not told which mode ran | 1 | `tests/meta/test_parallel_harness.py::test_whole_suite_flag_picks_the_cross_check`: IndexError: tuple index out of range |
 | E370 | `bench/scorer/score.py` | the scorer reads anchors with the scan's 1 MiB file limit, not the anchor cap | 1 | `tests/bench/test_scorer.py::test_anchors_in_files_over_the_scan_limit_still_resolve`: orthrus.errors.LimitExceeded: safety limit max_file_bytes exceeded: 1049146 > 1048576 |
 | E371 | `scripts/test_evidence.py` | object addresses in failure messages are not masked | 1 | `tests/meta/test_parallel_harness.py::test_evidence_messages_mask_object_addresses`: AssertionError: assert {'assert [<fu...x10ac5cc20>]'} == {'assert [<fu.... 0x<addr>>]'} |
@@ -418,9 +418,9 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E405 | `bench/corpora.py` | an unverified tarball stays in the cache after a refused fetch | 4 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: AssertionError: assert not True |
 | E406 | `bench/corpora.py` | a tarball cached under its old name is ignored and downloaded again | 1 | `tests/bench/test_corpora.py::test_tarball_cached_under_its_old_name_is_adopted_and_verified`: assert 1 == 0 |
 | E407 | `bench/corpora.py` | tree pairs are hashed in archive order, not sorted | 0 | `(none)`:  |
-| E408 | `bench/corpora.py` | the tree hash is not over the canonical (JCS) encoding | 6 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
+| E408 | `bench/corpora.py` | the tree hash is not over the canonical (JCS) encoding | 7 | `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
 | E409 | `bench/corpora.py` | a manifest entry without a valid tree_sha256 is loaded | 3 | `tests/bench/test_corpora.py::test_manifest_entry_without_a_valid_tree_hash_is_refused[000000000000000000000000000000000000000000000000000000000000000]`: Failed: DID NOT RAISE FetchError |
-| E410 | `bench/corpora.py` | the corpus cache is keyed by the informational tarball hash | 1 | `tests/bench/test_corpora.py::test_fetch_verifies_extracts_and_marks`: AssertionError: assert PosixPath('<tmp>/test_fetch_verifies_extracts_a0/cache/corpora/<hex>/bot-aaaa') == PosixPath('<tmp>/test_fetch_..._a0/cache/corpora/<hex> |
+| E410 | `bench/corpora.py` | the corpus cache is keyed by the informational tarball hash | 2 | `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball`: assert 2 == 1 |
 | E411 | `scripts/tree_hashes.py` | tree_hashes.py silently changes an existing pin | 1 | `tests/bench/test_tree_hashes.py::test_a_changed_pin_is_refused`: Failed: DID NOT RAISE FetchError |
 | E412 | `scripts/tree_hashes.py` | tree_hashes.py hashes a cached tarball that no longer matches its pin | 1 | `tests/bench/test_tree_hashes.py::test_only_a_tarball_matching_its_pin_is_hashed`: Failed: DID NOT RAISE FetchError |
 | E413 | `scripts/tree_hashes.py` | tree_hashes.py drops an existing pin it was not asked about | 1 | `tests/bench/test_tree_hashes.py::test_tree_hash_goes_after_tarball_bytes_and_is_idempotent`: assert '# header\nse...l_bytes: 20\n' == '# header\nse...bbbbbbbbbb"\n' |
@@ -554,6 +554,47 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | E543 | `policy/surfaces/frameworks.yaml` | LangChain4j toolProvider is not read | 1 | `tests/discover/test_agent_framework_lc4j.py::test_positive[A.java-src7-java-langchain4j-aiservices-tools7]`: ValueError: not enough values to unpack (expected 1, got 0) |
 | E544 | `policy/surfaces/frameworks.yaml` | LangChain4j agentic builder is not known | 1 | `tests/discover/test_agent_framework_lc4j.py::test_positive[A.java-src8-java-langchain4j-agentic-tools8]`: ValueError: not enough values to unpack (expected 1, got 0) |
 | E545 | `policy/surfaces/frameworks.yaml` | the LangChain4j agentic builder treats chatModel as a tool-binding method | 2 | `tests/discover/test_agent_framework_lc4j.py::test_negative[agentBuilder without tools]`: AssertionError: assert [StaticFindin...c', notes=())] == [] |
+| E546 | `src/orthrus/discover/static/mcp.py` | an MCP client path matches as an exact path only, never as a directory suffix | 8 | `tests/discover/test_d2_false_alarms.py::test_project_scope_file_is_found_in_any_workspace[apps/admin/.kiro/settings/mcp.json-kiro]`: AssertionError: assert [] == [('notes', 'kiro')] |
+| E547 | `policy/surfaces/mcp_clients.yaml` | Claude Desktop is matched only at its macOS directory | 3 | `tests/discover/test_d2_false_alarms.py::test_user_scope_file_at_documented_directory_is_found[AppData/Roaming/Claude/claude_desktop_config.json-claude-desktop]`: AssertionError: assert [] == [('notes', 'claude-desktop')] |
+| E548 | `policy/surfaces/mcp_clients.yaml` | the Claude Code project file name is misspelt | 4 | `tests/discover/test_d2_false_alarms.py::test_commented_out_jsonc_entry_is_not_found`: AssertionError: assert [('linear', 'claude-code')] == [('linear', 'cursor')] |
+| E549 | `policy/surfaces/mcp_clients.yaml` | Cline is matched by bare file name again (F06 undone for one entry) | 3 | `tests/discover/test_d2_false_alarms.py::test_every_user_scope_entry_names_its_directory`: AssertionError: cline |
+| E550 | `src/orthrus/discover/static/mcp.py` | JSONC line comments are not blanked before parsing | 1 | `tests/discover/test_d2_false_alarms.py::test_commented_out_jsonc_entry_is_not_found`: orthrus.errors.ParseError: invalid JSON: Expecting ',' delimiter at line 4 |
+| E551 | `src/orthrus/discover/static/mcp.py` | commented-out TOML tables are uncommented before parsing | 1 | `tests/discover/test_d2_false_alarms.py::test_commented_out_toml_table_is_not_found`: AssertionError: assert [('docs', 'co...cy', 'codex')] == [('docs', 'codex')] |
+| E552 | `src/orthrus/discover/static/mcp.py` | sample and example markers are stripped from a file name before matching | 3 | `tests/discover/test_d2_false_alarms.py::test_sample_config_name_is_not_found[.cursor/mcp.sample.json]`: AssertionError: assert [('notes', 'cursor')] == [] |
+| E553 | `src/orthrus/discover/static/ci.py` | commented-out workflow steps are uncommented before parsing | 1 | `tests/discover/test_d2_false_alarms.py::test_commented_out_ci_step_is_not_found`: AssertionError: assert [('.github/wo...ws/t.yml', 8)] == [('.github/wo...ws/t.yml', 8)] |
+| E554 | `src/orthrus/discover/static/ci.py` | any file under .github/ is read as a workflow | 1 | `tests/discover/test_d2_false_alarms.py::test_workflow_template_is_not_a_ci_step`: AssertionError: assert [('.github/wo...view.yml', 6)] == [] |
+| E555 | `policy/surfaces/ci.yaml` | actions/ai-inference is listed as an agent action | 1 | `tests/discover/test_d2_false_alarms.py::test_single_inference_ci_steps_are_not_found`: AssertionError: assert [('.github/wo...s/r.yml', 11)] == [('.github/wo...s/r.yml', 11)] |
+| E556 | `policy/surfaces/scope.yaml` | the tool factory's name key is not read | 1 | `tests/discover/test_attribute_extraction.py::test_ts_tool_variable_reports_its_declared_name`: AssertionError: assert ('lookupOrder',) == ('lookup_order',) |
+| E557 | `policy/surfaces/scope.yaml` | the ADK Go Config name key is not read | 1 | `tests/discover/test_attribute_extraction.py::test_go_tool_variable_reports_its_config_name`: AssertionError: assert ('ticketTool',) == ('open_ticket',) |
+| E558 | `policy/surfaces/scope.yaml` | the ADK Python wrapped-function key is not read | 1 | `tests/discover/test_attribute_extraction.py::test_python_function_tool_reports_the_wrapped_function_name`: AssertionError: assert ('judge_tool', 'positional') == ('evaluator', 'mask_text') |
+| E559 | `policy/surfaces/scope.yaml` | the MEAI name argument position is wrong | 1 | `tests/discover/test_attribute_extraction.py::test_inline_factory_reports_its_name_argument_or_the_method`: AssertionError: assert ('AddNumbers', 'GetLocalTime') == ('AddNumbers'...t_local_time') |
+| E560 | `src/orthrus/discover/static/frameworks.py` | any call is read as a tool factory | 4 | `tests/discover/test_attribute_extraction.py::test_python_function_tool_reports_the_wrapped_function_name`: AssertionError: assert ('r',) == ('evaluator', 'mask_text') |
+| E561 | `src/orthrus/discover/static/frameworks.py` | a variable with two declared names takes one of them | 1 | `tests/discover/test_attribute_extraction.py::test_two_declared_names_for_one_variable_keep_the_variable_name`: AssertionError: assert ('other_name',) == ('lookupOrder',) |
+| E562 | `policy/surfaces/frameworks.yaml` | handoffs are tool keys again (names reported as tools) | 1 | `tests/discover/test_attribute_extraction.py::test_handoffs_bind_the_agent_but_are_not_tool_names`: AssertionError: assert [('billing',)] == [()] |
+| E563 | `policy/surfaces/frameworks.yaml` | the positional model string is not read | 1 | `tests/discover/test_attribute_extraction.py::test_positional_model_string_sets_the_provider`: AssertionError: assert 'unknown' == 'anthropic' |
+| E564 | `src/orthrus/discover/static/scope.py` | hosting calls are ignored | 3 | `tests/discover/test_attribute_extraction.py::test_azure_hosting_call_beats_the_model_prefix`: AssertionError: assert 'openai' == 'azure' |
+| E565 | `policy/surfaces/scope.yaml` | Azure.AI.Projects is not a hosting module | 1 | `tests/discover/test_attribute_extraction.py::test_azure_hosting_module_beats_the_model_prefix`: AssertionError: assert 'unknown' == 'azure' |
+| E566 | `src/orthrus/discover/static/frameworks.py` | fluent-chain methods are not callee names | 0 | `(none)`:  |
+| E567 | `policy/surfaces/scope.yaml` | the LlamaIndex Anthropic package is not a provider module | 1 | `tests/discover/test_attribute_extraction.py::test_provider_package_sets_the_provider`: AssertionError: assert 'unknown' == 'anthropic' |
+| E568 | `src/orthrus/discover/static/raw_sdk.py` | raw SDK loops ignore the hosting provider | 1 | `tests/discover/test_attribute_extraction.py::test_raw_sdk_loop_uses_the_hosting_provider`: AssertionError: assert 'openai' == 'azure' |
+| E569 | `policy/surfaces/ci.yaml` | the allowed_tools input is not read | 1 | `tests/discover/test_attribute_extraction.py::test_ci_allowed_tools_input`: AssertionError: assert [()] == [('Bash', 'Glob', 'Read')] |
+| E570 | `policy/surfaces/ci.yaml` | the --allowedTools flag is not known | 1 | `tests/discover/test_attribute_extraction.py::test_ci_claude_args_allowed_tools_flag`: AssertionError: assert [()] == [('Bash', 'Edit')] |
+| E571 | `src/orthrus/discover/static/ci.py` | a flag written with = is not split | 1 | `tests/discover/test_attribute_extraction.py::test_ci_claude_args_flag_with_equals`: AssertionError: assert [()] == [('Read', 'Write')] |
+| E572 | `src/orthrus/discover/static/ci.py` | an expression in a tool input is read as names | 1 | `tests/discover/test_attribute_extraction.py::test_ci_expression_gives_no_tool_names`: AssertionError: assert [('${{', 'inp...tools', '}}')] == [()] |
+| E573 | `bench/scorer/deltas.py` | every ledger line carries attribute rates | 7 | `tests/bench/test_deltas.py::test_a_relabel_line_is_recorded_without_the_002_rule`: TypeError: 'NoneType' object is not iterable |
+| E574 | `bench/scorer/run_dev.py` | attribute rates drop the rate | 2 | `tests/bench/test_deltas.py::test_attribute_rates_pool_true_positives_over_reports`: AssertionError: assert {'model_provi...'matched': 0}} == {'model_provi...e': '0.0000'}} |
+| E575 | `bench/scorer/run_holdout.py` | a failed holdout attempt appends no ledger line | 4 | `tests/bench/test_run_holdout.py::test_a_failed_line_is_not_a_scoring_and_blocks_retry_until_committed`: AssertionError: assert 0 == 2 |
+| E576 | `bench/scorer/run_holdout.py` | a failed line counts as a scoring of its phase | 1 | `tests/bench/test_run_holdout.py::test_a_failed_line_is_not_a_scoring_and_blocks_retry_until_committed`: AssertionError: assert {'phase-4'} == set() |
+| E577 | `bench/scorer/run_holdout.py` | an unexpected error is not caught, so it is not recorded | 1 | `tests/bench/test_run_holdout.py::test_an_unexpected_error_is_recorded_by_type_only`: RuntimeError: <tmp>/test_an_unexpected_error_is_re0/cache/corpora/<hex>/bot-top/secret-path |
+| E578 | `bench/scorer/run_holdout.py` | a failed line keeps the exception message | 1 | `tests/bench/test_run_holdout.py::test_an_unexpected_error_is_recorded_by_type_only`: AssertionError: assert ('unexpected'.../secret-path') == ('unexpected', 'RuntimeError') |
+| E579 | `bench/scorer/run_holdout.py` | a run without a phase id records a line | 2 | `tests/bench/test_run_holdout.py::test_no_line_without_a_phase_id[environ0]`: AssertionError: assert not True |
+| E580 | `bench/scorer/run_holdout.py` | the commit falls back to an empty string when git fails | 1 | `tests/bench/test_run_holdout.py::test_head_or_unknown_when_git_fails`: AssertionError: assert '' == 'unknown' |
+| E581 | `bench/scorer/run_holdout.py` | a refusal loses its error code | 1 | `tests/bench/test_run_holdout.py::test_refusals_carry_their_error_code`: AssertionError: assert 'unexpected' == 'missing_labels' |
+| E582 | `scripts/metrics.py` | metrics reads failed-attempt lines as holdout results | 1 | `tests/meta/test_metrics_holdout.py::test_failed_attempt_lines_are_not_holdout_results`: AssertionError: assert [None, 'failed', 'scored'] == [None, 'scored'] |
+| E583 | `bench/scorer/run_holdout.py` | new scored lines carry no outcome | 2 | `tests/bench/test_run_holdout.py::test_a_failed_line_is_not_a_scoring_and_blocks_retry_until_committed`: KeyError: 'outcome' |
+| E584 | `src/orthrus/discover/static/frameworks.py` | a chain's tool method is never found | 2 | `tests/discover/test_frameworks.py::test_chain_with_a_tool_method_matches`: AssertionError: assert False |
+| E585 | `src/orthrus/discover/static/frameworks.py` | an inner link of a fluent chain is matched as well as the outermost call | 1 | `tests/discover/test_frameworks.py::test_inner_link_of_a_chain_does_not_match`: AssertionError: assert not True |
+| E586 | `scripts/test_evidence.py` | only directory selections count as existing | 1 | `tests/meta/test_parallel_harness.py::test_committed_selections_all_exist`: AssertionError: assert ['E01: tests/...nism.py', ...] == [] |
 | M01 | `src/orthrus/discover/static/mcp.py` | MCP env parser emits the value with the name (redaction off) | 5 | `tests/discover/test_mcp.py::test_codex_toml_lines_and_env_names`: AssertionError: assert [('DOCS_TOKEN...56789', True)] == [('DOCS_TOKEN', True)] |
 | M03 | `src/orthrus/safety/paths.py` | skip symlink resolution in resolve_within | 2 | `tests/security/test_paths.py::test_symlink_escaping_root_rejected`: Failed: DID NOT RAISE PathEscape |
 | M07 | `src/orthrus/safety/limits.py` | JSON depth limit off by one | 1 | `tests/security/test_limits.py::test_json_one_past_depth_limit_is_refused`: Failed: DID NOT RAISE LimitExceeded |
@@ -624,18 +665,18 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | M74 | `src/orthrus/discover/static/scan.py` | without the flag a parse-limit hit no longer stops the scan | 3 | `tests/discover/test_scan.py::test_s5_parse_limit_stops_scan_with_exit_3[.github/workflows/bomb.yml-text1-max_yaml_expanded_nodes]`: AssertionError: assert 'safety limit max_yaml_expanded_nodes exceeded: in .github/workflows/bomb.yml' in 'orthrus: 1 file(s) skipped by safety limits; inventory |
 | M75 | `bench/scorer/run_dev.py` | benchmark findings report zero limit-skipped files whatever the scan skipped | 1 | `tests/bench/test_run_dev.py::test_findings_doc_scans_past_limits_and_counts_them`: assert 0 == 1 |
 | M76 | `bench/corpora.py` | fetch accepts a tree whose tree_sha256 does not match the manifest (ADR-0012 O12) | 4 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: Failed: DID NOT RAISE FetchError |
-| M77 | `bench/corpora.py` | the archive's top folder is hashed into tree_sha256, so a renamed repository no longer verifies | 6 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
+| M77 | `bench/corpora.py` | the archive's top folder is hashed into tree_sha256, so a renamed repository no longer verifies | 7 | `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
 | M78 | `bench/corpora.py` | corpora cache allowed inside the repository (vendoring) | 1 | `tests/bench/test_corpora.py::test_cache_inside_the_repository_is_refused`: Failed: DID NOT RAISE FetchError |
 | M79 | `bench/corpora.py` | repository tarballs extract nested archives into the corpus | 1 | `tests/bench/test_corpora.py::test_fetch_verifies_extracts_and_marks`: AssertionError: assert not True |
 | M80 | `bench/scorer/score.py` | repositories with zero positives enter the per-repository recall average as zero | 1 | `tests/bench/test_per_repo_average.py::test_repositories_with_zero_positives_are_left_out_of_recall_but_not_precision`: AssertionError: assert ('0.2500' == '0.5000' |
 | M81 | `bench/gate.py` | the gate checks precision and recall on the micro totals only | 3 | `tests/bench/test_per_repo_average.py::test_gate_fails_when_either_average_misses[final0-per_repo_average recall]`: AssertionError: assert not True |
 | M82 | `bench/scorer/run_holdout.py` | bench-holdout scores the same phase id a second time | 1 | `tests/bench/test_run_holdout.py::test_main_appends_once_and_refuses_the_same_phase`: AssertionError: assert 0 == 2 |
-| M83 | `bench/scorer/run_holdout.py` | bench-holdout runs without ORTHRUS_HOLDOUT_UNSEAL=phase-<n> | 2 | `tests/bench/test_run_holdout.py::test_refuses_without_a_phase_id[environ0]`: Failed: DID NOT RAISE HoldoutError |
+| M83 | `bench/scorer/run_holdout.py` | bench-holdout runs without ORTHRUS_HOLDOUT_UNSEAL=phase-<n> | 4 | `tests/bench/test_run_holdout.py::test_no_line_without_a_phase_id[environ0]`: AssertionError: assert 0 == 2 |
 | M84 | `bench/scorer/run_holdout.py` | an unfetched holdout tree is scanned (and scores as zero findings) | 1 | `tests/bench/test_run_holdout.py::test_refuses_an_unfetched_tree`: AssertionError: Regex pattern did not match. |
-| M85 | `bench/scorer/run_holdout.py` | a scan failure prints its message, which may name a holdout file | 1 | `tests/bench/test_run_holdout.py::test_scan_failure_names_no_file`: AssertionError: assert 'oss_holdout:.../app.py: bad)' == 'oss_holdout:... (ParseError)' |
+| M85 | `bench/scorer/run_holdout.py` | a scan failure prints its message, which may name a holdout file | 2 | `tests/bench/test_run_holdout.py::test_a_scoring_failure_appends_a_failed_line_without_totals`: AssertionError: assert ('commit it before retrying' in 'bench-holdout: oss_holdout: scoring failed (<tmp>/pytest-of-hamidr...<hex>/bot-top/app.py: bad); failed  |
 | M86 | `bench/scorer/score.py` | by_stratum in the holdout ledger keeps strata under 10 positives unmerged | 2 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set`: AssertionError: ('oss_holdout', 'by_stratum') |
 | M87 | `bench/scorer/score.py` | by_language, by_framework and by_kind in the holdout ledger keep small buckets unmerged | 3 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set`: AssertionError: ('oss_holdout', 'by_language') |
-| M88 | `bench/corpora.py` | tree_sha256 covers paths only, so a changed file still verifies (ADR-0012 O12) | 6 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
+| M88 | `bench/corpora.py` | tree_sha256 covers paths only, so a changed file still verifies (ADR-0012 O12) | 7 | `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball`: bench.corpora.FetchError: acme/bot: tree SHA-256 <hex> does not match the pinned <hex>; tarball and extraction deleted |
 | M89 | `bench/scorer/deltas.py` | a fix that costs exactly the allowed 0.02 F1 is refused (boundary moved) | 1 | `tests/bench/test_deltas.py::test_a_loss_of_exactly_002_is_allowed`: AssertionError: assert ['dev/ci: dF1 -0.0200'] == [] |
 | M90 | `bench/scorer/deltas.py` | a fix that breaks the 0.02 F1 rule is still appended to the ledger | 2 | `tests/bench/test_deltas.py::test_a_relabel_line_is_recorded_without_the_002_rule`: AssertionError: assert 0 == 1 |
 | M91 | `src/orthrus/discover/static/raw_sdk.py` | a raw SDK loop is accepted with no tools bound | 5 | `tests/discover/test_raw_sdk.py::test_a_tool_key_on_a_call_in_another_function_does_not_count`: AssertionError: assert [StaticFindin...i', notes=())] == [] |
@@ -654,11 +695,15 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | M104 | `src/orthrus/discover/static/ci.py` | a CI script path that normalises outside the repository is linked (ADR-0017, §0.8) | 1 | `tests/discover/test_ci_scripts.py::test_script_paths[python ../../etc/x.py-sub-expected3]`: AssertionError: assert ['../etc/x.py'] == [] |
 | M105 | `src/orthrus/discover/static/ci.py` | an absolute or variable CI script path is linked (ADR-0017, §0.8) | 1 | `tests/discover/test_ci_scripts.py::test_script_paths[python $DIR/x.py--expected5]`: AssertionError: assert ['$DIR/x.py'] == [] |
 | M106 | `src/orthrus/discover/static/frameworks.py` | built-ins of an agent stay on even when every off flag is literally set (ADR-0019) | 1 | `tests/discover/test_agent_framework_lc4j.py::test_negative[harness with every built-in off and no tools]`: AssertionError: assert [StaticFindin...s', notes=())] == [] |
+| M107 | `src/orthrus/discover/static/mcp.py` | an MCP client file matches by its base name anywhere, so templates outside client-read locations are reported (ADR-0020) | 10 | `tests/discover/test_d2_false_alarms.py::test_project_scope_file_is_found_in_any_workspace[apps/admin/.kiro/settings/mcp.json-kiro]`: AssertionError: assert [('notes', 'cursor')] == [('notes', 'kiro')] |
+| M108 | `src/orthrus/discover/static/frameworks.py` | the model-name prefix beats a hosting client, so an Azure-hosted gpt model is reported as openai (ADR-0021) | 1 | `tests/discover/test_attribute_extraction.py::test_azure_hosting_call_beats_the_model_prefix`: AssertionError: assert 'openai' == 'azure' |
+| M109 | `bench/scorer/run_holdout.py` | a failed holdout attempt leaves no ledger line, so a retry hides it (ADR-0022, §0.11) | 4 | `tests/bench/test_run_holdout.py::test_a_failed_line_is_not_a_scoring_and_blocks_retry_until_committed`: AssertionError: assert 0 == 2 |
 
 ## Every test and the breaks that made it fail
 
 | Test | Failed under |
 |---|---|
+| `tests/bench/test_corpora.py::test_a_completed_tree_is_reused_without_reading_the_tarball` | E36, E55, E291, E294, E408, E410, M77, M88 |
 | `tests/bench/test_corpora.py::test_cache_inside_the_repository_is_refused` | E296, M78 |
 | `tests/bench/test_corpora.py::test_cached_tarball_is_rechecked_before_extraction` | E36, E55, E295, E405, E408, M76, M77, M88 |
 | `tests/bench/test_corpora.py::test_changed_content_is_refused_deleted_and_never_marked[added-file]` | E36, E55, E289, E405, M76 |
@@ -679,19 +724,21 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_corpora.py::test_tree_sha256_is_jcs_of_sorted_path_and_file_hash_pairs` | E36, E55, E408, M77, M88 |
 | `tests/bench/test_deltas.py::test_a_loss_of_exactly_002_is_allowed` | E431, M89 |
 | `tests/bench/test_deltas.py::test_a_loss_of_more_than_002_in_any_group_is_a_violation` | E431 |
-| `tests/bench/test_deltas.py::test_a_relabel_line_is_recorded_without_the_002_rule` | E496, M90, M103 |
+| `tests/bench/test_deltas.py::test_a_relabel_line_is_recorded_without_the_002_rule` | E496, E573, M90, M103 |
 | `tests/bench/test_deltas.py::test_a_stratum_without_a_pooled_group_is_refused` | E428 |
-| `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run` | E427, E429, E437, E457, E458, E482, E493, E497, E498 |
+| `tests/bench/test_deltas.py::test_attribute_rates_pool_true_positives_over_reports` | E574 |
+| `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run` | E427, E429, E437, E457, E458, E482, E493, E497, E498, E574 |
 | `tests/bench/test_deltas.py::test_delta_rows_are_signed_and_undefined_metrics_have_no_delta` | E429, E430 |
-| `tests/bench/test_deltas.py::test_each_line_carries_the_per_repo_average_and_repo_counts` | E429, E494, E498 |
+| `tests/bench/test_deltas.py::test_each_line_carries_the_per_repo_average_and_repo_counts` | E429, E494, E498, E573 |
 | `tests/bench/test_deltas.py::test_fix_ids_are_checked` | E433 |
 | `tests/bench/test_deltas.py::test_helps_only_dev2_flags_a_fix_that_leaves_dev_unchanged` | E432 |
-| `tests/bench/test_deltas.py::test_main_appends_one_canonical_line` | E429, E434 |
-| `tests/bench/test_deltas.py::test_main_refuses_a_violating_fix_and_appends_nothing` | M90, M103 |
-| `tests/bench/test_deltas.py::test_main_without_append_prints_only` | E435 |
+| `tests/bench/test_deltas.py::test_line_carries_attribute_rates_only_when_given` | E573 |
+| `tests/bench/test_deltas.py::test_main_appends_one_canonical_line` | E429, E434, E573 |
+| `tests/bench/test_deltas.py::test_main_refuses_a_violating_fix_and_appends_nothing` | E573, M90, M103 |
+| `tests/bench/test_deltas.py::test_main_without_append_prints_only` | E435, E573 |
 | `tests/bench/test_deltas.py::test_per_repo_average_weights_each_repository_once` | E493 |
 | `tests/bench/test_deltas.py::test_pooled_groups_join_the_two_sets_by_language_family` | E427 |
-| `tests/bench/test_deltas.py::test_previous_counts_chain_from_the_last_line` | E436 |
+| `tests/bench/test_deltas.py::test_previous_counts_chain_from_the_last_line` | E436, E573 |
 | `tests/bench/test_deltas.py::test_repo_counts_need_names_or_the_manifest_order` | E495 |
 | `tests/bench/test_history.py::test_corpus_names_and_paths` | E143, E151 |
 | `tests/bench/test_history.py::test_dev2_is_a_remote_set_and_its_labels_must_precede_its_results` | E308, E309, E389, E390 |
@@ -958,13 +1005,20 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/bench/test_run_dev.py::test_scores_temporary_bench` | E36, E55, E56, E107, E108, E109, E112, E230, E231, E243 |
 | `tests/bench/test_run_dev.py::test_starting_points_are_frozen[dev2_v1.json]` | E03, E10, E426 |
 | `tests/bench/test_run_dev.py::test_starting_points_are_frozen[dev_v1.json]` | E03, E10 |
+| `tests/bench/test_run_holdout.py::test_a_failed_line_is_not_a_scoring_and_blocks_retry_until_committed` | E10, E36, E55, E56, E107, E108, E112, E243, E294, E296, E297, E304, E352, E575, E576, E583, M109 |
+| `tests/bench/test_run_holdout.py::test_a_scoring_failure_appends_a_failed_line_without_totals` | E10, E36, E55, E107, E112, E294, E296, E297, E304, E575, M85, M109 |
+| `tests/bench/test_run_holdout.py::test_an_unexpected_error_is_recorded_by_type_only` | E10, E36, E55, E107, E112, E294, E296, E297, E304, E575, E577, E578, M109 |
 | `tests/bench/test_run_holdout.py::test_every_breakdown_merges_small_buckets_in_every_set` | E10, E36, E55, E56, E107, E108, E112, E243, E294, E296, E297, E304, E357, E362, E363, M86, M87 |
+| `tests/bench/test_run_holdout.py::test_head_or_unknown_when_git_fails` | E580 |
 | `tests/bench/test_run_holdout.py::test_ledger_line_has_every_total` | E10, E36, E55, E56, E107, E108, E109, E112, E149, E243, E294, E296, E297, E304, E356, E358, E359, E360 |
-| `tests/bench/test_run_holdout.py::test_main_appends_once_and_refuses_the_same_phase` | E10, E36, E55, E56, E107, E108, E112, E243, E294, E296, E297, E304, E361, M82 |
+| `tests/bench/test_run_holdout.py::test_main_appends_once_and_refuses_the_same_phase` | E10, E36, E55, E56, E107, E108, E112, E243, E294, E296, E297, E304, E361, E575, E583, M82, M109 |
 | `tests/bench/test_run_holdout.py::test_no_file_label_or_repo_name_reaches_the_line` | E10, E36, E55, E56, E107, E108, E112, E243, E294, E296, E297, E304, E362 |
+| `tests/bench/test_run_holdout.py::test_no_line_without_a_phase_id[environ0]` | E10, E36, E55, E579, M83 |
+| `tests/bench/test_run_holdout.py::test_no_line_without_a_phase_id[environ1]` | E10, E36, E55, E579, M83 |
 | `tests/bench/test_run_holdout.py::test_pooled_attributes_sum_and_recompute_rate` | E356 |
 | `tests/bench/test_run_holdout.py::test_pooled_strata_merge_only_after_summing` | E355, E357, M87 |
 | `tests/bench/test_run_holdout.py::test_pooled_strata_refuse_premerged_reports` | E354 |
+| `tests/bench/test_run_holdout.py::test_refusals_carry_their_error_code` | E10, E36, E55, E107, E112, E294, E296, E297, E304, E353, E581 |
 | `tests/bench/test_run_holdout.py::test_refuses_a_dirty_tree` | E10, E36, E55, E352 |
 | `tests/bench/test_run_holdout.py::test_refuses_a_manifest_repo_without_labels` | E10, E36, E55, E107, E112, E294, E296, E297, E304, E353 |
 | `tests/bench/test_run_holdout.py::test_refuses_an_unfetched_tree` | E10, E36, E55, E107, E112, E295, M84 |
@@ -1169,6 +1223,23 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-src5-cs-agent-framework-harness-tools5]` | E529, E530, E534, E535, E538, E539, E540 |
 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.cs-using Microsoft.Agents.AI;\nusing Microsoft.Extensions.AI;\nvar a = client.AsHarnessAgent(options);\n-cs-agent-framework-harness-tools4]` | E529, E538, E539 |
 | `tests/discover/test_agent_framework_lc4j.py::test_positive[a.py-src6-py-agent-framework-chat-agent-tools6]` | E541 |
+| `tests/discover/test_attribute_extraction.py::test_azure_hosting_call_beats_the_model_prefix` | E564, M108 |
+| `tests/discover/test_attribute_extraction.py::test_azure_hosting_chain_method_beats_the_signature_default` | E564 |
+| `tests/discover/test_attribute_extraction.py::test_azure_hosting_module_beats_the_model_prefix` | E565 |
+| `tests/discover/test_attribute_extraction.py::test_ci_allowed_tools_input` | E569 |
+| `tests/discover/test_attribute_extraction.py::test_ci_claude_args_allowed_tools_flag` | E570 |
+| `tests/discover/test_attribute_extraction.py::test_ci_claude_args_flag_with_equals` | E571 |
+| `tests/discover/test_attribute_extraction.py::test_ci_expression_gives_no_tool_names` | E572 |
+| `tests/discover/test_attribute_extraction.py::test_go_tool_variable_reports_its_config_name` | E557 |
+| `tests/discover/test_attribute_extraction.py::test_handoffs_bind_the_agent_but_are_not_tool_names` | E562 |
+| `tests/discover/test_attribute_extraction.py::test_inline_factory_reports_its_name_argument_or_the_method` | E559 |
+| `tests/discover/test_attribute_extraction.py::test_positional_model_string_sets_the_provider` | E563 |
+| `tests/discover/test_attribute_extraction.py::test_provider_package_sets_the_provider` | E567 |
+| `tests/discover/test_attribute_extraction.py::test_python_function_tool_reports_the_wrapped_function_name` | E558, E560 |
+| `tests/discover/test_attribute_extraction.py::test_raw_sdk_loop_uses_the_hosting_provider` | E564, E568 |
+| `tests/discover/test_attribute_extraction.py::test_ts_tool_variable_reports_its_declared_name` | E556, E560 |
+| `tests/discover/test_attribute_extraction.py::test_two_declared_names_for_one_variable_keep_the_variable_name` | E560, E561 |
+| `tests/discover/test_attribute_extraction.py::test_unlisted_factory_keeps_the_variable_name` | E560 |
 | `tests/discover/test_ci_scripts.py::test_a_path_that_leaves_the_repository_is_never_linked` | E500, E510 |
 | `tests/discover/test_ci_scripts.py::test_a_script_without_a_k1_agent_is_not_reported` | E500 |
 | `tests/discover/test_ci_scripts.py::test_a_shell_script_that_launches_an_agent_cli_counts` | E499, E507, E511 |
@@ -1212,8 +1283,39 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_config_detectors.py::test_line_yaml_refuses_every_explicit_tag[x: !!python/name:os.system]` | M61 |
 | `tests/discover/test_config_detectors.py::test_line_yaml_refuses_every_explicit_tag[x: !!str 1]` | M61 |
 | `tests/discover/test_config_detectors.py::test_line_yaml_refuses_every_explicit_tag[x: !custom 1]` | M61 |
+| `tests/discover/test_d2_false_alarms.py::test_commented_out_ci_step_is_not_found` | E553 |
+| `tests/discover/test_d2_false_alarms.py::test_commented_out_jsonc_entry_is_not_found` | E548, E550 |
+| `tests/discover/test_d2_false_alarms.py::test_commented_out_toml_table_is_not_found` | E551 |
+| `tests/discover/test_d2_false_alarms.py::test_every_user_scope_entry_names_its_directory` | E549 |
+| `tests/discover/test_d2_false_alarms.py::test_project_scope_file_is_found_in_any_workspace[.mcp.json-claude-code]` | E548 |
+| `tests/discover/test_d2_false_alarms.py::test_project_scope_file_is_found_in_any_workspace[apps/admin/.kiro/settings/mcp.json-kiro]` | E546, E548, M107 |
+| `tests/discover/test_d2_false_alarms.py::test_project_scope_file_is_found_in_any_workspace[examples/app/.cursor/mcp.json-cursor]` | E546, E548 |
+| `tests/discover/test_d2_false_alarms.py::test_sample_config_name_is_not_found[.cursor/mcp.sample.json]` | E552 |
+| `tests/discover/test_d2_false_alarms.py::test_sample_config_name_is_not_found[.kiro/settings/mcp.json.template]` | E552 |
+| `tests/discover/test_d2_false_alarms.py::test_sample_config_name_is_not_found[.mcp.json.example]` | E552 |
+| `tests/discover/test_d2_false_alarms.py::test_single_inference_ci_steps_are_not_found` | E555 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_file_at_documented_directory_is_found[AppData/Roaming/Claude/claude_desktop_config.json-claude-desktop]` | E546, E547 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_file_at_documented_directory_is_found[Claude/claude_desktop_config.json-claude-desktop]` | E547 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_file_at_documented_directory_is_found[Library/Application Support/Claude/claude_desktop_config.json-claude-desktop]` | E546 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_file_at_documented_directory_is_found[Library/Application Support/ClaudeCode/managed-mcp.json-claude-code]` | E546 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_file_at_documented_directory_is_found[dotfiles/.cline/data/settings/cline_mcp_settings.json-cline]` | E546, M107 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_file_at_documented_directory_is_found[etc/claude-code/managed-mcp.json-claude-code]` | E546 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_file_at_documented_directory_is_found[home/.config/Claude/claude_desktop_config.json-claude-desktop]` | E546, E547 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_template_outside_client_locations_is_not_found[MyClaude/claude_desktop_config.json]` | M107 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_template_outside_client_locations_is_not_found[claude_desktop_config.json]` | M107 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_template_outside_client_locations_is_not_found[config/cline_mcp_settings.json]` | E549, M107 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_template_outside_client_locations_is_not_found[deploy/managed-mcp.json]` | M107 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_template_outside_client_locations_is_not_found[docs/examples/claude_desktop_config.json]` | M107 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_template_outside_client_locations_is_not_found[managed-mcp.json]` | M107 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_template_outside_client_locations_is_not_found[settings/cline_mcp_settings.json]` | E549, M107 |
+| `tests/discover/test_d2_false_alarms.py::test_user_scope_template_outside_client_locations_is_not_found[templates/claude_desktop_config.json]` | M107 |
+| `tests/discover/test_d2_false_alarms.py::test_workflow_template_is_not_a_ci_step` | E554 |
 | `tests/discover/test_frameworks.py::test_anchor_is_prefix_ending_at_callee` | E36, E171, E173, E204, M56 |
+| `tests/discover/test_frameworks.py::test_chain_with_a_tool_method_matches` | E584 |
+| `tests/discover/test_frameworks.py::test_chain_with_an_empty_tool_method_does_not_match` | E203 |
+| `tests/discover/test_frameworks.py::test_chain_without_a_tool_method_does_not_match` | E203 |
 | `tests/discover/test_frameworks.py::test_credentials_are_names_only` | E36, E171, E173, E197, E204 |
+| `tests/discover/test_frameworks.py::test_inner_link_of_a_chain_does_not_match` | E585 |
 | `tests/discover/test_frameworks.py::test_model_and_provider_from_string` | E36, E171, E173, E196, E204 |
 | `tests/discover/test_frameworks.py::test_negative[A.java-src8]` | E36, E194 |
 | `tests/discover/test_frameworks.py::test_negative[a.py-from agents import Agent\nsupport = Agent(name='support')\n]` | E36, M68 |
@@ -1224,7 +1326,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/discover/test_frameworks.py::test_negative[a.py-while True:\n    r = client.messages.create(model='m', tools=TOOLS)\n]` | E36 |
 | `tests/discover/test_frameworks.py::test_negative[a.ts-import { Agent } from '@openai/agents';\n// new Agent({ tools: [x] })\n]` | E36, E191 |
 | `tests/discover/test_frameworks.py::test_negative[a.ts-import { generateText } from 'ai';\nconst out = await generateText({ model, tools: { weather } });\n]` | E36, E202 |
-| `tests/discover/test_frameworks.py::test_positive[A.java-src7-langchain4j-build#1-2]` | E36, E194, E204 |
+| `tests/discover/test_frameworks.py::test_positive[A.java-src7-langchain4j-build#1-2]` | E36, E194, E204, E584 |
 | `tests/discover/test_frameworks.py::test_positive[a.cs-src8-agent-framework-writer-2]` | E36, E187, E204 |
 | `tests/discover/test_frameworks.py::test_positive[a.go-src6-google-adk-goagent-3]` | E36, E186, E204 |
 | `tests/discover/test_frameworks.py::test_positive[a.py-from agents import Agent\nsupport = Agent(name='support', tools=[lookup])\n-openai-agents-support-2]` | E36, E171, E173, E204 |
@@ -1364,6 +1466,7 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/meta/test_framing.py::test_detector_catches_a_claim_and_honours_the_allowlist` | E84 |
 | `tests/meta/test_framing.py::test_no_forbidden_claim_words` | E82, E83 |
 | `tests/meta/test_metrics_holdout.py::test_baseline_rows_come_from_the_first_ledger_line` | E375 |
+| `tests/meta/test_metrics_holdout.py::test_failed_attempt_lines_are_not_holdout_results` | E582 |
 | `tests/meta/test_metrics_holdout.py::test_later_phases_add_latest_rows_and_keep_the_baseline` | E373, E374 |
 | `tests/meta/test_metrics_holdout.py::test_no_ledger_gives_no_rows_and_says_so` | E376 |
 | `tests/meta/test_mutation_harness.py::test_applied_restores_bytes` | E101 |
@@ -1373,9 +1476,10 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/meta/test_mutation_harness.py::test_mutations_file_loads_in_natural_order` | E104 |
 | `tests/meta/test_mutation_harness.py::test_natural_order` | E100 |
 | `tests/meta/test_mutation_harness.py::test_restore_mismatch_is_loud` | E103 |
+| `tests/meta/test_parallel_harness.py::test_a_directory_selection_is_not_missing` | E368 |
 | `tests/meta/test_parallel_harness.py::test_breaks_are_applied_in_the_copy_never_the_working_tree` | E101, E161 |
 | `tests/meta/test_parallel_harness.py::test_breaks_run_their_declared_selection` | E101, E364 |
-| `tests/meta/test_parallel_harness.py::test_committed_selections_all_exist` | E368 |
+| `tests/meta/test_parallel_harness.py::test_committed_selections_all_exist` | E586 |
 | `tests/meta/test_parallel_harness.py::test_copy_holds_what_the_tests_see` | E155, E156 |
 | `tests/meta/test_parallel_harness.py::test_copy_that_imports_from_outside_is_refused` | E157 |
 | `tests/meta/test_parallel_harness.py::test_evidence_fails_when_a_test_never_fails` | E164, E368 |
@@ -1548,4 +1652,4 @@ Breaks come from `scripts/mutations.yaml` (M) and `scripts/evidence_breaks.yaml`
 | `tests/unit/test_policy_loader.py::test_value_with_wrong_type_rejected_by_schema` | M14 |
 | `tests/unit/test_policy_loader.py::test_yaml_aliases_not_allowed_in_policy` | M15 |
 
-Tests collected: 888. Tests never failed: 0.
+Tests collected: 948. Tests never failed: 0.
