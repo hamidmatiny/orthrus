@@ -6,9 +6,25 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 - **Record failed holdout attempts in the ledger automatically** (operator, 2026-12-10). When `make bench-holdout` fails, the runner appends a "failed attempt" line to `bench/results/holdout_ledger.jsonl`: phase id, commit SHA and error type, with no totals. That records future failed attempts automatically instead of by hand, as was done for the Phase 4 attempt at `c943f4d` (ADR-0003 Baseline appendix). **Done in Phase 5 (F08, ADR-0022).**
 
+## Phase 12
+
+- **Set up GitHub code scanning** (operator, 2026-12-13). Add a CodeQL workflow (free for public repositories), with every action pinned by full commit SHA (§0.9, `tests/test_pins.py`), so the ADR-0003 condition "0 open code-scanning alerts" can be checked. Today the code-scanning API returns "no analysis found", and the Phase 5 gate preview listed that condition as unknown (ADR-0003, Appendix: Phase 5 gate preview).
+
 ## Before Phase 13 (possible, not scheduled)
 
 - **A possible second accuracy round** (operator, 2026-12-12). Only if the operator decides to run it, and not now. The Phase 5 fixes that relied on documented framework APIs transferred to the holdout, and the structural ones mostly did not (ADR-0014, Results). A further round:
   - needs a **fresh dev-3**: new real-code repositories, selected and labelled before any detector runs on them, disjoint from dev, dev-2 and the holdout;
   - targets **structural-detector generality**: one-round tool use (ADR-0002 K1 condition C, one tool round), raw tool loops in languages beyond those covered so far, and more agent-CLI launch forms;
   - never targets holdout-specific shapes. Fixes are designed from dev-3 and the existing dev sets only, under the same per-fix delta rules (ADR-0014).
+
+## Roadmap, after 1.0
+
+- **A human-gated rule-proposal loop** (operator, 2026-12-13). A dev-time tool, not part of the product:
+  - it proposes policy YAML entries (detector signatures, endpoints, tool factories) from vendor documentation, each citing its source as every policy entry must (§0.6);
+  - it evaluates each proposal on a training dev set and on a separate validation dev set;
+  - it rejects any proposal whose validation gain is much smaller than its training gain;
+  - it queues the survivors for operator approval, and nothing enters `policy/` without that approval;
+  - the sealed holdout is never part of the loop;
+  - any model it uses must be local and free.
+
+  **Why the validation-set guard:** in Phase 5, fixes built from dev sets raised dev-2 recall far more than holdout recall, and the fixes built on structural patterns mostly did not transfer (ADR-0014, Results). A training-set gain alone does not show that a rule generalises.
