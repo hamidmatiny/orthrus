@@ -9,6 +9,67 @@ by hand.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
+Phase 5, accuracy fixes from dev sets only, then one holdout scoring. **The release-gate
+preview fails:** holdout recall rose, but by far less than dev-set recall, and neither the micro
+nor the per-repository recall condition of ADR-0003 is met. Precision, the clean corpus, the
+transfer floor, dev regression and mutation conditions pass in the preview. The release decision
+is made at Phase 13 (ADR-0003, Appendix: Phase 5 gate preview).
+
+### Added
+
+- A second, real-code dev set (ADR-0013), selected and labelled before any detector ran on it; a
+  fix protocol with a per-fix delta line for every stratum of both dev sets and a per-repository
+  average, and a rule that rejects any fix costing a stratum more than the allowed F-score
+  (ADR-0014).
+- Accuracy fixes, each in its own commit after its ADR (ADR-0017 to ADR-0021): framework
+  constructors and builders, raw SDK tool loops, agent-CLI launches, false alarms on MCP client
+  files outside their documented directories, and tool-name and model-provider extraction, with
+  attribute rates reported on both dev sets.
+- Failed holdout attempts are recorded in the ledger by error type, with no totals; a retry is
+  refused until the failure is committed (ADR-0022).
+- The Phase 5 holdout scoring: one ledger line of totals, shown side by side with the sealed
+  baseline under Results.
+
+### Changed
+
+- Every evidence break now fails at least one test: silent breaks gained tests, and two that
+  guarded dead code were removed with the code (ADR-0022 addendum).
+
+### Known limitations
+
+- **Transfer.** Fixes built on documented framework APIs carried over to the holdout; fixes built
+  on structural patterns (hand-written tool loops, agent-CLI launches, Go and TS/JS wiring) mostly
+  did not (ADR-0014, Results).
+- The holdout was labelled by the same AI agent that later developed the accuracy fixes. Fixes
+  were designed from dev sets only and no per-file holdout results were viewed, but the labeller
+  and the fixer were not independent.
+- The holdout labels were left as committed; the Phase 4 agent-CLI sweep was incomplete, so some
+  holdout false alarms may be real launches (ADR-0013).
+
+<!-- generated:v0.5.0:start -->
+Results at this tag (the `make metrics` table in `README.md`):
+
+| Metric | Value | Source |
+|---|---|---|
+| Tests passing | 952 / 952 | `make test` |
+| Line and branch coverage of `src/orthrus` | 96% | `make cov` |
+| Named mutations caught | 103 / 103 | `make mutation` |
+| Supported discovery surfaces (policy entries) | 146 | `policy/surfaces/` |
+| Holdout ledger entries (totals only) | 2 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.8387 / 0.3190 / 0.4622 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.7917 / 0.3824 / 0.4193 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (sealed baseline, phase-4 at `e4baa02`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 1.0000 / 0.8727 / 0.9320 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (latest, phase-5 at `404c724`) | 0.8659 / 0.4356 / 0.5796 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (latest, phase-5 at `404c724`) | 0.8258 / 0.5028 / 0.5239 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (latest, phase-5 at `404c724`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (latest, phase-5 at `404c724`) | 1.0000 / 0.9091 / 0.9524 | `bench/results/holdout_ledger.jsonl` |
+
+Holdout figures are totals only; per-file holdout results are never published.
+<!-- generated:v0.5.0:end -->
+
 ## [0.4.0] - 2026-12-11
 
 ### Added
@@ -149,6 +210,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
   release gate (ADR-0003) and the threat model.
 
 <!-- generated:links -->
+[0.5.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.5.0
 [0.4.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.4.0
 [0.3.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.3.0
 [0.2.1]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.2.1
