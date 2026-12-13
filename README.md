@@ -6,7 +6,7 @@ ORTHRUS is aligned with the controls described in H.R. 10362 (119th), as introdu
 
 ## Status
 
-Pre-release, under construction. Not ready for use. Static discovery is in place. The sealed holdout baseline was scored once before any accuracy fixes, and the holdout was scored once more after the dev-set accuracy fixes; both sets of totals are under Results. Precision held, but recall on the holdout rose far less than on the dev sets, and a preview of the release gate fails its recall conditions (see Limitations). Runtime discovery comes next.
+Pre-release, under construction. Not ready for use. Static discovery is in place, and an inventory can be exported as CycloneDX or SARIF, rendered as an HTML or Markdown report, and compared with an earlier one using `orthrus diff`. The sealed holdout baseline was scored once before any accuracy fixes, and the holdout was scored once more after the dev-set accuracy fixes; both sets of totals are under Results. Precision held, but recall on the holdout rose far less than on the dev sets, and a preview of the release gate fails its recall conditions (see Limitations). Agent identity and signed manifests come next.
 
 ## Quickstart
 

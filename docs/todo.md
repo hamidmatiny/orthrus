@@ -10,6 +10,8 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 - **Set up GitHub code scanning** (operator, 2026-12-13). Add a CodeQL workflow (free for public repositories), with every action pinned by full commit SHA (§0.9, `tests/test_pins.py`), so the ADR-0003 condition "0 open code-scanning alerts" can be checked. Today the code-scanning API returns "no analysis found", and the Phase 5 gate preview listed that condition as unknown (ADR-0003, Appendix: Phase 5 gate preview).
 
+- **`orthrus diff --fail-on`** (operator, 2026-12-13). An opt-in flag, for example `--fail-on added` and possibly `--fail-on changed-permissions`, that makes `orthrus diff` exit 1 when the diff contains that kind of change, so a CI job can block a new agent appearing. The default stays exit 0 (ADR-0024).
+
 ## Before Phase 13 (possible, not scheduled)
 
 - **A possible second accuracy round** (operator, 2026-12-12). Only if the operator decides to run it, and not now. The Phase 5 fixes that relied on documented framework APIs transferred to the holdout, and the structural ones mostly did not (ADR-0014, Results). A further round:
