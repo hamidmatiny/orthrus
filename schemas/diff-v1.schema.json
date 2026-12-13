@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/schemas/diff-v1.schema.json",
+  "title": "ORTHRUS inventory diff, version 1 (ADR-0024 O4)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "old", "new", "policy_changes", "added", "removed", "changed", "summary"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "old": {"$ref": "#/$defs/side"},
+    "new": {"$ref": "#/$defs/side"},
+    "policy_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "old", "new"],
+        "properties": {
+          "path": {"type": "string"},
+          "old": {"type": ["string", "null"]},
+          "new": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "added": {"type": "array", "items": {"$ref": "#/$defs/brief"}},
+    "removed": {"type": "array", "items": {"$ref": "#/$defs/brief"}},
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "name", "fields", "permissions"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string"},
+          "name": {"type": "string"},
+          "fields": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "permissions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["added", "removed"],
+            "properties": {
+              "added": {"type": "array", "items": {"$ref": "#/$defs/permission"}},
+              "removed": {"type": "array", "items": {"$ref": "#/$defs/permission"}}
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["added", "removed", "changed", "permission_changes"],
+      "properties": {
+        "added": {"type": "integer", "minimum": 0},
+        "removed": {"type": "integer", "minimum": 0},
+        "changed": {"type": "integer", "minimum": 0},
+        "permission_changes": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["as_of", "tool_version", "policy_versions"],
+      "properties": {
+        "as_of": {"type": "string"},
+        "tool_version": {"type": "string"},
+        "policy_versions": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name"],
+      "properties": {"id": {"type": "string"}, "kind": {"type": "string"}, "name": {"type": "string"}}
+    },
+    "permission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "source", "class", "evidence"],
+      "properties": {
+        "tool": {"type": "string"},
+        "source": {"type": "string"},
+        "class": {"type": "string"},
+        "evidence": {"type": "string"}
+      }
+    }
+  }
+}

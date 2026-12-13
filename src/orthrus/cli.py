@@ -76,11 +76,27 @@ def scan(
             "(ADR-0011).",
         ),
     ] = False,
+    formats: Annotated[
+        str,
+        typer.Option(
+            "--format",
+            help="Comma-separated outputs: json, cdx, sarif, html, md (ADR-0023, ADR-0024).",
+        ),
+    ] = "json",
+    sarif_threshold: Annotated[
+        str,
+        typer.Option(
+            "--sarif-threshold",
+            help="Lowest risk band reported in SARIF: low, medium, high, critical. "
+            "Unscored agents are always reported (ADR-0023 O4).",
+        ),
+    ] = "low",
 ) -> None:
-    """Static discovery: write a schema-valid, deterministic inventory.json (ADR-0010)."""
+    """Static discovery: write a schema-valid, deterministic inventory and reports."""
     from orthrus import clock
     from orthrus.discover.static.scan import build_inventory, validate_inventory
     from orthrus.discover.static.scan import scan as run_scan
+    from orthrus.report.outputs import parse_formats, render_outputs
     from orthrus.resources import schemas_dir
 
     if not path.is_dir():
@@ -89,13 +105,16 @@ def scan(
         as_of = clock.today_utc().isoformat()
     elif not _DATE.match(as_of):
         raise UsageError("--as-of must be YYYY-MM-DD")
+    wanted = parse_formats(formats)
     policy_set = _load(policy)
     result = run_scan(path, policy_set, continue_on_limit=continue_on_limit)
     inventory = build_inventory(result, policy_set, repo, as_of)
     doc = inventory.to_dict()
     validate_inventory(doc, schemas_dir() / "inventory-v1.schema.json")
+    rendered = render_outputs(doc, wanted, sarif_threshold)  # all validated before any write
     out.mkdir(parents=True, exist_ok=True)
-    (out / "inventory.json").write_bytes(inventory.to_canonical_bytes() + b"\n")
+    for name, data in rendered:
+        (out / name).write_bytes(data)
     typer.echo(f"agents: {len(inventory.agents)}; files skipped: {len(result.skipped)}")
     if result.limit_skipped:
         # ADR-0011: the inventory is incomplete, so the run still ends with the limit exit code.
@@ -105,6 +124,38 @@ def scan(
             err=True,
         )
         raise typer.Exit(EXIT_LIMIT)
+
+
+@app.command("diff")
+def diff_cmd(
+    old: Annotated[Path, typer.Argument(help="The earlier inventory.json.")],
+    new: Annotated[Path, typer.Argument(help="The later inventory.json.")],
+    fmt: Annotated[
+        str, typer.Option("--format", help="json (canonical, the default) or md.")
+    ] = "json",
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write here instead of standard output.")
+    ] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Added, removed and changed agents, and permission changes (ADR-0024)."""
+    from orthrus.report.diff import diff, diff_bytes, read_inventory, render_diff_markdown
+    from orthrus.report.outputs import validate_diff
+    from orthrus.resources import schemas_dir
+
+    if fmt not in ("json", "md"):
+        raise UsageError("--format must be json or md")
+    limits = _load(policy).limits()
+    schema = schemas_dir() / "inventory-v1.schema.json"
+    d = diff(read_inventory(old, limits, schema), read_inventory(new, limits, schema))
+    validate_diff(d)
+    data = diff_bytes(d) + b"\n" if fmt == "json" else render_diff_markdown(d).encode("utf-8")
+    if out is None:
+        typer.echo(data.decode("utf-8"), nl=False)
+    else:
+        out.write_bytes(data)
 
 
 def main(argv: list[str] | None = None) -> int:

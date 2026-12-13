@@ -18,6 +18,14 @@
   replace: "if depth > limits.max_json_depth + 1:"
   tests: [tests/security/test_limits.py]
 
+- id: M08
+  check: S6
+  description: Jinja2 autoescape disabled in the HTML report (BUILD_PROMPT §9)
+  file: src/orthrus/report/html.py
+  find: "        autoescape=True,\n"
+  replace: "        autoescape=False,\n"
+  tests: [tests/security/test_html_safety.py]
+
 - id: M09
   check: S7
   description: remove the sort of agents in inventory serialisation
@@ -767,3 +775,45 @@
   find: "        append(ledger, failed_line(phase, head_or_unknown(repo), code, exception))\n"
   replace: "        pass\n"
   tests: [tests/bench/test_run_holdout.py]
+- id: M110
+  check: S6
+  description: defang leaves scheme separators in place, so a repository URL reaches a report
+  file: src/orthrus/report/text.py
+  find: "    return _SCHEME_SEP.sub(\"[:]//\", text)\n"
+  replace: "    return text\n"
+  tests: [tests/security/test_html_safety.py, tests/report/test_markdown.py]
+- id: M111
+  check: S6
+  description: the Content-Security-Policy meta element is dropped from the HTML report
+  file: src/orthrus/report/templates/report.html.j2
+  find: "<meta http-equiv=\"Content-Security-Policy\" content=\"{{ csp }}\">\n"
+  replace: ""
+  tests: [tests/security/test_html_safety.py]
+- id: M112
+  check: S6
+  description: Markdown escaping no longer turns < > & into entities, so raw HTML passes through
+  file: src/orthrus/report/text.py
+  find: "    t = t.replace(\"&\", \"&amp;\").replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\")\n"
+  replace: ""
+  tests: [tests/report/test_markdown.py]
+- id: M113
+  check: P6-A1
+  description: a vendored schema whose bytes differ from its SHA-256 pin is used anyway (ADR-0023 O5)
+  file: src/orthrus/report/schemas.py
+  find: "        if hashlib.sha256(data).hexdigest() != pin[\"sha256\"]:\n"
+  replace: "        if False:\n"
+  tests: [tests/report/test_vendor_schemas.py]
+- id: M114
+  check: S5
+  description: orthrus diff compares an input that fails the inventory schema (ADR-0024 O5)
+  file: src/orthrus/report/diff.py
+  find: "    validate_inventory(doc, schema_path)\n"
+  replace: ""
+  tests: [tests/report/test_diff.py]
+- id: M115
+  check: P6-A2
+  description: SARIF drops agents that have no risk score yet (ADR-0023 O4)
+  file: src/orthrus/report/sarif.py
+  find: "    if risk is None:\n        return True\n"
+  replace: "    if risk is None:\n        return False\n"
+  tests: [tests/report/test_sarif.py]

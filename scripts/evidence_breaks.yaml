@@ -3586,3 +3586,291 @@
   find: "if not (root / t.split(\"::\")[0]).exists()"
   replace: "if not (root / t.split(\"::\")[0]).is_dir()"
   tests: [tests/meta/test_parallel_harness.py]
+
+# ---- Phase 6: exports, reports and diff (ADR-0023, ADR-0024)
+- id: E587
+  description: an unlisted vendored file is accepted
+  file: src/orthrus/report/schemas.py
+  find: "    if unlisted := sorted(present - listed):\n"
+  replace: "    if unlisted := sorted(present - listed - present):\n"
+  tests: [tests/report/test_vendor_schemas.py]
+
+- id: E588
+  description: a vendored file's pin is wrong in vendor.json
+  file: schemas/vendor/vendor.json
+  find: "\"sha256\": \"027b059a729a06d591bac79a584ef04f83fc32d91a826fdba6ad3c98a10e5b44\""
+  replace: "\"sha256\": \"127b059a729a06d591bac79a584ef04f83fc32d91a826fdba6ad3c98a10e5b44\""
+  tests: [tests/report/test_vendor_schemas.py]
+
+- id: E589
+  description: a refused vendored schema exits 3 instead of 2
+  file: src/orthrus/report/schemas.py
+  find: "    \"\"\"A vendored schema is missing, unlisted or does not match its pin.\"\"\"\n"
+  replace: "    \"\"\"A vendored schema is missing, unlisted or does not match its pin.\"\"\"\n\n    exit_code = 3\n"
+  tests: [tests/report/test_vendor_schemas.py]
+
+- id: E590
+  description: CycloneDX sibling schemas are not registered, so a $ref cannot resolve offline
+  file: src/orthrus/report/schemas.py
+  find: "    for name in (CYCLONEDX, *CYCLONEDX_SIBLINGS):\n"
+  replace: "    for name in (CYCLONEDX,):\n"
+  tests: [tests/report/test_vendor_schemas.py]
+
+- id: E591
+  description: the BOM version is a string, not an integer
+  file: src/orthrus/report/cyclonedx.py
+  find: "        \"version\": 1,\n"
+  replace: "        \"version\": \"1\",\n"
+  tests: [tests/report/test_cyclonedx.py, tests/discover/test_scan.py]
+
+- id: E592
+  description: the serial is a version-4 UUID
+  file: src/orthrus/report/cyclonedx.py
+  find: "    h[6] = (h[6] & 0x0F) | 0x80  # version 8\n"
+  replace: "    h[6] = (h[6] & 0x0F) | 0x40  # version 8\n"
+  tests: [tests/report/test_cyclonedx.py]
+
+- id: E593
+  description: HITL gates are not exported as properties
+  file: src/orthrus/report/cyclonedx.py
+  find: "    p += [(\"orthrus:hitl_gate\", g) for g in agent[\"hitl\"][\"gates\"]]\n"
+  replace: ""
+  tests: [tests/report/test_cyclonedx.py, tests/golden/test_report_goldens.py]
+
+- id: E594
+  description: a tool's permission class loses its evidence strength
+  file: src/orthrus/report/cyclonedx.py
+  find: "(\"orthrus:permission_class\", f\"{pc['class']}:{pc['evidence']}\")"
+  replace: "(\"orthrus:permission_class\", pc['class'])"
+  tests: [tests/report/test_cyclonedx.py]
+
+- id: E595
+  description: components are left out of the dependency graph
+  file: src/orthrus/report/cyclonedx.py
+  find: "    for ref in components:\n        depends[ref] = set()\n"
+  replace: ""
+  tests: [tests/report/test_cyclonedx.py]
+
+- id: E596
+  description: an agent with an unknown provider and model still gets a model component
+  file: src/orthrus/report/cyclonedx.py
+  find: "    return not (model[\"provider\"] == \"unknown\" and model[\"model_id\"] == \"unknown\")\n"
+  replace: "    return True\n"
+  tests: [tests/report/test_cyclonedx.py]
+
+- id: E597
+  description: skipped files are not exported
+  file: src/orthrus/report/cyclonedx.py
+  find: "    bom_props = [(\"orthrus:skipped\", f\"{s['reason']}:{s['path']}\") for s in inventory[\"skipped\"]]\n"
+  replace: "    bom_props: list[tuple[str, str]] = []\n"
+  tests: [tests/report/test_cyclonedx.py]
+
+- id: E598
+  description: the SARIF version is not 2.1.0
+  file: src/orthrus/report/sarif.py
+  find: "        \"version\": \"2.1.0\",\n"
+  replace: "        \"version\": \"2.1\",\n"
+  tests: [tests/report/test_sarif.py]
+
+- id: E599
+  description: every result points at the first rule
+  file: src/orthrus/report/sarif.py
+  find: "        \"ruleIndex\": KINDS.index(agent[\"kind\"]),\n"
+  replace: "        \"ruleIndex\": 0,\n"
+  tests: [tests/report/test_sarif.py]
+
+- id: E600
+  description: a high-risk agent is only a warning
+  file: src/orthrus/report/sarif.py
+  find: "\"high\": \"error\", \"critical\""
+  replace: "\"high\": \"warning\", \"critical\""
+  tests: [tests/report/test_sarif.py, tests/golden/test_report_goldens.py]
+
+- id: E601
+  description: the threshold band itself is left out
+  file: src/orthrus/report/sarif.py
+  find: "    return BANDS.index(risk[\"band\"]) >= BANDS.index(threshold)\n"
+  replace: "    return BANDS.index(risk[\"band\"]) > BANDS.index(threshold)\n"
+  tests: [tests/report/test_sarif.py]
+
+- id: E602
+  description: artifact URIs are not percent-encoded
+  file: src/orthrus/report/sarif.py
+  find: "    return quote(path, safe=\"/\")\n"
+  replace: "    return path\n"
+  tests: [tests/report/test_sarif.py]
+
+- id: E603
+  description: credential reference names are not exported
+  file: src/orthrus/report/sarif.py
+  find: "\"credential_refs\": sorted({c[\"ref\"] for c in agent[\"credentials\"]}),"
+  replace: "\"credential_refs\": [],"
+  tests: [tests/report/test_sarif.py]
+
+- id: E604
+  description: the agent name becomes a link target in the HTML report
+  file: src/orthrus/report/templates/report.html.j2
+  find: "<tr><th>ID</th><td><code>{{ a.id }}</code></td></tr>"
+  replace: "<tr><th>ID</th><td><a href=\"{{ a.name }}\">{{ a.id }}</a></td></tr>"
+  tests: [tests/security/test_html_safety.py]
+
+- id: E605
+  description: an inline style attribute in the HTML report
+  file: src/orthrus/report/templates/report.html.j2
+  find: "{% for a in v.agents %}<section class=\"agent\">"
+  replace: "{% for a in v.agents %}<section class=\"agent\" style=\"margin:0\">"
+  tests: [tests/security/test_html_safety.py]
+
+- id: E606
+  description: Markdown punctuation is not escaped
+  file: src/orthrus/report/text.py
+  find: "    return _MD_PUNCT.sub(r\"\\\\\\1\", t)\n"
+  replace: "    return t\n"
+  tests: [tests/report/test_markdown.py]
+
+- id: E607
+  description: hyphens are escaped too, so dates read 2026\-12\-13
+  file: src/orthrus/report/text.py
+  find: "_MD_PUNCT = re.compile(r\"([\\\\`*_\\[\\]|~#])\")"
+  replace: "_MD_PUNCT = re.compile(r\"([\\\\`*_\\[\\]|~#\\-])\")"
+  tests: [tests/report/test_markdown.py]
+
+- id: E608
+  description: every @ is defanged, including package scopes and versions
+  file: src/orthrus/report/text.py
+  find: "_EMAIL_AT = re.compile(r\"(?<=[\\w.+-])@(?=[\\w-]+\\.)\")"
+  replace: "_EMAIL_AT = re.compile(r\"@\")"
+  tests: [tests/report/test_markdown.py]
+
+- id: E609
+  description: line breaks and control characters survive into Markdown
+  file: src/orthrus/report/text.py
+  find: "    return _CONTROL.sub(\" \", text)\n"
+  replace: "    return text\n"
+  tests: [tests/report/test_markdown.py]
+
+- id: E610
+  description: the Markdown count by kind is off by one
+  file: src/orthrus/report/markdown.py
+  find: "        *(_row([e(k), str(n)]) for k, n in v[\"counts\"]),\n"
+  replace: "        *(_row([e(k), str(n + 1)]) for k, n in v[\"counts\"]),\n"
+  tests: [tests/report/test_markdown.py, tests/golden/test_report_goldens.py]
+
+- id: E611
+  description: the literal-secret flag is not shown
+  file: src/orthrus/report/view.py
+  find: "    flag = \"; literal secret present (value not shown)\" if c[\"inline_secret_present\"] else \"\"\n"
+  replace: "    flag = \"\"\n"
+  tests: [tests/report/test_markdown.py]
+
+- id: E612
+  description: only tool changes count as a change
+  file: src/orthrus/report/diff.py
+  find: "if before.get(k) != after.get(k))"
+  replace: "if k == \"tools\" and before.get(k) != after.get(k))"
+  tests: [tests/report/test_diff.py]
+
+- id: E613
+  description: removed permissions are not listed
+  file: src/orthrus/report/diff.py
+  find: "                    \"removed\": [_perm(p) for p in sorted(pa - pb)],\n"
+  replace: "                    \"removed\": [],\n"
+  tests: [tests/report/test_diff.py, tests/golden/test_report_goldens.py]
+
+- id: E614
+  description: policy versions that did not change are listed as changes
+  file: src/orthrus/report/diff.py
+  find: "        if pv_old.get(k) != pv_new.get(k)\n"
+  replace: "        if pv_old.get(k) == pv_new.get(k)\n"
+  tests: [tests/report/test_diff.py]
+
+- id: E615
+  description: removed agents are not listed
+  file: src/orthrus/report/diff.py
+  find: "    removed = [_brief(a[i]) for i in sorted(a.keys() - b.keys())]\n"
+  replace: "    removed: list[JSON] = []\n"
+  tests: [tests/report/test_diff.py]
+
+- id: E616
+  description: diff accepts an unknown format
+  file: src/orthrus/cli.py
+  find: "    if fmt not in (\"json\", \"md\"):\n"
+  replace: "    if fmt not in (\"json\", \"md\", \"xml\"):\n"
+  tests: [tests/report/test_diff.py]
+
+- id: E617
+  description: the diff Markdown does not say what a permission line is
+  file: src/orthrus/report/diff.py
+  find: "                    f\"- Permission {verb}: {e(p['class'])} ({e(p['evidence'])}) on tool \"\n"
+  replace: "                    f\"- {verb}: {e(p['class'])} ({e(p['evidence'])}) on tool \"\n"
+  tests: [tests/report/test_diff.py, tests/golden/test_report_goldens.py]
+
+- id: E618
+  description: diff reads an oversized input without the size check, truncated instead
+  file: src/orthrus/report/diff.py
+  find: "    check_file_size(path.stat().st_size, limits)\n    with path.open(\"rb\") as fh:\n        data = fh.read(limits.max_file_bytes + 1)\n"
+  replace: "    with path.open(\"rb\") as fh:\n        data = fh.read(limits.max_file_bytes)\n"
+  tests: [tests/report/test_diff.py]
+
+- id: E619
+  description: diff parses its inputs without the depth guard or duplicate-key check
+  file: src/orthrus/report/diff.py
+  find: "    doc = load_json(data, limits)\n"
+  replace: "    doc = __import__(\"json\").loads(data)\n"
+  tests: [tests/report/test_diff.py]
+
+- id: E620
+  description: the stylesheet changes, so the HTML golden file and its CSP hash change
+  file: src/orthrus/report/templates/report.css
+  find: "h1{font-size:1.5rem}"
+  replace: "h1{font-size:1.6rem}"
+  tests: [tests/golden/test_report_goldens.py]
+
+- id: E621
+  description: the Markdown report is written under another name
+  file: src/orthrus/report/outputs.py
+  find: "    \"md\": \"report.md\",\n"
+  replace: "    \"md\": \"report.markdown\",\n"
+  tests: [tests/golden/test_report_goldens.py, tests/discover/test_scan.py]
+
+- id: E622
+  description: the BOM serial is random, so no two runs agree
+  file: src/orthrus/report/cyclonedx.py
+  find: "        \"serialNumber\": serial_number(canonicalize(dict(inventory))),\n"
+  replace: "        \"serialNumber\": serial_number(__import__(\"os\").urandom(16)),\n"
+  tests: [tests/golden/test_report_goldens.py, tests/discover/test_scan.py]
+
+- id: E623
+  description: tools are serialised in construction order
+  file: src/orthrus/model/agent.py
+  find: "        tools = sorted(self.tools, key=lambda t: (t.name, t.source))\n"
+  replace: "        tools = list(self.tools)\n"
+  tests: [tests/golden/test_report_goldens.py]
+
+- id: E624
+  description: scan writes the Markdown report by default
+  file: src/orthrus/cli.py
+  find: "    ] = \"json\",\n    sarif_threshold"
+  replace: "    ] = \"json,md\",\n    sarif_threshold"
+  tests: [tests/discover/test_scan.py]
+
+- id: E625
+  description: an empty --format is accepted
+  file: src/orthrus/report/outputs.py
+  find: "    if unknown or not names:\n"
+  replace: "    if unknown:\n"
+  tests: [tests/discover/test_scan.py]
+
+- id: E626
+  description: an unknown --format name is accepted
+  file: src/orthrus/report/outputs.py
+  find: "    if unknown or not names:\n"
+  replace: "    if not names:\n"
+  tests: [tests/discover/test_scan.py]
+
+- id: E627
+  description: an unknown --sarif-threshold is accepted when SARIF is not requested
+  file: src/orthrus/report/outputs.py
+  find: "    if sarif_threshold not in BANDS:\n"
+  replace: "    if False:\n"
+  tests: [tests/discover/test_scan.py]

@@ -54,7 +54,7 @@ Status values: **Aligned** / **Partial** / **Not addressed**, plus **Planned (Ph
 
 | Bill citation | Control in our own words | ORTHRUS feature | Evidence (test file + command) | Status |
 |---|---|---|---|---|
-| §2(a)(1)(A), §2(a)(4)(A) | Continuous machine-readable inventory with vendor-agnostic naming | `orthrus scan` → `inventory.json`; stable `urn:orthrus:agent:` IDs (ADR-0001 O3); CycloneDX export; `orthrus diff` | pending | Planned (Phases 3, 6) |
+| §2(a)(1)(A), §2(a)(4)(A) | Continuous machine-readable inventory with vendor-agnostic naming | `orthrus scan` → `inventory.json`; stable `urn:orthrus:agent:` IDs (ADR-0001 O3); CycloneDX 1.7 export (ADR-0023); `orthrus diff` (ADR-0024) | `tests/discover/test_scan.py`, `tests/report/test_cyclonedx.py`, `tests/report/test_diff.py`: `uv run pytest tests/discover/test_scan.py tests/report` | Partial: static discovery only; runtime discovery is Planned (Phase 10) |
 | §2(a)(1)(D) | Same controls for internal, acquired and external agents | `origin` field; runtime discovery of external API use | pending | Planned (Phases 4, 10) |
 | §2(a)(1)(G), §2(a)(4)(B)–(C) | Verifiable provenance and identity, not self-attested only | Signed manifests; `orthrus manifest verify` checks signature **and** observed config digest (two independent signals) | pending | Planned (Phase 7) |
 | §2(a)(1)(H), §2(b)(2)(F), §2(b)(3)(F) | Tamper-evident, portable logs of material agent actions | `orthrus.tlog` hash chain, signed checkpoints, `orthrus log verify`, JSON Schema export | pending | Planned (Phase 8) |
@@ -62,4 +62,4 @@ Status values: **Aligned** / **Partial** / **Not addressed**, plus **Planned (Ph
 | §2(a)(1)(F) | Runtime monitoring, anomalous tool use | Runtime log ingestion, shadow-agent reconciliation, incident rules over tlog. Detection only; no inline interception in 1.0 | pending | Planned (Phases 10, 11); expected Partial |
 | §2(a)(3)(A)–(B) | Open, vendor-neutral, DNS and identity-based discovery | Allowlisted well-known probing (A2A agent cards, MCP server cards), experimental DNS discovery behind a flag; open JSON schemas | pending | Planned (Phase 10); expected Partial |
 | §2(a)(1)(E) | Evaluation before and after deployment | Not addressed; on the roadmap | — | Not addressed |
-| §2(a)(1)(C), §2(a)(2) | Discovery integrated into cybersecurity / risk management | SARIF export into code scanning; GitHub Action | pending | Planned (Phases 6, 12) |
+| §2(a)(1)(C), §2(a)(2) | Discovery integrated into cybersecurity / risk management | SARIF export into code scanning (ADR-0023); GitHub Action | `tests/report/test_sarif.py`: `uv run pytest tests/report/test_sarif.py` | Partial: SARIF export exists; the GitHub Action that uploads it is Planned (Phase 12) |

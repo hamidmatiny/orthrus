@@ -58,6 +58,7 @@ Holdout figures are totals only; per-file holdout results are never published.
 - User- and system-scope MCP client files (Claude Desktop, Claude Code managed config, Cline) are reported only at their vendor-documented directories (ADR-0020). A copy kept elsewhere in a repository, for example in a provisioning role that installs it, is not reported, even if it is later deployed.
 - The real-code holdout leans towards small and medium repositories: repositories with more than two thousand files are excluded so that every agent in a holdout repository can be labelled by hand (ADR-0012 O4). Its scores say nothing about very large monorepos.
 
+- Reports defang URLs from scanned files (`https[:]//…`), so nothing in a report can be followed as a link. Until risk scoring exists, SARIF reports every agent at level `warning`.
 - The holdout was labelled by the same AI agent that later developed the accuracy fixes. Fixes were designed from dev sets only and no per-file holdout results were viewed, but the labeller and the fixer were not independent.
 - The 1.0.0 recall conditions were not met at Phase 5.
 
