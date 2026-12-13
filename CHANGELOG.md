@@ -9,6 +9,60 @@ by hand.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
+Phase 6, inventory output and reports. No holdout was scored in this phase.
+
+### Added
+
+- `orthrus scan --format`: any of the canonical inventory, a CycloneDX export, a SARIF
+  export, an HTML report and a Markdown report, all rendered from the one canonical inventory and
+  validated before any file is written (ADR-0023, ADR-0024).
+- CycloneDX export: agents as services, their tools as nested services, models as
+  machine-learning-model components and frameworks as framework components; ORTHRUS fields as
+  namespaced properties. The serial number is derived from the inventory, so the same inventory
+  always gives the same bytes.
+- SARIF export: one result per agent at or above `--sarif-threshold`, with relative source
+  locations and the agent ID as a stable fingerprint. Agents without a risk score are always
+  reported, at warning level, until risk scoring exists.
+- Official CycloneDX and SARIF schemas vendored and pinned by hash; a changed, missing or unlisted
+  file is refused, and schema references resolve from the vendored files only.
+- HTML report with automatic escaping, one hash-pinned stylesheet under a strict
+  Content-Security-Policy, and no script, links or images; Markdown report with full escaping.
+  URLs, `www.` hosts and e-mail addresses from scanned files are shown defanged.
+- `orthrus diff`: added, removed and changed agents, changed fields and permission changes, as
+  canonical JSON or Markdown. Both inputs are treated as untrusted files.
+- Golden files and determinism tests for every format; the secret-canary test now covers every
+  output format.
+
+### Known limitations
+
+- SARIF results for agents seen only at runtime carry no file location; their treatment is
+  decided with runtime discovery (Phase 10).
+- `orthrus diff` always exits zero; an opt-in failing exit is planned (Phase 12).
+
+<!-- generated:v0.6.0:start -->
+Results at this tag (the `make metrics` table in `README.md`):
+
+| Metric | Value | Source |
+|---|---|---|
+| Tests passing | 1029 / 1029 | `make test` |
+| Line and branch coverage of `src/orthrus` | 96% | `make cov` |
+| Named mutations caught | 110 / 110 | `make mutation` |
+| Supported discovery surfaces (policy entries) | 146 | `policy/surfaces/` |
+| Holdout ledger entries (totals only) | 2 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.8387 / 0.3190 / 0.4622 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.7917 / 0.3824 / 0.4193 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (sealed baseline, phase-4 at `e4baa02`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 1.0000 / 0.8727 / 0.9320 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (latest, phase-5 at `404c724`) | 0.8659 / 0.4356 / 0.5796 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (latest, phase-5 at `404c724`) | 0.8258 / 0.5028 / 0.5239 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (latest, phase-5 at `404c724`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (latest, phase-5 at `404c724`) | 1.0000 / 0.9091 / 0.9524 | `bench/results/holdout_ledger.jsonl` |
+
+Holdout figures are totals only; per-file holdout results are never published.
+<!-- generated:v0.6.0:end -->
+
 ## [0.5.0] - 2026-12-12
 
 Phase 5, accuracy fixes from dev sets only, then one holdout scoring. **The release-gate
@@ -210,6 +264,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
   release gate (ADR-0003) and the threat model.
 
 <!-- generated:links -->
+[0.6.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.6.0
 [0.5.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.5.0
 [0.4.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.4.0
 [0.3.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.3.0
