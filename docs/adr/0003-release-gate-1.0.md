@@ -70,3 +70,23 @@ Filled in at Phase 4 A5 (2026-12-10). The gate text above is unchanged.
 - **Ledger line:** the line with `"phase":"phase-4"` in `bench/results/holdout_ledger.jsonl` (its first line). $R^{\text{micro}}_{\text{base}}$ is `sets[corpus=oss_holdout].micro.recall` and $R^{\text{repo}}_{\text{base}}$ is `sets[corpus=oss_holdout].per_repo_average.recall` in that line. The values are not retyped here (§0.4).
 - **Failed attempt before the baseline (recorded by hand):** the first run, at commit `c943f4d`, stopped with `LimitExceeded` in the scorer's anchor lookup, before any set was scored. The scorer read labelled files with the scan's 1 MiB file limit instead of the anchor cap (ADR-0012 O8), and two labelled files exceed 1 MiB. Nothing was scored, written or shown: the runner reports only the error type and appends nothing on failure. The scorer was fixed in `e4baa02` (`fix(bench): scorer reads anchors with the anchor cap (ADR-0012 O8)`), which changed no detector code. The operator agreed (2026-12-10) that the rerun at `e4baa02` is the one sealed baseline.
 
+
+## Appendix: Phase 5 gate preview
+
+**Preview; the release decision is made at Phase 13.** Recorded 2026-12-12 from the `"phase":"phase-5"` line of `bench/results/holdout_ledger.jsonl` (scored once at commit `404c7245ed4dff75a8d429a6cc472cbd2aea8762`, detector static-v2). The gate text above is unchanged. The table is as shown to the operator at the Phase 5 holdout stop.
+
+| ADR-0003 condition | Threshold from the baseline | Phase 5 | Result |
+|---|---|---|---|
+| Micro recall ≥ min(2R, R + (1−R)/2), with R = 0.3190 (52/163) | 0.6380 | 0.4356 | **FAIL** |
+| A1: per-repo recall, same formula, R = 0.3824 | 0.6912 | 0.5028 | **FAIL** |
+| Micro precision ≥ 0.80 | 0.80 | 0.8659 | pass |
+| A1: per-repo precision ≥ 0.80 | 0.80 | 0.8258 | pass |
+| No dev stratum loses more than 0.02 F1 vs the sealed-baseline commit | each stratum's baseline F1 | no stratum lost F1 (smallest change 0.0000) | pass |
+| 0 findings on the clean corpus | 0 | 0 | pass |
+| Transfer floor: languages with ≥10 positives have recall ≥ 0.5 × micro recall | 0.2178 | config_only 0.7917, go 0.2500, java 0.5000, python 0.3467, ts_js 0.3889 | pass (go by a small margin) |
+| Mutation score 100% | 100% | 103/103 | pass |
+| §9 tests green | all pass | 952 passed | pass |
+| 0 open code-scanning alerts | 0 | not checked: my `gh` token lacks the scope this API needs | unknown |
+
+- The dev baseline for the regression row was checked by scoring dev at the sealed-baseline commit `e4baa02` in a separate worktree. The result was identical to `bench/results/dev_v1.json`.
+- Dev-2 did not exist at the baseline. It has no stratum loss against its own starting point (`bench/results/dev2_v1.json`).

@@ -88,6 +88,31 @@ The 0.02 rule is enforced by the tool that writes the ledger, and re-checked by 
 - Small dev-2 strata (go has 5 positive labels) move in large steps: one label changes their F1 by more than 0.02. A fix that trades one go label for another can therefore be refused on noise. That is accepted. The rule is the operator's, and a refused fix is reworked, not forced.
 - `dev_v1.json` no longer has to match a fresh run once the first fix lands. Its role moves from "the current dev score" to "the frozen starting point".
 
+## Results (Phase 5, recorded 2026-12-12)
+
+The phase-5 holdout scoring (ledger line `"phase":"phase-5"`, commit `404c724`) against the sealed baseline (`"phase":"phase-4"`, commit `e4baa02`). Totals only. Recall counts are TP / positive labels in the OSS holdout's `by_framework` breakdown.
+
+**Fixes built on a documented API transferred:**
+
+| Framework | Phase 4 | Phase 5 |
+|---|---|---|
+| agent-framework | 5/15 | 11/15 |
+| langchain4j | 5/13 | 11/13 |
+| langchain | 0/11 | 4/11 |
+
+**Fixes built on structural patterns mostly did not:**
+
+| Group | Phase 4 | Phase 5 |
+|---|---|---|
+| Custom tool loops (`custom`) | 0/19 | 0/19 |
+| Agent-CLI launches (`claude-code`) | 0/12 | 2/12 |
+| Go (`by_language`) | 3/12 | 3/12 |
+| TS/JS (`by_language`) | 7/18 | 7/18 |
+
+**Dev-set gains overstate the holdout gains.** Dev-2 recall rose from 0.2569 to 0.7329 over the phase, while OSS holdout micro recall rose from 0.3190 to 0.4356 (per-repository average 0.3824 to 0.5028). The ADR-0003 recall conditions were not met in the preview (ADR-0003, Appendix: Phase 5 gate preview).
+
+**Reading.** The fixes that transferred taught the detector a framework's documented constructor or builder, which looks the same in every repository. The fixes that did not transfer generalised from the shapes that dev-2's repositories happen to use: how a hand-written tool loop is spelled, how a CLI is launched, how Go and TS/JS code wires tools. This is the JANUS failure (§0.11) in a milder form. A further accuracy round would need a fresh dev set and would target structural-detector generality (see `docs/todo.md`).
+
 ## Sources
 
 - BUILD_PROMPT §0.11, §8.4, §10 Phase 5; ADR-0007 O9; ADR-0010 A5; ADR-0011; ADR-0013 O4 and O8.

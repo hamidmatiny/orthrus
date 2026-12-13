@@ -6,7 +6,7 @@ ORTHRUS is aligned with the controls described in H.R. 10362 (119th), as introdu
 
 ## Status
 
-Pre-release, under construction. Not ready for use. Static discovery is in place, and the sealed holdout baseline has been scored once, before any accuracy fixes; its totals are under Results. Accuracy fixes come next and are judged against that baseline.
+Pre-release, under construction. Not ready for use. Static discovery is in place. The sealed holdout baseline was scored once before any accuracy fixes, and the holdout was scored once more after the dev-set accuracy fixes; both sets of totals are under Results. Precision held, but recall on the holdout rose far less than on the dev sets, and a preview of the release gate fails its recall conditions (see Limitations). Runtime discovery comes next.
 
 ## Quickstart
 
@@ -53,6 +53,9 @@ Holdout figures are totals only; per-file holdout results are never published.
 - Holdout labels may undercount agent-CLI launches in shell scripts. The Phase 4 sweep for them read `.sh` files and code, but not `.bash` or `.zsh` scripts, Makefiles or scripts without an extension. Its pattern also found a launch only when the mode flag directly follows the program name (`claude -p`), and only for some CLIs. A launch the labels miss turns a correct detection into a false positive, which makes holdout precision look lower than it is.
 - User- and system-scope MCP client files (Claude Desktop, Claude Code managed config, Cline) are reported only at their vendor-documented directories (ADR-0020). A copy kept elsewhere in a repository, for example in a provisioning role that installs it, is not reported, even if it is later deployed.
 - The real-code holdout leans towards small and medium repositories: repositories with more than two thousand files are excluded so that every agent in a holdout repository can be labelled by hand (ADR-0012 O4). Its scores say nothing about very large monorepos.
+
+- The holdout was labelled by the same AI agent that later developed the accuracy fixes. Fixes were designed from dev sets only and no per-file holdout results were viewed, but the labeller and the fixer were not independent.
+- The 1.0.0 recall conditions were not met at Phase 5.
 
 ## Roadmap
 
