@@ -12,7 +12,15 @@ from typing import Annotated
 import typer
 
 from orthrus import __version__
-from orthrus.errors import EXIT_CLEAN, EXIT_LIMIT, EXIT_USAGE, OrthrusError, UsageError
+from orthrus.errors import (
+    EXIT_CLEAN,
+    EXIT_FINDINGS,
+    EXIT_LIMIT,
+    EXIT_USAGE,
+    OrthrusError,
+    ParseError,
+    UsageError,
+)
 from orthrus.policy.loader import PolicySet, load_policy
 from orthrus.resources import default_policy_dir
 
@@ -156,6 +164,190 @@ def diff_cmd(
         typer.echo(data.decode("utf-8"), nl=False)
     else:
         out.write_bytes(data)
+
+
+manifest_app = typer.Typer(
+    help="Signed agent manifests: keygen, init, sign, verify (ADR-0025).", no_args_is_help=True
+)
+app.add_typer(manifest_app, name="manifest")
+
+
+def _as_of(as_of: str | None) -> str:
+    from orthrus import clock
+
+    if as_of is None:
+        return clock.today_utc().isoformat()
+    if not _DATE.match(as_of):
+        raise UsageError("--as-of must be YYYY-MM-DD")
+    return as_of
+
+
+@manifest_app.command("keygen")
+def manifest_keygen(
+    private: Annotated[
+        Path,
+        typer.Option(
+            "--private",
+            help="Where to create the private key (PEM, mode 0600). Never inside a git work tree.",
+        ),
+    ],
+    trust_out: Annotated[
+        Path, typer.Option("--trust-out", help="Where to write the trust file with the public key.")
+    ],
+    name: Annotated[
+        str, typer.Option("--name", help="A label for the key in the trust file.")
+    ] = "orthrus",
+    not_before: Annotated[
+        str, typer.Option("--not-before", help="First valid day, YYYY-MM-DD (default: today, UTC).")
+    ] = "",
+    not_after: Annotated[str, typer.Option("--not-after", help="Last valid day, YYYY-MM-DD.")] = "",
+    passphrase_env: Annotated[
+        str | None,
+        typer.Option(
+            "--passphrase-env",
+            help="Encrypt the key with the passphrase in this environment variable.",
+        ),
+    ] = None,
+) -> None:
+    """Create a local Ed25519 key pair (ADR-0025 O5)."""
+    from orthrus.identity.keys import keygen
+
+    start = _as_of(not_before or None)
+    if not not_after or not _DATE.match(not_after):
+        raise UsageError("--not-after YYYY-MM-DD is required")
+    kid = keygen(private, trust_out, name, start, not_after, passphrase_env)
+    typer.echo(f"key: {kid}")
+
+
+@manifest_app.command("init")
+def manifest_init(
+    path: Annotated[Path, typer.Argument(help="Directory to scan (read only).")],
+    out: Annotated[Path, typer.Option("--out", help="Directory for the unsigned manifests.")],
+    agent: Annotated[str | None, typer.Option("--agent", help="Only this agent ID.")] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+    as_of: Annotated[
+        str | None, typer.Option("--as-of", help="Date YYYY-MM-DD (default: today, UTC).")
+    ] = None,
+    repo: Annotated[
+        str, typer.Option("--repo", help="Repository name used in agent IDs (ADR-0010 O6).")
+    ] = "local",
+) -> None:
+    """Write one unsigned manifest per agent, pre-filled from a scan; edit, then sign."""
+    from orthrus.discover.static.scan import scan as run_scan
+    from orthrus.identity.manifest import (
+        file_name,
+        manifest_bytes,
+        manifest_of,
+        observed_agents,
+        validate,
+    )
+    from orthrus.resources import schemas_dir
+
+    if not path.is_dir():
+        raise UsageError(f"not a directory: {path}")
+    day = _as_of(as_of)
+    policy_set = _load(policy)
+    agents = observed_agents(run_scan(path, policy_set), policy_set, repo, day)
+    if agent is not None:
+        if agent not in agents:
+            raise UsageError(f"no agent {agent} in {path}")
+        agents = {agent: agents[agent]}
+    rendered = []
+    for aid in sorted(agents):
+        m = manifest_of(agents[aid])
+        validate(m, schemas_dir(), "manifest-v1.schema.json")
+        rendered.append((file_name(aid), manifest_bytes(m)))
+    out.mkdir(parents=True, exist_ok=True)
+    for fname, data in rendered:
+        (out / fname).write_bytes(data)
+    typer.echo(f"manifests: {len(rendered)}")
+
+
+@manifest_app.command("sign")
+def manifest_sign(
+    manifest: Annotated[Path, typer.Argument(help="An unsigned manifest (JSON).")],
+    key: Annotated[Path, typer.Option("--key", help="The Ed25519 private key (PEM).")],
+    out: Annotated[Path, typer.Option("--out", help="Where to write the DSSE envelope.")],
+    passphrase_env: Annotated[
+        str | None,
+        typer.Option("--passphrase-env", help="Environment variable holding the key's passphrase."),
+    ] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Validate a manifest and sign it into a DSSE envelope (ADR-0025 O2)."""
+    from orthrus.identity.envelope import sign
+    from orthrus.identity.keys import load_private
+    from orthrus.identity.manifest import read_json_file, validate
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.resources import schemas_dir
+
+    doc = read_json_file(manifest, _load(policy).limits())
+    validate(doc, schemas_dir(), "manifest-v1.schema.json")
+    envelope = sign(doc, load_private(key, passphrase_env))
+    out.write_bytes(canonicalize(envelope) + b"\n")
+    typer.echo(f"signed: {doc['agent_id']}")
+
+
+@manifest_app.command("verify")
+def manifest_verify(
+    envelope: Annotated[Path, typer.Argument(help="A signed manifest (DSSE envelope).")],
+    trust: Annotated[
+        Path, typer.Option("--trust", help="Trust file listing the keys allowed to sign.")
+    ],
+    path: Annotated[
+        Path, typer.Option("--path", help="Directory to re-scan for what is deployed now.")
+    ],
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+    as_of: Annotated[
+        str | None,
+        typer.Option("--as-of", help="Date for key validity, YYYY-MM-DD (default: today, UTC)."),
+    ] = None,
+    repo: Annotated[
+        str, typer.Option("--repo", help="Repository name used in agent IDs (ADR-0010 O6).")
+    ] = "local",
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write the result here instead of standard output.")
+    ] = None,
+) -> None:
+    """Check the signature and compare the manifest with a fresh scan; exit 1 on any failure."""
+    from orthrus.discover.static.scan import scan as run_scan
+    from orthrus.identity.keys import parse_trust
+    from orthrus.identity.manifest import observed_agents, read_json_file, validate, verify
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.resources import schemas_dir
+
+    if not path.is_dir():
+        raise UsageError(f"not a directory: {path}")
+    day = _as_of(as_of)
+    policy_set = _load(policy)
+    limits = policy_set.limits()
+    trust_doc = read_json_file(trust, limits)
+    validate(trust_doc, schemas_dir(), "trust-v1.schema.json")
+    trusted = parse_trust(trust_doc)
+    try:
+        env: object = read_json_file(envelope, limits)
+    except ParseError:
+        env = None  # not JSON at all: reported as envelope_invalid, like any other bad envelope
+    agents = observed_agents(run_scan(path, policy_set), policy_set, repo, day)
+    result = verify(env, trusted, agents, day, policy_set.versions(), schemas_dir(), limits)
+    data = canonicalize(result) + b"\n"
+    if out is None:
+        typer.echo(data.decode("utf-8"), nl=False)
+    else:
+        out.write_bytes(data)
+    typer.echo(
+        f"{result['result']}: {result['agent_id'] or '-'}"
+        + (f" ({', '.join(result['codes'])})" if result["codes"] else ""),
+        err=True,
+    )
+    if result["result"] != "verified":
+        raise typer.Exit(EXIT_FINDINGS)
 
 
 def main(argv: list[str] | None = None) -> int:

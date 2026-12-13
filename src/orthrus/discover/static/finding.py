@@ -40,6 +40,10 @@ class StaticFinding:
     notes: tuple[str, ...] = field(
         default_factory=tuple
     )  # e.g. ci permissions, k8s service account
+    # ADR-0025 O4: SHA-256 of the masked configuration fragment. Structured detectors set it where
+    # they build the finding, so the fragment (which can hold secrets) never leaves them; the scan
+    # fills it from the source span for code kinds.
+    config_sha256: str = ""
 
 
 def anchor_text(lines: list[str], line: int, token: str) -> str:

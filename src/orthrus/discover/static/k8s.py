@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import re
 import shlex
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, anchor_text
+from orthrus.identity.fragments import digest
 from orthrus.policy.loader import PolicySet
 from orthrus.safety.limits import Limits, load_yaml_documents_with_lines
 
@@ -94,6 +95,8 @@ def detect_k8s(
     links: bool,
     k1_by_file: Mapping[str, StaticFinding],
     limits: Limits,
+    *,
+    cred: Callable[[str], bool],
 ) -> list[StaticFinding]:
     docs = load_yaml_documents_with_lines(data, limits)
     src = data.decode("utf-8").split("\n")
@@ -144,6 +147,7 @@ def detect_k8s(
                 autonomy="continuous" if doc.get("kind") != "Job" else "triggered",
                 signature="command-links-k1" if linked is not None else "image",
                 notes=tuple(notes),
+                config_sha256=digest("k8s_workload", doc, cred),
             )
         )
     return out

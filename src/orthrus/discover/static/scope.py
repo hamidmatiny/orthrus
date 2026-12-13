@@ -98,6 +98,10 @@ class Scope:
     def is_credential(self, name: str) -> bool:
         return name.upper() == name and name.endswith(self.credential_suffixes)
 
+    def is_credential_key(self, key: str) -> bool:
+        """A config key holding a secret: ``api_key``, ``password``, ``X-API-KEY`` (ADR-0025)."""
+        return ("_" + key.upper().replace("-", "_")).endswith(self.credential_suffixes)
+
     def provider_for_module(self, modules: set[str]) -> str | None:
         for prefix, provider in self.provider_modules:
             if any(m == prefix or m.startswith((prefix + ".", prefix + "/")) for m in modules):

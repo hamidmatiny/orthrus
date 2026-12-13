@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import re
 import tomllib
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRef, anchor_text
 from orthrus.errors import ParseError
+from orthrus.identity.fragments import digest
 from orthrus.policy.loader import PolicySet
 from orthrus.safety.limits import Limits, check_file_size, load_json
 
@@ -238,7 +239,12 @@ def server_token(spec: ClientSpec, name: str, src: list[str], line: int) -> str:
 
 
 def detect_mcp(
-    relpath: str, data: bytes, specs: Sequence[ClientSpec], limits: Limits
+    relpath: str,
+    data: bytes,
+    specs: Sequence[ClientSpec],
+    limits: Limits,
+    *,
+    cred: Callable[[str], bool],
 ) -> list[StaticFinding]:
     spec = next((s for s in specs if s.matches(relpath)), None)
     if spec is None:
@@ -276,6 +282,7 @@ def detect_mcp(
                 enabled=enabled,
                 signature=spec.id,
                 notes=(transport_note(server),) + (() if enabled else ("disabled in config",)),
+                config_sha256=digest("mcp_server_config", server, cred),
             )
         )
     return out

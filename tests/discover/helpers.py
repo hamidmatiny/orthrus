@@ -21,6 +21,11 @@ def policy() -> PolicySet:
     return load_policy(REPO / "policy")
 
 
+def cred(name: str) -> bool:
+    """The scan's credential-key predicate (ADR-0025 O4), for calling a detector directly."""
+    return Scope.from_policy(policy()).is_credential_key(name)
+
+
 def parse(path: str, source: str) -> FileIR:
     ir = (
         parse_python(source, path)

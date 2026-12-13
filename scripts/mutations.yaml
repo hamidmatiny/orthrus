@@ -450,8 +450,8 @@
   check: S5
   description: per-file YAML limit in a k8s candidate skipped instead of stopping the scan
   file: src/orthrus/discover/static/scan.py
-  find: "            result.findings += detect_k8s(rel, data, kinds, images, links, k1, limits)\n        except LimitExceeded as exc:\n            _limit_hit(result, rel, exc, continue_on_limit)\n"
-  replace: "            result.findings += detect_k8s(rel, data, kinds, images, links, k1, limits)\n        except LimitExceeded as exc:\n            result.skipped.append((rel, \"limit\"))\n"
+  find: "                detect_k8s(rel, data, kinds, images, links, k1, limits, cred=cred), data, scope\n            )\n        except LimitExceeded as exc:\n            _limit_hit(result, rel, exc, continue_on_limit)\n"
+  replace: "                detect_k8s(rel, data, kinds, images, links, k1, limits, cred=cred), data, scope\n            )\n        except LimitExceeded as exc:\n            result.skipped.append((rel, \"limit\"))\n"
   tests: [tests/discover/test_scan.py]
 - id: M64
   check: P3-A2
@@ -817,3 +817,11 @@
   find: "    if risk is None:\n        return True\n"
   replace: "    if risk is None:\n        return False\n"
   tests: [tests/report/test_sarif.py]
+
+- id: M06
+  check: S4
+  description: verifier returns OK on a config-digest mismatch (BUILD_PROMPT §9)
+  file: src/orthrus/identity/manifest.py
+  find: "            if any(f[\"status\"] == \"mismatch\" for f in fields):\n"
+  replace: "            if any(f[\"status\"] == \"mismatch\" and f[\"field\"] != \"config_digests\" for f in fields):\n"
+  tests: [tests/identity/test_verify.py, tests/identity/test_cli.py]

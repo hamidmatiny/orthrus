@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -11,6 +11,7 @@ import hcl2
 
 from orthrus.discover.static.finding import StaticFinding, ToolRef, anchor_text
 from orthrus.errors import ParseError
+from orthrus.identity.fragments import digest
 from orthrus.policy.loader import PolicySet
 from orthrus.safety.limits import Limits, check_file_size
 
@@ -96,7 +97,12 @@ def _str(v: Any) -> str | None:
 
 
 def detect_iac(
-    relpath: str, data: bytes, specs: Sequence[IacSpec], limits: Limits
+    relpath: str,
+    data: bytes,
+    specs: Sequence[IacSpec],
+    limits: Limits,
+    *,
+    cred: Callable[[str], bool],
 ) -> list[StaticFinding]:
     if not relpath.endswith(".tf"):
         return []
@@ -151,6 +157,9 @@ def detect_iac(
                 autonomy="triggered",
                 signature=spec.id,
                 notes=(f"name: {_str(body.get(spec.name_field)) or rname}",),
+                config_sha256=digest(
+                    "managed_cloud_agent", {"type": rtype, "name": rname, "body": body}, cred
+                ),
             )
         )
     return out

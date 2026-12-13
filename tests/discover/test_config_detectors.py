@@ -14,7 +14,7 @@ from orthrus.discover.static.k8s import detect_k8s, load_k8s
 from orthrus.errors import LimitExceeded, ParseError
 from orthrus.safety.limits import BOOTSTRAP, load_yaml_documents_with_lines
 from tests.conftest import small
-from tests.discover.helpers import policy
+from tests.discover.helpers import cred, policy
 
 WF = """on: [pull_request]
 permissions:
@@ -36,7 +36,7 @@ jobs:
 
 
 def _ci(path: str, text: str) -> list[StaticFinding]:
-    return detect_ci(path, text.encode(), load_ci(policy()), BOOTSTRAP)
+    return detect_ci(path, text.encode(), load_ci(policy()), BOOTSTRAP, cred=cred)
 
 
 def test_ci_action_and_cli_steps() -> None:
@@ -124,6 +124,7 @@ def test_k8s_links_command_to_k1_file() -> None:
         links,
         {"app/agent.py": _k1_at("app/agent.py")},
         BOOTSTRAP,
+        cred=cred,
     )
     assert [(f.declared_name, f.line_start, f.anchor, f.framework) for f in found] == [
         ("support-agent", 4, "name: support-agent", "openai-agents")
@@ -134,7 +135,9 @@ def test_k8s_links_command_to_k1_file() -> None:
 
 def test_k8s_llm_key_alone_is_not_an_agent() -> None:
     kinds, images, links = load_k8s(policy())
-    assert detect_k8s("k8s/d.yaml", K8S.encode(), kinds, images, links, {}, BOOTSTRAP) == []
+    assert (
+        detect_k8s("k8s/d.yaml", K8S.encode(), kinds, images, links, {}, BOOTSTRAP, cred=cred) == []
+    )
 
 
 def test_k8s_cronjob_pod_spec() -> None:
@@ -151,6 +154,7 @@ def test_k8s_cronjob_pod_spec() -> None:
         links,
         {"app/agent.py": _k1_at("app/agent.py")},
         BOOTSTRAP,
+        cred=cred,
     )
     assert (f.declared_name, f.autonomy) == ("nightly", "continuous")
 
@@ -174,7 +178,7 @@ resource "google_vertex_ai_reasoning_engine" "eng" {
 
 
 def test_iac_agents_tools_and_comment_masking() -> None:
-    found = detect_iac("infra/main.tf", TF.encode(), load_iac(policy()), BOOTSTRAP)
+    found = detect_iac("infra/main.tf", TF.encode(), load_iac(policy()), BOOTSTRAP, cred=cred)
     assert [(f.declared_name, f.line_start, f.framework, f.provider) for f in found] == [
         ("aws_bedrockagent_agent.helper", 3, "bedrock-agents", "aws"),
         ("google_vertex_ai_reasoning_engine.eng", 13, "vertex-agent-engine", "google"),
@@ -186,7 +190,7 @@ def test_iac_agents_tools_and_comment_masking() -> None:
 
 def test_iac_invalid_hcl_is_parse_error() -> None:
     with pytest.raises(ParseError):
-        detect_iac("x.tf", b'resource "a" {', load_iac(policy()), BOOTSTRAP)
+        detect_iac("x.tf", b'resource "a" {', load_iac(policy()), BOOTSTRAP, cred=cred)
 
 
 @pytest.mark.parametrize(

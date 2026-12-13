@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -25,6 +25,7 @@ from orthrus.discover.static.raw_sdk import detect_raw_loops, load_raw
 from orthrus.discover.static.scope import Scope
 from orthrus.discover.static.ts_front import grammar_for, parse_tree_sitter
 from orthrus.errors import LimitExceeded, OrthrusError, ParseError
+from orthrus.identity.fragments import digest, span_text
 from orthrus.model.agent import (
     Agent,
     Credential,
@@ -72,9 +73,24 @@ def _spans(found: Sequence[StaticFinding]) -> list[tuple[int, int]]:
     return [(f.line_start, f.line_end) for f in found]
 
 
+def digested(found: Sequence[StaticFinding], data: bytes, scope: Scope) -> list[StaticFinding]:
+    """ADR-0025 O4: code kinds get the digest of their source span; structured kinds have theirs."""
+    out = []
+    text: str | None = None
+    for f in found:
+        if not f.config_sha256:
+            if text is None:
+                text = data.decode("utf-8-sig", "replace")
+            frag = span_text(text, f.line_start, f.line_end)
+            f = replace(f, config_sha256=digest(f.kind, frag, scope.is_credential_key))
+        out.append(f)
+    return out
+
+
 def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> ScanResult:
     limits = policy.limits()
     scope = Scope.from_policy(policy)
+    cred = scope.is_credential_key
     sigs = load_signatures(policy)
     raw = load_raw(policy)
     clis = load_clis(policy)
@@ -93,17 +109,25 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
         try:
             data = entry.path.read_bytes()
             if any(c.matches(rel) for c in clients):
-                result.findings += detect_mcp(rel, data, clients, limits)
+                result.findings += digested(
+                    detect_mcp(rel, data, clients, limits, cred=cred), data, scope
+                )
             elif is_workflow(rel):
-                result.findings += detect_ci(rel, data, ci_specs, limits)
+                result.findings += digested(
+                    detect_ci(rel, data, ci_specs, limits, cred=cred), data, scope
+                )
                 workflows.append((rel, data))
             elif rel.endswith((".yaml", ".yml")):
                 yaml_candidates.append((rel, data))
             elif rel.endswith(SHELL_SUFFIXES):
                 if not scope.is_test(rel):  # ADR-0002 D2: test paths are negatives
-                    result.findings += detect_shell(rel, data.decode("utf-8"), clis)
+                    result.findings += digested(
+                        detect_shell(rel, data.decode("utf-8"), clis), data, scope
+                    )
             elif rel.endswith(".tf"):
-                result.findings += detect_iac(rel, data, iac_specs, limits)
+                result.findings += digested(
+                    detect_iac(rel, data, iac_specs, limits, cred=cred), data, scope
+                )
             elif rel.endswith(".py") or grammar_for(rel):
                 if scope.is_test(rel):
                     continue  # ADR-0002 D2: agents under test paths are negatives
@@ -116,7 +140,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                     built = detect_frameworks(ir, lines, sigs, scope)
                     built += detect_raw_loops(ir, lines, raw, scope, _spans(built))
                     built += detect_code(ir, lines, clis, _spans(built))
-                    result.findings += built
+                    result.findings += digested(built, data, scope)
         except LimitExceeded as exc:
             _limit_hit(result, rel, exc, continue_on_limit)
         except (SyntaxError, UnicodeDecodeError, ValueError, ParseError) as exc:
@@ -126,14 +150,18 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
     for rel, data in workflows:  # ADR-0017: K3 steps that run an in-repo K1 script
         taken = {f.line_start for f in result.findings if f.file == rel}
         try:
-            result.findings += detect_ci_scripts(rel, data, k1, _is_code, limits, taken)
+            result.findings += digested(
+                detect_ci_scripts(rel, data, k1, _is_code, limits, taken, cred=cred), data, scope
+            )
         except LimitExceeded as exc:
             _limit_hit(result, rel, exc, continue_on_limit)
         except (ParseError, UnicodeDecodeError) as exc:
             result.skipped.append((rel, f"unparseable: {type(exc).__name__}"))
     for rel, data in yaml_candidates:
         try:
-            result.findings += detect_k8s(rel, data, kinds, images, links, k1, limits)
+            result.findings += digested(
+                detect_k8s(rel, data, kinds, images, links, k1, limits, cred=cred), data, scope
+            )
         except LimitExceeded as exc:
             _limit_hit(result, rel, exc, continue_on_limit)
         except (ParseError, UnicodeDecodeError) as exc:

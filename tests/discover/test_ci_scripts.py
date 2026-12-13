@@ -8,7 +8,7 @@ import pytest
 
 from orthrus.discover.static.ci import script_paths
 from orthrus.discover.static.scan import _is_code, scan
-from tests.discover.helpers import policy, write_tree
+from tests.discover.helpers import cred, policy, write_tree
 
 AGENT = """from agents import Agent, function_tool
 
@@ -138,8 +138,12 @@ def test_detect_ci_scripts_refuses_a_non_workflow_path() -> None:
     (agent,) = k1("agents/nightly.py", AGENT)
     wf = _wf("      - run: python agents/nightly.py\n").encode()
     links = {"agents/nightly.py": agent}
-    assert detect_ci_scripts("ci/n.yml", wf, links, _is_code, BOOTSTRAP, set()) == []
+    assert detect_ci_scripts("ci/n.yml", wf, links, _is_code, BOOTSTRAP, set(), cred=cred) == []
     assert (
-        len(detect_ci_scripts(".github/workflows/n.yml", wf, links, _is_code, BOOTSTRAP, set()))
+        len(
+            detect_ci_scripts(
+                ".github/workflows/n.yml", wf, links, _is_code, BOOTSTRAP, set(), cred=cred
+            )
+        )
         == 1
     )

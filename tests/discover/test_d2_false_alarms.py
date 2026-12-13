@@ -14,13 +14,13 @@ import pytest
 from orthrus.discover.static.mcp import detect_mcp, load_clients
 from orthrus.discover.static.scan import scan
 from orthrus.safety.limits import BOOTSTRAP
-from tests.discover.helpers import policy, write_tree
+from tests.discover.helpers import cred, policy, write_tree
 
 SERVER = '{"mcpServers": {"notes": {"command": "npx", "args": ["notes-mcp"]}}}\n'
 
 
 def _mcp(path: str, text: str = SERVER) -> list[tuple[str, str | None]]:
-    found = detect_mcp(path, text.encode(), load_clients(policy()), BOOTSTRAP)
+    found = detect_mcp(path, text.encode(), load_clients(policy()), BOOTSTRAP, cred=cred)
     return [(f.declared_name or "", f.framework) for f in found]
 
 

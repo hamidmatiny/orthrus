@@ -12,6 +12,7 @@ from typing import Any
 
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRef, anchor_text
 from orthrus.discover.static.shell import commands
+from orthrus.identity.fragments import digest
 from orthrus.policy.loader import PolicySet
 from orthrus.safety.limits import Limits, load_yaml_documents_with_lines
 
@@ -174,7 +175,12 @@ def action_tools(spec: CiSpec, step: Mapping[str, Any]) -> tuple[ToolRef, ...]:
 
 
 def detect_ci(
-    relpath: str, data: bytes, specs: Sequence[CiSpec], limits: Limits
+    relpath: str,
+    data: bytes,
+    specs: Sequence[CiSpec],
+    limits: Limits,
+    *,
+    cred: Callable[[str], bool],
 ) -> list[StaticFinding]:
     if not is_workflow(relpath):
         return []
@@ -209,6 +215,7 @@ def detect_ci(
                         autonomy="triggered",
                         signature=spec.id,
                         notes=(perms,),
+                        config_sha256=digest("ci_agent", job, cred),
                     )
                 )
         steps = job.get("steps")
@@ -249,6 +256,9 @@ def detect_ci(
                         autonomy="triggered",
                         signature=spec.id,
                         notes=(perms,),
+                        config_sha256=digest(
+                            "ci_agent", {"step": step, "job_permissions": perms}, cred
+                        ),
                     )
                 )
                 break
@@ -290,6 +300,8 @@ def detect_ci_scripts(
     is_code: Callable[[str], bool],
     limits: Limits,
     taken: set[int],
+    *,
+    cred: Callable[[str], bool],
 ) -> list[StaticFinding]:
     """K3 third clause: a `run:` step that executes a script in this repository which is itself
     a K1 agent (``k1`` maps a file to one of its K1 findings). ``taken`` holds lines that
@@ -339,6 +351,9 @@ def detect_ci_scripts(
                     signature="ci-runs-k1-script",
                     notes=(_permissions(job, wf), f"runs {agent.file}"),
                     tools=agent.tools,
+                    config_sha256=digest(
+                        "ci_agent", {"step": step, "job_permissions": _permissions(job, wf)}, cred
+                    ),
                 )
             )
     return out

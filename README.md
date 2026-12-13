@@ -59,6 +59,7 @@ Holdout figures are totals only; per-file holdout results are never published.
 - The real-code holdout leans towards small and medium repositories: repositories with more than two thousand files are excluded so that every agent in a holdout repository can be labelled by hand (ADR-0012 O4). Its scores say nothing about very large monorepos.
 
 - Reports defang URLs from scanned files (`https[:]//…`), so nothing in a report can be followed as a link. Until risk scoring exists, SARIF reports every agent at level `warning`.
+- `orthrus manifest verify` can confirm a manifest's tools, configuration digests, kind and name against the code, but not yet its owner or permissions: those are reported as unobserved until CODEOWNERS and permission classification exist. Signing uses local Ed25519 keys only; Sigstore keyless signing is not available yet.
 - The holdout was labelled by the same AI agent that later developed the accuracy fixes. Fixes were designed from dev sets only and no per-file holdout results were viewed, but the labeller and the fixer were not independent.
 - The 1.0.0 recall conditions were not met at Phase 5.
 

@@ -11,13 +11,13 @@ from orthrus.discover.static.mcp import detect_mcp, key_lines, load_clients, str
 from orthrus.errors import LimitExceeded, ParseError
 from orthrus.safety.limits import BOOTSTRAP
 from tests.conftest import small
-from tests.discover.helpers import policy
+from tests.discover.helpers import cred, policy
 
 SECRET = "ghp_S1CANARYdoNotEmit0123456789"
 
 
 def _mcp(path: str, text: str):  # type: ignore[no-untyped-def]
-    return detect_mcp(path, text.encode(), load_clients(policy()), BOOTSTRAP)
+    return detect_mcp(path, text.encode(), load_clients(policy()), BOOTSTRAP, cred=cred)
 
 
 CURSOR = (
@@ -138,5 +138,9 @@ def test_json_depth_limit_applies() -> None:
     deep = '{"mcpServers": {"a": ' + "[" * 10 + "]" * 10 + "}}"
     with pytest.raises(LimitExceeded):
         detect_mcp(
-            ".cursor/mcp.json", deep.encode(), load_clients(policy()), small(max_json_depth=4)
+            ".cursor/mcp.json",
+            deep.encode(),
+            load_clients(policy()),
+            small(max_json_depth=4),
+            cred=cred,
         )

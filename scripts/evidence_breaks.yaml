@@ -3059,7 +3059,7 @@
 - id: E499
   description: CI script findings are never added to the scan
   file: src/orthrus/discover/static/scan.py
-  find: "            result.findings += detect_ci_scripts(rel, data, k1, _is_code, limits, taken)\n"
+  find: "            result.findings += digested(\n                detect_ci_scripts(rel, data, k1, _is_code, limits, taken, cred=cred), data, scope\n            )\n"
   replace: "            pass\n"
   tests: [tests/discover/test_ci_scripts.py]
 - id: E500
@@ -3874,3 +3874,401 @@
   find: "    if sarif_threshold not in BANDS:\n"
   replace: "    if False:\n"
   tests: [tests/discover/test_scan.py]
+
+# Phase 7: identity and signing (ADR-0025)
+- id: E628
+  description: env and headers values are hashed unmasked
+  file: src/orthrus/identity/fragments.py
+  find: "_SECRET_CONTAINERS = frozenset({\"env\", \"environment\", \"headers\"})"
+  replace: "_SECRET_CONTAINERS = frozenset({\"environment\"})"
+  tests: [tests/identity/test_fragments.py, tests/identity/test_verify.py]
+- id: E629
+  description: references inside secret containers are redacted too
+  file: src/orthrus/identity/fragments.py
+  find: "    return v.startswith(_REF_MARKS) or (v.startswith(\"$\") and v[1:].replace(\"_\", \"\").isalnum())"
+  replace: "    return False"
+  tests: [tests/identity/test_fragments.py]
+- id: E630
+  description: env entry names are redacted
+  file: src/orthrus/identity/fragments.py
+  find: "            str(k): (_scalar(v) if str(k) == \"name\" and isinstance(v, str) else _mask(v))"
+  replace: "            str(k): _mask(v)"
+  tests: [tests/identity/test_fragments.py]
+- id: E631
+  description: credential-named keys are hashed unmasked
+  file: src/orthrus/identity/fragments.py
+  find: "            secret = (is_env_entry and key == \"value\") or (is_credential(key) and scalar)"
+  replace: "            secret = is_env_entry and key == \"value\""
+  tests: [tests/identity/test_fragments.py]
+- id: E632
+  description: a float reaches JCS unconverted
+  file: src/orthrus/identity/fragments.py
+  find: "        return repr(value)\n"
+  replace: "        return value\n"
+  tests: [tests/identity/test_fragments.py]
+- id: E633
+  description: a date is rendered in a different form
+  file: src/orthrus/identity/fragments.py
+  find: "        return value.isoformat()\n"
+  replace: "        return value.isoformat() + \"Z\"\n"
+  tests: [tests/identity/test_fragments.py]
+- id: E634
+  description: the kind is left out of the digest
+  file: src/orthrus/identity/fragments.py
+  find: "    body = {\"kind\": kind, \"fragment\": mask(fragment, is_credential)}"
+  replace: "    body = {\"kind\": \"\", \"fragment\": mask(fragment, is_credential)}"
+  tests: [tests/identity/test_fragments.py]
+- id: E635
+  description: trailing spaces are kept in a code span
+  file: src/orthrus/identity/fragments.py
+  find: "    return \"\\n\".join(x.rstrip() for x in lines[line_start - 1 : line_end])"
+  replace: "    return \"\\n\".join(lines[line_start - 1 : line_end])"
+  tests: [tests/identity/test_fragments.py]
+- id: E636
+  description: CR line endings are not normalised
+  file: src/orthrus/identity/fragments.py
+  find: "    lines = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\").split(\"\\n\")"
+  replace: "    lines = text.split(\"\\n\")"
+  tests: [tests/identity/test_fragments.py]
+- id: E637
+  description: code kinds get no digest
+  file: src/orthrus/discover/static/scan.py
+  find: "        if not f.config_sha256:\n"
+  replace: "        if False:\n"
+  tests: [tests/identity/test_fragments.py]
+- id: E638
+  description: a code digest covers the whole file, not the call span
+  file: src/orthrus/discover/static/scan.py
+  find: "            frag = span_text(text, f.line_start, f.line_end)\n"
+  replace: "            frag = text\n"
+  tests: [tests/identity/test_fragments.py]
+- id: E639
+  description: the digest is the unmasked fragment itself
+  file: src/orthrus/identity/fragments.py
+  find: "    return hashlib.sha256(canonicalize(body)).hexdigest()"
+  replace: "    return canonicalize({\"kind\": kind, \"fragment\": fragment}).decode()"
+  tests: [tests/identity/test_fragments.py, tests/identity/test_verify.py]
+- id: E640
+  description: the private key is world-readable
+  file: src/orthrus/identity/keys.py
+  find: "    _write_exclusive(private_path, pem, 0o600)"
+  replace: "    _write_exclusive(private_path, pem, 0o644)"
+  tests: [tests/identity/test_keys.py]
+- id: E641
+  description: keygen overwrites an existing file
+  file: src/orthrus/identity/keys.py
+  find: "os.O_WRONLY | os.O_CREAT | os.O_EXCL"
+  replace: "os.O_WRONLY | os.O_CREAT | os.O_TRUNC"
+  tests: [tests/identity/test_keys.py]
+- id: E642
+  description: a private key may be written inside a git work tree
+  file: src/orthrus/identity/keys.py
+  find: "    if inside_git_work_tree(private_path):\n"
+  replace: "    if False:\n"
+  tests: [tests/identity/test_keys.py]
+- id: E643
+  description: the trust file is also refused inside a git work tree
+  file: src/orthrus/identity/keys.py
+  find: "    if inside_git_work_tree(private_path):\n"
+  replace: "    if inside_git_work_tree(private_path) or inside_git_work_tree(trust_path):\n"
+  tests: [tests/identity/test_keys.py]
+- id: E644
+  description: the passphrase is ignored
+  file: src/orthrus/identity/keys.py
+  find: "        if secret is not None\n"
+  replace: "        if False\n"
+  tests: [tests/identity/test_keys.py]
+- id: E645
+  description: an unset passphrase variable is not reported
+  file: src/orthrus/identity/keys.py
+  find: "    if not value:\n"
+  replace: "    if False:\n"
+  tests: [tests/identity/test_keys.py]
+- id: E646
+  description: a validity window that ends before it starts is accepted
+  file: src/orthrus/identity/keys.py
+  find: "    if not_after < not_before:\n"
+  replace: "    if False:\n"
+  tests: [tests/identity/test_keys.py]
+- id: E647
+  description: a non-Ed25519 private key is accepted
+  file: src/orthrus/identity/keys.py
+  find: "    if not isinstance(key, Ed25519PrivateKey):\n"
+  replace: "    if False:\n"
+  tests: [tests/identity/test_keys.py]
+- id: E648
+  description: a trust entry key_id need not match its key
+  file: src/orthrus/identity/keys.py
+  find: "        if key_id(pub) != e[\"key_id\"]:\n"
+  replace: "        if False:\n"
+  tests: [tests/identity/test_keys.py]
+- id: E649
+  description: a key listed twice is accepted
+  file: src/orthrus/identity/keys.py
+  find: "        if e[\"key_id\"] in out:\n"
+  replace: "        if False:\n"
+  tests: [tests/identity/test_keys.py]
+- id: E650
+  description: a wrong-length public key escapes as ValueError
+  file: src/orthrus/identity/keys.py
+  find: "        except (binascii.Error, ValueError) as exc:\n"
+  replace: "        except binascii.Error as exc:\n"
+  tests: [tests/identity/test_keys.py]
+- id: E651
+  description: the trust file is not canonical JSON
+  file: src/orthrus/identity/keys.py
+  find: "    _write_exclusive(trust_path, canonicalize(trust) + b\"\\n\", 0o644)"
+  replace: "    _write_exclusive(trust_path, canonicalize(trust) + b\" \\n\", 0o644)"
+  tests: [tests/identity/test_keys.py]
+- id: E652
+  description: a wrong passphrase escapes as ValueError
+  file: src/orthrus/identity/keys.py
+  find: "    except (ValueError, TypeError) as exc:\n"
+  replace: "    except TypeError as exc:\n"
+  tests: [tests/identity/test_keys.py]
+- id: E653
+  description: only unlabelled PEM private keys are recognised
+  file: src/orthrus/identity/keys.py
+  find: "rb\"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE \""
+  replace: "rb\"-----BEGIN PRIVATE \""
+  tests: [tests/identity/test_keys.py]
+- id: E654
+  description: everything looks like a private key
+  file: src/orthrus/identity/keys.py
+  find: "    return _PEM_PRIVATE.search(data) is not None"
+  replace: "    return True"
+  tests: [tests/identity/test_keys.py, tests/identity/test_no_private_keys.py]
+- id: E655
+  description: a key is not valid on its last day
+  file: src/orthrus/identity/keys.py
+  find: "        if as_of > self.not_after:\n"
+  replace: "        if as_of >= self.not_after:\n"
+  tests: [tests/identity/test_verify.py]
+- id: E656
+  description: a key is valid before its first day
+  file: src/orthrus/identity/keys.py
+  find: "        if as_of < self.not_before:\n"
+  replace: "        if False:\n"
+  tests: [tests/identity/test_verify.py]
+- id: E657
+  description: PAE counts characters of the type, not bytes
+  file: src/orthrus/identity/envelope.py
+  find: "    return b\"DSSEv1 %d %s %d %s\" % (len(t), t, len(payload), payload)"
+  replace: "    return b\"DSSEv1 %d %s %d %s\" % (len(payload_type), t, len(payload), payload)"
+  tests: [tests/identity/test_envelope.py]
+- id: E658
+  description: PAE prefix without its separator
+  file: src/orthrus/identity/envelope.py
+  find: "    return b\"DSSEv1 %d %s %d %s\" % (len(t), t, len(payload), payload)"
+  replace: "    return b\"DSSEv1%d %s %d %s\" % (len(t), t, len(payload), payload)"
+  tests: [tests/identity/test_envelope.py]
+- id: E659
+  description: the wrong payloadType
+  file: src/orthrus/identity/envelope.py
+  find: "PAYLOAD_TYPE = \"application/vnd.in-toto+json\""
+  replace: "PAYLOAD_TYPE = \"application/json\""
+  tests: [tests/identity/test_envelope.py]
+- id: E660
+  description: the wrong in-toto Statement type
+  file: src/orthrus/identity/envelope.py
+  find: "STATEMENT_TYPE = \"https://in-toto.io/Statement/v1\""
+  replace: "STATEMENT_TYPE = \"https://in-toto.io/Statement/v0.1\""
+  tests: [tests/identity/test_envelope.py, tests/identity/test_verify.py]
+- id: E661
+  description: the subject digest covers the agent ID instead of the config digests
+  file: src/orthrus/identity/envelope.py
+  find: "canonicalize(manifest[\"config_digests\"])"
+  replace: "canonicalize(manifest[\"agent_id\"])"
+  tests: [tests/identity/test_envelope.py]
+- id: E662
+  description: no keyid hint is written
+  file: src/orthrus/identity/envelope.py
+  find: "            {\"keyid\": key_id(key.public_key()), \"sig\": base64.b64encode(sig).decode(\"ascii\")}"
+  replace: "            {\"keyid\": \"\", \"sig\": base64.b64encode(sig).decode(\"ascii\")}"
+  tests: [tests/identity/test_envelope.py]
+- id: E663
+  description: the signature covers the payload, not the PAE
+  file: src/orthrus/identity/envelope.py
+  find: "    sig = key.sign(pae(PAYLOAD_TYPE, payload))"
+  replace: "    sig = key.sign(payload)"
+  tests: [tests/identity/test_envelope.py, tests/identity/test_verify.py, tests/identity/test_cli.py]
+- id: E664
+  description: a random byte makes signatures non-deterministic
+  file: src/orthrus/identity/envelope.py
+  find: "    sig = key.sign(pae(PAYLOAD_TYPE, payload))"
+  replace: "    sig = key.sign(pae(PAYLOAD_TYPE, payload)) + __import__(\"os\").urandom(1)"
+  tests: [tests/identity/test_envelope.py]
+- id: E665
+  description: invalid base64 characters are discarded
+  file: src/orthrus/identity/envelope.py
+  find: "validate=True)"
+  replace: "validate=False)"
+  tests: [tests/identity/test_envelope.py]
+- id: E666
+  description: URL-safe base64 is not accepted
+  file: src/orthrus/identity/envelope.py
+  find: "        if \"-\" in value or \"_\" in value:\n"
+  replace: "        if False:\n"
+  tests: [tests/identity/test_envelope.py]
+- id: E667
+  description: only the key named by the keyid hint is tried
+  file: src/orthrus/identity/envelope.py
+  find: "        for kid in sorted(trusted):\n"
+  replace: "        for kid in [k for k in sorted(trusted) if k == entry.get(\"keyid\")]:\n"
+  tests: [tests/identity/test_verify.py]
+- id: E668
+  description: signature verification is skipped
+  file: src/orthrus/identity/envelope.py
+  find: "                trusted[kid].public_key.verify(sig, message)\n"
+  replace: "                pass\n"
+  tests: [tests/identity/test_verify.py]
+- id: E669
+  description: an unknown key is reported as an invalid signature
+  file: src/orthrus/identity/envelope.py
+  find: "            codes.add(\"signature_invalid\" if hint in trusted else \"key_unknown\")"
+  replace: "            codes.add(\"signature_invalid\")"
+  tests: [tests/identity/test_verify.py]
+- id: E670
+  description: an invalid signature is reported as an unknown key
+  file: src/orthrus/identity/envelope.py
+  find: "            codes.add(\"signature_invalid\" if hint in trusted else \"key_unknown\")"
+  replace: "            codes.add(\"key_unknown\")"
+  tests: [tests/identity/test_verify.py]
+- id: E671
+  description: the first bad signature ends the search
+  file: src/orthrus/identity/envelope.py
+  find: "            codes.add(\"signature_invalid\" if hint in trusted else \"key_unknown\")\n            continue\n"
+  replace: "            codes.add(\"signature_invalid\" if hint in trusted else \"key_unknown\")\n            break\n"
+  tests: [tests/identity/test_verify.py]
+- id: E672
+  description: the key validity window is ignored
+  file: src/orthrus/identity/envelope.py
+  find: "        window = trusted[verified_by].window(as_of)"
+  replace: "        window = None"
+  tests: [tests/identity/test_verify.py]
+- id: E673
+  description: an unresolved owner is compared as if observed
+  file: src/orthrus/identity/manifest.py
+  find: "bool(observed.get(\"_owner_resolved\"))"
+  replace: "True"
+  tests: [tests/identity/test_verify.py]
+- id: E674
+  description: declared tools are compared with themselves
+  file: src/orthrus/identity/manifest.py
+  find: "        (\"tools\", _tools(declared), _tools(observed), True),"
+  replace: "        (\"tools\", _tools(declared), _tools(declared), True),"
+  tests: [tests/identity/test_verify.py]
+- id: E675
+  description: a missing agent is not reported
+  file: src/orthrus/identity/manifest.py
+  find: "            codes.append(\"agent_not_found\")\n"
+  replace: "            pass\n"
+  tests: [tests/identity/test_verify.py]
+- id: E676
+  description: any payloadType is accepted
+  file: src/orthrus/identity/manifest.py
+  find: "    if envelope[\"payloadType\"] != PAYLOAD_TYPE:\n"
+  replace: "    if False:\n"
+  tests: [tests/identity/test_verify.py]
+- id: E677
+  description: the Statement is not checked against its manifest
+  file: src/orthrus/identity/manifest.py
+  find: "    if canonicalize(stmt) != canonicalize(statement(manifest)):\n"
+  replace: "    if False:\n"
+  tests: [tests/identity/test_verify.py]
+- id: E678
+  description: the manifest inside the envelope is not schema-checked
+  file: src/orthrus/identity/manifest.py
+  find: "    validate(manifest, schemas, \"manifest-v1.schema.json\")\n"
+  replace: "    pass\n"
+  tests: [tests/identity/test_verify.py]
+- id: E679
+  description: the Statement is not schema-checked
+  file: src/orthrus/identity/manifest.py
+  find: "    validate(stmt, schemas, \"dsse-envelope-v1.schema.json\", \"statement\")\n"
+  replace: "    pass\n"
+  tests: [tests/identity/test_verify.py]
+- id: E680
+  description: a result with failure codes still says verified
+  file: src/orthrus/identity/manifest.py
+  find: "\"verified\" if not codes and key_id is not None else \"failed\""
+  replace: "\"verified\" if key_id is not None else \"failed\""
+  tests: [tests/identity/test_verify.py]
+- id: E681
+  description: failure codes are not sorted
+  file: src/orthrus/identity/manifest.py
+  find: "        \"codes\": sorted(set(codes)),"
+  replace: "        \"codes\": list(dict.fromkeys(codes)),"
+  tests: [tests/identity/test_verify.py]
+- id: E682
+  description: verify exits 0 on failure
+  file: src/orthrus/cli.py
+  find: "    if result[\"result\"] != \"verified\":\n        raise typer.Exit(EXIT_FINDINGS)"
+  replace: "    if False:\n        raise typer.Exit(EXIT_FINDINGS)"
+  tests: [tests/identity/test_cli.py]
+- id: E683
+  description: a non-JSON envelope is a usage error
+  file: src/orthrus/cli.py
+  find: "    except ParseError:\n"
+  replace: "    except KeyError:\n"
+  tests: [tests/identity/test_cli.py]
+- id: E684
+  description: the trust file is not schema-checked
+  file: src/orthrus/cli.py
+  find: "    validate(trust_doc, schemas_dir(), \"trust-v1.schema.json\")\n"
+  replace: "    pass\n"
+  tests: [tests/identity/test_cli.py]
+- id: E685
+  description: sign does not check the manifest schema
+  file: src/orthrus/cli.py
+  find: "    validate(doc, schemas_dir(), \"manifest-v1.schema.json\")\n    envelope = sign("
+  replace: "    envelope = sign("
+  tests: [tests/identity/test_cli.py]
+- id: E686
+  description: init ignores --agent
+  file: src/orthrus/cli.py
+  find: "        agents = {agent: agents[agent]}\n"
+  replace: "        pass\n"
+  tests: [tests/identity/test_cli.py]
+- id: E687
+  description: init accepts an unknown --agent
+  file: src/orthrus/cli.py
+  find: "        if agent not in agents:\n"
+  replace: "        if False:\n"
+  tests: [tests/identity/test_cli.py]
+- id: E688
+  description: keygen does not require --not-after
+  file: src/orthrus/cli.py
+  find: "    if not not_after or not _DATE.match(not_after):\n"
+  replace: "    if False:\n"
+  tests: [tests/identity/test_cli.py]
+- id: E689
+  description: manifest commands accept an invalid --as-of
+  file: src/orthrus/cli.py
+  find: "    if not _DATE.match(as_of):\n"
+  replace: "    if False:\n"
+  tests: [tests/identity/test_cli.py]
+- id: E690
+  description: verify output carries a random field
+  file: src/orthrus/cli.py
+  find: "    data = canonicalize(result) + b\"\\n\""
+  replace: "    data = canonicalize({**result, \"n\": __import__(\"os\").urandom(4).hex()}) + b\"\\n\""
+  tests: [tests/identity/test_cli.py]
+- id: E691
+  description: the envelope is not schema-checked
+  file: src/orthrus/identity/manifest.py
+  find: "    validate(envelope, schemas, \"dsse-envelope-v1.schema.json\")\n"
+  replace: "    pass\n"
+  tests: [tests/identity/test_verify.py]
+- id: E692
+  description: a malformed envelope value escapes as ValueError instead of envelope_invalid
+  file: src/orthrus/identity/manifest.py
+  find: "    except (SchemaInvalid, ValueError, ParseError, CanonicalJSONError):\n"
+  replace: "    except (SchemaInvalid, ParseError, CanonicalJSONError):\n"
+  tests: [tests/identity/test_verify.py]
+- id: E693
+  description: the payload is parsed without the JSON depth limit
+  file: src/orthrus/identity/manifest.py
+  find: "    stmt = load_json(payload, limits)\n"
+  replace: "    stmt = json.loads(payload)\n"
+  tests: [tests/identity/test_verify.py]

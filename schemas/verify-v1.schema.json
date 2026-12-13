@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/schemas/verify-v1.schema.json",
+  "title": "ORTHRUS manifest verify result v1 (ADR-0025)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "result",
+    "codes",
+    "agent_id",
+    "key_id",
+    "fields",
+    "as_of",
+    "policy_versions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "result": {
+      "enum": [
+        "verified",
+        "failed"
+      ]
+    },
+    "codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "envelope_invalid",
+          "signature_invalid",
+          "key_unknown",
+          "key_expired",
+          "key_not_yet_valid",
+          "agent_not_found",
+          "field_mismatch"
+        ]
+      }
+    },
+    "agent_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^urn:orthrus:agent:[a-z0-9][a-z0-9-]{0,62}:[0-9a-f]{16}$"
+        }
+      ]
+    },
+    "key_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "status",
+          "declared",
+          "observed"
+        ],
+        "properties": {
+          "field": {
+            "enum": [
+              "kind",
+              "name",
+              "owner",
+              "model",
+              "tools",
+              "permissions",
+              "config_digests"
+            ]
+          },
+          "status": {
+            "enum": [
+              "match",
+              "mismatch",
+              "unobserved"
+            ]
+          },
+          "declared": {},
+          "observed": {}
+        }
+      }
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "policy_versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest",
+        "current"
+      ],
+      "properties": {
+        "manifest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "current": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
