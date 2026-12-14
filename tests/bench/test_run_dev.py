@@ -131,10 +131,10 @@ def test_starting_points_are_frozen(name: str) -> None:
     assert data == canonicalize(doc) + b"\n"
 
 
-def _dev2_bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A bench/ whose dev2 set holds two fetched repositories in two strata."""
+def _dev2_bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, set_name: str = "dev2") -> Path:
+    """A bench/ whose remote dev set holds two fetched repositories in two strata."""
     bench = tmp_path / "bench"
-    (bench / "dev2").mkdir(parents=True)
+    (bench / set_name).mkdir(parents=True)
     cache = tmp_path / "cache"
     monkeypatch.setenv("ORTHRUS_CACHE", str(cache))
     limits = load_policy(REPO / "policy").limits()
@@ -157,7 +157,7 @@ def _dev2_bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         anchor = "Agent(" if stratum == "python" else "x = 1"
         polarity = "positive" if stratum == "python" else "negative"
         doc = {
-            "corpus": "dev2",
+            "corpus": set_name,
             "repo": repo,
             "labels": [
                 {
@@ -171,11 +171,11 @@ def _dev2_bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
                 }
             ],
         }
-        d = bench / "dev2" / repo.replace("/", "__")
+        d = bench / set_name / repo.replace("/", "__")
         d.mkdir()
         (d / "labels.yaml").write_text(json.dumps(doc), encoding="utf-8")
-    (bench / "dev2" / "manifest.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    for entry in load_manifest("dev2", bench):
+    (bench / set_name / "manifest.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for entry in load_manifest(set_name, bench):
         blob = blobs[entry.repo]
         fetch(entry, cache, limits, lambda _u, dest, _m, b=blob: dest.write_bytes(b))
     return bench
@@ -231,3 +231,18 @@ def test_findings_doc_scans_past_limits_and_counts_them(tmp_path: Path) -> None:
     doc = run_dev.findings_doc(root, load_policy(REPO / "policy"))
     assert doc["files_skipped_limit"] == 1
     assert [f["file"] for f in doc["findings"]] == [".cursor/mcp.json"]
+
+
+def test_author_dev_is_scored_like_dev2_with_named_repositories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-0026 O2: author-dev is a remote dev set, scored per repository and per stratum."""
+    bench = _dev2_bench(tmp_path, monkeypatch, "author_dev")
+    report = run_dev.build(bench, REPO / "policy", "author_dev")
+    assert report["corpus_set"] == "author_dev"
+    assert [r["repo"] for r in report["reports"]] == ["acme/bot", "zeta/cfg"]
+    assert sorted(report["by_stratum"]) == ["config_only", "python"]
+    assert (report["micro"]["tp"], report["micro"]["fp"]) == (1, 0)
+    (bench / "author_dev" / "zeta__cfg" / "labels.yaml").unlink()
+    with pytest.raises(SystemExit, match="author_dev repository zeta/cfg has no labels file"):
+        run_dev.build(bench, REPO / "policy", "author_dev")

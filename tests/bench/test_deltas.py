@@ -169,6 +169,9 @@ def test_committed_ledger_chains_and_matches_a_fresh_run() -> None:
     lines = deltas.read_ledger()
     expected = deltas.starting_counts()
     for line in lines:
+        if deltas.AUTHOR in line["strata"]:  # ADR-0026 O5: chained from its frozen start
+            expected = deltas.with_author_start(expected)
+            assert deltas.AUTHOR in expected, line["fix"]
         before = deltas.before_of(line, expected)
         assert before == expected, line["fix"]
         after = deltas.after_of(line)
@@ -179,7 +182,9 @@ def test_committed_ledger_chains_and_matches_a_fresh_run() -> None:
         ), line["fix"]
         expected = after
     now, _detector, rates = deltas.current_state()
-    assert now == expected
+    # Groups the last line carries match a fresh run; author-dev joins at its first line.
+    assert {g: now[g] for g in expected} == expected
+    assert set(now) - set(expected) <= {deltas.AUTHOR}
     # ADR-0021: the newest line that carries attribute rates matches a fresh run.
     rated = [x for x in lines if "attribute_rates" in x]
     if rated and rated[-1] is lines[-1]:
@@ -259,3 +264,57 @@ def test_attribute_rates_pool_true_positives_over_reports() -> None:
         "model_provider": {"assessed": 4, "matched": 3, "rate": "0.7500"},
         "tools": {"assessed": 2, "matched": 0, "rate": "0.0000"},
     }
+
+
+# ---------------------------------------------------------------- ADR-0026 O5: author-dev group
+AUTHOR_REPORT = {
+    "by_stratum": {"python": _totals(3, 1, 0, 2)},
+    "micro": _totals(3, 1, 0, 2),
+}
+
+
+def _with_author(counts: deltas.Counts, tp: int, fp: int = 0) -> deltas.Counts:
+    out = copy.deepcopy(counts)
+    out[deltas.AUTHOR] = deltas.author_counts(
+        {"by_stratum": {"python": _totals(3, tp, fp, 3 - tp)}, "micro": _totals(3, tp, fp, 3 - tp)}
+    )
+    return out
+
+
+def test_author_counts_have_a_row_per_stratum_and_all() -> None:
+    rows = deltas.author_counts(AUTHOR_REPORT)
+    assert rows == {
+        "all": {"labels_positive": 3, "tp": 1, "fp": 0, "fn": 2},
+        "python": {"labels_positive": 3, "tp": 1, "fp": 0, "fn": 2},
+    }
+
+
+def test_author_group_gets_rows_and_the_002_rule() -> None:
+    before, after = _with_author(_counts(), 1), _with_author(_counts(), 3)
+    line = deltas.make_line("F01", "t", before, after, "static-v2")
+    row = line["strata"][deltas.AUTHOR]["all"]
+    assert (row["corpus"], row["dR"]) == ("author_dev", "+0.6667")
+    assert deltas.after_of(line)[deltas.AUTHOR]["all"]["tp"] == 3
+    worse = _with_author(_counts(), 1, fp=2)
+    assert deltas.violations(before, worse) == [
+        "author_dev/all: dF1 -0.1667",
+        "author_dev/python: dF1 -0.1667",
+    ]
+    assert "author_dev/all" in deltas.table(line)
+
+
+def test_author_group_needs_a_before(tmp_path: Path) -> None:
+    with pytest.raises(DeltaError, match="strata changed"):
+        deltas.delta_rows(_counts(), _with_author(_counts(), 1))
+
+
+def test_previous_counts_add_the_frozen_author_start_once(tmp_path: Path) -> None:
+    (tmp_path / "author_dev_v1.json").write_text(json.dumps(AUTHOR_REPORT), encoding="utf-8")
+    plain = deltas.make_line("R01", "t", _counts(), _counts(), "static-v2")
+    counts = deltas.previous_counts([plain], tmp_path)
+    assert counts[deltas.AUTHOR]["all"]["tp"] == 1
+    later = deltas.make_line(
+        "F01", "t", _with_author(_counts(), 1), _with_author(_counts(), 2), "s"
+    )
+    assert deltas.previous_counts([plain, later], tmp_path)[deltas.AUTHOR]["all"]["tp"] == 2
+    assert deltas.AUTHOR not in deltas.previous_counts([plain], tmp_path / "missing")

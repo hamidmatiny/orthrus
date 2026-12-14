@@ -5,9 +5,13 @@ stratum of ``bench/dev``, of dev-2 and of the two pooled together, the counts be
 fix and the change in precision, recall and F1. "Before" is the previous line's "after", or the
 committed starting points ``dev_v1.json`` and ``dev2_v1.json`` for the first line.
 
-A fix that costs any stratum more than 0.02 F1, in any of the three groups, is refused: no line is
-appended and the command exits non-zero (ADR-0013 O8). Dev sets only; this module never reads a
-holdout. All arithmetic is Fraction; metrics are 4-dp strings.
+A fix that costs any stratum more than 0.02 F1, in any group, is refused: no line is appended and
+the command exits non-zero (ADR-0013 O8). Dev sets only; this module never reads a holdout. All
+arithmetic is Fraction; metrics are 4-dp strings.
+
+From F09 on (ADR-0026 O5) a line also carries an ``author_dev`` group, one row per author-dev
+stratum plus ``all``, chained from the frozen ``author_dev_v1.json`` on the first line that has it.
+The pooled rows stay dev plus dev-2 (ADR-0014 O3), so they compare along the whole ledger.
 """
 
 from __future__ import annotations
@@ -56,6 +60,8 @@ POOL = {
     },
 }
 GROUPS = ("dev", "dev2", "pooled")
+AUTHOR = "author_dev"  # ADR-0026 O5: present from the line where it first appears
+AUTHOR_START = RESULTS / "author_dev_v1.json"
 
 
 class DeltaError(Exception):
@@ -112,6 +118,17 @@ def strata_counts(dev: Mapping[str, Any], dev2: Mapping[str, Any]) -> Counts:
     return {g: {s: out[g][s] for s in sorted(out[g])} for g in GROUPS}
 
 
+def author_counts(report: Mapping[str, Any]) -> dict[str, dict[str, int]]:
+    """The author-dev group: one row per stratum and an ``all`` row (ADR-0026 O5)."""
+    rows = {name: _counts(_counter_of(totals)) for name, totals in report["by_stratum"].items()}
+    rows["all"] = _counts(_counter_of(report["micro"]))
+    return {name: rows[name] for name in sorted(rows)}
+
+
+def groups_of(counts: Mapping[str, Any]) -> tuple[str, ...]:
+    return GROUPS + ((AUTHOR,) if AUTHOR in counts else ())
+
+
 def _metrics(c: Mapping[str, int]) -> tuple[Fraction | None, Fraction | None, Fraction | None]:
     return prf(c["tp"], c["fp"], c["fn"])
 
@@ -128,8 +145,8 @@ def _signed(value: Fraction | None) -> str | None:
 
 def delta_rows(before: Counts, after: Counts) -> dict[str, Any]:
     rows: dict[str, Any] = {}
-    for group in GROUPS:
-        if set(before[group]) != set(after[group]):
+    for group in groups_of(after):
+        if group not in before or set(before[group]) != set(after[group]):
             raise DeltaError(f"{group}: strata changed between before and after")
         rows[group] = {}
         for name in sorted(after[group]):
@@ -146,8 +163,8 @@ def delta_rows(before: Counts, after: Counts) -> dict[str, Any]:
             }
             if group == "dev" and name != "all":
                 row["corpus"] = f"dev/{name}"
-            elif group == "dev2":
-                row["corpus"] = "dev2"
+            elif group in ("dev2", AUTHOR):
+                row["corpus"] = group
             rows[group][name] = row
     return rows
 
@@ -185,7 +202,7 @@ def per_repo_row(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[st
 def violations(before: Counts, after: Counts) -> list[str]:
     """Every stratum, in any group, whose F1 fell by more than 0.02 (ADR-0013 O8)."""
     out = []
-    for group in GROUPS:
+    for group in groups_of(after):
         for name in sorted(after[group]):
             d = _diff(_metrics(before[group][name])[2], _metrics(after[group][name])[2])
             if d is not None and d < -MAX_F1_LOSS:
@@ -224,7 +241,8 @@ def starting_counts(results: Path = RESULTS, bench: Path = BENCH) -> Counts:
 
 def after_of(line: Mapping[str, Any]) -> Counts:
     out: Counts = {
-        g: {name: dict(row["after"]) for name, row in line["strata"][g].items()} for g in GROUPS
+        g: {name: dict(row["after"]) for name, row in line["strata"][g].items()}
+        for g in groups_of(line["strata"])
     }
     out[REPOS] = {name: dict(c) for name, c in line[REPOS].items()}
     return out
@@ -233,14 +251,24 @@ def after_of(line: Mapping[str, Any]) -> Counts:
 def before_of(line: Mapping[str, Any], previous: Counts) -> Counts:
     """The line's own "before" strata; per-repository counts carry over from ``previous``."""
     out: Counts = {
-        g: {name: dict(row["before"]) for name, row in line["strata"][g].items()} for g in GROUPS
+        g: {name: dict(row["before"]) for name, row in line["strata"][g].items()}
+        for g in groups_of(line["strata"])
     }
     out[REPOS] = previous[REPOS]
     return out
 
 
+def with_author_start(counts: Counts, results: Path = RESULTS) -> Counts:
+    """Add the frozen author-dev starting point when no earlier line carries the group."""
+    start = results / AUTHOR_START.name
+    if AUTHOR not in counts and start.exists():
+        counts[AUTHOR] = author_counts(_load(start))
+    return counts
+
+
 def previous_counts(ledger: list[dict[str, Any]], results: Path = RESULTS) -> Counts:
-    return after_of(ledger[-1]) if ledger else starting_counts(results)
+    counts = after_of(ledger[-1]) if ledger else starting_counts(results)
+    return with_author_start(counts, results)
 
 
 def current_state(bench: Path = BENCH) -> tuple[Counts, str, dict[str, Any]]:
@@ -249,6 +277,8 @@ def current_state(bench: Path = BENCH) -> tuple[Counts, str, dict[str, Any]]:
     dev2 = run_dev.build(bench, corpus_set="dev2")
     counts = strata_counts(dev, dev2)
     counts[REPOS] = repo_counts(dev2)
+    if (bench / AUTHOR / "manifest.yaml").exists():
+        counts[AUTHOR] = author_counts(run_dev.build(bench, corpus_set=AUTHOR))
     rates = {"dev": run_dev.attribute_rates(dev), "dev2": run_dev.attribute_rates(dev2)}
     return counts, str(dev["detector"]), rates
 
@@ -288,7 +318,7 @@ def make_line(
 def table(line: Mapping[str, Any]) -> str:
     rows = [f"{line['fix']} {line['title']} ({line['detector']})"]
     rows.append(f"{'stratum':<22}{'P':>8}{'R':>8}{'F1':>8}{'dP':>9}{'dR':>9}{'dF1':>9}")
-    for group in GROUPS:
+    for group in groups_of(line["strata"]):
         for name, r in line["strata"][group].items():
             cells = [r[k] or "-" for k in ("P", "R", "F1", "dP", "dR", "dF1")]
             rows.append(

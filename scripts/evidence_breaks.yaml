@@ -2617,7 +2617,7 @@
 - id: E424
   description: a dev-2 repository without labels is not refused
   file: bench/scorer/run_dev.py
-  find: "        if not path.is_file():\n            raise SystemExit(f\"run_dev: dev2 repository {entry.repo} has no labels file\")\n"
+  find: "        if not path.is_file():\n            raise SystemExit(f\"run_dev: {set_name} repository {entry.repo} has no labels file\")\n"
   replace: ""
   tests: [tests/bench/test_run_dev.py]
 - id: E425
@@ -2653,7 +2653,7 @@
 - id: E430
   description: dev-2 rows do not name their corpus, so the history check cannot see them
   file: bench/scorer/deltas.py
-  find: "            elif group == \"dev2\":\n                row[\"corpus\"] = \"dev2\"\n"
+  find: "            elif group in (\"dev2\", AUTHOR):\n                row[\"corpus\"] = group\n"
   replace: ""
   tests: [tests/bench/test_deltas.py]
 - id: E431
@@ -2689,8 +2689,8 @@
 - id: E436
   description: before is taken from the first ledger line, not the last
   file: bench/scorer/deltas.py
-  find: "    return after_of(ledger[-1]) if ledger else starting_counts(results)\n"
-  replace: "    return after_of(ledger[0]) if ledger else starting_counts(results)\n"
+  find: "    counts = after_of(ledger[-1]) if ledger else starting_counts(results)\n"
+  replace: "    counts = after_of(ledger[0]) if ledger else starting_counts(results)\n"
   tests: [tests/bench/test_deltas.py]
 - id: E437
   description: the current dev-2 score is read from the frozen starting point
@@ -4354,3 +4354,41 @@
   find: "        \"false_alarms\": total[\"fp\"],\n"
   replace: "        \"false_alarms\": total[\"tp\"],\n"
   tests: [tests/bench/test_run_author_holdout.py]
+
+# ---- author-dev in the dev runner and the delta ledger (ADR-0026 O5)
+- id: E707
+  description: author-dev reports do not name their repositories or strata
+  file: bench/scorer/run_dev.py
+  find: "REMOTE_DEV_SETS = (\"dev2\", \"author_dev\")\n"
+  replace: "REMOTE_DEV_SETS = (\"dev2\",)\n"
+  tests: [tests/bench/test_run_dev.py]
+- id: E708
+  description: the author-dev group has no all row
+  file: bench/scorer/deltas.py
+  find: "    rows[\"all\"] = _counts(_counter_of(report[\"micro\"]))\n"
+  replace: ""
+  tests: [tests/bench/test_deltas.py]
+- id: E709
+  description: lines never carry the author-dev group
+  file: bench/scorer/deltas.py
+  find: "    return GROUPS + ((AUTHOR,) if AUTHOR in counts else ())\n"
+  replace: "    return GROUPS\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E710
+  description: an author-dev group without a before is accepted
+  file: bench/scorer/deltas.py
+  find: "        if group not in before or set(before[group]) != set(after[group]):\n"
+  replace: "        if group in before and set(before[group]) != set(after[group]):\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E711
+  description: the frozen author-dev start is never used
+  file: bench/scorer/deltas.py
+  find: "    if AUTHOR not in counts and start.exists():\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E712
+  description: author-dev rows carry no corpus
+  file: bench/scorer/deltas.py
+  find: "            elif group in (\"dev2\", AUTHOR):\n"
+  replace: "            elif group == \"dev2\":\n"
+  tests: [tests/bench/test_deltas.py]

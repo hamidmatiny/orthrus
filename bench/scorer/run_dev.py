@@ -34,7 +34,8 @@ from orthrus.report.canonical_json import canonicalize
 from orthrus.resources import default_policy_dir
 
 DETECTOR = "static-v2"  # ADR-0014 O6: static-v1 until the first Phase 5 fix (ADR-0015)
-DEV_SETS = ("dev", "dev2")
+DEV_SETS = ("dev", "dev2", "author_dev")  # author_dev: ADR-0026 O2
+REMOTE_DEV_SETS = ("dev2", "author_dev")
 # The labels schema's model_provider enum; anything else is reported as unassessable, not wrong.
 PROVIDERS = frozenset(
     {
@@ -102,18 +103,19 @@ def _dev_files(bench: Path) -> list[tuple[LabelFile, str]]:
     return out
 
 
-def _dev2_files(bench: Path) -> list[tuple[LabelFile, str]]:
-    """Every dev-2 manifest repository, labelled and fetched, sorted by repository (ADR-0013)."""
+def _remote_files(bench: Path, set_name: str = "dev2") -> list[tuple[LabelFile, str]]:
+    """Every manifest repository of a remote dev set, labelled and fetched, sorted by repository
+    (dev-2: ADR-0013; author-dev: ADR-0026 O2)."""
     out = []
-    for entry in sorted(load_manifest("dev2", bench), key=lambda e: e.repo):
-        path = bench / "dev2" / entry.dirname / "labels.yaml"
+    for entry in sorted(load_manifest(set_name, bench), key=lambda e: e.repo):
+        path = bench / set_name / entry.dirname / "labels.yaml"
         if not path.is_file():
-            raise SystemExit(f"run_dev: dev2 repository {entry.repo} has no labels file")
+            raise SystemExit(f"run_dev: {set_name} repository {entry.repo} has no labels file")
         lf = load_label_file(path)
-        if lf.corpus != "dev2":
+        if lf.corpus != set_name:
             raise SystemExit(f"run_dev: refusing non-dev corpus {lf.corpus}")
         if not (lf.root.is_dir() and (lf.root.parent / MARKER).is_file()):
-            raise SystemExit(f"run_dev: dev2 repository {entry.repo} is not fetched")
+            raise SystemExit(f"run_dev: {set_name} repository {entry.repo} is not fetched")
         out.append((lf, entry.stratum))
     return out
 
@@ -132,9 +134,9 @@ def build(
     if corpus_set not in DEV_SETS:
         raise SystemExit(f"run_dev: refusing non-dev set {corpus_set}")
     policy = load_policy(policy_dir or default_policy_dir())
-    files = _dev_files(bench) if corpus_set == "dev" else _dev2_files(bench)
+    files = _dev_files(bench) if corpus_set == "dev" else _remote_files(bench, corpus_set)
     reports = [_score_one(lf, policy) for lf, _ in files]
-    if corpus_set == "dev2":  # ADR-0014 O7: a dev set may name its repositories
+    if corpus_set in REMOTE_DEV_SETS:  # ADR-0014 O7: a dev set may name its repositories
         for rep, (lf, _) in zip(reports, files, strict=True):
             rep["repo"] = lf.path.parent.name.replace("__", "/", 1)
     out: dict[str, Any] = {
@@ -145,7 +147,7 @@ def build(
         "micro": micro(reports),
         "reports": reports,
     }
-    if corpus_set == "dev2":
+    if corpus_set in REMOTE_DEV_SETS:
         out["by_stratum"] = by_stratum(reports, [s for _, s in files])
     return out
 
