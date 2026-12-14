@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import cache
 from pathlib import Path
 
+from orthrus.discover.static.bound_loop import detect_bound_loops, load_bound
 from orthrus.discover.static.finding import StaticFinding
 from orthrus.discover.static.frameworks import detect_frameworks, load_signatures
 from orthrus.discover.static.ir import FileIR
@@ -40,6 +41,13 @@ def raw(path: str, source: str) -> list[StaticFinding]:
     """Run the raw SDK tool-loop matcher (ADR-0015) on one in-memory file."""
     return detect_raw_loops(
         parse(path, source), source.split("\n"), load_raw(policy()), Scope.from_policy(policy())
+    )
+
+
+def bound(path: str, source: str) -> list[StaticFinding]:
+    """Run the bound-model tool-loop matcher (ADR-0027) on one in-memory file."""
+    return detect_bound_loops(
+        parse(path, source), source.split("\n"), load_bound(policy()), Scope.from_policy(policy())
     )
 
 

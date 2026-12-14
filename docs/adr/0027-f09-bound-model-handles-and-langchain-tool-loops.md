@@ -189,6 +189,10 @@ These are predictions; the runs decide.
   - **The independent checks come later:** the Phase 13 fresh set (ADR-0003 A2) and the blind set (ADR-0026 O6).
   - **What the author holdout can show:** it has no positive labels, so it can only show false alarms.
 - **Precision risk that remains:** a scope that binds tools, draws a tool from the bound collection and passes it to an unrelated call (for display, say) would count as execution. The binding, loop and feedback requirements limit this. Fixtures L0027 to L0030 test the neighbouring cases.
+- **Implementation notes (2026-12-14):**
+  - The delta ledger's fix ids accept a step letter (`F09a`), so each step gets its own line under the ADR-0014 rules.
+  - The "precision risk" bullet above, about a structured-output retry in one scope, describes the earlier draft. Under O3 every match needs tool execution, so that shape stays negative (fixture L0030).
+  - JS/TS draws include `X.find(v => v.name === k)`: an iteration over the collection that compares `.name` (O3, case 2), written as a method call.
 
 ## Sources
 

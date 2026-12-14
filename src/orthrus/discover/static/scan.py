@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator
 
 from orthrus import __version__
 from orthrus.discover.static.agent_cli import SHELL_SUFFIXES, detect_code, detect_shell, load_clis
+from orthrus.discover.static.bound_loop import detect_bound_loops, load_bound
 from orthrus.discover.static.ci import detect_ci, detect_ci_scripts, is_workflow, load_ci
 from orthrus.discover.static.finding import StaticFinding
 from orthrus.discover.static.frameworks import detect_frameworks, load_signatures
@@ -93,6 +94,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
     cred = scope.is_credential_key
     sigs = load_signatures(policy)
     raw = load_raw(policy)
+    bound = load_bound(policy)
     clis = load_clis(policy)
     clients = load_clients(policy)
     ci_specs = load_ci(policy)
@@ -139,6 +141,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                     lines = text.split("\n")
                     built = detect_frameworks(ir, lines, sigs, scope)
                     built += detect_raw_loops(ir, lines, raw, scope, _spans(built))
+                    built += detect_bound_loops(ir, lines, bound, scope, _spans(built))
                     built += detect_code(ir, lines, clis, _spans(built))
                     result.findings += digested(built, data, scope)
         except LimitExceeded as exc:

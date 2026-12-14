@@ -1098,7 +1098,7 @@
 - id: E173
   description: python keyword arguments dropped
   file: src/orthrus/discover/static/python_front.py
-  find: "keys = {kw.arg: value_of(kw.value) for kw in node.keywords if kw.arg}"
+  find: "keys = {kw.arg: _argument(kw.value) for kw in node.keywords if kw.arg}"
   replace: "keys = {}"
   tests: [tests/discover/test_frontends.py, tests/discover/test_frameworks.py]
 - id: E174
@@ -4424,3 +4424,203 @@
   find: "            result_commit = naming.get(corpus)\n"
   replace: "            result_commit = None\n"
   tests: [tests/bench/test_history.py]
+
+# ---- F09a: tool loops over a tool-bound model handle (ADR-0027)
+- id: E714
+  description: a bound-model call outside any loop is matched
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "        if not call.in_loop or span in taken:\n"
+  replace: "        if span in taken:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E715
+  description: feedback is not required
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                and has_feedback(ir, scopes, rules)\n"
+  replace: ""
+  tests: [tests/discover/test_bound_loop.py]
+- id: E716
+  description: tool execution is not required
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                and executes(ir, scopes, h.collection)\n"
+  replace: ""
+  tests: [tests/discover/test_bound_loop.py]
+- id: E717
+  description: a name map looked up with a literal key counts
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "MAP_DRAWS = frozenset({\"key\"})"
+  replace: "MAP_DRAWS = frozenset({\"key\", \"index\"})"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E718
+  description: a binding with no tools makes a handle
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "        if binder is None or arg is None or arg.empty or not call.assigned:\n"
+  replace: "        if binder is None or arg is None or not call.assigned:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E719
+  description: a file importing no binder module gets handles
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    binders = [b for b in rules.binders if b.language == ir.language and ir.imports_any(b.imports)]\n"
+  replace: "    binders = [b for b in rules.binders if b.language == ir.language]\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E720
+  description: a handle is visible in every function
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    if handle.scope not in (0, call.scope):\n        return False\n"
+  replace: ""
+  tests: [tests/discover/test_bound_loop.py]
+- id: E721
+  description: a handle passed as an argument is not a model call
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    return any(v.ref == handle.name for v in _values(call))\n"
+  replace: "    return False\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E722
+  description: one assignment from the collection is not followed
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "            if base & set(a.sources):\n                out.add(a.target)\n"
+  replace: ""
+  tests: [tests/discover/test_bound_loop.py]
+- id: E723
+  description: assignments are followed without limit
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    return frozenset(out)\n\n\ndef _bound_params"
+  replace: "    return frozenset(out) if out == base else related(ir, out - {\"\"}, scopes) | out\n\n\ndef _bound_params"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E724
+  description: execution one helper deep is not seen
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    out = [(fn.name, p, v) for p, v in zip(fn.params, call.args, strict=False)]\n"
+  replace: "    out: list[tuple[str, str, Value]] = []\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E725
+  description: a helper given anything counts as given the map
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                MAP_DRAWS if value.ref in maps else COLLECTION_DRAWS if value.ref in names else None\n"
+  replace: "                COLLECTION_DRAWS\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E726
+  description: helper draws two levels deep count
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                d.func == helper and d.base == param and d.how in hows for d in ir.draws\n"
+  replace: "                d.base == param and d.how in hows for d in ir.draws\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E727
+  description: the scope's own draws are ignored
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    if any(d.scope in scopes and drawn(d.base, d.how) for d in ir.draws):\n        return True\n"
+  replace: ""
+  tests: [tests/discover/test_bound_loop.py]
+- id: E728
+  description: an author-dev identifier appears in src
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "  # a name-keyed map is looked up with a non-literal key\n"
+  replace: "  # invoke_tool\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E729
+  description: the Python name map need not be keyed by .name
+  file: src/orthrus/discover/static/python_front.py
+  find: "        and key.attr == \"name\"\n        and isinstance(key.value, ast.Name)\n"
+  replace: "        and isinstance(key.value, ast.Name)\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E730
+  description: the Python name map is never recognised
+  file: src/orthrus/discover/static/python_front.py
+  find: "            if source:\n                ir.name_maps.append(NameMap(scope, target, source))\n"
+  replace: "            if False:\n                pass\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E731
+  description: a Python literal subscript is a key lookup
+  file: src/orthrus/discover/static/python_front.py
+  find: "            return base, \"index\" if isinstance(node.slice, ast.Constant) else \"key\"\n"
+  replace: "            return base, \"key\"\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E732
+  description: Python .get lookups are not drawn
+  file: src/orthrus/discover/static/python_front.py
+  find: "        and node.func.attr == \"get\"\n"
+  replace: "        and node.func.attr == \"got\"\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E733
+  description: Python iteration need not compare .name
+  file: src/orthrus/discover/static/python_front.py
+  find: "            searched = base and _compares_name(n.body, var) and _calls_on(n.body, var)\n"
+  replace: "            searched = base and _calls_on(n.body, var)\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E734
+  description: a Python local assignment from a drawn value is not followed
+  file: src/orthrus/discover/static/python_front.py
+  find: "            elif drawn:\n                local[target] = drawn\n"
+  replace: "            elif drawn:\n                pass\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E735
+  description: a Python call receiver is not what the call is made on
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(call.func, ast.Attribute):\n        out.append(call.func.value)\n"
+  replace: ""
+  tests: [tests/discover/test_bound_loop.py]
+- id: E736
+  description: Python spreads contain nothing
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(node, ast.Starred):\n        return contained(node.value)\n"
+  replace: ""
+  tests: [tests/discover/test_bound_loop.py]
+- id: E737
+  description: Python methods keep self as a parameter
+  file: src/orthrus/discover/static/python_front.py
+  find: "            positional = positional[1:]\n"
+  replace: "            pass\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E738
+  description: TS Object.fromEntries maps are not recognised
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        if callee not in (\"Object.fromEntries\", \"Map\") or len(args) != 1:\n"
+  replace: "        if callee not in (\"Map\",) or len(args) != 1:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E739
+  description: TS new Map maps are not recognised
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        if callee not in (\"Object.fromEntries\", \"Map\") or len(args) != 1:\n"
+  replace: "        if callee not in (\"Object.fromEntries\",) or len(args) != 1:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E740
+  description: TS .get lookups are not drawn
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        if method == \"get\" and args[0].type not in (\"string\", \"number\"):\n"
+  replace: "        if method == \"got\" and args[0].type not in (\"string\", \"number\"):\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E741
+  description: TS find need not compare .name
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if v and v[0] and self.compares_name(args[0], v[0]):\n                return base, \"name\"\n"
+  replace: "            return None\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E742
+  description: TS literal subscripts are key lookups
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return (base, \"index\" if literal else \"key\") if base else None\n"
+  replace: "            return (base, \"key\") if base else None\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E743
+  description: TS for-of draws are not recorded
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                        self.ir.draws.append(Draw(scope, func, base, \"name\"))\n"
+  replace: "                        pass\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E744
+  description: TS calls carry no argument refs
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        return replace(v, ref=ref or \"\", contains=self.contained(node))\n"
+  replace: "        return replace(v, contains=self.contained(node))\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E745
+  description: TS functions are not recorded
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                self.ir.functions.setdefault(\n"
+  replace: "                {}.setdefault(\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E748
+  description: the binder entry cites no LangChain page
+  file: policy/surfaces/raw_sdks.yaml
+  find: "source: {url: \"https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel\", accessed: \"2026-12-13\"}"
+  replace: "source: {url: \"https://example.com/x\", accessed: \"2026-12-13\"}"
+  tests: [tests/discover/test_bound_loop.py]

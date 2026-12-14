@@ -8,7 +8,9 @@
 # type feedback: field or type names a client reads to find the tools the model chose, or writes
 #   to send their results back. Matched after folding case and dropping underscores, so a
 #   documented `tool_calls` also matches `toolCalls`, `ToolCalls` and `TOOL_CALLS` (ADR-0015 O3).
-policy_version: "2026.12.11-1"
+# type binder (ADR-0027 O1): a method that binds tools to a chat model and returns a runnable
+#   model, under one of the imports. The variable it is assigned to is a tool-bound handle.
+policy_version: "2026.12.14-1"
 entries:
   # ---------------------------------------------------------------- model API calls
   - id: py-openai
@@ -181,3 +183,22 @@ entries:
     type: feedback
     names: [tool_use]
     source: {url: "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html", accessed: "2026-12-11"}
+  - id: fb-langchain
+    type: feedback
+    names: [ToolMessage]
+    source: {url: "https://docs.langchain.com/oss/python/langchain/models", accessed: "2026-12-13"}
+  # ---------------------------------------------------------------- tool-bound model handles (ADR-0027)
+  - id: py-langchain-bind-tools
+    type: binder
+    language: python
+    framework: langchain
+    imports: [langchain_core, langchain]
+    methods: [bind_tools]
+    source: {url: "https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel", accessed: "2026-12-13"}
+  - id: js-langchain-bind-tools
+    type: binder
+    language: ts_js
+    framework: langchain
+    imports: ["@langchain/core", langchain]
+    methods: [bindTools]
+    source: {url: "https://docs.langchain.com/oss/javascript/langchain/models", accessed: "2026-12-13"}

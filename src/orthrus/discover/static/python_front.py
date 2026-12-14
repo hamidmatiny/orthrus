@@ -4,8 +4,20 @@ from __future__ import annotations
 
 import ast
 import re
+from collections.abc import Iterator
+from dataclasses import replace
 
-from orthrus.discover.static.ir import Call, Decorator, FileIR, Value, resolve
+from orthrus.discover.static.ir import (
+    Alias,
+    Call,
+    Decorator,
+    Draw,
+    FileIR,
+    FuncDef,
+    NameMap,
+    Value,
+    resolve,
+)
 
 _LOOPS = (ast.For, ast.AsyncFor, ast.While)
 _ENV_CALLS = ("os.getenv", "os.environ.get", "getenv", "environ.get")
@@ -31,6 +43,26 @@ def _bound_strings(node: ast.AST) -> tuple[str, ...]:
             a.value for a in node.args if isinstance(a, ast.Constant) and isinstance(a.value, str)
         )
     return ()
+
+
+def contained(node: ast.AST) -> tuple[str, ...]:
+    """ADR-0027 O3: the names a value written as a name, a list/tuple/set display, a spread, a
+    conditional or a ``+`` of those contains. A call's result contains nothing."""
+    if isinstance(node, ast.Starred):
+        return contained(node.value)
+    if isinstance(node, ast.List | ast.Tuple | ast.Set):
+        return tuple(n for e in node.elts for n in contained(e))
+    if isinstance(node, ast.IfExp):
+        return contained(node.body) + contained(node.orelse)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return contained(node.left) + contained(node.right)
+    name = dotted(node) if isinstance(node, ast.Name | ast.Attribute) else None
+    return (name,) if name else ()
+
+
+def _argument(node: ast.AST) -> Value:
+    ref = dotted(node) if isinstance(node, ast.Name | ast.Attribute) else None
+    return replace(value_of(node), ref=ref or "", contains=contained(node))
 
 
 def value_of(node: ast.AST) -> Value:
@@ -68,6 +100,7 @@ class _Visitor(ast.NodeVisitor):
         self.loop_depth = 0
         self.assign_target: str | None = None
         self.scope = 0
+        self.func = ""
 
     # imports ------------------------------------------------------------------
     def visit_Import(self, node: ast.Import) -> None:
@@ -119,11 +152,26 @@ class _Visitor(ast.NodeVisitor):
             name = dotted(target)
             if name:
                 self.ir.decorators.append(Decorator(node.name, name, dec.lineno))
-        outer = self.scope
+        outer, outer_func = self.scope, self.func
         if outer == 0:  # ADR-0015: a nested function or lambda stays in its outermost function
             self.scope = node.lineno
+        self.func = node.name
+        positional = [a.arg for a in (*node.args.posonlyargs, *node.args.args)]
+        if positional and positional[0] in ("self", "cls"):
+            positional = positional[1:]
+        self.ir.functions.setdefault(
+            node.name,
+            FuncDef(
+                node.name,
+                node.lineno,
+                self.scope,
+                tuple(positional),
+                tuple(positional) + tuple(a.arg for a in node.args.kwonlyargs),
+            ),
+        )
+        _facts(node, self.ir, self.scope, node.name)
         self.generic_visit(node)
-        self.scope = outer
+        self.scope, self.func = outer, outer_func
 
     # scope names (ADR-0015) ----------------------------------------------------
     def visit_Expr(self, node: ast.Expr) -> None:
@@ -164,7 +212,7 @@ class _Visitor(ast.NodeVisitor):
             literal = first.value if isinstance(first, ast.Constant) else None
             if callee in _ENV_CALLS and isinstance(literal, str):
                 self.ir.env_reads.add(literal)
-            keys = {kw.arg: value_of(kw.value) for kw in node.keywords if kw.arg}
+            keys = {kw.arg: _argument(kw.value) for kw in node.keywords if kw.arg}
             for kw in node.keywords:
                 if kw.arg:
                     self.ir.bind(kw.arg, _bound_strings(kw.value))
@@ -175,13 +223,141 @@ class _Visitor(ast.NodeVisitor):
                     line_start=node.lineno,
                     line_end=node.end_lineno or node.lineno,
                     keys=keys,
-                    args=tuple(value_of(a) for a in node.args),
+                    args=tuple(_argument(a) for a in node.args),
                     assigned=assigned,
                     in_loop=self.loop_depth > 0,
                     scope=self.scope,
+                    func=self.func,
                 )
             )
         self.generic_visit(node)
+
+
+# ---------------------------------------------------------------- ADR-0027 O3: tool execution
+_NESTED = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+
+
+def _own(node: ast.AST) -> Iterator[ast.AST]:
+    """The nodes of one function body (or the module), not entering nested definitions."""
+    stack = list(ast.iter_child_nodes(node))
+    while stack:
+        n = stack.pop()
+        if isinstance(n, _NESTED):
+            continue
+        yield n
+        stack.extend(ast.iter_child_nodes(n))
+
+
+def _drawn(node: ast.AST) -> tuple[str, str] | None:
+    """``base[k]`` or ``base.get(k)`` -> (base, how): ``key`` for a non-literal key, else
+    ``index``."""
+    if isinstance(node, ast.Subscript) and not isinstance(node.slice, ast.Slice):
+        base = dotted(node.value)
+        if base:
+            return base, "index" if isinstance(node.slice, ast.Constant) else "key"
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "get"
+        and node.args
+        and not isinstance(node.args[0], ast.Constant)
+    ):
+        base = dotted(node.func.value)
+        if base:
+            return base, "key"
+    return None
+
+
+def _called_on(call: ast.Call) -> list[ast.AST]:
+    """The receiver and the arguments of a call: what a call is made on (ADR-0027 O3)."""
+    out: list[ast.AST] = []
+    if isinstance(call.func, ast.Attribute):
+        out.append(call.func.value)
+    out += [a.value if isinstance(a, ast.Starred) else a for a in call.args]
+    out += [kw.value for kw in call.keywords]
+    return out
+
+
+def _name_map(value: ast.AST) -> str | None:
+    """``{v.name: v for v in source}`` -> source."""
+    if not (isinstance(value, ast.DictComp) and len(value.generators) == 1):
+        return None
+    gen = value.generators[0]
+    v = gen.target.id if isinstance(gen.target, ast.Name) else None
+    key = value.key
+    if (
+        v
+        and isinstance(key, ast.Attribute)
+        and key.attr == "name"
+        and isinstance(key.value, ast.Name)
+        and key.value.id == v
+        and isinstance(value.value, ast.Name)
+        and value.value.id == v
+    ):
+        return dotted(gen.iter)
+    return None
+
+
+def _compares_name(body: list[ast.stmt], var: str) -> bool:
+    for stmt in body:
+        for n in ast.walk(stmt):
+            if isinstance(n, ast.Compare):
+                for side in (n.left, *n.comparators):
+                    if (
+                        isinstance(side, ast.Attribute)
+                        and side.attr == "name"
+                        and isinstance(side.value, ast.Name)
+                        and side.value.id == var
+                    ):
+                        return True
+    return False
+
+
+def _calls_on(body: list[ast.stmt], var: str) -> bool:
+    for stmt in body:
+        for n in ast.walk(stmt):
+            if isinstance(n, ast.Call) and any(
+                isinstance(e, ast.Name) and e.id == var for e in _called_on(n)
+            ):
+                return True
+    return False
+
+
+def _facts(node: ast.AST, ir: FileIR, scope: int, func: str) -> None:
+    """Name maps, aliases and draws in one function body (or the module)."""
+    own = list(_own(node))
+    local: dict[str, tuple[str, str]] = {}  # one local assignment from a drawn value
+    for n in own:
+        if isinstance(n, ast.Assign | ast.AnnAssign) and n.value is not None:
+            targets = n.targets if isinstance(n, ast.Assign) else [n.target]
+            if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+                continue
+            target = targets[0].id
+            source = _name_map(n.value)
+            drawn = _drawn(n.value)
+            if source:
+                ir.name_maps.append(NameMap(scope, target, source))
+            elif drawn:
+                local[target] = drawn
+            else:
+                sources = tuple(s for s in contained(n.value) if s != target)
+                if sources:
+                    ir.aliases.append(Alias(scope, target, sources))
+    seen: set[tuple[str, str]] = set()
+    for n in own:
+        if isinstance(n, ast.Call):
+            for e in _called_on(n):
+                drawn = _drawn(e) or (local.get(e.id) if isinstance(e, ast.Name) else None)
+                if drawn and drawn not in seen:
+                    seen.add(drawn)
+                    ir.draws.append(Draw(scope, func, *drawn))
+        elif isinstance(n, ast.For | ast.AsyncFor) and isinstance(n.target, ast.Name):
+            base = dotted(n.iter)
+            var = n.target.id
+            searched = base and _compares_name(n.body, var) and _calls_on(n.body, var)
+            if base and searched and (base, "name") not in seen:
+                seen.add((base, "name"))
+                ir.draws.append(Draw(scope, func, base, "name"))
 
 
 def parse_python(source: str, path: str) -> FileIR:
@@ -193,4 +369,5 @@ def parse_python(source: str, path: str) -> FileIR:
         if isinstance(node, ast.Import | ast.ImportFrom):
             _Visitor(ir).visit(node)
     _Visitor(ir).visit(tree)
+    _facts(tree, ir, 0, "")
     return ir

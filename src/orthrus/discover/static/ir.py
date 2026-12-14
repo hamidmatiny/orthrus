@@ -19,6 +19,10 @@ class Value:
     # ADR-0019: an object initializer's or literal's key/value pairs, nested; a boolean literal.
     members: tuple[tuple[str, Value], ...] = ()
     truth: bool | None = None
+    # ADR-0027: the dotted name when the value is written as a bare name, and the names a list or
+    # spread written in it contains (``[*tools, extra]`` -> tools, extra).
+    ref: str = ""
+    contains: tuple[str, ...] = ()
 
     @property
     def is_nonempty(self) -> bool:
@@ -47,6 +51,7 @@ class Call:
     assigned: str | None = None  # variable the result is assigned to, if any
     in_loop: bool = False
     scope: int = 0  # first line of the outermost enclosing function or method; 0 = module level
+    func: str = ""  # ADR-0027: the innermost enclosing named function; "" = module level
 
     def path(self) -> tuple[str, ...]:
         """The dotted call path as written: a fluent chain's root and links, else the callee.
@@ -78,6 +83,47 @@ class Decorator:
     line: int
 
 
+@dataclass(frozen=True)
+class FuncDef:
+    """A named function or method (ADR-0027): its scope and its parameters, ``self`` dropped."""
+
+    name: str
+    line: int
+    scope: int
+    params: tuple[str, ...]  # positional, in order
+    keywords: tuple[str, ...] = ()  # every parameter a caller may name
+
+
+@dataclass(frozen=True)
+class NameMap:
+    """``target = {v.name: v for v in source}`` (ADR-0027 O3)."""
+
+    scope: int
+    target: str
+    source: str
+
+
+@dataclass(frozen=True)
+class Alias:
+    """``target = <a value containing sources>``, one assignment (ADR-0027 O3)."""
+
+    scope: int
+    target: str
+    sources: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Draw:
+    """A value drawn from ``base`` is called on, as receiver or argument, directly or through one
+    local assignment (ADR-0027 O3). ``how``: ``key`` (non-literal key or ``.get``), ``index``
+    (literal subscript) or ``name`` (iteration comparing ``.name``)."""
+
+    scope: int
+    func: str
+    base: str
+    how: str
+
+
 @dataclass
 class FileIR:
     language: str
@@ -95,6 +141,12 @@ class FileIR:
     # ADR-0016: name (last dotted segment) -> string literals bound to it anywhere in the file, by
     # assignment, a keyed field or a call holding strings (an env default: getenv("X", "codex")).
     bindings: dict[str, set[str]] = field(default_factory=dict)
+
+    # ADR-0027: what a bound-model tool loop needs; front-ends without them leave them empty.
+    functions: dict[str, FuncDef] = field(default_factory=dict)  # first definition of each name
+    name_maps: list[NameMap] = field(default_factory=list)
+    aliases: list[Alias] = field(default_factory=list)
+    draws: list[Draw] = field(default_factory=list)
 
     def bind(self, name: str, values: tuple[str, ...]) -> None:
         last = name.rsplit(".", 1)[-1]

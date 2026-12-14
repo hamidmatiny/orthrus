@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 import tree_sitter as ts
@@ -18,7 +18,7 @@ import tree_sitter_java
 import tree_sitter_javascript
 import tree_sitter_typescript
 
-from orthrus.discover.static.ir import Call, FileIR, Value, resolve
+from orthrus.discover.static.ir import Alias, Call, Draw, FileIR, FuncDef, NameMap, Value, resolve
 
 Node = ts.Node
 
@@ -158,6 +158,7 @@ class _Front:
         self.lang = lang
         self.ir = ir
         self.scope_of: dict[int, int] = {}  # node id -> scope (ADR-0015)
+        self.func_of: dict[int, str] = {}  # node id -> innermost named function (ADR-0027)
 
     # ------------------------------------------------------------------ helpers
     def string_value(self, node: Node) -> str | None:
@@ -417,14 +418,24 @@ class _Front:
     def scopes(self, root: Node) -> None:
         """Give every node the first line of its outermost enclosing function (0 at module
         level), and record the names and literal keys written in each scope (ADR-0015)."""
-        stack: list[tuple[Node, int]] = [(root, 0)]
+        stack: list[tuple[Node, int, str]] = [(root, 0, "")]
         while stack:
-            n, scope = stack.pop()
+            n, scope, func = stack.pop()
             if scope == 0 and n.type in self.lang.functions:
                 scope = n.start_point[0] + 1
+            if n.type in self.lang.functions:
+                func = self.function_name(n) or func
             self.scope_of[n.id] = scope
+            self.func_of[n.id] = func
             self._names(n, scope)
-            stack.extend((c, scope) for c in reversed(n.children))
+            stack.extend((c, scope, func) for c in reversed(n.children))
+
+    def function_name(self, n: Node) -> str | None:
+        """A declared function's or method's name, or the variable a function is assigned to."""
+        name = n.child_by_field_name("name")
+        if name is None and n.parent is not None and n.parent.type == "variable_declarator":
+            name = n.parent.child_by_field_name("name")
+        return _text(name) if name is not None and name.type.endswith("identifier") else None
 
     def _bound_strings(self, node: Node | None) -> tuple[str, ...]:
         """A string literal, or a call's string arguments (an env default). ADR-0016."""
@@ -621,6 +632,9 @@ class _Front:
                         chain_args.setdefault(m, self.value_of(xa[0]) if xa else Value(empty=True))
             scope = self.scope_of.get(n.id, 0)
             self.ir.add_name(scope, callee.rsplit(".", 1)[-1])
+            named = [
+                a for a in args if not (a.type == "argument" and a.child_by_field_name("name"))
+            ]
             self.ir.calls.append(
                 Call(
                     callee=callee,
@@ -628,11 +642,7 @@ class _Front:
                     line_start=n.start_point[0] + 1,
                     line_end=n.end_point[0] + 1,
                     keys=self.keys_of(n),
-                    args=tuple(
-                        self.value_of(a)
-                        for a in args
-                        if not (a.type == "argument" and a.child_by_field_name("name"))
-                    ),
+                    args=tuple(self.argument(a) for a in named),
                     chain=chain,
                     chain_root=chain_root,
                     chain_args=chain_args,
@@ -640,8 +650,195 @@ class _Front:
                     assigned=self.assigned_name(n),
                     in_loop=n.id in loop_ids,
                     scope=scope,
+                    func=self.func_of.get(n.id, ""),
                 )
             )
+
+    # ------------------------------------------------------------------ ADR-0027 (TS/JS)
+    def argument(self, node: Node) -> Value:
+        v = self.value_of(node)
+        if self.lang is not TS:
+            return v
+        ref = self.dotted(node) if node.type in ("identifier", "member_expression") else None
+        return replace(v, ref=ref or "", contains=self.contained(node))
+
+    def contained(self, node: Node | None) -> tuple[str, ...]:
+        """A name, an array's elements and spreads, a conditional's branches (ADR-0027 O3)."""
+        if node is None:
+            return ()
+        if node.type in ("spread_element", "parenthesized_expression"):
+            kids = node.named_children
+            return self.contained(kids[0]) if kids else ()
+        if node.type == "array":
+            return tuple(n for c in node.named_children for n in self.contained(c))
+        if node.type == "ternary_expression":
+            return self.contained(node.child_by_field_name("consequence")) + self.contained(
+                node.child_by_field_name("alternative")
+            )
+        name = self.dotted(node) if node.type in ("identifier", "member_expression") else None
+        return (name,) if name else ()
+
+    def params(self, n: Node) -> tuple[str, ...]:
+        single = n.child_by_field_name("parameter")
+        if single is not None:
+            return (_text(single),)
+        out = []
+        for p in (n.child_by_field_name("parameters") or n).named_children:
+            pat = p.child_by_field_name("pattern") if p.type.endswith("_parameter") else p
+            out.append(_text(pat) if pat is not None and pat.type == "identifier" else "")
+        return tuple(out) if n.child_by_field_name("parameters") is not None else ()
+
+    def own(self, node: Node) -> Iterator[Node]:
+        """One function body's nodes (or the module's), not entering nested functions."""
+        stack = list(node.children)
+        while stack:
+            n = stack.pop()
+            if n.type in self.lang.functions or n.type == "class_declaration":
+                continue
+            yield n
+            stack.extend(n.children)
+
+    def drawn(self, node: Node) -> tuple[str, str] | None:
+        """``m[k]``, ``m.get(k)``, ``X.find(v => v.name === k)`` -> (base, how)."""
+        while node.type in ("await_expression", "parenthesized_expression", "non_null_expression"):
+            if not node.named_children:
+                return None
+            node = node.named_children[0]
+        if node.type == "subscript_expression":
+            base = self.dotted(node.child_by_field_name("object"))
+            index = node.child_by_field_name("index")
+            literal = index is not None and index.type in ("string", "number")
+            return (base, "index" if literal else "key") if base else None
+        if node.type != "call_expression":
+            return None
+        fn = node.child_by_field_name("function")
+        if fn is None or fn.type != "member_expression":
+            return None
+        method = _text(fn.child_by_field_name("property"))
+        base = self.dotted(fn.child_by_field_name("object"))
+        args = self.arg_nodes(node)
+        if not base or not args:
+            return None
+        if method == "get" and args[0].type not in ("string", "number"):
+            return base, "key"
+        if method == "find" and args[0].type == "arrow_function":
+            v = self.params(args[0])
+            if v and v[0] and self.compares_name(args[0], v[0]):
+                return base, "name"
+        return None
+
+    def compares_name(self, node: Node, var: str) -> bool:
+        for n in _walk(node):
+            if n.type == "binary_expression" and _text(n.child_by_field_name("operator")) in (
+                "===",
+                "==",
+            ):
+                for side in (n.child_by_field_name("left"), n.child_by_field_name("right")):
+                    if side is not None and _text(side) == f"{var}.name":
+                        return True
+        return False
+
+    def called_on(self, call: Node) -> list[Node]:
+        out = []
+        fn = call.child_by_field_name("function")
+        if fn is not None and fn.type == "member_expression":
+            obj = fn.child_by_field_name("object")
+            if obj is not None:
+                out.append(obj)
+        for a in self.arg_nodes(call):
+            out.append(
+                a.named_children[0] if a.type == "spread_element" and a.named_children else a
+            )
+        return out
+
+    def name_map(self, value: Node) -> str | None:
+        """``Object.fromEntries(X.map(v => [v.name, v]))`` or ``new Map(...)`` -> X."""
+        if value.type not in ("call_expression", "new_expression"):
+            return None
+        callee = self.dotted(self.callee_node(value))
+        args = self.arg_nodes(value)
+        if callee not in ("Object.fromEntries", "Map") or len(args) != 1:
+            return None
+        inner = args[0]
+        fn = inner.child_by_field_name("function") if inner.type == "call_expression" else None
+        if fn is None or fn.type != "member_expression":
+            return None
+        if _text(fn.child_by_field_name("property")) != "map":
+            return None
+        arrows = self.arg_nodes(inner)
+        if len(arrows) != 1 or arrows[0].type != "arrow_function":
+            return None
+        v = self.params(arrows[0])
+        body = arrows[0].child_by_field_name("body")
+        if not (v and v[0] and body is not None and body.type == "array"):
+            return None
+        pair = [_text(c) for c in body.named_children]
+        if pair != [f"{v[0]}.name", v[0]]:
+            return None
+        return self.dotted(fn.child_by_field_name("object"))
+
+    def facts(self, root: Node) -> None:
+        """Functions, name maps, aliases and draws, per function body and the module."""
+        if self.lang is not TS:
+            return
+        bodies = [root] + [n for n in _walk(root) if n.type in self.lang.functions]
+        for body in bodies:
+            scope = self.scope_of.get(body.id, 0)
+            func = self.func_of.get(body.id, "") if body is not root else ""
+            if body is not root and func and self.function_name(body) == func:
+                params = self.params(body)
+                self.ir.functions.setdefault(
+                    func, FuncDef(func, body.start_point[0] + 1, scope, params, params)
+                )
+            own = list(self.own(body))
+            local: dict[str, tuple[str, str]] = {}
+            for n in own:
+                if n.type != "variable_declarator":
+                    continue
+                target = n.child_by_field_name("name")
+                value = n.child_by_field_name("value")
+                if target is None or value is None or target.type != "identifier":
+                    continue
+                name = _text(target)
+                source = self.name_map(value)
+                drawn = self.drawn(value)
+                if source:
+                    self.ir.name_maps.append(NameMap(scope, name, source))
+                elif drawn:
+                    local[name] = drawn
+                else:
+                    sources = tuple(s for s in self.contained(value) if s != name)
+                    if sources:
+                        self.ir.aliases.append(Alias(scope, name, sources))
+            seen: set[tuple[str, str]] = set()
+            for n in own:
+                if n.type == "call_expression":
+                    for e in self.called_on(n):
+                        d = self.drawn(e) or (
+                            local.get(_text(e)) if e.type == "identifier" else None
+                        )
+                        if d and d not in seen:
+                            seen.add(d)
+                            self.ir.draws.append(Draw(scope, func, *d))
+                elif n.type == "for_in_statement":
+                    left = n.child_by_field_name("left")
+                    base = self.dotted(n.child_by_field_name("right"))
+                    loop_body = n.child_by_field_name("body")
+                    var = _text(left) if left is not None and left.type == "identifier" else ""
+                    if not (base and var and loop_body is not None):
+                        continue
+                    calls_on = any(
+                        c.type == "call_expression"
+                        and any(_text(e) == var for e in self.called_on(c))
+                        for c in _walk(loop_body)
+                    )
+                    if (
+                        calls_on
+                        and self.compares_name(loop_body, var)
+                        and (base, "name") not in seen
+                    ):
+                        seen.add((base, "name"))
+                        self.ir.draws.append(Draw(scope, func, base, "name"))
 
 
 def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
@@ -655,4 +852,5 @@ def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
     front.scopes(tree.root_node)
     front.imports(tree.root_node)
     front.calls(tree.root_node)
+    front.facts(tree.root_node)
     return ir
