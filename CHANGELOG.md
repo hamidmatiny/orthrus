@@ -9,6 +9,71 @@ by hand.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-14
+
+Phase 7, agent identity and signing, followed by a validation track before Phase 8. The author
+holdout was scored once, for false alarms only; no other holdout was scored.
+
+### Added
+
+- Signed agent manifests (ADR-0025): `orthrus manifest keygen`, `init`, `sign` and `verify`.
+  Manifests are wrapped in a DSSE envelope around an in-toto Statement and signed with local
+  keys; only operator-supplied keys with validity windows are trusted. `verify` checks the
+  signature, scans the code again and reports each field as a match, a mismatch or unobserved.
+- Detectors record a digest of each finding's masked configuration fragment; the fragment itself
+  never leaves the detector. A test fails on any private key committed to the tree.
+- Author-truth sets (ADR-0026): an author-dev set, used for fixes, and an author holdout with no
+  positive labels, scored for false alarms only. Each has labels and a labeller report, committed
+  before any scan. An operator-held blind set is recorded by a manifest fingerprint only.
+- A release-gate amendment (ADR-0003): the final evaluation is a fresh set drawn by repository
+  topic at Phase 13, labelled by the same independent process and scored once.
+- Tool loops written by hand around a LangChain chat model bound to tools, in Python and JS/TS
+  (ADR-0027): a syntactic loop or a LangGraph cycle, with tool results sent back to the model and
+  a tool drawn from the bound tools by name, by search or by index and then run, in the loop's
+  scope or one same-file helper away. Every match requires that tool run, so structured-output
+  retries stay negative. Hand-written dev fixtures for the pattern were labelled first.
+- The delta ledger carries an author-dev group from its first line onwards, and the README
+  reports the author-dev positives before and after the fix and the author holdout's false alarms.
+
+### Changed
+
+- The labels-before-results history check dates each corpus by the first commit whose version of
+  a result file names it, so a growing ledger can gain a corpus after its labels.
+
+### Known limitations
+
+- The tool-loop fix was designed from the author-dev set and fixes it there; its generality is not
+  measured. The second dev set contains no such loops, and its dev fixtures were written by hand
+  from the LangChain and LangGraph documentation. The independent checks are the Phase 13 fresh
+  set and the blind set.
+- `orthrus manifest verify` cannot yet confirm an agent's owner or permissions, and Sigstore
+  keyless signing is not available.
+
+<!-- generated:v0.7.0:start -->
+Results at this tag (the `make metrics` table in `README.md`):
+
+| Metric | Value | Source |
+|---|---|---|
+| Tests passing | 1174 / 1174 | `make test` |
+| Line and branch coverage of `src/orthrus` | 96% | `make cov` |
+| Named mutations caught | 111 / 111 | `make mutation` |
+| Supported discovery surfaces (policy entries) | 151 | `policy/surfaces/` |
+| Holdout ledger entries (totals only) | 2 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.8387 / 0.3190 / 0.4622 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.7917 / 0.3824 / 0.4193 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (sealed baseline, phase-4 at `e4baa02`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 1.0000 / 0.8727 / 0.9320 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (latest, phase-5 at `404c724`) | 0.8659 / 0.4356 / 0.5796 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (latest, phase-5 at `404c724`) | 0.8258 / 0.5028 / 0.5239 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (latest, phase-5 at `404c724`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (latest, phase-5 at `404c724`) | 1.0000 / 0.9091 / 0.9524 | `bench/results/holdout_ledger.jsonl` |
+| Author-dev positives (dev set, frozen start before F09) | 0 / 3 found, 0 false positives | `bench/results/author_dev_v1.json` |
+| Author-dev positives (dev set, after F09c) | 3 / 3 found, 0 false positives | `bench/results/dev_deltas.jsonl` |
+| Author holdout false alarms (author-baseline at `ae7f93e`) | 1 of 1 findings, 1 of 3 repositories | `bench/results/author_holdout_ledger.jsonl` |
+
+Holdout figures are totals only; per-file holdout results are never published.
+<!-- generated:v0.7.0:end -->
+
 ## [0.6.0] - 2026-12-13
 
 Phase 6, inventory output and reports. No holdout was scored in this phase.
@@ -264,6 +329,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
   release gate (ADR-0003) and the threat model.
 
 <!-- generated:links -->
+[0.7.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.7.0
 [0.6.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.6.0
 [0.5.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.5.0
 [0.4.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.4.0
