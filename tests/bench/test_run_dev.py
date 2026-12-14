@@ -122,6 +122,19 @@ STARTING_POINTS = {
 }
 
 
+# ADR-0026 O5: author-dev's starting point, frozen at static-v2 before F09.
+AUTHOR_START = ("author_dev_v1.json", "134c2d864ec4216626641a58615ab9545d893550242006bda438e5b3389d386d")
+
+
+def test_author_dev_starting_point_is_frozen() -> None:
+    name, digest = AUTHOR_START
+    data = (REPO / "bench" / "results" / name).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == digest
+    doc = json.loads(data)
+    assert (doc["detector"], doc["corpus_set"]) == ("static-v2", "author_dev")
+    assert data == canonicalize(doc) + b"\n"
+
+
 @pytest.mark.parametrize("name", sorted(STARTING_POINTS))
 def test_starting_points_are_frozen(name: str) -> None:
     data = (REPO / "bench" / "results" / name).read_bytes()

@@ -4392,3 +4392,9 @@
   find: "            elif group in (\"dev2\", AUTHOR):\n"
   replace: "            elif group == \"dev2\":\n"
   tests: [tests/bench/test_deltas.py]
+- id: E713
+  description: the frozen author-dev starting point is edited
+  file: bench/results/author_dev_v1.json
+  find: "\"detector\":\"static-v2\""
+  replace: "\"detector\":\"static-v3\""
+  tests: [tests/bench/test_run_dev.py]
