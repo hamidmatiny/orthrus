@@ -1,0 +1,9 @@
+# Blind set fingerprints (ADR-0026 O6). The set is held by the operator outside this repository;
+# Claude has never seen its names, commits or labels. Only these SHA-256 values are committed.
+# At Phase 13 the operator hands over the files, and both fingerprints are checked before scoring.
+set: "blind"
+fingerprints:
+  - covers: "manifest"
+    sha256: "71cdbd4eb6540cd7718ed04db396f964d02d39dc8b6bc0cac6b957b311c93ba5"
+    repositories: 43
+    date: "2026-12-14"
