@@ -4398,3 +4398,29 @@
   find: "\"detector\":\"static-v2\""
   replace: "\"detector\":\"static-v3\""
   tests: [tests/bench/test_run_dev.py]
+
+# ---- ADR-0026 O5 and ADR-0027 tooling: history dating per corpus, step-lettered fix ids
+- id: E746
+  description: fix ids cannot carry a step letter
+  file: bench/scorer/deltas.py
+  find: "FIX_RE = re.compile(r\"F[0-9]{2}[a-z]?\")"
+  replace: "FIX_RE = re.compile(r\"F[0-9]{2}\")"
+  tests: [tests/bench/test_deltas.py]
+- id: E747
+  description: fix ids accept any suffix
+  file: bench/scorer/deltas.py
+  find: "FIX_RE = re.compile(r\"F[0-9]{2}[a-z]?\")"
+  replace: "FIX_RE = re.compile(r\"F[0-9]{2}[a-z]*\")"
+  tests: [tests/bench/test_deltas.py]
+- id: E749
+  description: a corpus is dated by the result file's first commit, not by the first commit naming it
+  file: bench/history.py
+  find: "            result_commit = naming.get(corpus)\n"
+  replace: "            result_commit = first_adding_commit(repo, rel) if naming else None\n"
+  tests: [tests/bench/test_history.py]
+- id: E750
+  description: committed results are never dated, so results before labels pass
+  file: bench/history.py
+  find: "            result_commit = naming.get(corpus)\n"
+  replace: "            result_commit = None\n"
+  tests: [tests/bench/test_history.py]

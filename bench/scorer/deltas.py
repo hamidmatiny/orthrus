@@ -35,7 +35,7 @@ RESULTS = BENCH / "results"
 LEDGER = RESULTS / "dev_deltas.jsonl"
 START = {"dev": RESULTS / "dev_v1.json", "dev2": RESULTS / "dev2_v1.json"}
 MAX_F1_LOSS = Fraction(2, 100)
-FIX_RE = re.compile(r"F[0-9]{2}")
+FIX_RE = re.compile(r"F[0-9]{2}[a-z]?")  # ADR-0027: a fix in steps is F09a, F09b, ...
 RELABEL_RE = re.compile(r"R[0-9]{2}")  # ADR-0014 O7: a label correction, not a fix
 COUNTS = ("labels_positive", "tp", "fp", "fn")
 # ADR-0014 O3: each dev stratum and each dev-2 stratum pooled into one group per language family.
@@ -298,7 +298,9 @@ def make_line(
 ) -> dict[str, Any]:
     relabel = bool(RELABEL_RE.fullmatch(fix))
     if not FIX_RE.fullmatch(fix) and not relabel:
-        raise DeltaError(f"fix id must look like F01 (a fix) or R01 (a relabel), got {fix!r}")
+        raise DeltaError(
+            f"fix id must look like F01 or F01a (a fix) or R01 (a relabel), got {fix!r}"
+        )
     line: dict[str, Any] = {
         "fix": fix,
         "title": title,

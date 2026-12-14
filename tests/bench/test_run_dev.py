@@ -123,7 +123,10 @@ STARTING_POINTS = {
 
 
 # ADR-0026 O5: author-dev's starting point, frozen at static-v2 before F09.
-AUTHOR_START = ("author_dev_v1.json", "134c2d864ec4216626641a58615ab9545d893550242006bda438e5b3389d386d")
+AUTHOR_START = (
+    "author_dev_v1.json",
+    "134c2d864ec4216626641a58615ab9545d893550242006bda438e5b3389d386d",
+)
 
 
 def test_author_dev_starting_point_is_frozen() -> None:

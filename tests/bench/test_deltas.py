@@ -113,8 +113,11 @@ def test_helps_only_dev2_flags_a_fix_that_leaves_dev_unchanged() -> None:
 
 def test_fix_ids_are_checked() -> None:
     c = _counts()
-    with pytest.raises(DeltaError, match=r"fix id must look like F01 \(a fix\) or R01"):
+    with pytest.raises(DeltaError, match=r"fix id must look like F01 or F01a \(a fix\) or R01"):
         deltas.make_line("fix-1", "t", c, c, "static-v2")
+    with pytest.raises(DeltaError, match="fix id must look like"):
+        deltas.make_line("F09ab", "t", c, c, "static-v2")
+    assert deltas.make_line("F09a", "t", c, c, "static-v2")["fix"] == "F09a"  # ADR-0027 steps
 
 
 @pytest.fixture

@@ -113,6 +113,31 @@ def test_uncommitted_results_need_committed_labels(repo: Path) -> None:
     assert check(repo) == []
 
 
+GROWING = "bench/results/l.jsonl"
+OTHER = {"bench/dev/y/labels.yaml": "corpus: dev/y\n"}
+
+
+def _ledger(*corpora: str) -> dict[str, str]:
+    return {GROWING: "".join(json.dumps({"corpus": c}) + "\n" for c in corpora)}
+
+
+def test_a_growing_ledger_may_gain_a_corpus_after_its_labels(repo: Path) -> None:
+    """ADR-0026 O5: the ledger predates a corpus's labels; its first line naming it comes after."""
+    _commit(repo, "bench(labels): dev x", LABELS)
+    _commit(repo, "feat: ledger", _ledger("dev/x"))
+    _commit(repo, "bench(labels): dev y", OTHER)
+    _commit(repo, "feat: grow", _ledger("dev/x", "dev/y"))
+    assert check(repo) == []
+
+
+def test_a_growing_ledger_naming_a_corpus_before_its_labels_fails(repo: Path) -> None:
+    _commit(repo, "bench(labels): dev x", LABELS)
+    _commit(repo, "feat: ledger", _ledger("dev/x"))
+    _commit(repo, "feat: grow", _ledger("dev/x", "dev/y"))
+    _commit(repo, "bench(labels): dev y", OTHER)
+    assert [p for p in check(repo) if "dev/y" in p and "not after label commit" in p]
+
+
 def test_label_commit_touching_outside_its_set_fails(repo: Path) -> None:
     _commit(repo, "bench(labels): dev x", {**LABELS, "bench/scorer/score.py": "x\n"})
     problems = label_commit_scope_problems(repo)

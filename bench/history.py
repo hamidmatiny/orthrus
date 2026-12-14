@@ -2,8 +2,9 @@
 
 For every corpus named in a result file under bench/results/:
 - its labels.yaml is tracked, and the first commit that added it is a `bench(labels):` commit;
-- if the result file is committed, that label commit is a strict ancestor of the first commit that
-  added the result file.
+- if the corpus is named in a committed version of the result file, that label commit is a strict
+  ancestor of the first commit whose version of the file names the corpus. A file that grows,
+  such as the delta ledger, can gain a corpus after its labels (ADR-0026 O5).
 Every `bench(labels):` commit touches paths inside one corpus set directory, bench/<set>/, only.
 A shallow clone is an error, not a skip.
 """
@@ -69,7 +70,10 @@ def _corpus_names(value: Any) -> Iterator[str]:
 
 
 def corpora_in_result(path: Path) -> list[str]:
-    text = path.read_text(encoding="utf-8")
+    return _corpora_in_text(path.read_text(encoding="utf-8"), path)
+
+
+def _corpora_in_text(text: str, path: Path) -> list[str]:
     if path.suffix == ".json":
         docs = [json.loads(text)]
     else:
@@ -83,6 +87,23 @@ def corpora_in_result(path: Path) -> list[str]:
 def first_adding_commit(repo: Path, relpath: Path) -> str | None:
     out = git(repo, "log", "--diff-filter=A", "--format=%H", "--", relpath.as_posix()).split()
     return out[-1] if out else None
+
+
+def first_naming_commits(repo: Path, relpath: Path) -> dict[str, str]:
+    """Corpus -> the first commit whose version of the result file names it."""
+    out: dict[str, str] = {}
+    commits = git(repo, "log", "--reverse", "--format=%H", "--", relpath.as_posix()).split()
+    for commit in commits:
+        text = git(repo, "show", f"{commit}:{relpath.as_posix()}")
+        if not text.strip():
+            continue
+        try:
+            names = _corpora_in_text(text, relpath)
+        except (HistoryError, ValueError):
+            continue
+        for name in names:
+            out.setdefault(name, commit)
+    return out
 
 
 def subject(repo: Path, commit: str) -> str:
@@ -132,11 +153,12 @@ def check(repo: Path) -> list[str]:
     )
     for path in files:
         rel = path.relative_to(repo)
-        result_commit = first_adding_commit(repo, rel) if rel.as_posix() in tracked else None
+        naming = first_naming_commits(repo, rel) if rel.as_posix() in tracked else {}
         for corpus in corpora_in_result(path):
             paths = labels_paths_for(corpus, tracked)
             if not paths:
                 problems.append(f"{rel}: corpus {corpus} has no tracked labels")
+            result_commit = naming.get(corpus)
             for labels in paths:
                 problems += _label_problems(repo, rel, corpus, labels, tracked, result_commit)
     return problems
