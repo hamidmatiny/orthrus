@@ -825,3 +825,18 @@
   find: "            if any(f[\"status\"] == \"mismatch\" for f in fields):\n"
   replace: "            if any(f[\"status\"] == \"mismatch\" and f[\"field\"] != \"config_digests\" for f in fields):\n"
   tests: [tests/identity/test_verify.py, tests/identity/test_cli.py]
+
+- id: M04
+  check: S3
+  description: the tlog hash link omits prev (BUILD_PROMPT §9, ADR-0028)
+  file: src/orthrus/tlog/chain.py
+  find: "    return hashlib.sha256(prev + entry_bytes(entry)).digest()\n"
+  replace: "    return hashlib.sha256(entry_bytes(entry)).digest()\n"
+  tests: [tests/property/test_tlog_props.py]
+- id: M05
+  check: S3
+  description: tlog checkpoint signatures are not checked (BUILD_PROMPT §9, ADR-0028)
+  file: src/orthrus/tlog/verify.py
+  find: "        key.public_key.verify(sig, checkpoint_message(log_id, record[\"n\"], record[\"head\"]))\n"
+  replace: "        pass\n"
+  tests: [tests/property/test_tlog_props.py]

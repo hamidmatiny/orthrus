@@ -23,6 +23,12 @@ ORTHRUS is aligned with H.R. 10362 (119th), as introduced. See `docs/bill-alignm
 | `orthrus manifest sign MANIFEST --key FILE --out FILE [--passphrase-env VAR] [--policy DIR]` | Validates the manifest and writes a DSSE envelope whose payload is an in-toto Statement v1 with the manifest as its predicate (ADR-0025 O2). |
 | `orthrus manifest verify ENVELOPE --trust FILE --path DIR [--as-of YYYY-MM-DD] [--repo NAME] [--out FILE] [--policy DIR]` | Checks the signature against the trust file's keys only, within each key's validity window on `--as-of`, then re-scans `DIR` and compares each field. Writes a canonical JSON result (`schemas/verify-v1.schema.json`) and prints a one-line summary to standard error. Exits 0 when verified and 1 on any failure code: `envelope_invalid`, `signature_invalid`, `key_unknown`, `key_expired`, `key_not_yet_valid`, `agent_not_found`, `field_mismatch`. An invalid trust file exits 2; a safety limit exits 3. |
 
+| `orthrus log init DIR --log-id ID` | Creates an empty tamper-evident log (ADR-0028): `log.json`, `entries.jsonl` and `checkpoints.jsonl`. Refuses a non-empty directory. The log ID is part of every hash and signed checkpoint. |
+| `orthrus log append DIR [--key FILE [--every N] [--every-seconds T]] [--passphrase-env VAR] [--policy DIR]` | The sidecar. Reads JSON Lines records (`agent_id`, `action`, `target`, optional `attrs`) on standard input and appends each as an entry, setting `seq`, `prev` and `ts` (the current UTC time). `action` is one of `tool_call`, `outbound`, `file_write`, `credential_read` or `approval`; name credentials by reference, never by value. With `--key`, writes a signed checkpoint every `N` entries or every `T` seconds. Holds an exclusive lock and syncs each write. An invalid record exits 2 and names the record's number and field, never its value. |
+| `orthrus log checkpoint DIR --key FILE [--passphrase-env VAR] [--policy DIR]` | Signs the log's current head. Refuses an empty log. |
+| `orthrus log verify DIR --trust FILE [--out FILE] [--policy DIR]` | Recomputes the hash chain and checks every checkpoint against the trust file's keys. Writes a canonical JSON result (`schemas/tlog-verify-v1.schema.json`) and prints a one-line summary to standard error. Exits 0 when intact and 1 on the first failure, reported as a class (`reorder`, `deletion`, `edit`, `truncation`, `bad_signature`) and an index. Entries after the last checkpoint are not protected (`docs/tlog-format.md`). |
+| `orthrus log export DIR --out DIR --trust FILE [--policy DIR]` | Writes a portable copy: the log files byte for byte and `trust.json` with the public keys that signed its checkpoints. `docs/tlog-format.md` describes the format and gives a standalone verifier. |
+
 ### `scan --format`
 
 A comma-separated subset of the names below (default `json`). Every output is rendered from the one canonical inventory and validated before any file is written. An unknown name exits 2 and writes nothing.
@@ -35,4 +41,4 @@ A comma-separated subset of the names below (default `json`). Every output is re
 | `html` | `report.html` | A self-contained report: autoescaped, a hash-pinned stylesheet under a strict Content-Security-Policy, no script, links or images. URL scheme separators from scanned files are shown as `[:]//` (ADR-0024). |
 | `md` | `report.md` | The same report in Markdown, with every scanned string escaped and URLs, `www.` hosts and e-mail addresses defanged (ADR-0024). |
 
-Later phases add `manifest`, `log`, `risk`, `playbook`, `cutoff`, `runtime`, `reconcile`, `probe` and `incident` (BUILD_PROMPT §3.4).
+Later phases add `risk`, `playbook`, `cutoff`, `runtime`, `reconcile`, `probe` and `incident` (BUILD_PROMPT §3.4).

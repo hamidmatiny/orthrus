@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/schemas/tlog-verify-v1.schema.json",
+  "title": "ORTHRUS tamper-evident log verification result v1 (ADR-0028)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "log_id",
+    "result",
+    "entries",
+    "checkpoints",
+    "verified_through",
+    "failure"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "log_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/-]{1,128}$"
+    },
+    "result": {
+      "enum": [
+        "ok",
+        "tampered"
+      ]
+    },
+    "entries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checkpoints": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verified_through": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failure": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "class",
+            "index"
+          ],
+          "properties": {
+            "class": {
+              "enum": [
+                "edit",
+                "deletion",
+                "reorder",
+                "truncation",
+                "bad_signature"
+              ]
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

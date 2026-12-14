@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/schemas/tlog-meta-v1.schema.json",
+  "title": "ORTHRUS tamper-evident log metadata v1 (ADR-0028)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "log_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "log_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/-]{1,128}$"
+    }
+  }
+}

@@ -6,8 +6,9 @@ This module and the log sidecar entry point are the only callers of ``orthrus.cl
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -348,6 +349,151 @@ def manifest_verify(
     )
     if result["result"] != "verified":
         raise typer.Exit(EXIT_FINDINGS)
+
+
+log_app = typer.Typer(
+    help="Tamper-evident log: init, append, checkpoint, verify, export (ADR-0028).",
+    no_args_is_help=True,
+)
+app.add_typer(log_app, name="log")
+
+_KEY = typer.Option("--key", help="Checkpoint private key (PEM) from `orthrus manifest keygen`.")
+_PASS = typer.Option("--passphrase-env", help="Environment variable holding the key passphrase.")
+
+
+def _trust(trust: Path, policy_set: PolicySet) -> dict[str, object]:
+    from orthrus.identity.manifest import read_json_file, validate
+    from orthrus.resources import schemas_dir
+
+    doc = read_json_file(trust, policy_set.limits())
+    validate(doc, schemas_dir(), "trust-v1.schema.json")
+    return dict(doc)
+
+
+@log_app.command("init")
+def log_init(
+    directory: Annotated[Path, typer.Argument(help="New, empty log directory.")],
+    log_id: Annotated[
+        str, typer.Option("--log-id", help="The log's ID, e.g. example.org/agents (signed).")
+    ],
+) -> None:
+    """Create an empty log."""
+    from orthrus.tlog.log import init_log
+
+    init_log(directory, log_id)
+    typer.echo(f"log: {log_id}", err=True)
+
+
+@log_app.command("append")
+def log_append(
+    directory: Annotated[Path, typer.Argument(help="Log directory.")],
+    key: Annotated[Path | None, _KEY] = None,
+    passphrase_env: Annotated[str | None, _PASS] = None,
+    every: Annotated[
+        int, typer.Option("--every", help="With --key, checkpoint every N entries (0: off).")
+    ] = 0,
+    every_seconds: Annotated[
+        int, typer.Option("--every-seconds", help="With --key, checkpoint every T seconds.")
+    ] = 0,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """The sidecar: read JSON Lines records (agent_id, action, target, attrs) from standard
+    input and append them, stamping each with the current UTC time."""
+    import sys
+
+    from orthrus import clock
+    from orthrus.identity.keys import load_private
+    from orthrus.safety.limits import check_log_line, load_json
+    from orthrus.tlog.log import append
+
+    if every < 0 or every_seconds < 0:
+        raise UsageError("--every and --every-seconds must not be negative")
+    limits = _load(policy).limits()
+    signer = load_private(key, passphrase_env) if key is not None else None
+
+    def records() -> Iterator[Any]:
+        for raw in sys.stdin.buffer:
+            line = raw.rstrip(b"\r\n")
+            if line.strip():
+                check_log_line(line, limits)
+                yield load_json(line, limits)
+
+    done = append(directory, records(), clock.now_utc, limits, signer, every, every_seconds)
+    typer.echo(f"appended {done.entries}; checkpoints {done.checkpoints}", err=True)
+
+
+@log_app.command("checkpoint")
+def log_checkpoint(
+    directory: Annotated[Path, typer.Argument(help="Log directory.")],
+    key: Annotated[Path, _KEY],
+    passphrase_env: Annotated[str | None, _PASS] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Sign the log's current head."""
+    from orthrus import clock
+    from orthrus.identity.keys import load_private
+    from orthrus.tlog.log import checkpoint
+
+    n = checkpoint(
+        directory, load_private(key, passphrase_env), clock.now_utc, _load(policy).limits()
+    )
+    typer.echo(f"checkpoint at {n}", err=True)
+
+
+@log_app.command("verify")
+def log_verify(
+    directory: Annotated[Path, typer.Argument(help="Log directory or export.")],
+    trust: Annotated[Path, typer.Option("--trust", help="Trust file listing the checkpoint keys.")],
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write the result here instead of standard output.")
+    ] = None,
+) -> None:
+    """Recompute the chain and check every checkpoint; exit 1 on the first failure found."""
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.tlog.log import verify_directory
+
+    policy_set = _load(policy)
+    result = verify_directory(directory, _trust(trust, policy_set), policy_set.limits())
+    data = canonicalize(result) + b"\n"
+    if out is None:
+        typer.echo(data.decode("utf-8"), nl=False)
+    else:
+        out.write_bytes(data)
+    failure = result["failure"]
+    typer.echo(
+        f"{result['result']}"
+        + (f": {failure['class']} at {failure['index']}" if failure else "")
+        + f" (verified through {result['verified_through']})",
+        err=True,
+    )
+    if failure:
+        raise typer.Exit(EXIT_FINDINGS)
+
+
+@log_app.command("export")
+def log_export(
+    directory: Annotated[Path, typer.Argument(help="Log directory.")],
+    out: Annotated[Path, typer.Option("--out", help="New, empty export directory.")],
+    trust: Annotated[
+        Path, typer.Option("--trust", help="Trust file holding the checkpoint public keys.")
+    ],
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Write a portable copy: entries, checkpoints and the public keys that signed them."""
+    from orthrus.tlog.log import export
+
+    policy_set = _load(policy)
+    keys = export(directory, out, _trust(trust, policy_set), policy_set.limits())
+    typer.echo(f"exported with {keys} key(s)", err=True)
 
 
 def main(argv: list[str] | None = None) -> int:

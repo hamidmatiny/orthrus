@@ -4251,8 +4251,8 @@
 - id: E690
   description: verify output carries a random field
   file: src/orthrus/cli.py
-  find: "    data = canonicalize(result) + b\"\\n\""
-  replace: "    data = canonicalize({**result, \"n\": __import__(\"os\").urandom(4).hex()}) + b\"\\n\""
+  find: "    result = verify(env, trusted, agents, day, policy_set.versions(), schemas_dir(), limits)\n    data = canonicalize(result) + b\"\\n\""
+  replace: "    result = verify(env, trusted, agents, day, policy_set.versions(), schemas_dir(), limits)\n    data = canonicalize({**result, \"n\": __import__(\"os\").urandom(4).hex()}) + b\"\\n\""
   tests: [tests/identity/test_cli.py]
 - id: E691
   description: the envelope is not schema-checked
@@ -4780,3 +4780,231 @@
   find: "        if deltas.exists()\n"
   replace: "        if True\n"
   tests: [tests/meta/test_metrics_holdout.py]
+- id: E776
+  description: "the genesis hash drops its NUL separator"
+  file: src/orthrus/tlog/chain.py
+  find: "GENESIS = b\"orthrus-tlog-v1\\x00\"\n"
+  replace: "GENESIS = b\"orthrus-tlog-v1\"\n"
+  tests: [tests/tlog/test_log.py, tests/property/test_tlog_props.py]
+- id: E777
+  description: "the checkpoint message drops the log ID"
+  file: src/orthrus/tlog/chain.py
+  find: "    return CHECKPOINT + f\"{log_id}\\n{n}\\n{head_hex}\".encode()\n"
+  replace: "    return CHECKPOINT + f\"{n}\\n{head_hex}\".encode()\n"
+  tests: [tests/tlog/test_log.py, tests/tlog/test_cli_log.py]
+- id: E778
+  description: "a swap is reported as a deletion"
+  file: src/orthrus/tlog/verify.py
+  find: "            fail(pos, \"reorder\" if pos in seqs[pos:] else \"deletion\")\n"
+  replace: "            fail(pos, \"deletion\")\n"
+  tests: [tests/property/test_tlog_props.py]
+- id: E779
+  description: "a deletion is reported as an edit"
+  file: src/orthrus/tlog/verify.py
+  find: "            fail(pos, \"reorder\" if pos in seqs[pos:] else \"deletion\")\n"
+  replace: "            fail(pos, \"reorder\" if pos in seqs[pos:] else \"edit\")\n"
+  tests: [tests/property/test_tlog_props.py]
+- id: E780
+  description: "an edited prev is blamed on the entry before it"
+  file: src/orthrus/tlog/verify.py
+  find: "            fail(1 if k == 0 else k + 1 if ok(k + 1) is False else k, \"edit\")\n"
+  replace: "            fail(1 if k == 0 else k, \"edit\")\n"
+  tests: [tests/property/test_tlog_props.py]
+- id: E781
+  description: "a truncation is reported at the checkpoint, not the first missing index"
+  file: src/orthrus/tlog/verify.py
+  find: "            fail(total + 1, \"truncation\")\n"
+  replace: "            fail(n, \"truncation\")\n"
+  tests: [tests/property/test_tlog_props.py]
+- id: E782
+  description: "a checkpoint head that differs from the recomputed head is ignored"
+  file: src/orthrus/tlog/verify.py
+  find: "            else:\n                fail(n, \"edit\")\n"
+  replace: ""
+  tests: [tests/tlog/test_log.py, tests/property/test_tlog_props.py]
+- id: E783
+  description: "a checkpoint for another log is accepted"
+  file: src/orthrus/tlog/verify.py
+  find: "    if key is None or record[\"log_id\"] != log_id:\n"
+  replace: "    if key is None:\n"
+  tests: [tests/tlog/test_log.py]
+- id: E784
+  description: "reading a log skips the line-length check"
+  file: src/orthrus/tlog/log.py
+  find: "            check_log_line(body, limits)  # an over-long line arrives as a chunk over the limit\n"
+  replace: ""
+  tests: [tests/tlog/test_log.py]
+- id: E785
+  description: "a naive clock is accepted"
+  file: src/orthrus/tlog/log.py
+  find: "    if now.tzinfo is None:\n"
+  replace: "    if False:\n"
+  tests: [tests/tlog/test_log.py]
+- id: E786
+  description: "a caller may set seq or other fields"
+  file: src/orthrus/tlog/log.py
+  find: "            if extra:\n"
+  replace: "            if False:\n"
+  tests: [tests/tlog/test_log.py]
+- id: E787
+  description: "checkpoints come one entry late"
+  file: src/orthrus/tlog/log.py
+  find: "            due = (every and head.seq - last_n >= every) or (\n"
+  replace: "            due = (every and head.seq - last_n > every) or (\n"
+  tests: [tests/tlog/test_log.py]
+- id: E788
+  description: "the time-based checkpoint never fires"
+  file: src/orthrus/tlog/log.py
+  find: "                every_seconds and _seconds(last_ts, ts) >= every_seconds\n"
+  replace: "                every_seconds and _seconds(ts, last_ts) >= every_seconds\n"
+  tests: [tests/tlog/test_log.py]
+- id: E789
+  description: "an empty log may be checkpointed"
+  file: src/orthrus/tlog/log.py
+  find: "        if head.seq == 0:\n"
+  replace: "        if False:\n"
+  tests: [tests/tlog/test_log.py]
+- id: E790
+  description: "export copies every trusted key, not only the signers"
+  file: src/orthrus/tlog/log.py
+  find: "    keys = [e for e in trust[\"keys\"] if e[\"key_id\"] in used]\n"
+  replace: "    keys = list(trust[\"keys\"])\n"
+  tests: [tests/tlog/test_log.py]
+- id: E791
+  description: "export proceeds without a signer's key"
+  file: src/orthrus/tlog/log.py
+  find: "    if missing:\n"
+  replace: "    if False:\n"
+  tests: [tests/tlog/test_log.py]
+- id: E792
+  description: "init writes into a non-empty directory"
+  file: src/orthrus/tlog/log.py
+  find: "    if directory.exists() and any(directory.iterdir()):\n"
+  replace: "    if False:\n"
+  tests: [tests/tlog/test_log.py]
+- id: E793
+  description: "init skips the log-ID check"
+  file: src/orthrus/tlog/log.py
+  find: "    meta = {\"schema_version\": \"1\", \"log_id\": log_id}\n    check_schema(meta, \"tlog-meta-v1.schema.json\")\n"
+  replace: "    meta = {\"schema_version\": \"1\", \"log_id\": log_id}\n"
+  tests: [tests/tlog/test_log.py]
+- id: E794
+  description: "a second append restarts the chain"
+  file: src/orthrus/tlog/log.py
+  find: "    return Head(entry[\"seq\"], link(bytes.fromhex(entry[\"prev\"]), entry))\n"
+  replace: "    return Head(entry[\"seq\"], genesis(meta[\"log_id\"]))\n"
+  tests: [tests/tlog/test_log.py]
+- id: E795
+  description: "append without a key still tries to checkpoint"
+  file: src/orthrus/tlog/log.py
+  find: "            if key is not None and due:\n"
+  replace: "            if due:\n"
+  tests: [tests/tlog/test_log.py]
+- id: E796
+  description: "append skips the canonical line-length check"
+  file: src/orthrus/tlog/log.py
+  find: "            data = entry_bytes(entry)\n            check_log_line(data, limits)\n"
+  replace: "            data = entry_bytes(entry)\n"
+  tests: [tests/tlog/test_log.py]
+- id: E797
+  description: "an unreadable entry line is skipped"
+  file: src/orthrus/tlog/verify.py
+  find: "        if e is None:\n            fail(pos, \"edit\")\n"
+  replace: "        if e is None:\n            pass\n"
+  tests: [tests/tlog/test_log.py]
+- id: E798
+  description: "an unreadable checkpoint line is skipped"
+  file: src/orthrus/tlog/verify.py
+  find: "            fail(0, \"bad_signature\")\n"
+  replace: "            pass\n"
+  tests: [tests/tlog/test_log.py]
+- id: E799
+  description: "verified_through lags the last checkpoint"
+  file: src/orthrus/tlog/verify.py
+  find: "                verified_through = max(verified_through, n)\n"
+  replace: "                verified_through = max(verified_through, n - 1)\n"
+  tests: [tests/property/test_tlog_props.py, tests/tlog/test_log.py]
+- id: E800
+  description: "a cut after the last checkpoint is called a truncation"
+  file: src/orthrus/tlog/verify.py
+  find: "        elif n > total:\n"
+  replace: "        elif n != total:\n"
+  tests: [tests/tlog/test_log.py]
+- id: E801
+  description: "log verify exits 0 on tampering"
+  file: src/orthrus/cli.py
+  find: "    if failure:\n        raise typer.Exit(EXIT_FINDINGS)\n"
+  replace: ""
+  tests: [tests/tlog/test_cli_log.py]
+- id: E802
+  description: "log append accepts a negative interval"
+  file: src/orthrus/cli.py
+  find: "    if every < 0 or every_seconds < 0:\n"
+  replace: "    if False:\n"
+  tests: [tests/tlog/test_cli_log.py]
+- id: E803
+  description: "log append parses blank stdin lines"
+  file: src/orthrus/cli.py
+  find: "            line = raw.rstrip(b\"\\r\\n\")\n            if line.strip():\n"
+  replace: "            line = raw.rstrip(b\"\\r\\n\")\n            if True:\n"
+  tests: [tests/tlog/test_cli_log.py]
+- id: E804
+  description: "a bad record's error does not name the record"
+  file: src/orthrus/tlog/log.py
+  find: "                raise UsageError(f\"record {number}: {exc}\") from exc\n"
+  replace: "                raise UsageError(str(exc)) from exc\n"
+  tests: [tests/tlog/test_cli_log.py, tests/tlog/test_log.py]
+- id: E805
+  description: "the documented verifier skips the prev check"
+  file: docs/tlog-format.md
+  find: "        if entry[\"prev\"] != heads[-1].hex():\n"
+  replace: "        if False:\n"
+  tests: [tests/tlog/test_cli_log.py]
+- id: E806
+  description: "the documented verifier imports a module outside stdlib and cryptography"
+  file: docs/tlog-format.md
+  find: "import base64\nimport hashlib\n"
+  replace: "import base64\nimport hashlib\nimport requests\n"
+  tests: [tests/tlog/test_cli_log.py]
+- id: E807
+  description: "canonical JSON escapes non-ASCII"
+  file: src/orthrus/report/canonical_json.py
+  find: "        elif cp < 0x20:\n"
+  replace: "        elif cp < 0x20 or cp > 0x7E:\n"
+  tests: [tests/property/test_tlog_props.py]
+- id: E808
+  description: "the entry schema allows any action"
+  file: schemas/tlog-entry-v1.schema.json
+  find: "        \"credential_read\",\n        \"approval\"\n      ]"
+  replace: "        \"credential_read\",\n        \"approval\",\n        \"delete_db\"\n      ]"
+  tests: [tests/tlog/test_log.py]
+- id: E809
+  description: "the entry schema allows floats in attrs"
+  file: schemas/tlog-entry-v1.schema.json
+  find: "            \"type\": \"integer\",\n            \"minimum\": -9007199254740991,\n            \"maximum\": 9007199254740991\n"
+  replace: "            \"type\": \"number\",\n            \"minimum\": -9007199254740991,\n            \"maximum\": 9007199254740991\n"
+  tests: [tests/tlog/test_log.py]
+- id: E810
+  description: "the entry schema allows any attrs key"
+  file: schemas/tlog-entry-v1.schema.json
+  find: "\"pattern\": \"^[A-Za-z0-9_.-]{1,64}$\""
+  replace: "\"pattern\": \"^.+$\""
+  tests: [tests/tlog/test_log.py]
+- id: E811
+  description: "the entry schema allows an empty target"
+  file: schemas/tlog-entry-v1.schema.json
+  find: "      \"minLength\": 1,\n      \"maxLength\": 4096"
+  replace: "      \"minLength\": 0,\n      \"maxLength\": 4096"
+  tests: [tests/tlog/test_log.py]
+- id: E812
+  description: "the entry schema allows integers past the exact range"
+  file: schemas/tlog-entry-v1.schema.json
+  find: "            \"type\": \"integer\",\n            \"minimum\": -9007199254740991,\n            \"maximum\": 9007199254740991\n"
+  replace: "            \"type\": \"integer\"\n"
+  tests: [tests/tlog/test_log.py]
+- id: E813
+  description: "entry timestamps drop the seconds from the injected clock"
+  file: src/orthrus/tlog/log.py
+  find: "    return now.astimezone(dt.UTC).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n"
+  replace: "    return now.astimezone(dt.UTC).strftime(\"%Y-%m-%dT%H:%M:00Z\")\n"
+  tests: [tests/tlog/test_log.py]
