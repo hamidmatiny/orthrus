@@ -660,7 +660,8 @@ class _Front:
         if self.lang is not TS:
             return v
         ref = self.dotted(node) if node.type in ("identifier", "member_expression") else None
-        return replace(v, ref=ref or "", contains=self.contained(node))
+        values = tuple(s for _, m in v.members for s in m.strings)
+        return replace(v, ref=ref or "", contains=self.contained(node), values=values)
 
     def contained(self, node: Node | None) -> tuple[str, ...]:
         """A name, an array's elements and spreads, a conditional's branches (ADR-0027 O3)."""

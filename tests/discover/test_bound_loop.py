@@ -308,3 +308,151 @@ def test_binder_and_feedback_entries_cite_langchain_documentation() -> None:
         "ts_js": ["bindTools"],
     }
     assert "toolmessage" in rules.feedback
+
+
+# ---------------------------------------------------------------- F09b: graph cycles
+GRAPH = """from langchain_core.messages import ToolMessage
+from langgraph.graph import END, START, MessagesState, StateGraph
+
+handle = model.bind_tools(tools)
+by_name = {t.name: t for t in tools}
+
+
+def think(state):
+    return {"messages": [handle.invoke(state["messages"])]}
+
+
+def act(state):
+    out = []
+    for call in state["messages"][-1].tool_calls:
+        result = by_name[call["name"]].invoke(call["args"])
+        out.append(ToolMessage(content=str(result), tool_call_id=call["id"]))
+    return {"messages": out}
+
+
+builder = StateGraph(MessagesState)
+builder.add_node("think", think)
+builder.add_node("act", act)
+builder.add_edge(START, "think")
+builder.add_conditional_edges("think", route, ["act", END])
+builder.add_edge("act", "think")
+"""
+
+
+def test_a_model_node_on_a_cycle_pools_its_siblings() -> None:
+    """The model node calls the model; its sibling on the cycle runs the tool and sends the
+    ToolMessage back (ADR-0027 O2(b), the quickstart shape)."""
+    # S1: a quote before the token cuts the anchor to the token itself.
+    assert [(f.line_start, f.anchor) for f in bound("g.py", GRAPH)] == [(9, "invoke")]
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ('builder.add_edge("act", "think")', 'builder.add_edge("act", END)'),  # no cycle
+        ("from langgraph.graph import", "from mygraph.graph import"),  # not a policy graph
+        ('builder.add_node("act", act)', 'builder.add_node("other", act)'),  # act is off-cycle
+        ('builder.add_edge("act", "think")', 'builder.add_edge(act_name, "think")'),  # not literal
+    ],
+    ids=["no-cycle", "import", "off-cycle", "non-literal"],
+)
+def test_graph_requirements(old: str, new: str) -> None:
+    assert GRAPH.count(old) == 1
+    assert bound("g.py", GRAPH.replace(old, new)) == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ('["act", END]', '{"go": "act", "stop": END}'),
+        ('route, ["act", END]', 'route, path_map=["act", END]'),
+        (
+            'builder.add_node("think", think)\nbuilder.add_node("act", act)',
+            "builder.add_node(think)\nbuilder.add_node(act)",
+        ),
+    ],
+    ids=["dict-path-map", "keyword-path-map", "node-by-function"],
+)
+def test_graph_edge_shapes(old: str, new: str) -> None:
+    assert GRAPH.count(old) == 1
+    assert len(bound("g.py", GRAPH.replace(old, new))) == 1
+
+
+def test_nested_nodes_in_a_factory() -> None:
+    src = """from langchain_core.messages import ToolMessage
+from langgraph.graph import END, START, StateGraph
+
+
+def build(chat, tools):
+    handle = chat.bind_tools(tools)
+    lookup = {t.name: t for t in tools}
+
+    def think(state):
+        return {"messages": [handle.invoke(state["messages"])]}
+
+    def act(state):
+        call = state["messages"][-1].tool_calls[0]
+        value = lookup[call["name"]].invoke(call["args"])
+        return {"messages": [ToolMessage(content=str(value), tool_call_id=call["id"])]}
+
+    graph = StateGraph(dict)
+    graph.add_node("think", think)
+    graph.add_node("act", act)
+    graph.add_conditional_edges("think", route, ["act", END])
+    graph.add_edge("act", "think")
+    return graph.compile()
+"""
+    assert [f.line_start for f in bound("g.py", src)] == [10]
+
+
+TS_GRAPH = """import { ToolMessage } from "@langchain/core/messages";
+import { StateGraph, MessagesAnnotation } from "@langchain/langgraph";
+
+const handle = model.bindTools(tools);
+const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
+
+async function callModel(state) {
+  return { messages: [await handle.invoke(state.messages)] };
+}
+
+async function runTools(state) {
+  const out = [];
+  for (const call of state.messages.at(-1).tool_calls) {
+    const tool = byName[call.name];
+    out.push(new ToolMessage({ content: String(await tool.invoke(call.args)), tool_call_id: call.id }));
+  }
+  return { messages: out };
+}
+
+export const app = new StateGraph(MessagesAnnotation)
+  .addNode("agent", callModel)
+  .addNode("tools", runTools)
+  .addEdge("__start__", "agent")
+  .addConditionalEdges("agent", route, ["tools", "__end__"])
+  .addEdge("tools", "agent")
+  .compile();
+"""
+
+
+def test_ts_graph_chain() -> None:
+    assert [f.line_start for f in bound("g.ts", TS_GRAPH)] == [8]
+    assert (
+        bound(
+            "g.ts", TS_GRAPH.replace('.addEdge("tools", "agent")', '.addEdge("tools", "__end__")')
+        )
+        == []
+    )
+    mapped = TS_GRAPH.replace('["tools", "__end__"]', '{ go: "tools", stop: "__end__" }')
+    assert len(bound("g.ts", mapped)) == 1
+
+
+def test_graph_policy_entries_cite_langgraph() -> None:
+    rules = load_bound(policy())
+    assert sorted((g.language, sorted(g.nodes)) for g in rules.graphs) == [
+        ("python", ["add_node"]),
+        ("ts_js", ["addNode"]),
+    ]
+    for e in policy().get("surfaces/raw_sdks.yaml").entries:
+        if e["type"] == "graph":
+            assert e["source"]["url"].startswith("https://docs.langchain.com/oss/"), e["id"]
+            assert "/langgraph/" in e["source"]["url"], e["id"]

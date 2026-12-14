@@ -10,7 +10,9 @@
 #   documented `tool_calls` also matches `toolCalls`, `ToolCalls` and `TOOL_CALLS` (ADR-0015 O3).
 # type binder (ADR-0027 O1): a method that binds tools to a chat model and returns a runnable
 #   model, under one of the imports. The variable it is assigned to is a tool-bound handle.
-policy_version: "2026.12.14-1"
+# type graph (ADR-0027 O2(b)): a graph builder's constructor and its node, edge and conditional-
+#   edge methods. Literal node names form a directed graph; a node on a cycle counts as looped.
+policy_version: "2026.12.14-2"
 entries:
   # ---------------------------------------------------------------- model API calls
   - id: py-openai
@@ -202,3 +204,22 @@ entries:
     imports: ["@langchain/core", langchain]
     methods: [bindTools]
     source: {url: "https://docs.langchain.com/oss/javascript/langchain/models", accessed: "2026-12-13"}
+  # ---------------------------------------------------------------- graph cycles (ADR-0027 O2(b))
+  - id: py-langgraph-state-graph
+    type: graph
+    language: python
+    imports: [langgraph]
+    constructors: [StateGraph]
+    nodes: [add_node]
+    edges: [add_edge]
+    conditional: [add_conditional_edges]
+    source: {url: "https://docs.langchain.com/oss/python/langgraph/graph-api", accessed: "2026-12-13"}
+  - id: js-langgraph-state-graph
+    type: graph
+    language: ts_js
+    imports: ["@langchain/langgraph"]
+    constructors: [StateGraph]
+    nodes: [addNode]
+    edges: [addEdge]
+    conditional: [addConditionalEdges]
+    source: {url: "https://docs.langchain.com/oss/javascript/langgraph/graph-api", accessed: "2026-12-13"}

@@ -62,7 +62,14 @@ def contained(node: ast.AST) -> tuple[str, ...]:
 
 def _argument(node: ast.AST) -> Value:
     ref = dotted(node) if isinstance(node, ast.Name | ast.Attribute) else None
-    return replace(value_of(node), ref=ref or "", contains=contained(node))
+    values = (
+        tuple(
+            v.value for v in node.values if isinstance(v, ast.Constant) and isinstance(v.value, str)
+        )
+        if isinstance(node, ast.Dict)
+        else ()
+    )
+    return replace(value_of(node), ref=ref or "", contains=contained(node), values=values)
 
 
 def value_of(node: ast.AST) -> Value:

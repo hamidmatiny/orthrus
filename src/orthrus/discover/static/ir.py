@@ -23,6 +23,7 @@ class Value:
     # spread written in it contains (``[*tools, extra]`` -> tools, extra).
     ref: str = ""
     contains: tuple[str, ...] = ()
+    values: tuple[str, ...] = ()  # ADR-0027 F09b: string literals among a mapping's values
 
     @property
     def is_nonempty(self) -> bool:

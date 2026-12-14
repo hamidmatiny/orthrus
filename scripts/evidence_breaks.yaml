@@ -4429,8 +4429,8 @@
 - id: E714
   description: a bound-model call outside any loop is matched
   file: src/orthrus/discover/static/bound_loop.py
-  find: "        if not call.in_loop or span in taken:\n"
-  replace: "        if span in taken:\n"
+  find: "        if call.in_loop:\n            contexts.append(frozenset({call.scope}))\n"
+  replace: "        contexts.append(frozenset({call.scope}))\n"
   tests: [tests/discover/test_bound_loop.py]
 - id: E715
   description: feedback is not required
@@ -4609,8 +4609,8 @@
 - id: E744
   description: TS calls carry no argument refs
   file: src/orthrus/discover/static/ts_front.py
-  find: "        return replace(v, ref=ref or \"\", contains=self.contained(node))\n"
-  replace: "        return replace(v, contains=self.contained(node))\n"
+  find: "        return replace(v, ref=ref or \"\", contains=self.contained(node), values=values)\n"
+  replace: "        return replace(v, contains=self.contained(node), values=values)\n"
   tests: [tests/discover/test_bound_loop.py]
 - id: E745
   description: TS functions are not recorded
@@ -4623,4 +4623,84 @@
   file: policy/surfaces/raw_sdks.yaml
   find: "source: {url: \"https://reference.langchain.com/python/langchain-core/language_models/chat_models/BaseChatModel\", accessed: \"2026-12-13\"}"
   replace: "source: {url: \"https://example.com/x\", accessed: \"2026-12-13\"}"
+  tests: [tests/discover/test_bound_loop.py]
+
+# ---- F09b: LangGraph cycles (ADR-0027 O2(b))
+- id: E751
+  description: graph cycles never count as loops
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "        if call.func in looped:  # F09b: a node on a graph cycle\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E752
+  description: every node counts as on one cycle with every other node
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                if n not in reach[n]:\n                    continue  # not on a cycle\n                cycle = [m for m in sorted(fn_of) if m in reach[n] and n in reach.get(m, set())]\n"
+  replace: "                cycle = sorted(fn_of)\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E753
+  description: node scopes on the cycle are not pooled
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                    pooled = frozenset(ir.functions[f].scope for f in fns)\n"
+  replace: "                    pooled = frozenset({ir.functions[fn_of[n]].scope})\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E754
+  description: off-cycle nodes join the pool
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                cycle = [m for m in sorted(fn_of) if m in reach[n] and n in reach.get(m, set())]\n"
+  replace: "                cycle = sorted(fn_of)\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E755
+  description: graph entries apply without their imports
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    specs = [g for g in rules.graphs if g.language == ir.language and ir.imports_any(g.imports)]\n"
+  replace: "    specs = [g for g in rules.graphs if g.language == ir.language]\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E756
+  description: conditional edges are ignored
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                elif c.last in spec.conditional:\n"
+  replace: "                elif False:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E757
+  description: plain edges are ignored
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "                elif c.last in spec.edges:\n"
+  replace: "                elif False:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E758
+  description: a path map's mapping values are not targets
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    return (path_map.strings + path_map.values) if path_map is not None else ()\n"
+  replace: "    return path_map.strings if path_map is not None else ()\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E759
+  description: a keyword path map is ignored
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    path_map = path_map or call.keys.get(\"path_map\") or call.keys.get(\"pathMap\")\n"
+  replace: ""
+  tests: [tests/discover/test_bound_loop.py]
+- id: E760
+  description: a node registered by function alone is ignored
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    if len(call.args) == 1 and call.args[0].ref:\n"
+  replace: "    if False:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E761
+  description: Python dict values are not recorded
+  file: src/orthrus/discover/static/python_front.py
+  find: "        if isinstance(node, ast.Dict)\n        else ()\n"
+  replace: "        if False\n        else ()\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E762
+  description: TS object values are not recorded
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        values = tuple(s for _, m in v.members for s in m.strings)\n"
+  replace: "        values: tuple[str, ...] = ()\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E763
+  description: the graph entry cites no LangGraph page
+  file: policy/surfaces/raw_sdks.yaml
+  find: "source: {url: \"https://docs.langchain.com/oss/python/langgraph/graph-api\", accessed: \"2026-12-13\"}"
+  replace: "source: {url: \"https://docs.langchain.com/oss/python/langchain/models\", accessed: \"2026-12-13\"}"
   tests: [tests/discover/test_bound_loop.py]
