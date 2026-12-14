@@ -4754,3 +4754,29 @@
   find: "    if not found and not helpers:\n"
   replace: "    if not found:\n"
   tests: [tests/discover/test_bound_loop.py]
+
+# ---- README metrics: the author sets (ADR-0026)
+- id: E772
+  description: the author-dev row shows the first delta line carrying the group, not the last
+  file: scripts/metrics.py
+  find: "        last = carrying[-1]\n"
+  replace: "        last = carrying[0]\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E773
+  description: the frozen author-dev start is not reported
+  file: scripts/metrics.py
+  find: "    if start.exists():\n"
+  replace: "    if False:\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E774
+  description: the author-holdout scorings are not reported
+  file: scripts/metrics.py
+  find: "    scored = ledger_entries(ledger)\n"
+  replace: "    scored: list[dict[str, Any]] = []\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E775
+  description: a missing delta ledger is read anyway
+  file: scripts/metrics.py
+  find: "        if deltas.exists()\n"
+  replace: "        if True\n"
+  tests: [tests/meta/test_metrics_holdout.py]

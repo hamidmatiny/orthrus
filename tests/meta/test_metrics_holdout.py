@@ -88,3 +88,38 @@ def test_failed_attempt_lines_are_not_holdout_results(tmp_path: Path) -> None:
     entries = metrics.ledger_entries(ledger)
     assert [e.get("outcome") for e in entries] == [None, "scored"]
     assert all("failed" not in name for name, _, _ in metrics.holdout_rows(entries))
+
+
+# ---------------------------------------------------------------- ADR-0026: the author sets
+def _counts(tp: int, fp: int) -> dict[str, int]:
+    return {"labels_positive": 3, "tp": tp, "fp": fp, "fn": 3 - tp}
+
+
+def test_author_rows_come_from_the_start_the_ledger_and_the_author_holdout(tmp_path: Path) -> None:
+    start = tmp_path / "author_dev_v1.json"
+    start.write_text(json.dumps({"micro": _counts(0, 0)}), encoding="utf-8")
+    deltas = tmp_path / "dev_deltas.jsonl"
+    lines = [
+        {"fix": "R01", "strata": {"dev": {}}},
+        {"fix": "F09a", "strata": {"author_dev": {"all": {"after": _counts(1, 0)}}}},
+        {"fix": "F09c", "strata": {"author_dev": {"all": {"after": _counts(3, 1)}}}},
+        {"fix": "F10", "strata": {"dev": {}}},
+    ]
+    deltas.write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
+    ledger = tmp_path / "author_holdout_ledger.jsonl"
+    sets = [{"corpus": "author_holdout", "corpora": 3, "findings": 2, "false_alarms": 2,
+             "repos_with_findings": 1}]  # fmt: skip
+    entry = {"phase": "author-baseline", "commit": "a" * 40, "sets": sets}
+    ledger.write_text(json.dumps(entry) + "\n", encoding="utf-8")
+    rows = metrics.author_rows(start, deltas, ledger)
+    assert [(a, b) for a, b, _ in rows] == [
+        ("Author-dev positives (dev set, frozen start before F09)",
+         "0 / 3 found, 0 false positives"),
+        ("Author-dev positives (dev set, after F09c)", "3 / 3 found, 1 false positives"),
+        ("Author holdout false alarms (author-baseline at `aaaaaaa`)",
+         "2 of 2 findings, 1 of 3 repositories"),
+    ]  # fmt: skip
+
+
+def test_no_author_files_give_no_author_rows(tmp_path: Path) -> None:
+    assert metrics.author_rows(tmp_path / "a", tmp_path / "b", tmp_path / "c") == []

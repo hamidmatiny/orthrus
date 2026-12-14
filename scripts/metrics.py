@@ -110,6 +110,52 @@ def holdout_rows(entries: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
     return rows
 
 
+# ADR-0026: the author sets. Author-dev is a dev set (it guided F09); the author holdout has no
+# positive labels, so it reports false alarms only.
+AUTHOR_START = REPO / "bench" / "results" / "author_dev_v1.json"
+DELTAS = REPO / "bench" / "results" / "dev_deltas.jsonl"
+AUTHOR_LEDGER = REPO / "bench" / "results" / "author_holdout_ledger.jsonl"
+
+
+def _found(counts: dict[str, Any]) -> str:
+    return f"{counts['tp']} / {counts['labels_positive']} found, {counts['fp']} false positives"
+
+
+def author_rows(
+    start: Path = AUTHOR_START, deltas: Path = DELTAS, ledger: Path = AUTHOR_LEDGER
+) -> list[tuple[str, str, str]]:
+    rows: list[tuple[str, str, str]] = []
+    if start.exists():
+        micro = json.loads(start.read_text("utf-8"))["micro"]
+        rows.append(
+            ("Author-dev positives (dev set, frozen start before F09)", _found(micro),
+             "`bench/results/author_dev_v1.json`")
+        )  # fmt: skip
+    lines = (
+        [json.loads(x) for x in deltas.read_text("utf-8").splitlines() if x.strip()]
+        if deltas.exists()
+        else []
+    )
+    carrying = [x for x in lines if "author_dev" in x["strata"]]
+    if carrying:
+        last = carrying[-1]
+        rows.append(
+            (f"Author-dev positives (dev set, after {last['fix']})",
+             _found(last["strata"]["author_dev"]["all"]["after"]),
+             "`bench/results/dev_deltas.jsonl`")
+        )  # fmt: skip
+    scored = ledger_entries(ledger)
+    for entry in scored:
+        s = next(x for x in entry["sets"] if x["corpus"] == "author_holdout")
+        rows.append(
+            (f"Author holdout false alarms ({entry['phase']} at `{entry['commit'][:7]}`)",
+             f"{s['false_alarms']} of {s['findings']} findings, "
+             f"{s['repos_with_findings']} of {s['corpora']} repositories",
+             "`bench/results/author_holdout_ledger.jsonl`")
+        )  # fmt: skip
+    return rows
+
+
 def holdout_note(entries: list[dict[str, Any]]) -> str:
     if not entries:
         return "No holdout has been scored yet."
@@ -130,6 +176,7 @@ def block() -> str:
             LEDGER_SOURCE,
         ),
         *holdout_rows(entries),
+        *author_rows(),
     ]
     lines = ["| Metric | Value | Source |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
