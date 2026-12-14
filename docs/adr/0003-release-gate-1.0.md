@@ -36,6 +36,54 @@ Added **before any holdout scoring**: no holdout ledger line exists, and no dete
   - $P^{\text{micro}}_{\text{hold}} \ge 0.80$ **and** $P^{\text{repo}}_{\text{hold}} \ge 0.80$. A precision that is undefined (no findings at all) fails.
 - The sealed baseline records both $R^{\text{micro}}_{\text{base}}$ and $R^{\text{repo}}_{\text{base}}$ in its single ledger line. The other conditions (dev regression, clean corpus, transfer floor, quality) are unchanged; the transfer floor stays on micro recall per language stratum.
 
+### Amendment A2: a fresh final evaluation set (operator decision, 2026-12-13)
+
+Added after the OSS holdout was scored twice (ledger lines `phase-4` and `phase-5`). For that reason the OSS holdout is now treated as a validation set (ADR-0012 O13, ADR-0026 O3). **The amendment only adds conditions, so it can only make the gate stricter.** No existing condition is changed.
+
+**How the fresh set is drawn.** Everything in this list is fixed by this amendment, before any candidate is seen.
+- **Topics.** A repository is a candidate if GitHub lists at least one of these topics on it: `ai-agent`, `ai-agents`, `agentic-ai`, `llm-agent`, `llm-agents`, `autonomous-agents`, `multi-agent-systems`. Topics that name a framework (for example `langchain`) are left out, because they would favour the frameworks the detectors already know. `mcp-server` is left out because MCP server implementations are tool providers, labelled negative under ADR-0002, and would use up the cap without adding positives (operator, 2026-12-13).
+- **Candidate list.** It is captured once, after the commit that adopts this amendment, using GitHub repository search (`topic:<t>`, one query per topic). A query that reaches the API's result cap is split by creation date until no part does. The union of all queries is committed as `bench/fresh/candidates.json` before any repository is labelled.
+- **Exclusions:**
+  - forks;
+  - archived repositories;
+  - every repository already in any ORTHRUS set (dev, dev-2, synthetic holdout, OSS holdout, clean, author-dev, author holdout, runtime);
+  - every repository owned by the operator (`hamidmatiny`).
+- **Eligibility from ADR-0012.** The OSS holdout's eligibility rules also apply, unchanged:
+  - a permissive licence (§0.11);
+  - at least 10 stars;
+  - a push within the last 12 months, counted from the capture date;
+  - at most 2,000 files;
+  - not a tutorial, course, book or sample collection (ADR-0012 O3 and O4);
+  - not owned by a framework vendor.
+  A candidate that fails these rules is skipped, and the reason is recorded in the manifest. A skipped candidate does not count towards the cap.
+- **Order.** Candidates are sorted by the lowercase hex SHA-256 of the salt, a newline (`\n`) and `owner/name` in lowercase, in ascending order. The salt is `orthrus-adr-0003-a2-fresh-set`. It is fixed here, and the candidate list is captured after this text is committed, so the salt cannot be chosen to suit the list.
+- **Stop rule.**
+  - Repositories are taken in that order, and each eligible one is labelled in turn. None may be passed over once reached.
+  - The draw stops at the first point where the labelled set holds at least 60 positive labels **and** at least 20 repositories that each have at least one positive label.
+  - **Hard cap:** 80 labelled repositories.
+- **Labelling.** The fresh set is labelled by the same independent labeller process as the author sets (ADR-0026 O1(a)):
+  - one label file per repository from a labeller of a different AI family;
+  - validated and never edited by Claude;
+  - committed with the labeller's full report as `labeller_report.md`, in `bench(labels):` commits;
+  - **all before any ORTHRUS detector, scanner or scorer runs on any fresh-set repository.**
+- **Scoring.** It is scored exactly once, at Phase 13 (`ORTHRUS_FRESH_UNSEAL=phase-13`), in its own ledger. Results are totals only. Micro and per-repository averages are as defined in A1.
+
+**Conditions.** A release is `1.0.0` only if, in addition to every existing condition:
+
+| | Condition | Threshold | Reason |
+|---|---|---|---|
+| F1 | Size of the fresh set | the stop rule above is met within the cap of 80 labelled repositories; F1 fails only if the cap is reached first | the floors below need enough positive labels and repositories to mean anything; the fixed order and stop rule keep the size out of anyone's hands |
+| F2 | Micro recall | ≥ 0.6380 | the bar the OSS holdout must clear (the ADR-0003 formula at the sealed baseline), so unseen code gets no easier bar than the validation set |
+| F3 | Per-repository recall | ≥ 0.6912 | the A1 per-repository bar, for the same reason |
+| F4 | Micro and per-repository precision | each ≥ 0.80; undefined precision fails | the same floor as ADR-0003 and A1 |
+| F5 | Transfer gap | fresh micro recall ≥ OSS-holdout micro recall at Phase 13 − 0.10 | in Phase 5, recall on dev-2 rose by 0.4760 while recall on the OSS holdout rose by 0.1166 (ADR-0014, Results): gains on a set that guided the work overstate gains on unseen code. The OSS holdout has since guided planning (ADR-0026 O3), so a fresh recall well below it is the same overstatement |
+| F6 | Transfer floor | every language stratum with at least 10 positives has recall ≥ 0.5 × fresh micro recall | the existing ADR-0003 floor, applied to the fresh set |
+| F7 | Repositories with no positive label | no finding in any of them. A **finding** is any agent ORTHRUS reports, of any kind (the five kinds of ADR-0002), whatever its confidence | the clean-corpus condition, on unseen code. One false alarm on such a repository fails the release (operator, 2026-12-13) |
+
+- **Where the numbers come from.** F2 and F3 are the ADR-0003 thresholds computed from the `phase-4` line of `bench/results/holdout_ledger.jsonl`. They are the values shown in the Phase 5 gate preview. F5's figures are the Phase 5 changes recorded in ADR-0014, Results: dev-2 from 0.2569 to 0.7329, OSS holdout micro recall from 0.3190 to 0.4356. F1's 60, 20 and 80, F5's margin of 0.10, and the topic list and salt are operator-approved choices. F4's 0.80 and F6's 0.5 repeat ADR-0003.
+- **Known weakness.** ADR-0003 option (b) rejected absolute thresholds, because the right level cannot be known before the corpus exists. F2 and F3 reduce that risk by reusing bars set before any result, rather than choosing new ones.
+- **The gate script** (Phase 13) prints F1 to F7 next to the existing conditions, each with pass or fail.
+
 ### Terms (interpretation only; the conditions above are unchanged)
 
 - "Holdout" is the real-OSS holdout (`bench/oss_holdout/`), scored micro-averaged over positive labels per ADR-0002 D5 and, since Amendment A1, also as a per-repository average.
@@ -49,7 +97,7 @@ Added **before any holdout scoring**: no holdout ledger line exists, and no dete
 
 - The gate can fail. If it does, ORTHRUS ships as `0.x` and the README says which condition failed.
 - Because the recall bar is relative, a low baseline makes the bar easier to reach in absolute terms; the precision floor, transfer floor and clean-corpus condition stop that from rewarding a weak detector set.
-- This ADR's Decision section must not be edited after any result exists. Only the Baseline appendix below may be filled in. Amendment A1 was made before any holdout result existed and only adds conditions.
+- This ADR's Decision section must not be edited after any result exists. Only the Baseline appendix below may be filled in. Amendment A1 was made before any holdout result existed and only adds conditions. Amendment A2 was made after the OSS holdout had been scored twice, but before anything was drawn for the fresh set it governs, and it only adds conditions.
 - With A1, a detector set that does well on one dominant repository and poorly on the rest fails the gate, even if its micro totals pass.
 
 ## Sources
@@ -57,10 +105,11 @@ Added **before any holdout scoring**: no holdout ledger line exists, and no dete
 - Build spec `docs/BUILD_PROMPT.md`, §0.11, §8.4 and §10 Phase 0 A4 (gate text approved by the operator).
 - JANUS outcome figures as stated by the operator in the build spec §0.11.
 - Amendment A1: operator instruction at the Phase 4 label-commit stop, 2026-12-10, after reviewing the per-repository label counts (`bench/oss_holdout/*/labels.yaml`, uncommitted at the time).
+- Amendment A2: ADR-0026 (O3, O4 and its appendix), drafted 2026-12-13 and approved by the operator after review the same day, before any candidate for the fresh set was captured. ADR-0014, Results, for the Phase 5 figures in F5.
 
 ## Status
 
-Accepted (gate text approved by the operator before Phase 0; recorded 2026-12-06). Amended by A1 on 2026-12-10, before any holdout scoring.
+Accepted (gate text approved by the operator before Phase 0; recorded 2026-12-06). Amended by A1 on 2026-12-10, before any holdout scoring. Amended by A2 on 2026-12-13, before the fresh set was drawn; A2 only adds conditions.
 
 ## Appendix: Baseline
 

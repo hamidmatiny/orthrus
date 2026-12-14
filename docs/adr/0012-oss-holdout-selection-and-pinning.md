@@ -196,9 +196,15 @@ The redraw changed every stratum's sample, not only the strata where a repositor
   - **Command:** `uv run python scripts/tree_hashes.py --tarball <path>`.
   - **Other corpora:** every `tree_sha256` in the OSS-holdout, clean and dev-2 manifests was computed by `scripts/tree_hashes.py` from cached tarballs that matched their pinned `tarball_sha256` and `tarball_bytes`.
 
+### O13. Addendum: selection bias, and the holdout's status after two scorings (operator, 2026-12-13; ADR-0026 O3)
+This is a record only. No selection rule, pin or label changes.
+- **Bias.** Every real repository that contains agents was found by GitHub code search: the OSS holdout by the O2(a) queries, and dev-2 from the same candidate pool (ADR-0013 O1). Those queries search for framework imports, raw-SDK tool use and agent config file names, which are the patterns the detectors were built around. So the benchmark favours agents shaped like those patterns. It under-represents other shapes, such as a model client created in another module or passed in as a parameter, or a tool loop written by hand around a framework's chat model. The clean corpus came from repository search by language (O6), and dev and the synthetic holdout were written by hand, so neither offsets this bias.
+- **What the scores mean.** They measure recall on agents that look like what was searched for, not recall on agent code in general. The operator's own repository showed the gap: an agent of the second kind was missed entirely (ADR-0026 Context).
+- **Status of this holdout.** It has been scored twice: the sealed baseline (`phase-4`) and Phase 5 (`phase-5`). Its totals informed the planning of Phase 5 (ADR-0013 Context). From now on it is treated as a **validation set**, not a final test. It stays in the ADR-0003 gate, whose Decision cannot be edited after results exist. The final test is a fresh set drawn by repository topic, labelled before any scan and scored exactly once at Phase 13 (ADR-0026 O4). O2(b) rejected topic search for this holdout; ADR-0026 O4 records why the fresh set uses it anyway.
+
 ## Decision
 
-Adopt O1(b), O2(a), O3(a), O4(a), O5(a), O6(a), O7(a), O8(a), O9(a), the O10 amendment, the O11 rules and the O12 addendum.
+Adopt O1(b), O2(a), O3(a), O4(a), O5(a), O6(a), O7(a), O8(a), O9(a), the O10 amendment, the O11 rules, the O12 addendum and the O13 record.
 
 ## Consequences
 

@@ -12,6 +12,13 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 - **`orthrus diff --fail-on`** (operator, 2026-12-13). An opt-in flag, for example `--fail-on added` and possibly `--fail-on changed-permissions`, that makes `orthrus diff` exit 1 when the diff contains that kind of change, so a CI job can block a new agent appearing. The default stays exit 0 (ADR-0024).
 
+## Phase 13
+
+- **A fresh final evaluation set drawn by repository topic** (operator, 2026-12-13; ADR-0026 O4). The final evaluation uses a new set drawn by GitHub repository topic, not code search. It is pinned and labelled before any scan, scored exactly once at Phase 13, and reported as totals only. The OSS holdout is treated as a validation set from now on (ADR-0012 O13). The gate conditions and draw rules for the fresh set are ADR-0003 Amendment A2 (adopted 2026-12-13): capture the candidate list only after the commit that adopts A2.
+- **Score the author holdout a second time** (operator, 2026-12-13; ADR-0026 O2). Its second and last scoring, id `phase-13` in `bench/results/author_holdout_ledger.jsonl`, totals only, reported next to the gate and outside it.
+
+- **Score the blind set once** (operator, 2026-12-13; ADR-0026 O6). After all fixes, the operator hands over its manifest and labels. Check both committed fingerprints, validate the labels unchanged, score once into `bench/results/blind_ledger.jsonl` (id `phase-13`), totals only.
+
 ## Before Phase 13 (possible, not scheduled)
 
 - **A possible second accuracy round** (operator, 2026-12-12). Only if the operator decides to run it, and not now. The Phase 5 fixes that relied on documented framework APIs transferred to the holdout, and the structural ones mostly did not (ADR-0014, Results). A further round:

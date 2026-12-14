@@ -60,6 +60,8 @@ Holdout figures are totals only; per-file holdout results are never published.
 
 - Reports defang URLs from scanned files (`https[:]//…`), so nothing in a report can be followed as a link. Until risk scoring exists, SARIF reports every agent at level `warning`.
 - `orthrus manifest verify` can confirm a manifest's tools, configuration digests, kind and name against the code, but not yet its owner or permissions: those are reported as unobserved until CODEOWNERS and permission classification exist. Signing uses local Ed25519 keys only; Sigstore keyless signing is not available yet.
+- Selection bias: every real repository with agents in the benchmark (the OSS holdout and dev-2) was found by searching code for framework imports, raw-SDK tool use and agent config file names, the same patterns the detectors were built around. The scores therefore measure recall on agents shaped like those patterns, not on agent code in general. An agent whose model client is created in another file or passed in as a parameter, or a tool loop written by hand around a framework's chat model, was missed on the operator's own repository (ADR-0026).
+- The OSS holdout has been scored twice (the sealed baseline and once after the Phase 5 fixes), and its totals informed planning. It is treated as a validation set, not a final test. The final evaluation will use a fresh set drawn by repository topic, labelled before any scan and scored once (ADR-0026).
 - The holdout was labelled by the same AI agent that later developed the accuracy fixes. Fixes were designed from dev sets only and no per-file holdout results were viewed, but the labeller and the fixer were not independent.
 - The 1.0.0 recall conditions were not met at Phase 5.
 
