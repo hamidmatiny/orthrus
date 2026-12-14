@@ -275,7 +275,8 @@ def test_anchors_in_files_over_the_scan_limit_still_resolve(tmp_path: Path) -> N
 
 # ---------------------------------------------------------------- holdouts
 def test_holdout_guard() -> None:
-    for corpus in ("synthetic_holdout", "oss_holdout", "clean", "runtime/holdout"):
+    holdouts = ("synthetic_holdout", "oss_holdout", "clean", "runtime/holdout", "author_holdout")
+    for corpus in holdouts:
         with pytest.raises(ScoreError, match="holdout"):
             guard_holdout(corpus, False, {UNSEAL_ENV: "p4"})
         with pytest.raises(ScoreError, match="holdout"):

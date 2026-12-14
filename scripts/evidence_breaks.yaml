@@ -4298,3 +4298,59 @@
   find: "|author_dev|author_holdout|"
   replace: "|"
   tests: [tests/bench/test_remote_labels.py]
+
+# ---- author holdout scoring (bench/scorer/run_author_holdout.py, ADR-0026 O2)
+- id: E698
+  description: any scoring id is accepted for the author holdout
+  file: bench/scorer/run_author_holdout.py
+  find: "    if value not in IDS:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_author_holdout.py]
+- id: E699
+  description: an author-holdout id can be scored twice
+  file: bench/scorer/run_author_holdout.py
+  find: "    if sid in ledger_phases(ledger):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_author_holdout.py]
+- id: E700
+  description: findings count only true positives
+  file: bench/scorer/run_author_holdout.py
+  find: "        \"findings\": total[\"tp\"] + total[\"fp\"],\n"
+  replace: "        \"findings\": total[\"tp\"],\n"
+  tests: [tests/bench/test_run_author_holdout.py]
+- id: E701
+  description: every repository counts as having findings
+  file: bench/scorer/run_author_holdout.py
+  find: "        \"repos_with_findings\": sum(1 for r in reports if r[\"totals\"][\"tp\"] + r[\"totals\"][\"fp\"]),\n"
+  replace: "        \"repos_with_findings\": len(reports),\n"
+  tests: [tests/bench/test_run_author_holdout.py]
+- id: E702
+  description: the scorer does not guard the author holdout
+  file: bench/scorer/score.py
+  find: "    \"author_holdout\",  # ADR-0026 O2\n"
+  replace: ""
+  tests: [tests/bench/test_scorer.py]
+- id: E703
+  description: the author holdout is scored from a dirty tree
+  file: bench/scorer/run_author_holdout.py
+  find: "    if git_dirty(repo):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_author_holdout.py]
+- id: E704
+  description: the ledger line names the author-holdout repositories
+  file: bench/scorer/run_author_holdout.py
+  find: "    entry = false_alarms(reports)\n"
+  replace: "    entry = {**false_alarms(reports), \"repos\": [c.labels.root.name for c in corpora]}\n"
+  tests: [tests/bench/test_run_author_holdout.py]
+- id: E705
+  description: an unlabelled author-holdout repository is skipped instead of refused
+  file: bench/scorer/run_author_holdout.py
+  find: "    corpora = remote_corpora(bench, SET)\n"
+  replace: "    corpora = []\n"
+  tests: [tests/bench/test_run_author_holdout.py]
+- id: E706
+  description: false alarms count true positives
+  file: bench/scorer/run_author_holdout.py
+  find: "        \"false_alarms\": total[\"fp\"],\n"
+  replace: "        \"false_alarms\": total[\"tp\"],\n"
+  tests: [tests/bench/test_run_author_holdout.py]

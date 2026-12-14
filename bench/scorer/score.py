@@ -41,7 +41,13 @@ from orthrus.report.canonical_json import canonicalize
 from orthrus.safety.limits import load_json
 
 SCORER_VERSION = "1"
-HOLDOUT_CORPORA = ("synthetic_holdout", "oss_holdout", "clean", "runtime/holdout")
+HOLDOUT_CORPORA = (
+    "synthetic_holdout",
+    "oss_holdout",
+    "clean",
+    "runtime/holdout",
+    "author_holdout",  # ADR-0026 O2
+)
 UNSEAL_ENV = "ORTHRUS_HOLDOUT_UNSEAL"
 SMALL_STRATUM = 10  # ADR-0007 O9: holdout strata with < 10 positive labels merge into "other"
 ATTRIBUTES = (
