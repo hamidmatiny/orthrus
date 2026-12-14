@@ -211,3 +211,22 @@ def test_dev2_labels_then_results_is_clean(repo: Path) -> None:
     deltas = {"bench/results/dev_deltas.jsonl": json.dumps({"corpus": "dev2"}) + "\n"}
     _commit(repo, "feat: deltas", deltas)
     assert check(repo) == []
+
+
+@pytest.mark.parametrize("corpus", ["author_dev", "author_holdout"])
+def test_author_sets_are_remote_and_their_labels_must_precede_results(
+    repo: Path, corpus: str
+) -> None:
+    ledger = {"bench/results/author_holdout_ledger.jsonl": json.dumps({"corpus": corpus}) + "\n"}
+    _commit(repo, "feat: results", ledger)
+    assert check(repo) == [
+        f"bench/results/author_holdout_ledger.jsonl: corpus {corpus} has no tracked labels"
+    ]
+
+
+@pytest.mark.parametrize("corpus", ["author_dev", "author_holdout"])
+def test_author_set_labels_then_results_is_clean(repo: Path, corpus: str) -> None:
+    _commit(repo, f"bench(labels): {corpus}", {f"bench/{corpus}/a__x/labels.yaml": "{}\n"})
+    ledger = {"bench/results/author_holdout_ledger.jsonl": json.dumps({"corpus": corpus}) + "\n"}
+    _commit(repo, "feat: results", ledger)
+    assert check(repo) == []

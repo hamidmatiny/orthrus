@@ -1,0 +1,29 @@
+# Author holdout (ADR-0026 O2): the operator's own repositories, labelled by an independent
+# labeller, pinned at the commits the operator gave. Sealed: never used for fixes; scored twice in
+# total (author-baseline, phase-13), totals only. No positive labels: false alarms only.
+# tarball_sha256 and tarball_bytes are informational; tree_sha256 is the pin (ADR-0012 O12).
+set: "author_holdout"
+role: "holdout: sealed, never used for fixes (ADR-0026 O2)"
+pinned: "2026-12-13"
+repos:
+  - repo: "hamidmatiny/bourse"
+    stratum: "python"
+    commit: "38bff8cefdf162e0dd8c970c311461dd00cab695"
+    tarball_url: "https://codeload.github.com/hamidmatiny/bourse/tar.gz/38bff8cefdf162e0dd8c970c311461dd00cab695"
+    tarball_sha256: "e3d008d457ab2f5a06ad351309caf724ed7ceac19889144db8f9eba8afaa5996"
+    tarball_bytes: 789838
+    tree_sha256: "c371b59422920c8e7342ba36cbf0ac1a24a346ed63e1b974100f90e2cb778e69"
+  - repo: "hamidmatiny/FORGE"
+    stratum: "python"
+    commit: "31ab7d0c004f35a482914a9458d232866f902281"
+    tarball_url: "https://codeload.github.com/hamidmatiny/FORGE/tar.gz/31ab7d0c004f35a482914a9458d232866f902281"
+    tarball_sha256: "e57986b506b27f7357a7a44ae7cbc8272063d3a1552d8f52730b28168d05a2a6"
+    tarball_bytes: 387338
+    tree_sha256: "0afd49905065f2a047a9d2ac04e1805bb895edc01216239bba635a13139acc11"
+  - repo: "hamidmatiny/JANUS"
+    stratum: "python"
+    commit: "8a8eedf09b417e7316adbdf6596ea49b8124361b"
+    tarball_url: "https://codeload.github.com/hamidmatiny/JANUS/tar.gz/8a8eedf09b417e7316adbdf6596ea49b8124361b"
+    tarball_sha256: "aa75846ce55e66044b8fdd397e99dcaa28352e5ff210f32eab955df9ebdc0034"
+    tarball_bytes: 930213
+    tree_sha256: "90dbff6b2135971faaa73ff825bd6361f1c4d25a132c25adf3e88abb5b685484"

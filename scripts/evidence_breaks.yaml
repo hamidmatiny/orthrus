@@ -2414,8 +2414,8 @@
 - id: E389
   description: history treats dev2 as a single-file corpus
   file: bench/history.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")  # dev2: ADR-0013\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\")\n"
   tests: [tests/bench/test_history.py, tests/bench/test_remote_labels.py]
 - id: E390
   description: results whose corpus has no labels are not reported
@@ -2426,20 +2426,20 @@
 - id: E391
   description: label loading treats dev2 as a local corpus
   file: bench/labels.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")  # dev2: ADR-0013\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E392
   description: corpus fetching does not know dev2
   file: bench/corpora.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")  # dev2: ADR-0013\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E393
   description: the label schema refuses corpus dev2
   file: bench/scorer/labels.schema.json
-  find: "|clean|dev2|runtime/"
-  replace: "|clean|runtime/"
+  find: "|clean|dev2|author_dev|"
+  replace: "|clean|author_dev|"
   tests: [tests/bench/test_remote_labels.py]
 
 # ---- dev-2 review sample (scripts/sample_labels.py, ADR-0013 O7)
@@ -4272,3 +4272,29 @@
   find: "    stmt = load_json(payload, limits)\n"
   replace: "    stmt = json.loads(payload)\n"
   tests: [tests/identity/test_verify.py]
+
+# ---- author sets as remote sets (ADR-0026 O2)
+- id: E694
+  description: history treats the author sets as single-file corpora
+  file: bench/history.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")\n"
+  tests: [tests/bench/test_history.py, tests/bench/test_remote_labels.py]
+- id: E695
+  description: label loading treats the author sets as local corpora
+  file: bench/labels.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")\n"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E696
+  description: corpus fetching does not know the author sets
+  file: bench/corpora.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")\n"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E697
+  description: the label schema refuses the author sets
+  file: bench/scorer/labels.schema.json
+  find: "|author_dev|author_holdout|"
+  replace: "|"
+  tests: [tests/bench/test_remote_labels.py]

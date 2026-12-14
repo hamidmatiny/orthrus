@@ -1,6 +1,6 @@
 """Pin ``tree_sha256`` in the remote-set manifests (ADR-0012 O12).
 
-    uv run python scripts/tree_hashes.py [--set oss_holdout|clean|dev2] [--check]
+    uv run python scripts/tree_hashes.py [--set SET] [--check]   (SET: any remote set)
     uv run python scripts/tree_hashes.py --tarball PATH
 
 For every manifest entry, takes the cached tarball (``$ORTHRUS_CACHE/tarballs``) only if it still

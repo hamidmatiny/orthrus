@@ -52,7 +52,7 @@ def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A bench/ with one fetched OSS repo, `acme/bot`, in a private cache."""
     blob = gz_tarball({"bot-bbbb/app.py": APP})
     bench = tmp_path / "bench"
-    for set_name in ("oss_holdout", "clean", "dev2"):
+    for set_name in labels_mod.REMOTE_SETS:
         (bench / set_name).mkdir(parents=True)
         (bench / set_name / "manifest.yaml").write_text(
             f'repos:\n  - repo: "acme/bot"\n    stratum: "python"\n    commit: "{COMMIT}"\n'
@@ -76,7 +76,7 @@ def _write(bench: Path, set_name: str, dirname: str, doc: dict[str, object]) -> 
     return path
 
 
-@pytest.mark.parametrize("set_name", ["oss_holdout", "dev2"])
+@pytest.mark.parametrize("set_name", ["oss_holdout", "dev2", "author_dev", "author_holdout"])
 def test_remote_labels_read_the_fetched_tree(bench: Path, set_name: str) -> None:
     path = _write(
         bench,
@@ -188,7 +188,13 @@ def test_every_module_agrees_on_the_remote_sets() -> None:
     from bench import corpora, history
 
     assert labels_mod.REMOTE_SETS == corpora.REMOTE_SETS == history.REMOTE_SETS
-    assert labels_mod.REMOTE_SETS == ("oss_holdout", "clean", "dev2")
+    assert labels_mod.REMOTE_SETS == (
+        "oss_holdout",
+        "clean",
+        "dev2",
+        "author_dev",
+        "author_holdout",
+    )
 
 
 def test_dev2_corpus_name_is_in_the_schema() -> None:
@@ -196,3 +202,23 @@ def test_dev2_corpus_name_is_in_the_schema() -> None:
     pattern = re.compile(schema["properties"]["corpus"]["pattern"])
     assert pattern.match("dev2")
     assert not pattern.match("dev3")
+
+
+@pytest.mark.parametrize("name", ["author_dev", "author_holdout"])
+def test_author_set_corpus_names_are_in_the_schema(name: str) -> None:
+    schema = json.loads((REPO / "bench" / "scorer" / "labels.schema.json").read_text("utf-8"))
+    pattern = re.compile(schema["properties"]["corpus"]["pattern"])
+    assert pattern.match(name)
+    assert not pattern.match("author_blind")
+
+
+def test_author_label_file_with_a_comment_header_loads_as_supplied(bench: Path) -> None:
+    """ADR-0026 O1(a): a `#` header line then a JSON object, read the same as by json.loads."""
+    label = {**_label("L0001", "negative"), "note": "tool_provider"}
+    body = {"corpus": "author_holdout", "repo": "acme/bot", "labels": [label]}
+    path = bench / "author_holdout" / "acme__bot" / "labels.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text("# Labels for acme/bot (independent labeller)\n" + json.dumps(body, indent=1))
+    lf = load_label_file(path)
+    assert (lf.corpus, [lab.id for lab in lf.labels]) == ("author_holdout", ["L0001"])
+    assert lf.root.name == "bot-bbbb" and check_anchors(lf) == []

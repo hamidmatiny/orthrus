@@ -1,0 +1,15 @@
+# Author-dev set (ADR-0026 O2): the operator's own repository, labelled by an independent labeller.
+# Pinned at the commit the operator gave. It may guide fixes. It was SEEN: the operator ran
+# ORTHRUS on it on 2026-12-13, before any label existed (ADR-0026 Context).
+# tarball_sha256 and tarball_bytes are informational; tree_sha256 is the pin (ADR-0012 O12).
+set: "author_dev"
+role: "dev: may guide fixes; seen before labelling (ADR-0026 O2)"
+pinned: "2026-12-13"
+repos:
+  - repo: "hamidmatiny/MERIDIAN"
+    stratum: "python"
+    commit: "7372bffe868b5b3f5325536204fb13193300e577"
+    tarball_url: "https://codeload.github.com/hamidmatiny/MERIDIAN/tar.gz/7372bffe868b5b3f5325536204fb13193300e577"
+    tarball_sha256: "fc82698e5d67d849267ac9e099e7bd94bc5b05820ab4d8cd46fa42180b952823"
+    tarball_bytes: 706479
+    tree_sha256: "6506319e8242621231c12698d848f0c532462dc522172c18d147b0eee1e6ccf4"
