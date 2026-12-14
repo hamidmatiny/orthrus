@@ -1,0 +1,115 @@
+# Labels for hamidmatiny/bourse at 38bff8cefdf162e0dd8c970c311461dd00cab695 (ADR-0002 D1-D3, ADR-0026). Labelled by Grok (xAI); see labeller_report.md.
+{
+ "corpus": "author_holdout",
+ "repo": "hamidmatiny/bourse",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/bourse/agents/pii_precise/agent.py",
+   "line_start": 89,
+   "line_end": 106,
+   "anchor_line": 89,
+   "anchor": "analyst = Agent(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "CrewAI Agent with only submit tool and result_as_answer=True; tool forces structured output, result not fed back to model"
+  },
+  {
+   "id": "L0002",
+   "file": "src/bourse/llm/submit_tool.py",
+   "line_start": 46,
+   "line_end": 91,
+   "anchor_line": 61,
+   "anchor": "result = await router.chat(convo, [tool], max_tokens, deadline_s)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool schema used only to force structured output; submit tool is never executed as an action"
+  },
+  {
+   "id": "L0003",
+   "file": "src/bourse/agents/profiler/agent.py",
+   "line_start": 111,
+   "line_end": 143,
+   "anchor_line": 130,
+   "anchor": "graph = StateGraph(ProfilerState)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangGraph with hardcoded tool calls by code; LLM only for structured submit output"
+  },
+  {
+   "id": "L0004",
+   "file": "src/bourse/agents/reporter/agent.py",
+   "line_start": 67,
+   "line_end": 90,
+   "anchor_line": 84,
+   "anchor": "graph = StateGraph(ReporterState)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangGraph retry loop around structured-output submit; no model-chosen tools"
+  },
+  {
+   "id": "L0005",
+   "file": "src/bourse/broker/graph.py",
+   "line_start": 314,
+   "line_end": 353,
+   "anchor_line": 314,
+   "anchor": "g = StateGraph(RunState)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "LangGraph orchestration of subtasks; no LLM tool binding in this graph"
+  },
+  {
+   "id": "L0006",
+   "file": "src/bourse/mcp_servers/pii.py",
+   "line_start": 142,
+   "line_end": 160,
+   "anchor_line": 142,
+   "anchor": "def build_server() -> MCPServer[Any]:",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider"
+  },
+  {
+   "id": "L0007",
+   "file": "src/bourse/agents/pii_fast/agent.py",
+   "line_start": 28,
+   "line_end": 34,
+   "anchor_line": 32,
+   "anchor": "names = await submit(ctx.router(), messages, NameColumns, max_attempts=2, max_tokens=256)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "single structured-output submit call after deterministic tools; no model tool loop"
+  },
+  {
+   "id": "L0008",
+   "file": "src/bourse/broker/planner.py",
+   "line_start": 140,
+   "line_end": 155,
+   "anchor_line": 145,
+   "anchor": "submitted = await submit(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "planner LLM uses submit tool only for structured PlanSubmission"
+  },
+  {
+   "id": "L0009",
+   "file": "src/bourse/agents/normalizer/agent.py",
+   "line_start": 45,
+   "line_end": 55,
+   "anchor_line": 51,
+   "anchor": "answer = await submit(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured-output submit only after deterministic tools; no model tool loop"
+  }
+ ]
+}
