@@ -456,3 +456,109 @@ def test_graph_policy_entries_cite_langgraph() -> None:
         if e["type"] == "graph":
             assert e["source"]["url"].startswith("https://docs.langchain.com/oss/"), e["id"]
             assert "/langgraph/" in e["source"]["url"], e["id"]
+
+
+# ---------------------------------------------------------------- F09c: one helper away
+HELPER_FEEDBACK = (
+    HEAD
+    + """def _with_result(messages, reply, call, text):
+    return [*messages, reply, ToolMessage(content=text, tool_call_id=call["id"])]
+
+
+def answer(chat, tools, messages):
+    handle = chat.bind_tools(tools)
+    registry = {t.name: t for t in tools}
+    for _ in range(8):
+        reply = handle.invoke(messages)
+        call = first_request(reply)
+        out = registry[call["name"]].invoke(call["args"])
+        messages = _with_result(messages, reply, call, out)
+"""
+)
+
+
+def test_feedback_one_same_file_helper_away() -> None:
+    assert [f.line_start for f in bound("a.py", HELPER_FEEDBACK)] == [11]
+    # The helper is not called from the scope.
+    uncalled = HELPER_FEEDBACK.replace("messages = _with_result(", "messages = combine(")
+    assert bound("a.py", uncalled) == []
+    # Two helpers deep is a recorded miss (ADR-0027 O4).
+    deeper = HELPER_FEEDBACK.replace(
+        "def _with_result(messages, reply, call, text):\n    return [",
+        "def _with_result(messages, reply, call, text):\n    return _inner(messages, reply, call, text)\n\n\ndef _inner(messages, reply, call, text):\n    return [",
+    )
+    assert bound("a.py", deeper) == []
+
+
+HELPER_BINDING = (
+    HEAD
+    + """def _turn(chat, offered, messages):
+    runnable = chat.bind_tools(offered)
+    return runnable.invoke(messages)
+
+
+def plan(chat, kit, request):
+    table = {t.name: t for t in kit}
+    messages = [HumanMessage(content=request)]
+    for _ in range(10):
+        reply = _turn(chat, kit, messages)
+        call = reply.tool_calls[0]
+        out = table.get(call["name"]).invoke(call["args"])
+        messages.append(ToolMessage(content=str(out), tool_call_id=call["id"]))
+"""
+)
+
+
+def test_a_handle_bound_inside_a_helper_called_in_a_loop() -> None:
+    assert [(f.line_start, f.anchor) for f in bound("a.py", HELPER_BINDING)] == [
+        (12, "reply = _turn")
+    ]
+    by_keyword = HELPER_BINDING.replace(
+        "_turn(chat, kit, messages)", "_turn(chat, offered=kit, messages=messages)"
+    )
+    assert len(bound("a.py", by_keyword)) == 1
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        # a structured-output retry: the helper is given the schema, which is never run
+        ("_turn(chat, kit, messages)", "_turn(chat, [Schema], messages)"),
+        # the helper binds something other than its parameter
+        ("chat.bind_tools(offered)", "chat.bind_tools(DEFAULT_TOOLS)"),
+        # the helper is not called in a loop
+        ("    for _ in range(10):\n        reply = _turn(", "    if True:\n        reply = _turn("),
+        # the map is of something else
+        ("table = {t.name: t for t in kit}", "table = {t.name: t for t in personas}"),
+    ],
+    ids=["schema", "not-a-parameter", "no-loop", "other-map"],
+)
+def test_helper_binding_requirements(old: str, new: str) -> None:
+    assert HELPER_BINDING.count(old) == 1
+    assert bound("a.py", HELPER_BINDING.replace(old, new)) == []
+
+
+def test_ts_helper_binding() -> None:
+    src = """import { HumanMessage, ToolMessage } from "@langchain/core/messages";
+
+async function turn(chat, offered, messages) {
+  const runnable = chat.bindTools(offered);
+  return runnable.invoke(messages);
+}
+
+export async function plan(chat, kit, request) {
+  const table = new Map(kit.map((t) => [t.name, t]));
+  const messages = [new HumanMessage(request)];
+  for (let i = 0; i < 10; i++) {
+    const reply = await turn(chat, kit, messages);
+    const call = reply.tool_calls[0];
+    const out = await table.get(call.name).invoke(call.args);
+    messages.push(new ToolMessage({ content: String(out), tool_call_id: call.id }));
+  }
+}
+"""
+    assert [f.line_start for f in bound("a.ts", src)] == [12]
+    assert (
+        bound("a.ts", src.replace("turn(chat, kit, messages)", "turn(chat, [schema], messages)"))
+        == []
+    )

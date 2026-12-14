@@ -4435,14 +4435,14 @@
 - id: E715
   description: feedback is not required
   file: src/orthrus/discover/static/bound_loop.py
-  find: "                and has_feedback(ir, scopes, rules)\n"
-  replace: ""
+  find: "                if has_feedback(ir, scopes, rules) and executes(ir, scopes, h.collection)\n"
+  replace: "                if executes(ir, scopes, h.collection)\n"
   tests: [tests/discover/test_bound_loop.py]
 - id: E716
   description: tool execution is not required
   file: src/orthrus/discover/static/bound_loop.py
-  find: "                and executes(ir, scopes, h.collection)\n"
-  replace: ""
+  find: "                if has_feedback(ir, scopes, rules) and executes(ir, scopes, h.collection)\n"
+  replace: "                if has_feedback(ir, scopes, rules)\n"
   tests: [tests/discover/test_bound_loop.py]
 - id: E717
   description: a name map looked up with a literal key counts
@@ -4453,8 +4453,8 @@
 - id: E718
   description: a binding with no tools makes a handle
   file: src/orthrus/discover/static/bound_loop.py
-  find: "        if binder is None or arg is None or arg.empty or not call.assigned:\n"
-  replace: "        if binder is None or arg is None or not call.assigned:\n"
+  find: "        if binder is not None and arg is not None and not arg.empty:\n"
+  replace: "        if binder is not None and arg is not None:\n"
   tests: [tests/discover/test_bound_loop.py]
 - id: E719
   description: a file importing no binder module gets handles
@@ -4703,4 +4703,54 @@
   file: policy/surfaces/raw_sdks.yaml
   find: "source: {url: \"https://docs.langchain.com/oss/python/langgraph/graph-api\", accessed: \"2026-12-13\"}"
   replace: "source: {url: \"https://docs.langchain.com/oss/python/langchain/models\", accessed: \"2026-12-13\"}"
+  tests: [tests/discover/test_bound_loop.py]
+
+# ---- F09c: helper feedback and a handle bound in a helper (ADR-0027 O4)
+- id: E764
+  description: helper feedback is not counted
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    return scopes | called\n"
+  replace: "    return scopes\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E765
+  description: feedback counts in any same-file function, called or not
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "        if c.scope in scopes and (fn := ir.functions.get(c.last)) is not None\n"
+  replace: "        if (fn := ir.functions.get(c.last)) is not None\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E766
+  description: a handle bound in a helper is never seen
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "        if via is not None:  # F09c: the handle is bound inside the called helper\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E767
+  description: a helper-bound handle counts outside a loop
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "        via = helper_handle(call, ir, helpers) if call.in_loop else None\n"
+  replace: "        via = helper_handle(call, ir, helpers)\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E768
+  description: a helper binding anything, not its parameter, counts
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "        if fn is not None and arg.ref and arg.ref in fn.keywords:\n            out.setdefault(fn.name, (arg.ref, binder))\n"
+  replace: "        if fn is not None and fn.params:\n            out.setdefault(fn.name, (fn.params[min(1, len(fn.params) - 1)], binder))\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E769
+  description: a value passed by keyword to a binding helper is ignored
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    return call.keys.get(param)\n"
+  replace: "    return None\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E770
+  description: the binding helper's collection is the call's first argument
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "        return call.args[fn.params.index(param)]\n"
+  replace: "        return call.args[0]\n"
+  tests: [tests/discover/test_bound_loop.py]
+- id: E771
+  description: a binding helper with no handle in the file is skipped
+  file: src/orthrus/discover/static/bound_loop.py
+  find: "    if not found and not helpers:\n"
+  replace: "    if not found:\n"
   tests: [tests/discover/test_bound_loop.py]

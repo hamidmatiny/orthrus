@@ -8,9 +8,14 @@ A finding needs, at a call that uses a handle:
 - **a loop:** the call sits in a syntactic loop (F09a), or in a function registered as a node of
   a graph (``graph`` entries) that lies on a cycle of literal node names (F09b). For a node on a
   cycle, the scopes of every node function on that cycle count together, as one scope;
-- **feedback:** a ``feedback`` name written in the call's scope;
+- **feedback:** a ``feedback`` name written in the call's scope, or in a same-file function the
+  scope calls (F09c);
 - **tool execution:** in the scope, or in a same-file helper the scope passes the collection or
   its map, a value drawn from the bound collection is called on (ADR-0027 O3).
+
+F09c also counts a call in a loop to a same-file function whose body calls a binder on one of
+its parameters as a call that uses a handle; the bound collection is what the call passes in that
+parameter's position. Tool execution is required as everywhere else (ADR-0027 O4).
 
 Matcher logic names no tool, model or repository; binder names and feedback names are data.
 """
@@ -97,16 +102,53 @@ def _tool_argument(call: Call) -> Value | None:
     return call.args[0] if call.args else call.keys.get("tools")
 
 
-def handles(ir: FileIR, rules: BoundRules) -> list[Handle]:
+def _binder_calls(ir: FileIR, rules: BoundRules) -> list[tuple[Call, Binder, Value]]:
+    """Binder calls with a non-empty tool argument, in a file importing the binder's modules."""
     binders = [b for b in rules.binders if b.language == ir.language and ir.imports_any(b.imports)]
     out = []
     for call in ir.calls:
         binder = next((b for b in binders if call.last in b.methods), None)
         arg = _tool_argument(call) if binder else None
-        if binder is None or arg is None or arg.empty or not call.assigned:
-            continue
-        out.append(Handle(call.assigned, call.scope, binder, arg.contains))
+        if binder is not None and arg is not None and not arg.empty:
+            out.append((call, binder, arg))
     return out
+
+
+def handles(ir: FileIR, rules: BoundRules) -> list[Handle]:
+    return [
+        Handle(call.assigned, call.scope, binder, arg.contains)
+        for call, binder, arg in _binder_calls(ir, rules)
+        if call.assigned
+    ]
+
+
+def binding_helpers(ir: FileIR, rules: BoundRules) -> dict[str, tuple[str, Binder]]:
+    """F09c: function name -> (the parameter it binds as tools, the binder)."""
+    out: dict[str, tuple[str, Binder]] = {}
+    for call, binder, arg in _binder_calls(ir, rules):
+        fn = ir.functions.get(call.func)
+        if fn is not None and arg.ref and arg.ref in fn.keywords:
+            out.setdefault(fn.name, (arg.ref, binder))
+    return out
+
+
+def _passed(call: Call, ir: FileIR, param: str) -> Value | None:
+    """The value a call passes in a same-file function's parameter, by position or keyword."""
+    fn = ir.functions[call.last]
+    if param in fn.params and fn.params.index(param) < len(call.args):
+        return call.args[fn.params.index(param)]
+    return call.keys.get(param)
+
+
+def helper_handle(call: Call, ir: FileIR, helpers: dict[str, tuple[str, Binder]]) -> Handle | None:
+    """F09c: a call to a function that binds tools on its parameter acts as the model call."""
+    if call.last not in helpers or ir.functions[call.last].scope == call.scope:
+        return None
+    param, binder = helpers[call.last]
+    value = _passed(call, ir, param)
+    if value is None or value.empty:
+        return None
+    return Handle("", call.scope, binder, value.contains)
 
 
 def _values(call: Call) -> Iterable[Value]:
@@ -174,8 +216,22 @@ def executes(ir: FileIR, scopes: frozenset[int], collection: Iterable[str]) -> b
     return False
 
 
+def with_helpers(ir: FileIR, scopes: frozenset[int]) -> frozenset[int]:
+    """F09c: the scopes plus those of the same-file functions they call, one level deep."""
+    called = {
+        fn.scope
+        for c in ir.calls
+        if c.scope in scopes and (fn := ir.functions.get(c.last)) is not None
+    }
+    return scopes | called
+
+
 def has_feedback(ir: FileIR, scopes: frozenset[int], rules: BoundRules) -> bool:
-    return any(fold(n) in rules.feedback for s in scopes for n in ir.scope_names.get(s, ()))
+    return any(
+        fold(n) in rules.feedback
+        for s in sorted(with_helpers(ir, scopes))
+        for n in ir.scope_names.get(s, ())
+    )
 
 
 # ---------------------------------------------------------------- F09b: graph cycles
@@ -252,7 +308,8 @@ def detect_bound_loops(
 ) -> list[StaticFinding]:
     """Bound-model tool-loop findings for one file; ``claimed`` spans already hold a K1 finding."""
     found = handles(ir, rules)
-    if not found:
+    helpers = binding_helpers(ir, rules)
+    if not found and not helpers:
         return []
     out: list[StaticFinding] = []
     taken = set(claimed)
@@ -269,14 +326,15 @@ def detect_bound_loops(
             contexts.append(frozenset({call.scope}))
         if call.func in looped:  # F09b: a node on a graph cycle
             contexts.append(looped[call.func])
+        candidates = [(h, scopes) for scopes in contexts for h in found if uses(call, h)]
+        via = helper_handle(call, ir, helpers) if call.in_loop else None
+        if via is not None:  # F09c: the handle is bound inside the called helper
+            candidates.append((via, frozenset({call.scope})))
         handle = next(
             (
                 h
-                for h in found
-                for scopes in contexts
-                if uses(call, h)
-                and has_feedback(ir, scopes, rules)
-                and executes(ir, scopes, h.collection)
+                for h, scopes in candidates
+                if has_feedback(ir, scopes, rules) and executes(ir, scopes, h.collection)
             ),
             None,
         )
