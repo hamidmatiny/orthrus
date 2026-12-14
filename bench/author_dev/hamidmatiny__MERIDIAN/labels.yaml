@@ -1,0 +1,145 @@
+# Labels for hamidmatiny/MERIDIAN at 7372bffe868b5b3f5325536204fb13193300e577 (ADR-0002 D1-D3, ADR-0026). Labelled by Grok (xAI); see labeller_report.md.
+{
+ "corpus": "author_dev",
+ "repo": "hamidmatiny/MERIDIAN",
+ "labels": [
+  {
+   "id": "L0001",
+   "file": "src/meridian/agents/fix.py",
+   "line_start": 214,
+   "line_end": 237,
+   "anchor_line": 222,
+   "anchor": "response, batch = _invoke(bound, messages, model_name, prompt_version, len(llm_calls) + 1)",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain",
+    "model_provider": "unknown",
+    "tools": [
+     "compare_to_reference",
+     "describe_partition",
+     "get_contract",
+     "get_downstream",
+     "get_event",
+     "get_upstream",
+     "list_events",
+     "sample_failures"
+    ]
+   },
+   "note": "hand-written bind_tools loop; model injected; ToolMessage results fed back"
+  },
+  {
+   "id": "L0002",
+   "file": "src/meridian/agents/root_cause.py",
+   "line_start": 292,
+   "line_end": 335,
+   "anchor_line": 297,
+   "anchor": "response, batch = _invoke_model(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain",
+    "model_provider": "unknown",
+    "tools": [
+     "compare_to_reference",
+     "describe_partition",
+     "get_contract",
+     "get_downstream",
+     "get_event",
+     "get_upstream",
+     "list_events",
+     "sample_failures"
+    ]
+   },
+   "note": "LangGraph plan/act loop with bind_tools; model call executes tools and loops"
+  },
+  {
+   "id": "L0003",
+   "file": "src/meridian/llm/submit.py",
+   "line_start": 107,
+   "line_end": 170,
+   "anchor_line": 137,
+   "anchor": "response, batch = _invoke(",
+   "polarity": "positive",
+   "kind": "framework_agent",
+   "rule": "D1.K1",
+   "attributes": {
+    "framework": "langchain",
+    "model_provider": "unknown",
+    "tools": [
+     "compare_to_reference",
+     "describe_partition",
+     "get_contract",
+     "get_downstream",
+     "get_event",
+     "get_upstream",
+     "list_events",
+     "sample_failures"
+    ]
+   },
+   "note": "run_tool_loop: mcp tools plus submit; tool results appended and model called again"
+  },
+  {
+   "id": "L0004",
+   "file": "src/meridian/llm/submit.py",
+   "line_start": 49,
+   "line_end": 104,
+   "anchor_line": 77,
+   "anchor": "response, batch = _invoke(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "run_submit_only: only submit tool for structured output; no MCP tool execution path"
+  },
+  {
+   "id": "L0005",
+   "file": "src/meridian/agents/triage.py",
+   "line_start": 90,
+   "line_end": 108,
+   "anchor_line": 98,
+   "anchor": "parsed, calls = run_submit_only(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured-output only via run_submit_only; no model-chosen MCP tools"
+  },
+  {
+   "id": "L0006",
+   "file": "src/meridian/agents/critic.py",
+   "line_start": 80,
+   "line_end": 98,
+   "anchor_line": 88,
+   "anchor": "parsed, calls = run_submit_only(",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "structured-output only via run_submit_only"
+  },
+  {
+   "id": "L0007",
+   "file": "src/meridian/mcp_servers/data.py",
+   "line_start": 9,
+   "line_end": 28,
+   "anchor_line": 9,
+   "anchor": "def build() -> FastMCP:",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "tool_provider"
+  },
+  {
+   "id": "L0008",
+   "file": "src/meridian/graph/build.py",
+   "line_start": 347,
+   "line_end": 367,
+   "anchor_line": 352,
+   "anchor": "StateGraph(MeridianState)",
+   "polarity": "negative",
+   "kind": "framework_agent",
+   "rule": "D2",
+   "note": "outer orchestration graph; tools not bound to a model here"
+  }
+ ]
+}
