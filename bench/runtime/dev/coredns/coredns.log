@@ -1,0 +1,12 @@
+[INFO] 10.6.0.4:41234 - 1201 "A IN api.anthropic.com. udp 47 false 512" NOERROR qr,rd,ra 79 0.000301s
+[INFO] 10.6.0.4:41234 - 1202 "AAAA IN api.anthropic.com. udp 47 false 512" NOERROR qr,rd,ra 79 0.000302s
+[INFO] [2001:db8:6::14]:50911 - 3301 "A IN api.openai.com. udp 44 false 512" NOERROR qr,rd,ra 76 0.000601s
+[INFO] 10.6.0.5:38810 - 4410 "A IN openrouter.ai. udp 43 false 512" NOERROR qr,rd,ra 75 0.000510s
+[INFO] [2001:db8:6::14]:50912 - 3302 "AAAA IN api.openai.com. udp 44 false 512" NOERROR qr,rd,ra 76 0.000602s
+[INFO] 10.6.0.6:60123 - 5120 "A IN mcp.linear.app. udp 44 false 512" NOERROR qr,rd,ra 76 0.000620s
+[INFO] 10.6.0.7:43001 - 6601 "A IN api-openai.com. udp 44 false 512" NOERROR qr,rd,ra 76 0.000301s
+[INFO] 10.6.0.6:60124 - 5121 "AAAA IN mcp.linear.app. udp 44 false 512" NOERROR qr,rd,ra 76 0.000621s
+[INFO] 10.6.0.7:43002 - 6602 "A IN api-openai.com. udp 44 false 512" NOERROR qr,rd,ra 76 0.000302s
+[INFO] [2001:db8:6::14]:50913 - 3303 "A IN api.openai.com. udp 44 false 512" NOERROR qr,rd,ra 76 0.000603s
+[INFO] 10.6.0.8:33333 - 7001 "A IN kubernetes.default.svc.cluster.local. udp 66 false 512" NOERROR qr,rd,ra 98 0.000701s
+[INFO] 10.6.0.7:43003 - 6603 "AAAA IN api-openai.com. udp 44 false 512" NOERROR qr,rd,ra 76 0.000303s

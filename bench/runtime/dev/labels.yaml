@@ -1,0 +1,410 @@
+# Runtime dev labels (ADR-0032). Logs and labels written by Claude; may guide fixes.
+# Truth is declared per source by the scenario; see README.md.
+corpus: runtime/dev
+labels:
+- id: L0001
+  file: squid/access.log
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: '1796115601.120    812 10.0.1.15'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.0.1.15'
+    endpoint_class: llm
+    endpoints:
+    - api.openai.com
+  rule: D1.K6
+- id: L0002
+  file: squid/access.log
+  line_start: 6
+  line_end: 6
+  anchor_line: 6
+  anchor: '1796115640.500    812 10.0.1.22'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.0.1.22'
+    endpoint_class: llm
+    endpoints:
+    - api.anthropic.com
+  rule: D1.K6
+- id: L0003
+  file: squid/access.log
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: '1796115652.700    812 10.0.1.22'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.0.1.22'
+    endpoint_class: mcp
+    endpoints:
+    - mcp.linear.app
+  rule: D1.K6
+- id: L0004
+  file: squid/access.log
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: '1796115670.100    812 10.0.1.30'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "console host, not an inference API (ADR-0032 O2)"
+- id: L0005
+  file: squid/access.log
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: '1796115720.700    812 10.0.1.31'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "lookalike: a provider name as a subdomain of another domain"
+- id: L0006
+  file: squid/access.log
+  line_start: 16
+  line_end: 16
+  anchor_line: 16
+  anchor: '1796115750.000    812 10.0.1.40'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "single contact, no repeat"
+- id: L0007
+  file: squid/access.log
+  line_start: 17
+  line_end: 17
+  anchor_line: 17
+  anchor: '1796115760.200    812 10.0.1.41'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "two contacts twenty-five minutes apart: no two within ten minutes"
+- id: L0008
+  file: squid/access.log
+  line_start: 20
+  line_end: 20
+  anchor_line: 20
+  anchor: '1796115810.300    812 10.0.1.60'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.0.1.60'
+    endpoint_class: llm
+    endpoints:
+    - bedrock-runtime.us-east-1.amazonaws.com
+  rule: D1.K6
+- id: L0009
+  file: envoy/access.log
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: '"start_time":"2026-12-01T09:00:02.110Z"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.2.0.7'
+    endpoint_class: llm
+    endpoints:
+    - api.groq.com
+  rule: D1.K6
+- id: L0010
+  file: envoy/access.log
+  line_start: 4
+  line_end: 4
+  anchor_line: 4
+  anchor: '"start_time":"2026-12-01T09:00:20.010Z"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.2.0.8'
+    endpoint_class: llm
+    endpoints:
+    - myres.openai.azure.com
+  rule: D1.K6
+- id: L0011
+  file: envoy/access.log
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: '"start_time":"2026-12-01T09:00:30.500Z"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.2.0.9'
+    endpoint_class: llm
+    endpoints:
+    - openrouter.ai
+  rule: D1.K6
+- id: L0012
+  file: envoy/access.log
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: '"start_time":"2026-12-01T09:01:00.000Z"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.2.0.10'
+    endpoint_class: mcp
+    endpoints:
+    - mcp.sentry.dev
+  rule: D1.K6
+- id: L0013
+  file: envoy/access.log
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: '"start_time":"2026-12-01T09:01:20.640Z"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.2.0.11'
+    endpoint_class: llm
+    endpoints:
+    - api.openai.com
+  rule: D1.K6
+- id: L0014
+  file: envoy/access.log
+  line_start: 15
+  line_end: 15
+  anchor_line: 15
+  anchor: '"start_time":"2026-12-01T09:01:40.000Z"'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "lookalike: a provider name as a subdomain of another domain"
+- id: L0015
+  file: envoy/access.log
+  line_start: 18
+  line_end: 18
+  anchor_line: 18
+  anchor: '"start_time":"2026-12-01T09:01:50.000Z"'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "status page, not an inference API"
+- id: L0016
+  file: envoy/access.log
+  line_start: 19
+  line_end: 19
+  anchor_line: 19
+  anchor: '"start_time":"2026-12-01T09:02:00.330Z"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '2001:db8::25'
+    endpoint_class: llm
+    endpoints:
+    - api.x.ai
+  rule: D1.K6
+- id: L0017
+  file: envoy/access.log
+  line_start: 21
+  line_end: 21
+  anchor_line: 21
+  anchor: '"start_time":"2026-12-01T09:02:20.200Z"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.2.0.14'
+    endpoint_class: llm
+    endpoints:
+    - api.anthropic.com
+  rule: D1.K6
+- id: L0018
+  file: zeek/dns.log
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: '"uid":"C0001zk07919Rt"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.3.0.5'
+    endpoint_class: llm
+    endpoints:
+    - generativelanguage.googleapis.com
+  rule: D1.K6
+- id: L0019
+  file: zeek/dns.log
+  line_start: 2
+  line_end: 2
+  anchor_line: 2
+  anchor: '"uid":"C0002zk15838Rt"'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "internationalised lookalike: Cyrillic a, a different A-label"
+- id: L0020
+  file: zeek/dns.log
+  line_start: 4
+  line_end: 4
+  anchor_line: 4
+  anchor: '"uid":"C0004zk31676Rt"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.3.0.7'
+    endpoint_class: llm
+    endpoints:
+    - api.mistral.ai
+  rule: D1.K6
+- id: L0021
+  file: zeek/dns.log
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: '"uid":"C0005zk39595Rt"'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "documentation site, not an inference API"
+- id: L0022
+  file: zeek/dns.log
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: '"uid":"C0009zk71271Rt"'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "single contact, no repeat"
+- id: L0023
+  file: zeek/http.log
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: '"uid":"C0013zk02947Rt"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.4.0.3'
+    endpoint_class: llm
+    endpoints:
+    - api.openai.com
+  rule: D1.K6
+- id: L0024
+  file: zeek/http.log
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"uid":"C0015zk18785Rt"'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "marketing site, not an inference API"
+- id: L0025
+  file: zeek/ssl.log
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: '"uid":"C0018zk42542Rt"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.5.0.9'
+    endpoint_class: llm
+    endpoints:
+    - api.anthropic.com
+  rule: D1.K6
+- id: L0026
+  file: zeek/ssl.log
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"uid":"C0020zk58380Rt"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.5.0.10'
+    endpoint_class: mcp
+    endpoints:
+    - mcp.notion.com
+  rule: D1.K6
+- id: L0027
+  file: zeek/ssl.log
+  line_start: 6
+  line_end: 6
+  anchor_line: 6
+  anchor: '"uid":"C0023zk82137Rt"'
+  polarity: uncertain
+  kind: runtime_observed
+  rule: D3
+  note: "TLS to an IP address with no SNI: the log cannot say which service"
+- id: L0028
+  file: zeek/ssl.log
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: '"uid":"C0027zk13813Rt"'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "lookalike: a provider name as a subdomain of another domain"
+- id: L0029
+  file: coredns/coredns.log
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: '10.6.0.4:41234 - 1201'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.6.0.4'
+    endpoint_class: llm
+    endpoints:
+    - api.anthropic.com
+  rule: D1.K6
+- id: L0030
+  file: coredns/coredns.log
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '[2001:db8:6::14]:50911 - 3301'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '2001:db8:6::14'
+    endpoint_class: llm
+    endpoints:
+    - api.openai.com
+  rule: D1.K6
+- id: L0031
+  file: coredns/coredns.log
+  line_start: 4
+  line_end: 4
+  anchor_line: 4
+  anchor: '10.6.0.5:38810 - 4410'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "single contact, no repeat"
+- id: L0032
+  file: coredns/coredns.log
+  line_start: 6
+  line_end: 6
+  anchor_line: 6
+  anchor: '10.6.0.6:60123 - 5120'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.6.0.6'
+    endpoint_class: mcp
+    endpoints:
+    - mcp.linear.app
+  rule: D1.K6
+- id: L0033
+  file: coredns/coredns.log
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: '10.6.0.7:43001 - 6601'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "typosquat of a provider API host"
