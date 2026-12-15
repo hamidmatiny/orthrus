@@ -9,6 +9,79 @@ by hand.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
+Phase 9, risk scoring and revocation. No holdout was scored.
+
+### Added
+
+- A risk score for every agent (ADR-0029, `docs/risk-model.md`), computed with exact fractions
+  from four inputs: the permission classes its tools hold, how autonomously it runs, whether
+  its high-impact tools sit behind an approval gate, and whether CODEOWNERS names an owner.
+  Weights, coefficients and bands are policy data with sources; every output records their
+  versions. Scores, bands and the factors behind them appear in the inventory, the reports and
+  SARIF levels.
+- Permission evidence from calls in tool bodies, known MCP server packages, remote MCP servers,
+  tool-name words and agent-CLI built-ins, and approval gates from documented SDK signatures.
+- `orthrus risk` rescores an inventory and explains each factor, including how many tools could
+  not be classified. `orthrus scan --fail-on BAND` and `orthrus risk --fail-on BAND` exit non-zero
+  at or above a band; without the flag, findings never change the exit code.
+- `orthrus playbook` writes a revocation playbook for one agent, in JSON or Markdown: credentials
+  to rotate by reference, MCP entries, CI workflows, workloads and cloud resources to disable, and
+  checks to make afterwards. ORTHRUS never runs these commands, and a name from scanned code
+  enters a command only if it is a plain name.
+- `orthrus cutoff --plan`, `--apply` and `--revert` for MCP server entries in local client
+  configuration (ADR-0030). Apply is deny by default: it changes only files named in an explicit
+  allowlist, compared by file identity inside the root and never through a symlink. It takes a
+  byte-for-byte backup, writes atomically, records the change in the tamper-evident log and is
+  idempotent; revert restores the original bytes and refuses if the file changed since.
+- Property tests for the score, security tests for the allowlist, and named mutations for the
+  allowlist check and the approval-gate term. ADR-0031 keeps an inline enforcement proxy on the
+  roadmap.
+
+### Fixed
+
+- Three named breaks in the bound-loop detector made no test fail. Each now has a test: a helper
+  that binds and invokes without naming the handle, a tool map built from an alias of the
+  collection, and a map keyed by anything other than the tool name.
+
+### Known limitations
+
+- The score ranks static evidence; it does not measure harm. A tool that matches no taxonomy
+  entry adds nothing, so a low score with unclassified tools means unknown, not safe.
+- Permission classes are not yet checked against labels. They will be labelled on the final
+  evaluation set before it is scanned, and reported next to the release gate, outside it
+  (ADR-0029).
+- Approval gates are recognised only from known SDK signatures, and owners only from CODEOWNERS,
+  without checking that the owner exists.
+- Cut-off covers MCP entries only and rewrites the file's formatting (the backup keeps the
+  original bytes). Every other revocation step is a printed command for the operator.
+
+<!-- generated:v0.9.0:start -->
+Results at this tag (the `make metrics` table in `README.md`):
+
+| Metric | Value | Source |
+|---|---|---|
+| Tests passing | 1330 / 1330 | `make test` |
+| Line and branch coverage of `src/orthrus` | 96% | `make cov` |
+| Named mutations caught | 115 / 115 | `make mutation` |
+| Supported discovery surfaces (policy entries) | 151 | `policy/surfaces/` |
+| Holdout ledger entries (totals only) | 2 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.8387 / 0.3190 / 0.4622 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.7917 / 0.3824 / 0.4193 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (sealed baseline, phase-4 at `e4baa02`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 1.0000 / 0.8727 / 0.9320 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (latest, phase-5 at `404c724`) | 0.8659 / 0.4356 / 0.5796 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (latest, phase-5 at `404c724`) | 0.8258 / 0.5028 / 0.5239 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (latest, phase-5 at `404c724`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (latest, phase-5 at `404c724`) | 1.0000 / 0.9091 / 0.9524 | `bench/results/holdout_ledger.jsonl` |
+| Author-dev positives (dev set, frozen start before F09) | 0 / 3 found, 0 false positives | `bench/results/author_dev_v1.json` |
+| Author-dev positives (dev set, after F09c) | 3 / 3 found, 0 false positives | `bench/results/dev_deltas.jsonl` |
+| Author holdout false alarms (author-baseline at `ae7f93e`) | 1 of 1 findings, 1 of 3 repositories | `bench/results/author_holdout_ledger.jsonl` |
+
+Holdout figures are totals only; per-file holdout results are never published.
+<!-- generated:v0.9.0:end -->
+
 ## [0.8.0] - 2026-12-14
 
 Phase 8, the tamper-evident log. No holdout was scored.
@@ -394,6 +467,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
   release gate (ADR-0003) and the threat model.
 
 <!-- generated:links -->
+[0.9.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.9.0
 [0.8.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.8.0
 [0.7.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.7.0
 [0.6.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.6.0
