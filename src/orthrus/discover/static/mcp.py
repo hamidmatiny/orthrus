@@ -16,6 +16,7 @@ from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRe
 from orthrus.errors import ParseError
 from orthrus.identity.fragments import digest
 from orthrus.policy.loader import PolicySet
+from orthrus.risk.classify import package_names
 from orthrus.safety.limits import Limits, check_file_size, load_json
 
 _REF = re.compile(
@@ -193,6 +194,11 @@ def credentials_of(server: Mapping[str, Any]) -> tuple[CredentialRef, ...]:
     return tuple(creds[k] for k in sorted(creds))
 
 
+def _args(server: Mapping[str, Any]) -> list[object]:
+    args = server.get("args")
+    return list(args) if isinstance(args, list) else []
+
+
 def transport_note(server: Mapping[str, Any]) -> str:
     url = server.get("url") or server.get("httpUrl") or server.get("serverUrl")
     if isinstance(url, str):
@@ -277,7 +283,17 @@ def detect_mcp(
                 anchor=anchor_text(src, line, server_token(spec, str(name), src, line)),
                 declared_name=str(name),
                 framework=spec.framework,
-                tools=(ToolRef(str(name), "mcp_server"),),
+                tools=(
+                    ToolRef(
+                        str(name),
+                        "mcp_server",
+                        packages=package_names([server.get("command"), *_args(server)]),
+                        remote=isinstance(
+                            server.get("url") or server.get("httpUrl") or server.get("serverUrl"),
+                            str,
+                        ),
+                    ),
+                ),
                 credentials=credentials_of(server),
                 enabled=enabled,
                 signature=spec.id,

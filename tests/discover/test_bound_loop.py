@@ -519,6 +519,35 @@ def test_a_handle_bound_inside_a_helper_called_in_a_loop() -> None:
     assert len(bound("a.py", by_keyword)) == 1
 
 
+def test_a_helper_that_binds_without_naming_the_handle() -> None:
+    """The helper binds and invokes in one expression, so the file has no named handle (E771)."""
+    inline = HELPER_BINDING.replace(
+        "    runnable = chat.bind_tools(offered)\n    return runnable.invoke(messages)\n",
+        "    return chat.bind_tools(offered).invoke(messages)\n",
+    )
+    assert inline != HELPER_BINDING
+    assert [(f.line_start, f.anchor) for f in bound("a.py", inline)] == [(11, "reply = _turn")]
+
+
+def test_the_map_may_be_built_from_an_alias_of_the_collection() -> None:
+    """One assignment away from the collection is followed forwards (ADR-0027; E722)."""
+    alias = HELPER_BINDING.replace(
+        "    table = {t.name: t for t in kit}\n",
+        "    chosen = kit\n    table = {t.name: t for t in chosen}\n",
+    )
+    assert alias != HELPER_BINDING
+    assert [(f.line_start, f.anchor) for f in bound("a.py", alias)] == [(13, "reply = _turn")]
+
+
+def test_a_map_keyed_by_anything_but_name_is_not_a_dispatch_map() -> None:
+    """ADR-0027 O3: the dispatch map is keyed by ``.name`` (E729)."""
+    by_id = HELPER_BINDING.replace(
+        "table = {t.name: t for t in kit}", "table = {t.id: t for t in kit}"
+    )
+    assert by_id != HELPER_BINDING
+    assert bound("a.py", by_id) == []
+
+
 @pytest.mark.parametrize(
     ("old", "new"),
     [

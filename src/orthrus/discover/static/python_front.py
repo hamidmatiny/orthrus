@@ -92,6 +92,8 @@ def value_of(node: ast.AST) -> Value:
         return Value(keys=keys)
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return Value(strings=(node.value,))
+    if isinstance(node, ast.Constant) and isinstance(node.value, bool):
+        return Value(truth=node.value)  # ADR-0029 O5: `needs_approval=True`
     if isinstance(node, ast.Call):
         name = dotted(node.func)
         inner = [value_of(a) for a in node.args]

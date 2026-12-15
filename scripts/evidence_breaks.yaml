@@ -5008,3 +5008,483 @@
   find: "    return now.astimezone(dt.UTC).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n"
   replace: "    return now.astimezone(dt.UTC).strftime(\"%Y-%m-%dT%H:%M:00Z\")\n"
   tests: [tests/tlog/test_log.py]
+- id: E814
+  description: "the breadth product adds instead of subtracting"
+  file: src/orthrus/risk/score.py
+  find: "        prod *= F(1) - w[c] * x.get(c, F(0))\n"
+  replace: "        prod *= F(1) + w[c] * x.get(c, F(0))\n"
+  tests: [tests/property/test_risk_props.py, tests/risk/test_score.py]
+- id: E815
+  description: "an agent with no permissions gets a floor score"
+  file: src/orthrus/risk/score.py
+  find: "    return F(1) - prod\n"
+  replace: "    return F(1) - prod + F(1, 100)\n"
+  tests: [tests/property/test_risk_props.py, tests/risk/test_score.py]
+- id: E816
+  description: "an approval gate raises the score"
+  file: src/orthrus/risk/score.py
+  find: "    raw = breadth(x, w) * a * (F(1) - eta * h) * (F(1) + omega * (1 - o))\n"
+  replace: "    raw = breadth(x, w) * a * (F(1) + eta * h) * (F(1) + omega * (1 - o))\n"
+  tests: [tests/property/test_risk_props.py, tests/risk/test_score.py]
+- id: E817
+  description: "the unowned penalty applies to owned agents"
+  file: src/orthrus/risk/score.py
+  find: "    raw = breadth(x, w) * a * (F(1) - eta * h) * (F(1) + omega * (1 - o))\n"
+  replace: "    raw = breadth(x, w) * a * (F(1) - eta * h) * (F(1) + omega * o)\n"
+  tests: [tests/property/test_risk_props.py, tests/risk/test_score.py]
+- id: E818
+  description: "the score is not capped at 100"
+  file: src/orthrus/risk/score.py
+  find: "    return F(100) * min(F(1), raw)\n"
+  replace: "    return F(100) * raw\n"
+  tests: [tests/property/test_risk_props.py, tests/risk/test_score.py]
+- id: E819
+  description: "an agent-wide gate also covers built-in tools"
+  file: src/orthrus/risk/score.py
+  find: "        is_gated = tool[\"name\"] in gated or (agent_wide and tool[\"source\"] == \"function\")\n"
+  replace: "        is_gated = tool[\"name\"] in gated or agent_wide\n"
+  tests: [tests/risk/test_score.py]
+- id: E820
+  description: "every agent counts as unowned"
+  file: src/orthrus/risk/score.py
+  find: "        o=0 if agent[\"owner\"][\"source\"] == \"none\" else 1,\n"
+  replace: "        o=0,\n"
+  tests: [tests/risk/test_score.py]
+- id: E821
+  description: "reclassifying drops evidence found earlier"
+  file: src/orthrus/risk/classify.py
+  find: "        perms = list(t.permissions) + by_name(t.name, tax)  # keeps evidence already found\n"
+  replace: "        perms = by_name(t.name, tax)\n"
+  tests: [tests/risk/test_classify.py]
+- id: E822
+  description: "reclassifying drops gates found earlier"
+  file: src/orthrus/risk/classify.py
+  find: "    gates = tuple(sorted(set(f.gates) | set(found)))\n"
+  replace: "    gates = tuple(sorted(found))\n"
+  tests: [tests/risk/test_classify.py]
+- id: E823
+  description: "MCP entries get the client's CLI built-ins"
+  file: src/orthrus/risk/classify.py
+  find: "    if kind == \"mcp_server_config\":\n        return ()\n"
+  replace: ""
+  tests: [tests/risk/test_classify.py]
+- id: E824
+  description: "MCP packages are never matched"
+  file: src/orthrus/risk/classify.py
+  find: "                if str(e[\"package\"]) in t.packages\n"
+  replace: "                if False\n"
+  tests: [tests/risk/test_classify.py]
+- id: E825
+  description: "remote MCP servers get no evidence"
+  file: src/orthrus/risk/classify.py
+  find: "            if t.remote:\n"
+  replace: "            if False:\n"
+  tests: [tests/risk/test_classify.py]
+- id: E826
+  description: "package versions are not stripped"
+  file: src/orthrus/risk/classify.py
+  find: "        at = base.find(\"@\", 1)\n"
+  replace: "        at = -1\n"
+  tests: [tests/risk/test_classify.py]
+- id: E827
+  description: "any needs_approval value counts as a gate"
+  file: src/orthrus/risk/classify.py
+  find: "                        and v.truth is True\n"
+  replace: "                        and v is not None\n"
+  tests: [tests/risk/test_classify.py]
+- id: E828
+  description: "an interrupt in the tool body is not a gate"
+  file: src/orthrus/risk/classify.py
+  find: "            elif any(_qualname(c) == sig[\"match\"] for c in body_calls(ir, tool)):\n"
+  replace: "            elif False:\n"
+  tests: [tests/risk/test_classify.py]
+- id: E829
+  description: "an empty interrupt_before list counts as a gate"
+  file: src/orthrus/risk/classify.py
+  find: "                if c.callee.endswith(\".compile\") and v is not None and not v.empty:\n"
+  replace: "                if c.callee.endswith(\".compile\") and v is not None:\n"
+  tests: [tests/risk/test_classify.py]
+- id: E830
+  description: "calls inside a named tool function are not its body"
+  file: src/orthrus/risk/classify.py
+  find: "        if c.func == tool or any(a <= c.line_start and c.line_end <= b for a, b in spans)\n"
+  replace: "        if any(a <= c.line_start and c.line_end <= b for a, b in spans)\n"
+  tests: [tests/risk/test_classify.py]
+- id: E831
+  description: "open() counts as a write in any mode"
+  file: src/orthrus/risk/classify.py
+  find: "    if hit and entry.get(\"write_mode\"):\n"
+  replace: "    if False:\n"
+  tests: [tests/risk/test_classify.py]
+- id: E832
+  description: "inline tool definitions have no body"
+  file: src/orthrus/risk/classify.py
+  find: "        if c.assigned == tool or (named is not None and tool in named.strings):\n"
+  replace: "        if False:\n"
+  tests: [tests/risk/test_classify.py]
+- id: E833
+  description: "camelCase names are not split into words"
+  file: src/orthrus/risk/classify.py
+  find: "    spaced = re.sub(r\"([a-z0-9])([A-Z])\", r\"\\1 \\2\", name)\n"
+  replace: "    spaced = name\n"
+  tests: [tests/risk/test_classify.py]
+- id: E834
+  description: "every tool name also gets possible net"
+  file: src/orthrus/risk/classify.py
+  find: "    return [p for w in words_of(name) for p in tax.words.get(w, ())]\n"
+  replace: "    return [p for w in words_of(name) for p in tax.words.get(w, ())] + [(\"net\", \"possible\")]\n"
+  tests: [tests/risk/test_classify.py]
+- id: E835
+  description: "a client's disable field is not set"
+  file: src/orthrus/risk/cutoff.py
+  find: "            entry[spec.disabled_field] = spec.disabled_value\n"
+  replace: "            pass\n"
+  tests: [tests/risk/test_cutoff.py]
+- id: E836
+  description: "an absent entry is not treated as cut off"
+  file: src/orthrus/risk/cutoff.py
+  find: "    if not isinstance(servers, dict) or server not in servers:\n"
+  replace: "    if not isinstance(servers, dict):\n"
+  tests: [tests/risk/test_cutoff.py]
+- id: E837
+  description: "the atomic write never replaces the file"
+  file: src/orthrus/risk/cutoff.py
+  find: "        Path(tmp).replace(path)\n"
+  replace: "        pass\n"
+  tests: [tests/risk/test_cutoff.py]
+- id: E838
+  description: "an altered backup is trusted"
+  file: src/orthrus/risk/cutoff.py
+  find: "    if sha256(path.read_bytes()) != sha256(data):\n"
+  replace: "    if False:\n"
+  tests: [tests/risk/test_cutoff.py]
+- id: E839
+  description: "revert trusts a missing or altered backup"
+  file: src/orthrus/risk/cutoff.py
+  find: "    if sha256(data) != digest:\n"
+  replace: "    if False:\n"
+  tests: [tests/risk/test_cutoff.py]
+- id: E840
+  description: "an entry without a disable field is left in place"
+  file: src/orthrus/risk/cutoff.py
+  find: "        del servers[server]\n"
+  replace: "        pass\n"
+  tests: [tests/risk/test_cutoff.py, tests/risk/test_cli_risk.py]
+- id: E841
+  description: "log records hold the file's bytes"
+  file: src/orthrus/risk/cutoff.py
+  find: "            \"before_sha256\": sha256(edit.before),\n"
+  replace: "            \"before_sha256\": edit.before.decode(\"utf-8\", \"replace\"),\n"
+  tests: [tests/risk/test_cutoff.py, tests/risk/test_cli_risk.py]
+- id: E842
+  description: "revert picks a no-op apply"
+  file: src/orthrus/risk/cutoff.py
+  find: "            and attrs.get(\"before_sha256\") != attrs.get(\"after_sha256\")\n"
+  replace: ""
+  tests: [tests/risk/test_cutoff.py, tests/risk/test_cli_risk.py]
+- id: E843
+  description: "unknown files are not refused"
+  file: src/orthrus/risk/cutoff.py
+  find: "    if spec is None:\n        raise UsageError(f\"{relpath!r} is not a known MCP client configuration file\")\n"
+  replace: ""
+  tests: [tests/risk/test_cutoff.py]
+- id: E844
+  description: "the first matching CODEOWNERS pattern wins"
+  file: src/orthrus/risk/owners.py
+  find: "            found = rule.owners\n"
+  replace: "            found = found or rule.owners\n"
+  tests: [tests/risk/test_owners.py]
+- id: E845
+  description: "CODEOWNERS lines with invalid owners are kept"
+  file: src/orthrus/risk/owners.py
+  find: "        if regex is None or not all(_OWNER.match(o) for o in owners):\n"
+  replace: "        if regex is None:\n"
+  tests: [tests/risk/test_owners.py]
+- id: E846
+  description: "CODEOWNERS patterns are never anchored"
+  file: src/orthrus/risk/owners.py
+  find: "    anchored = pattern.startswith(\"/\") or \"/\" in pattern.rstrip(\"/\")\n"
+  replace: "    anchored = False\n"
+  tests: [tests/risk/test_owners.py]
+- id: E847
+  description: "a single star crosses directories"
+  file: src/orthrus/risk/owners.py
+  find: "            out.append(\"[^/]*\")\n"
+  replace: "            out.append(\".*\")\n"
+  tests: [tests/risk/test_owners.py]
+- id: E848
+  description: "a leading **/ matches only at the root"
+  file: src/orthrus/risk/owners.py
+  find: "            out.append(\"(?:.*/)?\")\n"
+  replace: "            out.append(\"\")\n"
+  tests: [tests/risk/test_owners.py]
+- id: E849
+  description: "CODEOWNERS trailing comments are read as owners"
+  file: src/orthrus/risk/owners.py
+  find: "        parts = line.split(\"#\", 1)[0].split()\n"
+  replace: "        parts = line.split()\n"
+  tests: [tests/risk/test_owners.py]
+- id: E850
+  description: "the root CODEOWNERS wins over .github/"
+  file: src/orthrus/risk/owners.py
+  find: "LOCATIONS = (\".github/CODEOWNERS\", \"CODEOWNERS\", \"docs/CODEOWNERS\")\n"
+  replace: "LOCATIONS = (\"CODEOWNERS\", \".github/CODEOWNERS\", \"docs/CODEOWNERS\")\n"
+  tests: [tests/risk/test_owners.py]
+- id: E851
+  description: "scan ignores CODEOWNERS owners"
+  file: src/orthrus/discover/static/scan.py
+  find: "        owner = Owner(\" \".join(found), \"codeowners\") if found else a.owner\n"
+  replace: "        owner = a.owner\n"
+  tests: [tests/risk/test_owners.py]
+- id: E852
+  description: "a crafted name reaches a printed command"
+  file: src/orthrus/risk/playbook.py
+  find: "    return value if _SAFE.match(value) else placeholder\n"
+  replace: "    return value\n"
+  tests: [tests/risk/test_playbook.py]
+- id: E853
+  description: "playbook placeholders are not filled"
+  file: src/orthrus/risk/playbook.py
+  find: "        command = command.replace(\"{\" + key + \"}\", value)\n"
+  replace: "        pass\n"
+  tests: [tests/risk/test_playbook.py]
+- id: E854
+  description: "the IaC resource type is never read"
+  file: src/orthrus/risk/playbook.py
+  find: "            m = _RESOURCE.match(loc[\"anchor\"])\n"
+  replace: "            m = _RESOURCE.match(\"\")\n"
+  tests: [tests/risk/test_playbook.py]
+- id: E855
+  description: "an unknown resource type crashes the playbook"
+  file: src/orthrus/risk/playbook.py
+  find: "            if cloud is not None:\n"
+  replace: "            if True:\n"
+  tests: [tests/risk/test_playbook.py]
+- id: E856
+  description: "credentials lose where they are configured"
+  file: src/orthrus/risk/playbook.py
+  find: "        {\"ref\": c[\"ref\"], \"ref_kind\": c[\"ref_kind\"], \"configured_in\": files}\n"
+  replace: "        {\"ref\": c[\"ref\"], \"ref_kind\": c[\"ref_kind\"], \"configured_in\": []}\n"
+  tests: [tests/risk/test_playbook.py]
+- id: E857
+  description: "the MCP restart check is dropped"
+  file: src/orthrus/risk/playbook.py
+  find: "    verify = list(VERIFY_ALWAYS) + ([VERIFY_MCP] if mcp else [])\n"
+  replace: "    verify = list(VERIFY_ALWAYS)\n"
+  tests: [tests/risk/test_playbook.py]
+- id: E858
+  description: "the playbook title is not escaped"
+  file: src/orthrus/risk/playbook.py
+  find: "        f\"# Revocation playbook: {md_escape(book['name'])}\",\n"
+  replace: "        f\"# Revocation playbook: {book['name']}\",\n"
+  tests: [tests/risk/test_playbook.py]
+- id: E859
+  description: "scan --fail-on never fails"
+  file: src/orthrus/cli.py
+  find: "    if fail_on is not None and _over(doc[\"agents\"], fail_on):\n"
+  replace: "    if False:\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E860
+  description: "an unknown --fail-on band is accepted"
+  file: src/orthrus/cli.py
+  find: "    if value is not None and value not in _BANDS:\n"
+  replace: "    if False:\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E861
+  description: "the risk report inverts H"
+  file: src/orthrus/risk/report.py
+  find: "                    \"H\": f.h,\n"
+  replace: "                    \"H\": 1 - f.h,\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E862
+  description: "risk --fail-on never fails"
+  file: src/orthrus/cli.py
+  find: "    if over:\n        raise typer.Exit(EXIT_FINDINGS)\n"
+  replace: ""
+  tests: [tests/risk/test_cli_risk.py]
+- id: E863
+  description: "playbook prints a credential's position, not its name"
+  file: src/orthrus/risk/playbook.py
+  find: "        {\"ref\": c[\"ref\"], \"ref_kind\": c[\"ref_kind\"], \"configured_in\": files}\n        for c in sorted"
+  replace: "        {\"ref\": \"credential\", \"ref_kind\": c[\"ref_kind\"], \"configured_in\": files}\n        for c in sorted"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E864
+  description: "an unknown agent ID gets an empty record"
+  file: src/orthrus/cli.py
+  find: "    if not found:\n        raise UsageError(f\"no agent with ID {agent!r} in the inventory\")\n"
+  replace: "    if not found:\n        return {}\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E865
+  description: "apply proceeds without an allowlist"
+  file: src/orthrus/cli.py
+  find: "    if allow is None:\n        raise UsageError(\"no allowlist given (--allow): deny by default, nothing changed\")\n"
+  replace: "    if allow is None:\n        allow = root / \"orthrus.allow.yaml\"\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E866
+  description: "plan accepts conflicting modes"
+  file: src/orthrus/cli.py
+  find: "    if [plan, apply, revert].count(True) != 1:\n"
+  replace: "    if not (plan or apply or revert):\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E867
+  description: "plan describes a removal as a disable"
+  file: src/orthrus/cli.py
+  find: "        verb = {\"set_disabled\": \"disable\", \"remove_entry\": \"remove\", \"none\": \"already cut off:\"}[\n"
+  replace: "        verb = {\"set_disabled\": \"disable\", \"remove_entry\": \"disable\", \"none\": \"already cut off:\"}[\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E868
+  description: "revert writes nothing"
+  file: src/orthrus/cli.py
+  find: "            if current != original:\n                write_atomic(target, original)\n"
+  replace: "            if current != original:\n                pass\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E869
+  description: "revert ignores later edits"
+  file: src/orthrus/cli.py
+  find: "            if sha256(current) != last[\"attrs\"][\"after_sha256\"]:\n"
+  replace: "            if False:\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E870
+  description: "apply with a key writes no checkpoint"
+  file: src/orthrus/cli.py
+  find: "    append(log, records, clock.now_utc, limits, signer, every=1 if signer else 0)\n"
+  replace: "    append(log, records, clock.now_utc, limits, signer, every=0)\n"
+  tests: [tests/risk/test_cli_risk.py]
+- id: E871
+  description: "bands compare with > instead of >="
+  file: src/orthrus/risk/score.py
+  find: "    return BANDS[sum(1 for t in thresholds if score >= t)]\n"
+  replace: "    return BANDS[sum(1 for t in thresholds if score > t)]\n"
+  tests: [tests/risk/test_score.py]
+- id: E872
+  description: "the score is truncated, not rounded half to even"
+  file: src/orthrus/risk/score.py
+  find: "    tenths = round(score * 10)\n"
+  replace: "    tenths = int(score * 10)\n"
+  tests: [tests/risk/test_score.py]
+- id: E873
+  description: "x keeps the first tool's evidence, not the strongest"
+  file: src/orthrus/risk/score.py
+  find: "            x[p[\"class\"]] = max(x.get(p[\"class\"], F(0)), value)\n"
+  replace: "            x[p[\"class\"]] = x.get(p[\"class\"], value)\n"
+  tests: [tests/risk/test_score.py]
+- id: E874
+  description: "H is 0 for any held class"
+  file: src/orthrus/risk/score.py
+  find: "            if p[\"class\"] in HIGH_IMPACT and not is_gated:\n"
+  replace: "            if not is_gated:\n"
+  tests: [tests/risk/test_score.py]
+- id: E875
+  description: "H ignores gates on individual tools"
+  file: src/orthrus/risk/score.py
+  find: "        is_gated = tool[\"name\"] in gated or (agent_wide and tool[\"source\"] == \"function\")\n"
+  replace: "        is_gated = agent_wide and tool[\"source\"] == \"function\"\n"
+  tests: [tests/risk/test_score.py]
+- id: E876
+  description: "tools without classes are not counted"
+  file: src/orthrus/risk/score.py
+  find: "            unclassified += 1\n"
+  replace: "            pass\n"
+  tests: [tests/risk/test_score.py]
+- id: E877
+  description: "the policy's eta differs from ADR-0029"
+  file: policy/risk/weights.yaml
+  find: "  - {id: eta, value: \"1/2\", source: {adr: ADR-0029}}\n"
+  replace: "  - {id: eta, value: \"1/3\", source: {adr: ADR-0029}}\n"
+  tests: [tests/risk/test_score.py]
+- id: E878
+  description: "acronyms are not split from the next word"
+  file: src/orthrus/risk/classify.py
+  find: "    spaced = re.sub(r\"([A-Z]+)([A-Z][a-z])\", r\"\\1 \\2\", spaced)\n"
+  replace: ""
+  tests: [tests/risk/test_classify.py]
+- id: E879
+  description: "unanchored CODEOWNERS patterns need a directory"
+  file: src/orthrus/risk/owners.py
+  find: "    prefix = \"^\" if anchored else \"^(?:.*/)?\"\n"
+  replace: "    prefix = \"^\" if anchored else \"^(?:.*/)\"\n"
+  tests: [tests/risk/test_owners.py]
+- id: E880
+  description: "the allowlist target is resolved without the root guard"
+  file: src/orthrus/risk/cutoff.py
+  find: "    target = resolve_within(root, relpath)\n"
+  replace: "    target = (root / relpath).resolve()\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E881
+  description: "the target may be a symlink inside the root"
+  file: src/orthrus/risk/cutoff.py
+  find: "    if (root / relpath).is_symlink() or not target.is_file():\n"
+  replace: "    if not target.is_file():\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E882
+  description: "an allowlist entry outside the root aborts the check"
+  file: src/orthrus/risk/cutoff.py
+  find: "        except PathEscape:\n            continue\n"
+  replace: "        except PathEscape:\n            raise\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E883
+  description: "an allowlist entry that is a symlink counts"
+  file: src/orthrus/risk/cutoff.py
+  find: "            continue  # list the real file, not a link to it\n"
+  replace: "            pass\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E884
+  description: "an empty allowlist is not reported as empty"
+  file: src/orthrus/risk/cutoff.py
+  find: "    if not allow.files:\n"
+  replace: "    if False:\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E885
+  description: "allowlist wildcards are accepted"
+  file: src/orthrus/risk/cutoff.py
+  find: "        if any(w in f for f in files for w in WILDCARDS):\n"
+  replace: "        if False:\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E886
+  description: "the allowlist schema allows duplicates"
+  file: schemas/allow-v1.schema.json
+  find: "      \"uniqueItems\": true,\n"
+  replace: "      \"uniqueItems\": false,\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E887
+  description: "the allowlist schema allows host entries"
+  file: schemas/allow-v1.schema.json
+  find: "      \"maxItems\": 0,\n"
+  replace: "      \"maxItems\": 10,\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E888
+  description: "the allowlist schema does not require files"
+  file: schemas/allow-v1.schema.json
+  find: "    \"schema_version\",\n    \"files\"\n"
+  replace: "    \"schema_version\"\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E889
+  description: "the allowlist schema accepts any version"
+  file: schemas/allow-v1.schema.json
+  find: "      \"const\": \"1\"\n"
+  replace: "      \"type\": \"string\"\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: E890
+  description: "every band is one step too high"
+  file: src/orthrus/risk/score.py
+  find: "    return BANDS[sum(1 for t in thresholds if score >= t)]\n"
+  replace: "    return BANDS[min(3, 1 + sum(1 for t in thresholds if score >= t))]\n"
+  tests: [tests/risk/test_score.py]
+- id: E891
+  description: "every band is one step too low"
+  file: src/orthrus/risk/score.py
+  find: "    return BANDS[sum(1 for t in thresholds if score >= t)]\n"
+  replace: "    return BANDS[max(0, sum(1 for t in thresholds if score >= t) - 1)]\n"
+  tests: [tests/risk/test_score.py]
+- id: E892
+  description: "the tenths digit is off by one"
+  file: src/orthrus/risk/score.py
+  find: "    return f\"{tenths // 10}.{tenths % 10}\"\n"
+  replace: "    return f\"{tenths // 10}.{(tenths + 1) % 10}\"\n"
+  tests: [tests/risk/test_score.py]
+- id: E893
+  description: "an escaping symlink target passes both path checks"
+  file: src/orthrus/risk/cutoff.py
+  find: "    target = resolve_within(root, relpath)\n    if (root / relpath).is_symlink() or not target.is_file():\n"
+  replace: "    target = (root / relpath).resolve()\n    if not target.is_file():\n"
+  tests: [tests/security/test_cutoff_allowlist.py]

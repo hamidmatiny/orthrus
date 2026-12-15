@@ -8,7 +8,7 @@
   file: src/orthrus/safety/paths.py
   find: "full = root_resolved.joinpath(*rel.parts).resolve(strict=False)"
   replace: "full = root_resolved.joinpath(*rel.parts)"
-  tests: [tests/security/test_paths.py]
+  tests: [tests/security/test_paths.py, tests/security/test_cutoff_allowlist.py]
 
 - id: M07
   check: S5
@@ -840,3 +840,17 @@
   find: "        key.public_key.verify(sig, checkpoint_message(log_id, record[\"n\"], record[\"head\"]))\n"
   replace: "        pass\n"
   tests: [tests/property/test_tlog_props.py]
+- id: M02
+  check: S2
+  description: the cut-off allowlist membership check is inverted (BUILD_PROMPT §9, ADR-0030)
+  file: src/orthrus/risk/cutoff.py
+  find: "        if listed.is_file() and listed.samefile(target):\n"
+  replace: "        if not (listed.is_file() and listed.samefile(target)):\n"
+  tests: [tests/security/test_cutoff_allowlist.py]
+- id: M11
+  check: S9
+  description: the risk score drops the approval-gate term (BUILD_PROMPT §9, ADR-0029)
+  file: src/orthrus/risk/score.py
+  find: "    raw = breadth(x, w) * a * (F(1) - eta * h) * (F(1) + omega * (1 - o))\n"
+  replace: "    raw = breadth(x, w) * a * (F(1) + omega * (1 - o))\n"
+  tests: [tests/property/test_risk_props.py]

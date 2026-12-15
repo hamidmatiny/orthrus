@@ -1,0 +1,21 @@
+# Risk model coefficients (BUILD_PROMPT §6). Exact fractions as strings, never floats (§0.7).
+# Every value is justified in ADR-0029 (O1 weights, O2 damping/penalty/autonomy, O3 bands).
+policy_version: "2026.12.14-1"
+entries:
+  - {id: w.exec, value: "1", source: {adr: ADR-0029}}
+  - {id: w.cloud, value: "1", source: {adr: ADR-0029}}
+  - {id: w.pay, value: "1", source: {adr: ADR-0029}}
+  - {id: w.secrets, value: "3/4", source: {adr: ADR-0029}}
+  - {id: w.fs_write, value: "1/2", source: {adr: ADR-0029}}
+  - {id: w.msg, value: "1/2", source: {adr: ADR-0029}}
+  - {id: w.net, value: "1/4", source: {adr: ADR-0029}}
+  - {id: x.possible, value: "1/2", source: {adr: ADR-0029}}
+  - {id: x.confirmed, value: "1", source: {adr: ADR-0029}}
+  - {id: a.interactive, value: "1/4", source: {adr: ADR-0029}}
+  - {id: a.triggered, value: "1/2", source: {adr: ADR-0029}}
+  - {id: a.continuous, value: "1", source: {adr: ADR-0029}}
+  - {id: eta, value: "1/2", source: {adr: ADR-0029}}
+  - {id: omega, value: "1/4", source: {adr: ADR-0029}}
+  - {id: band.medium, value: "25", source: {adr: ADR-0029}}
+  - {id: band.high, value: "50", source: {adr: ADR-0029}}
+  - {id: band.critical, value: "75", source: {adr: ADR-0029}}

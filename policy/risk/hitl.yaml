@@ -1,0 +1,45 @@
+# Human-approval gate signatures (BUILD_PROMPT §6 H; ADR-0029 O5).
+# kinds: kwarg_true (a call, matched on its import-resolved name, with keyword `keyword` set to the
+# literal true; it gates the tool that call defines), call_in_tool (a call inside a tool's body
+# gates that tool) and compile_kwarg (a `.compile(...)` call with a non-empty `keyword`, which gates
+# every function tool of the agents in that file).
+policy_version: "2026.12.14-1"
+entries:
+  - id: openai-agents-needs-approval
+    kind: kwarg_true
+    language: python
+    match: agents.function_tool
+    keyword: needs_approval
+    scope: tool
+    source: {url: "https://openai.github.io/openai-agents-python/human_in_the_loop/", accessed: "2026-12-14"}
+  - id: openai-agents-js-needs-approval
+    kind: kwarg_true
+    language: ts
+    match: "@openai/agents.tool"
+    keyword: needsApproval
+    scope: tool
+    source: {adr: ADR-0029}
+  - id: langgraph-interrupt
+    kind: call_in_tool
+    language: python
+    match: langgraph.types.interrupt
+    scope: tool
+    source: {url: "https://docs.langchain.com/oss/python/langgraph/interrupts", accessed: "2026-12-14"}
+  - id: langgraph-js-interrupt
+    kind: call_in_tool
+    language: ts
+    match: "@langchain/langgraph.interrupt"
+    scope: tool
+    source: {adr: ADR-0029}
+  - id: langgraph-interrupt-before
+    kind: compile_kwarg
+    language: python
+    keyword: interrupt_before
+    scope: agent
+    source: {url: "https://docs.langchain.com/oss/python/langgraph/interrupts", accessed: "2026-12-14"}
+  - id: langgraph-js-interrupt-before
+    kind: compile_kwarg
+    language: ts
+    keyword: interruptBefore
+    scope: agent
+    source: {adr: ADR-0029}

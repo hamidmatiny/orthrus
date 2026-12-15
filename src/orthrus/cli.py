@@ -100,6 +100,13 @@ def scan(
             "Unscored agents are always reported (ADR-0023 O4).",
         ),
     ] = "low",
+    fail_on: Annotated[
+        str | None,
+        typer.Option(
+            "--fail-on",
+            help="Exit 1 when any agent's risk band is at or above this band (ADR-0029 O7).",
+        ),
+    ] = None,
 ) -> None:
     """Static discovery: write a schema-valid, deterministic inventory and reports."""
     from orthrus import clock
@@ -115,6 +122,7 @@ def scan(
     elif not _DATE.match(as_of):
         raise UsageError("--as-of must be YYYY-MM-DD")
     wanted = parse_formats(formats)
+    _band(fail_on)
     policy_set = _load(policy)
     result = run_scan(path, policy_set, continue_on_limit=continue_on_limit)
     inventory = build_inventory(result, policy_set, repo, as_of)
@@ -133,6 +141,24 @@ def scan(
             err=True,
         )
         raise typer.Exit(EXIT_LIMIT)
+    if fail_on is not None and _over(doc["agents"], fail_on):
+        raise typer.Exit(EXIT_FINDINGS)
+
+
+_BANDS = ("low", "medium", "high", "critical")
+
+
+def _band(value: str | None) -> None:
+    if value is not None and value not in _BANDS:
+        raise UsageError(f"unknown risk band {value!r}: use one of {', '.join(_BANDS)}")
+
+
+def _over(agents: list[dict[str, Any]], threshold: str) -> int:
+    return sum(
+        1
+        for a in agents
+        if a["risk"] and _BANDS.index(a["risk"]["band"]) >= _BANDS.index(threshold)
+    )
 
 
 @app.command("diff")
@@ -494,6 +520,250 @@ def log_export(
     policy_set = _load(policy)
     keys = export(directory, out, _trust(trust, policy_set), policy_set.limits())
     typer.echo(f"exported with {keys} key(s)", err=True)
+
+
+def _inventory(path: Path, policy_set: PolicySet) -> dict[str, Any]:
+    from orthrus.report.diff import read_inventory
+    from orthrus.resources import schemas_dir
+
+    return dict(
+        read_inventory(path, policy_set.limits(), schemas_dir() / "inventory-v1.schema.json")
+    )
+
+
+def _agent(doc: dict[str, Any], agent: str) -> dict[str, Any]:
+    found = [a for a in doc["agents"] if a["id"] == agent]
+    if not found:
+        raise UsageError(f"no agent with ID {agent!r} in the inventory")
+    return dict(found[0])
+
+
+def _emit(data: bytes, out: Path | None) -> None:
+    if out is None:
+        typer.echo(data.decode("utf-8"), nl=False)
+    else:
+        out.write_bytes(data)
+
+
+@app.command("risk")
+def risk_cmd(
+    inventory: Annotated[Path, typer.Argument(help="An inventory.json from `orthrus scan`.")],
+    as_of: Annotated[
+        str | None, typer.Option("--as-of", help="Date stamped on the report, YYYY-MM-DD.")
+    ] = None,
+    fail_on: Annotated[
+        str | None,
+        typer.Option("--fail-on", help="Exit 1 when any agent is at or above this band."),
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write the report here instead of standard output.")
+    ] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Rescore an inventory with the current weights and explain each factor (ADR-0029)."""
+    from orthrus.identity.manifest import validate
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.resources import schemas_dir
+    from orthrus.risk.report import at_or_above, risk_report
+    from orthrus.risk.score import Weights
+
+    _band(fail_on)
+    day = _as_of(as_of)
+    policy_set = _load(policy)
+    doc = _inventory(inventory, policy_set)
+    report = risk_report(doc, Weights.from_policy(policy_set), policy_set.versions(), day)
+    validate(report, schemas_dir(), "risk-v1.schema.json")
+    _emit(canonicalize(report) + b"\n", out)
+    over = at_or_above(report, fail_on) if fail_on else 0
+    typer.echo(
+        f"agents: {len(report['agents'])}"
+        + (f"; at or above {fail_on}: {over}" if fail_on else ""),
+        err=True,
+    )
+    if over:
+        raise typer.Exit(EXIT_FINDINGS)
+
+
+@app.command("playbook")
+def playbook_cmd(
+    inventory: Annotated[Path, typer.Argument(help="An inventory.json from `orthrus scan`.")],
+    agent: Annotated[str, typer.Option("--agent", help="The agent's ID.")],
+    fmt: Annotated[str, typer.Option("--format", help="json or md.")] = "md",
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", help="Write the playbook here instead of standard output."),
+    ] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """A revocation playbook for one agent; ORTHRUS never runs its commands (ADR-0030)."""
+    from orthrus.identity.manifest import validate
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.resources import schemas_dir
+    from orthrus.risk.playbook import build, render_markdown
+
+    if fmt not in ("md", "json"):
+        raise UsageError("--format must be json or md")
+    policy_set = _load(policy)
+    record = _agent(_inventory(inventory, policy_set), agent)
+    book = build(record, policy_set, policy_set.versions())
+    validate(book, schemas_dir(), "playbook-v1.schema.json")
+    data = canonicalize(book) + b"\n" if fmt == "json" else render_markdown(book).encode("utf-8")
+    _emit(data, out)
+
+
+@app.command("cutoff")
+def cutoff_cmd(
+    inventory: Annotated[Path, typer.Argument(help="An inventory.json from `orthrus scan`.")],
+    agent: Annotated[str, typer.Option("--agent", help="The agent's ID.")],
+    root: Annotated[Path, typer.Option("--root", help="The directory that was scanned.")],
+    plan: Annotated[
+        bool, typer.Option("--plan", help="Print the actions; change nothing.")
+    ] = False,
+    apply: Annotated[
+        bool, typer.Option("--apply", help="Disable allowlisted MCP entries.")
+    ] = False,
+    revert: Annotated[bool, typer.Option("--revert", help="Undo the last apply.")] = False,
+    allow: Annotated[
+        Path | None,
+        typer.Option("--allow", help="Allowlist (orthrus.allow.yaml); required to change files."),
+    ] = None,
+    log: Annotated[
+        Path | None,
+        typer.Option("--log", help="Tamper-evident log directory; required to change files."),
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Directory for backups; required to change files.")
+    ] = None,
+    key: Annotated[Path | None, _KEY] = None,
+    passphrase_env: Annotated[str | None, _PASS] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Cut an agent off: --plan prints, --apply and --revert edit allowlisted MCP entries only."""
+    from orthrus.discover.static.mcp import load_clients
+
+    if [plan, apply, revert].count(True) != 1:
+        raise UsageError("give exactly one of --plan, --apply, --revert")
+    policy_set = _load(policy)
+    limits = policy_set.limits()
+    record = _agent(_inventory(inventory, policy_set), agent)
+    entries = (
+        sorted({(loc["file"], record["name"]) for loc in record["locations"] if "file" in loc})
+        if record["kind"] == "mcp_server_config"
+        else []
+    )
+    if plan:
+        _cutoff_plan(record, entries, root, load_clients(policy_set), limits)
+        return
+    if allow is None:
+        raise UsageError("no allowlist given (--allow): deny by default, nothing changed")
+    if log is None or out is None:
+        raise UsageError("--apply and --revert need --log and --out")
+    _cutoff_change(
+        record, entries, root, (allow, log, out), key, passphrase_env, revert, policy_set
+    )
+
+
+def _cutoff_plan(
+    record: dict[str, Any],
+    entries: list[tuple[str, str]],
+    root: Path,
+    specs: Any,
+    limits: Any,
+) -> None:
+    from orthrus.risk.cutoff import plan_edit, sha256
+    from orthrus.safety.paths import resolve_within
+
+    typer.echo(f"cutoff plan for {record['id']} ({record['kind']})")
+    if not entries:
+        typer.echo("  no local file edits: see `orthrus playbook` for the actions to take by hand")
+    for file, server in entries:
+        edit = plan_edit(resolve_within(root, file), file, server, specs, limits)
+        verb = {"set_disabled": "disable", "remove_entry": "remove", "none": "already cut off:"}[
+            edit.operation
+        ]
+        change = (
+            ""
+            if edit.operation == "none"
+            else f" (file {sha256(edit.before)[:12]} -> {sha256(edit.after)[:12]}; formatting and"
+            " comments are rewritten, the backup keeps the original bytes)"
+        )
+        typer.echo(f"  {file}: {verb} MCP server entry {server!r}{change}")
+
+
+def _cutoff_change(
+    record: dict[str, Any],
+    entries: list[tuple[str, str]],
+    root: Path,
+    paths: tuple[Path, Path, Path],
+    key: Path | None,
+    passphrase_env: str | None,
+    revert: bool,
+    policy_set: PolicySet,
+) -> None:
+    from orthrus import clock
+    from orthrus.discover.static.mcp import load_clients
+    from orthrus.identity.keys import load_private
+    from orthrus.identity.manifest import validate
+    from orthrus.resources import schemas_dir
+    from orthrus.risk.cutoff import (
+        Allowlist,
+        Edit,
+        allowed,
+        backup,
+        last_apply,
+        log_record,
+        plan_edit,
+        read_backup,
+        sha256,
+        write_atomic,
+    )
+    from orthrus.safety.limits import load_yaml
+    from orthrus.tlog.log import ENTRIES, append, lines
+
+    allow, log, out = paths
+    limits = policy_set.limits()
+    allow_doc = load_yaml(allow.read_bytes(), limits)
+    validate(allow_doc, schemas_dir(), "allow-v1.schema.json")
+    allowlist = Allowlist.from_doc(allow_doc)
+    signer = load_private(key, passphrase_env) if key is not None else None
+    specs = load_clients(policy_set)
+    if not entries:
+        raise UsageError(
+            "this agent has no MCP entry that cut-off can change; see `orthrus playbook`"
+        )
+    records = []
+    for file, server in entries:
+        target = allowed(root, allowlist, file)
+        if revert:
+            last = last_apply(list(lines(log / ENTRIES, limits)), file, limits)
+            if last is None:
+                raise UsageError(f"{file}: no cutoff_apply in the log to revert")
+            current = target.read_bytes()
+            if sha256(current) != last["attrs"]["after_sha256"]:
+                raise UsageError(f"{file}: changed since the cut-off; refusing to revert")
+            original = read_backup(out, last["attrs"]["before_sha256"])
+            if current != original:
+                write_atomic(target, original)
+            edit = Edit(file, server, "restore", current, original)
+            records.append(log_record(record["id"], edit, "cutoff_revert", original))
+            typer.echo(f"{file}: restored")
+            continue
+        edit = plan_edit(target, file, server, specs, limits)
+        if edit.operation != "none":
+            backup(out, edit.before)
+            write_atomic(target, edit.after)
+        records.append(log_record(record["id"], edit, "cutoff_apply", edit.after))
+        typer.echo(
+            f"{file}: "
+            + ("already cut off" if edit.operation == "none" else f"{server!r} {edit.operation}")
+        )
+    append(log, records, clock.now_utc, limits, signer, every=1 if signer else 0)
 
 
 def main(argv: list[str] | None = None) -> int:

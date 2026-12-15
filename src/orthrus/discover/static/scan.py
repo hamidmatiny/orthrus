@@ -33,12 +33,18 @@ from orthrus.model.agent import (
     Framework,
     Inventory,
     Model,
+    Owner,
+    PermissionClass,
+    Risk,
     Skipped,
     StaticLocation,
     Tool,
 )
 from orthrus.model.ids import agent_id
 from orthrus.policy.loader import PolicySet
+from orthrus.risk import owners as codeowners
+from orthrus.risk.classify import Taxonomy, builtin_tools, classify
+from orthrus.risk.score import Weights, band, decimal_1dp, score_agent
 from orthrus.safety.limits import ScanBudget
 from orthrus.safety.paths import walk
 
@@ -47,6 +53,7 @@ from orthrus.safety.paths import walk
 class ScanResult:
     findings: list[StaticFinding] = field(default_factory=list)
     skipped: list[tuple[str, str]] = field(default_factory=list)  # (relpath, reason)
+    codeowners: str | None = None  # ADR-0029 O6: the CODEOWNERS file GitHub would use
 
     @property
     def limit_skipped(self) -> int:
@@ -100,8 +107,11 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
     ci_specs = load_ci(policy)
     iac_specs = load_iac(policy)
     kinds, images, links = load_k8s(policy)
+    taxonomy = Taxonomy.from_policy(policy)
     walked = walk(root, limits, ScanBudget(limits))
     result = ScanResult(skipped=list(walked.skipped))
+    owner_files: dict[str, bytes] = {}
+    from_code: set[int] = set()  # ids of findings classified with their file's IR
     yaml_candidates: list[tuple[str, bytes]] = []
     workflows: list[tuple[str, bytes]] = []
     for entry in walked.entries:
@@ -110,6 +120,8 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
             continue
         try:
             data = entry.path.read_bytes()
+            if rel in codeowners.LOCATIONS:
+                owner_files[rel] = data
             if any(c.matches(rel) for c in clients):
                 result.findings += digested(
                     detect_mcp(rel, data, clients, limits, cred=cred), data, scope
@@ -143,7 +155,9 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                     built += detect_raw_loops(ir, lines, raw, scope, _spans(built))
                     built += detect_bound_loops(ir, lines, bound, scope, _spans(built))
                     built += detect_code(ir, lines, clis, _spans(built))
-                    result.findings += digested(built, data, scope)
+                    built = [classify(f, taxonomy, ir) for f in digested(built, data, scope)]
+                    from_code.update(id(f) for f in built)
+                    result.findings += built
         except LimitExceeded as exc:
             _limit_hit(result, rel, exc, continue_on_limit)
         except (SyntaxError, UnicodeDecodeError, ValueError, ParseError) as exc:
@@ -169,8 +183,17 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
             _limit_hit(result, rel, exc, continue_on_limit)
         except (ParseError, UnicodeDecodeError) as exc:
             result.skipped.append((rel, f"unparseable: {type(exc).__name__}"))
+    result.findings = [f if id(f) in from_code else classify(f, taxonomy) for f in result.findings]
     result.findings.sort(key=lambda f: (f.file, f.line_start, f.line_end, f.kind, f.declared_name))
     result.skipped.sort()
+    first = next((owner_files[n] for n in codeowners.LOCATIONS if n in owner_files), None)
+    if first is not None:
+        try:
+            result.codeowners = first.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            result.skipped.append((next(n for n in codeowners.LOCATIONS if n in owner_files),
+                                   "unparseable: UnicodeDecodeError"))  # fmt: skip
+            result.skipped.sort()
     return result
 
 
@@ -184,11 +207,30 @@ def to_agent(f: StaticFinding, repo: str) -> Agent:
         locations=(StaticLocation(f.file, f.line_start, f.line_end, f.anchor),),
         framework=Framework(f.framework) if f.framework else None,
         model=Model(f.provider, f.model_id),
-        tools=tuple(Tool(t.name, t.source) for t in f.tools),
+        tools=tuple(
+            Tool(t.name, t.source, tuple(PermissionClass(c, e) for c, e in t.permissions))
+            for t in f.tools
+        ),
         credentials=tuple(
             Credential(c.ref, c.ref_kind, c.inline_secret_present) for c in f.credentials
         ),
         autonomy=f.autonomy,
+        hitl_gates=f.gates,
+    )
+
+
+def _tools(tools: Sequence[Tool]) -> tuple[Tool, ...]:
+    """One tool per (name, source), with the strongest evidence per class (ADR-0029 O4)."""
+    rank = {"possible": 1, "confirmed": 2}
+    merged: dict[tuple[str, str], dict[str, str]] = {}
+    for t in tools:
+        best = merged.setdefault((t.name, t.source), {})
+        for p in t.permission_classes:
+            if rank[p.evidence] > rank.get(best.get(p.cls, ""), 0):
+                best[p.cls] = p.evidence
+    return tuple(
+        Tool(n, s, tuple(PermissionClass(c, e) for c, e in sorted(best.items())))
+        for (n, s), best in sorted(merged.items())
     )
 
 
@@ -209,15 +251,37 @@ def merge(agents: Sequence[Agent]) -> list[Agent]:
             locations=tuple(dict.fromkeys(prev.locations + a.locations)),
             framework=prev.framework,
             model=prev.model,
-            tools=tuple(dict.fromkeys(prev.tools + a.tools)),
+            tools=_tools(prev.tools + a.tools),
             credentials=tuple(dict.fromkeys(prev.credentials + a.credentials)),
             autonomy=prev.autonomy,
+            hitl_gates=tuple(sorted(set(prev.hitl_gates + a.hitl_gates))),
         )
     return [by_id[k] for k in sorted(by_id)]
 
 
+def assess(agents: Sequence[Agent], policy: PolicySet, owner_text: str | None) -> list[Agent]:
+    """Owners from CODEOWNERS (ADR-0029 O6), then the risk score (ADR-0029 O7)."""
+    weights = Weights.from_policy(policy)
+    taxonomy = Taxonomy.from_policy(policy)
+    rules = codeowners.parse(owner_text) if owner_text is not None else ()
+    out = []
+    for a in agents:
+        builtins = builtin_tools(a.kind, a.framework.name if a.framework else None, taxonomy)
+        extra = tuple(
+            Tool(b.name, b.source, tuple(PermissionClass(c, e) for c, e in b.permissions))
+            for b in builtins
+        )
+        first = min(a.locations, key=lambda loc: loc.sort_key())
+        found = codeowners.owners_of(rules, first.file) if isinstance(first, StaticLocation) else ()
+        owner = Owner(" ".join(found), "codeowners") if found else a.owner
+        scored = replace(a, tools=_tools(a.tools + extra), owner=owner)
+        value, _ = score_agent(scored.to_dict(), weights)
+        out.append(replace(scored, risk=Risk(decimal_1dp(value), band(value, weights.bands))))
+    return out
+
+
 def build_inventory(result: ScanResult, policy: PolicySet, repo: str, as_of: str) -> Inventory:
-    agents = merge([to_agent(f, repo) for f in result.findings])
+    agents = assess(merge([to_agent(f, repo) for f in result.findings]), policy, result.codeowners)
     return Inventory(
         tool_version=__version__,
         as_of=as_of,

@@ -1,0 +1,30 @@
+# Commands a revocation playbook prints for the operator (BUILD_PROMPT §6; ADR-0030 O2).
+# ORTHRUS never runs them. <placeholders> are filled in by the operator; {name} and {file} come
+# from the inventory record.
+policy_version: "2026.12.14-1"
+entries:
+  - id: aws-bedrock-agent
+    applies_to: {resource_type: aws_bedrockagent_agent}
+    action: delete the Bedrock agent
+    command: "aws bedrock-agent delete-agent --agent-id <agent-id>"
+    source: {url: "https://docs.aws.amazon.com/cli/latest/reference/bedrock-agent/delete-agent.html", accessed: "2026-12-14"}
+  - id: aws-agentcore-runtime
+    applies_to: {resource_type: aws_bedrockagentcore_agent_runtime}
+    action: delete the AgentCore runtime and all its versions
+    command: "aws bedrock-agentcore-control delete-agent-runtime --agent-runtime-id <agent-runtime-id>"
+    source: {url: "https://docs.aws.amazon.com/cli/latest/reference/bedrock-agentcore-control/delete-agent-runtime.html", accessed: "2026-12-14"}
+  - id: gcp-reasoning-engine
+    applies_to: {resource_type: google_vertex_ai_reasoning_engine}
+    action: delete the deployed agent (reasoningEngines.delete)
+    command: "DELETE https://<location>-aiplatform.googleapis.com/v1/projects/<project-id>/locations/<location>/reasoningEngines/<resource-id>"
+    source: {url: "https://docs.cloud.google.com/gemini/platform/scale/runtime/manage-deployed-agents.md.txt", accessed: "2026-12-14"}
+  - id: k8s-scale-to-zero
+    applies_to: {kind: k8s_workload}
+    action: scale the workload to zero replicas (a Job is deleted instead, with kubectl delete job)
+    command: "kubectl scale <deployment|statefulset>/{name} --replicas=0 -n <namespace>"
+    source: {url: "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_scale/", accessed: "2026-12-14"}
+  - id: gh-workflow-disable
+    applies_to: {kind: ci_agent}
+    action: disable the workflow
+    command: "gh workflow disable {workflow}"
+    source: {url: "https://cli.github.com/manual/gh_workflow_disable", accessed: "2026-12-14"}

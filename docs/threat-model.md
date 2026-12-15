@@ -72,11 +72,12 @@ Mitigations reference the standing rules (§0.8 hostile input, §0.9 supply chai
 
 | Threat | Mitigation | Rule / test |
 |---|---|---|
-| Allowlist widens scope (wildcards like `*`, `/`, `~`, `*.com`) | Schema forbids bare wildcards and root paths; host wildcards limited to one leftmost label under a registrable domain; paths must be files, not directories | §0.10; S2 |
-| Allowlist entry escapes via symlink or `..` | Allowlisted paths resolved and compared after resolution; symlinks not followed for writes | S2, M02, M03 |
-| Case/Unicode tricks to match unintended targets | Normalise (NFC, case-fold for hosts, IDN to A-label) before comparison | S2 |
+| Allowlist widens scope (wildcards like `*`, `/`, `~`, `*.com`) | File entries are exact paths: any `*`, `?` or `[` invalidates the whole allowlist; entries must be regular files inside `--root`. Host entries are reserved until Phase 10, and the schema refuses any now | §0.10; S2; ADR-0030 O4 |
+| Allowlist entry escapes via symlink or `..` | Both paths go through `resolve_within` (no `..`, no absolute paths, no symlink leaving the root); a target or entry that is itself a symlink is refused; membership is by file identity (`samefile`) | S2, M02, M03 |
+| Case/Unicode tricks to match unintended targets | Paths are compared by file identity, not text, so two spellings match only if the file system says they are one file (case-insensitive or normalising file systems included). Host normalisation (case-fold, IDN to A-label) comes with host entries in Phase 10 | S2; ADR-0030 O4 |
 | Empty or missing allowlist | Deny: do nothing, explain, exit 2 | §0.10; S2 |
-| `cutoff --apply` corrupts a config | Byte-for-byte backup before edit, recorded in tlog; idempotent; `--revert` restores and is tested by round-trip | Phase 9 A4 |
+| `cutoff --apply` corrupts a config | Byte-for-byte backup before edit, checked by SHA-256; atomic replace; recorded in the tlog; idempotent; `--revert` restores only if the file is unchanged since, tested by round trip | ADR-0030 O5; `tests/risk/test_cli_risk.py` |
+| A crafted name in scanned code turns a printed playbook command into a different shell command (`x; rm -rf ~`) | A repository value enters a command only if it matches a plain-name pattern; otherwise a `<placeholder>` is printed | ADR-0030 O2; `tests/risk/test_playbook.py` |
 | Allowlist used to point `probe` at internal services (SSRF-style) | GET only, no auth headers, no cookies, timeouts, size caps, no redirects off-allowlist, rate limit; resolved IPs in private/loopback/link-local ranges refused unless the allowlist names them explicitly as IP literals | Phase 10 A4 |
 
 ### 4.5 Probed hosts (AD5)

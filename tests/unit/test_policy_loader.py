@@ -44,7 +44,9 @@ def test_bundled_policy_loads_and_yields_limits(policy_dir: Path) -> None:
             "scope",
         )
     }
-    assert set(policy.versions()) == {LIMITS} | surfaces
+    names = ("hitl", "permission_taxonomy", "playbook_actions", "weights")
+    risk = {f"risk/{n}.yaml" for n in names}
+    assert set(policy.versions()) == {LIMITS} | surfaces | risk
     assert policy.limits().max_json_depth == 64
 
 

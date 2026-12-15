@@ -19,6 +19,12 @@ class CredentialRef:
 class ToolRef:
     name: str
     source: str  # mcp_server | function | builtin
+    # ADR-0029 O4: (class, evidence) pairs, filled by orthrus.risk.classify at scan time.
+    permissions: tuple[tuple[str, str], ...] = ()
+    # MCP entries only: package names from command/args (matching only, never output: S1), and
+    # whether the server is reached over HTTP.
+    packages: tuple[str, ...] = ()
+    remote: bool = False
 
 
 @dataclass(frozen=True)
@@ -44,6 +50,8 @@ class StaticFinding:
     # they build the finding, so the fragment (which can hold secrets) never leaves them; the scan
     # fills it from the source span for code kinds.
     config_sha256: str = ""
+    # ADR-0029 O5: approval gates found, as "<signature id>:<tool or *>".
+    gates: tuple[str, ...] = ()
 
 
 def anchor_text(lines: list[str], line: int, token: str) -> str:

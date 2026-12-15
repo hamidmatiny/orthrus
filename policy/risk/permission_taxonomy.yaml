@@ -1,0 +1,191 @@
+# Permission evidence for risk scoring (BUILD_PROMPT §6; ADR-0029 O4).
+# kinds: call (a call inside a tool body; confirmed), mcp_package (an MCP server package),
+# mcp_remote (an MCP server reached over HTTP), name (a word in a tool name; possible) and
+# builtin (a coding-agent CLI's built-in tools; possible). A call `match` ending in "." or "/" is
+# a prefix of the import-resolved name; one starting with "." is a suffix of the name as written.
+policy_version: "2026.12.14-1"
+entries:
+  - {id: "call.python.exec.subprocess-prefix", kind: call, language: python, match: "subprocess.", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.os.system", kind: call, language: python, match: "os.system", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.os.popen", kind: call, language: python, match: "os.popen", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.os.execv", kind: call, language: python, match: "os.execv", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.os.execvp", kind: call, language: python, match: "os.execvp", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.os.spawnv", kind: call, language: python, match: "os.spawnv", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.asyncio.create_subprocess_exec", kind: call, language: python, match: "asyncio.create_subprocess_exec", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.asyncio.create_subprocess_shell", kind: call, language: python, match: "asyncio.create_subprocess_shell", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.exec", kind: call, language: python, match: "exec", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.eval", kind: call, language: python, match: "eval", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.exec.pty.spawn", kind: call, language: python, match: "pty.spawn", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.os.remove", kind: call, language: python, match: "os.remove", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.os.unlink", kind: call, language: python, match: "os.unlink", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.os.rename", kind: call, language: python, match: "os.rename", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.os.replace", kind: call, language: python, match: "os.replace", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.os.makedirs", kind: call, language: python, match: "os.makedirs", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.os.rmdir", kind: call, language: python, match: "os.rmdir", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.shutil.rmtree", kind: call, language: python, match: "shutil.rmtree", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.shutil.move", kind: call, language: python, match: "shutil.move", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.shutil.copy", kind: call, language: python, match: "shutil.copy", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.shutil.copyfile", kind: call, language: python, match: "shutil.copyfile", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.shutil.copytree", kind: call, language: python, match: "shutil.copytree", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.write_text-suffix", kind: call, language: python, match: ".write_text", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.fs_write.write_bytes-suffix", kind: call, language: python, match: ".write_bytes", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.net.requests-prefix", kind: call, language: python, match: "requests.", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.net.httpx-prefix", kind: call, language: python, match: "httpx.", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.net.urllib.request-prefix", kind: call, language: python, match: "urllib.request.", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.net.aiohttp-prefix", kind: call, language: python, match: "aiohttp.", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.net.socket.create_connection", kind: call, language: python, match: "socket.create_connection", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.net.http.client-prefix", kind: call, language: python, match: "http.client.", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.msg.smtplib-prefix", kind: call, language: python, match: "smtplib.", class: msg, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.msg.slack_sdk-prefix", kind: call, language: python, match: "slack_sdk.", class: msg, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.msg.twilio-prefix", kind: call, language: python, match: "twilio.", class: msg, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.msg.sendgrid-prefix", kind: call, language: python, match: "sendgrid.", class: msg, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.pay.stripe-prefix", kind: call, language: python, match: "stripe.", class: pay, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.pay.braintree-prefix", kind: call, language: python, match: "braintree.", class: pay, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.pay.paypalrestsdk-prefix", kind: call, language: python, match: "paypalrestsdk.", class: pay, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.cloud.boto3-prefix", kind: call, language: python, match: "boto3.", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.cloud.botocore-prefix", kind: call, language: python, match: "botocore.", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.cloud.google.cloud-prefix", kind: call, language: python, match: "google.cloud.", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.cloud.azure-prefix", kind: call, language: python, match: "azure.", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.cloud.kubernetes-prefix", kind: call, language: python, match: "kubernetes.", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.secrets.hvac-prefix", kind: call, language: python, match: "hvac.", class: secrets, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.secrets.keyring.get_password", kind: call, language: python, match: "keyring.get_password", class: secrets, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.secrets.google.cloud.secretmanager-prefix", kind: call, language: python, match: "google.cloud.secretmanager.", class: secrets, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.python.secrets.azure.keyvault-prefix", kind: call, language: python, match: "azure.keyvault.", class: secrets, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.exec.child_process-prefix", kind: call, language: ts, match: "child_process.", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.exec.execa-prefix", kind: call, language: ts, match: "execa.", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.exec.execa", kind: call, language: ts, match: "execa", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.exec.shelljs-prefix", kind: call, language: ts, match: "shelljs.", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.exec.eval", kind: call, language: ts, match: "eval", class: exec, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.writeFile", kind: call, language: ts, match: "fs.writeFile", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.writeFileSync", kind: call, language: ts, match: "fs.writeFileSync", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.appendFile", kind: call, language: ts, match: "fs.appendFile", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.appendFileSync", kind: call, language: ts, match: "fs.appendFileSync", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.unlink", kind: call, language: ts, match: "fs.unlink", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.unlinkSync", kind: call, language: ts, match: "fs.unlinkSync", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.rm", kind: call, language: ts, match: "fs.rm", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.rmSync", kind: call, language: ts, match: "fs.rmSync", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.rename", kind: call, language: ts, match: "fs.rename", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.renameSync", kind: call, language: ts, match: "fs.renameSync", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.mkdir", kind: call, language: ts, match: "fs.mkdir", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.mkdirSync", kind: call, language: ts, match: "fs.mkdirSync", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs-promises-prefix", kind: call, language: ts, match: "fs/promises.", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.fs_write.fs.promises-prefix", kind: call, language: ts, match: "fs.promises.", class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.net.fetch", kind: call, language: ts, match: "fetch", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.net.axios-prefix", kind: call, language: ts, match: "axios.", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.net.axios", kind: call, language: ts, match: "axios", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.net.node-fetch", kind: call, language: ts, match: "node-fetch", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.net.got", kind: call, language: ts, match: "got", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.net.undici-prefix", kind: call, language: ts, match: "undici.", class: net, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.msg.nodemailer-prefix", kind: call, language: ts, match: "nodemailer.", class: msg, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.msg.slack-web-api-prefix", kind: call, language: ts, match: "@slack/web-api.", class: msg, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.msg.twilio-prefix", kind: call, language: ts, match: "twilio.", class: msg, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.msg.sendgrid-mail-prefix", kind: call, language: ts, match: "@sendgrid/mail.", class: msg, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.pay.stripe-prefix", kind: call, language: ts, match: "stripe.", class: pay, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.pay.stripe", kind: call, language: ts, match: "stripe", class: pay, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.pay.braintree-prefix", kind: call, language: ts, match: "braintree.", class: pay, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.cloud.aws-sdk--prefix", kind: call, language: ts, match: "@aws-sdk/", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.cloud.google-cloud--prefix", kind: call, language: ts, match: "@google-cloud/", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.cloud.azure--prefix", kind: call, language: ts, match: "@azure/", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.cloud.kubernetes-client-node-prefix", kind: call, language: ts, match: "@kubernetes/client-node.", class: cloud, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.secrets.aws-sdk-client-secrets-manager-prefix", kind: call, language: ts, match: "@aws-sdk/client-secrets-manager.", class: secrets, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.secrets.azure-keyvault-secrets-prefix", kind: call, language: ts, match: "@azure/keyvault-secrets.", class: secrets, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.secrets.google-cloud-secret-manager-prefix", kind: call, language: ts, match: "@google-cloud/secret-manager.", class: secrets, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: "call.ts.secrets.node-vault-prefix", kind: call, language: ts, match: "node-vault.", class: secrets, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: call.python.fs_write.open, kind: call, language: python, match: "open", write_mode: true, class: fs_write, evidence: confirmed, source: {adr: ADR-0029}}
+  - {id: mcp.server-filesystem, kind: mcp_package, package: "@modelcontextprotocol/server-filesystem", class: fs_write, evidence: confirmed, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/src/filesystem/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.git, kind: mcp_package, package: "mcp-server-git", class: fs_write, evidence: confirmed, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/src/git/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.fetch, kind: mcp_package, package: "mcp-server-fetch", class: net, evidence: confirmed, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/src/fetch/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.brave-search, kind: mcp_package, package: "@brave/brave-search-mcp-server", class: net, evidence: possible, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.server-brave-search, kind: mcp_package, package: "@modelcontextprotocol/server-brave-search", class: net, evidence: possible, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.server-puppeteer, kind: mcp_package, package: "@modelcontextprotocol/server-puppeteer", class: net, evidence: possible, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.server-slack, kind: mcp_package, package: "@modelcontextprotocol/server-slack", class: msg, evidence: possible, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.server-github, kind: mcp_package, package: "@modelcontextprotocol/server-github", class: net, evidence: possible, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.server-gitlab, kind: mcp_package, package: "@modelcontextprotocol/server-gitlab", class: net, evidence: possible, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.server-gdrive, kind: mcp_package, package: "@modelcontextprotocol/server-gdrive", class: net, evidence: possible, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.server-aws-kb-retrieval, kind: mcp_package, package: "@modelcontextprotocol/server-aws-kb-retrieval", class: cloud, evidence: possible, source: {url: "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md", accessed: "2026-12-14"}}
+  - {id: mcp.remote, kind: mcp_remote, class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.shell, kind: name, word: "shell", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.bash, kind: name, word: "bash", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.exec, kind: name, word: "exec", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.execute, kind: name, word: "execute", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.terminal, kind: name, word: "terminal", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.subprocess, kind: name, word: "subprocess", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.eval, kind: name, word: "eval", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.command, kind: name, word: "command", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.write, kind: name, word: "write", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.delete, kind: name, word: "delete", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.remove, kind: name, word: "remove", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.save, kind: name, word: "save", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.edit, kind: name, word: "edit", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.move, kind: name, word: "move", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.rename, kind: name, word: "rename", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.mkdir, kind: name, word: "mkdir", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.overwrite, kind: name, word: "overwrite", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.fetch, kind: name, word: "fetch", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.http, kind: name, word: "http", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.browse, kind: name, word: "browse", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.browser, kind: name, word: "browser", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.scrape, kind: name, word: "scrape", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.crawl, kind: name, word: "crawl", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.url, kind: name, word: "url", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.web, kind: name, word: "web", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.download, kind: name, word: "download", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.secret, kind: name, word: "secret", class: secrets, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.secrets, kind: name, word: "secrets", class: secrets, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.credential, kind: name, word: "credential", class: secrets, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.credentials, kind: name, word: "credentials", class: secrets, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.password, kind: name, word: "password", class: secrets, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.vault, kind: name, word: "vault", class: secrets, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.apikey, kind: name, word: "apikey", class: secrets, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.email, kind: name, word: "email", class: msg, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.mail, kind: name, word: "mail", class: msg, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.slack, kind: name, word: "slack", class: msg, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.sms, kind: name, word: "sms", class: msg, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.notify, kind: name, word: "notify", class: msg, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.tweet, kind: name, word: "tweet", class: msg, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.message, kind: name, word: "message", class: msg, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.pay, kind: name, word: "pay", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.payment, kind: name, word: "payment", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.payments, kind: name, word: "payments", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.refund, kind: name, word: "refund", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.charge, kind: name, word: "charge", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.invoice, kind: name, word: "invoice", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.payout, kind: name, word: "payout", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.transfer, kind: name, word: "transfer", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.stripe, kind: name, word: "stripe", class: pay, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.deploy, kind: name, word: "deploy", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.terraform, kind: name, word: "terraform", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.kubectl, kind: name, word: "kubectl", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.kubernetes, kind: name, word: "kubernetes", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.k8s, kind: name, word: "k8s", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.ec2, kind: name, word: "ec2", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.aws, kind: name, word: "aws", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.gcp, kind: name, word: "gcp", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: name.azure, kind: name, word: "azure", class: cloud, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.claude-code.shell, kind: builtin, framework: "claude-code", tool: "shell", class: exec, evidence: possible, source: {url: "https://code.claude.com/docs/en/permissions", accessed: "2026-12-14"}}
+  - {id: builtin.claude-code.edit, kind: builtin, framework: "claude-code", tool: "edit", class: fs_write, evidence: possible, source: {url: "https://code.claude.com/docs/en/permissions", accessed: "2026-12-14"}}
+  - {id: builtin.claude-code.web_fetch, kind: builtin, framework: "claude-code", tool: "web_fetch", class: net, evidence: possible, source: {url: "https://code.claude.com/docs/en/permissions", accessed: "2026-12-14"}}
+  - {id: builtin.claude-code-action.shell, kind: builtin, framework: "claude-code-action", tool: "shell", class: exec, evidence: possible, source: {url: "https://code.claude.com/docs/en/permissions", accessed: "2026-12-14"}}
+  - {id: builtin.claude-code-action.edit, kind: builtin, framework: "claude-code-action", tool: "edit", class: fs_write, evidence: possible, source: {url: "https://code.claude.com/docs/en/permissions", accessed: "2026-12-14"}}
+  - {id: builtin.claude-code-action.web_fetch, kind: builtin, framework: "claude-code-action", tool: "web_fetch", class: net, evidence: possible, source: {url: "https://code.claude.com/docs/en/permissions", accessed: "2026-12-14"}}
+  - {id: builtin.codex.shell, kind: builtin, framework: "codex", tool: "shell", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.codex.edit, kind: builtin, framework: "codex", tool: "edit", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.codex.web_fetch, kind: builtin, framework: "codex", tool: "web_fetch", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.codex-action.shell, kind: builtin, framework: "codex-action", tool: "shell", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.codex-action.edit, kind: builtin, framework: "codex-action", tool: "edit", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.codex-action.web_fetch, kind: builtin, framework: "codex-action", tool: "web_fetch", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.gemini-cli.shell, kind: builtin, framework: "gemini-cli", tool: "shell", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.gemini-cli.edit, kind: builtin, framework: "gemini-cli", tool: "edit", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.gemini-cli.web_fetch, kind: builtin, framework: "gemini-cli", tool: "web_fetch", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.run-gemini-cli.shell, kind: builtin, framework: "run-gemini-cli", tool: "shell", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.run-gemini-cli.edit, kind: builtin, framework: "run-gemini-cli", tool: "edit", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.run-gemini-cli.web_fetch, kind: builtin, framework: "run-gemini-cli", tool: "web_fetch", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.copilot-cli.shell, kind: builtin, framework: "copilot-cli", tool: "shell", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.copilot-cli.edit, kind: builtin, framework: "copilot-cli", tool: "edit", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.copilot-cli.web_fetch, kind: builtin, framework: "copilot-cli", tool: "web_fetch", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.copilot-coding-agent.shell, kind: builtin, framework: "copilot-coding-agent", tool: "shell", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.copilot-coding-agent.edit, kind: builtin, framework: "copilot-coding-agent", tool: "edit", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.copilot-coding-agent.web_fetch, kind: builtin, framework: "copilot-coding-agent", tool: "web_fetch", class: net, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.antigravity.shell, kind: builtin, framework: "antigravity", tool: "shell", class: exec, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.antigravity.edit, kind: builtin, framework: "antigravity", tool: "edit", class: fs_write, evidence: possible, source: {adr: ADR-0029}}
+  - {id: builtin.antigravity.web_fetch, kind: builtin, framework: "antigravity", tool: "web_fetch", class: net, evidence: possible, source: {adr: ADR-0029}}

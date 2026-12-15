@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/schemas/playbook-v1.schema.json",
+  "title": "ORTHRUS revocation playbook v1 (ADR-0030)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_id",
+    "name",
+    "kind",
+    "risk",
+    "rotate_credentials",
+    "disable_mcp_entries",
+    "disable_ci_workflows",
+    "stop_resources",
+    "verify",
+    "notes",
+    "policy_versions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "agent_id": {
+      "type": "string",
+      "pattern": "^urn:orthrus:agent:[a-z0-9][a-z0-9-]{0,62}:[0-9a-f]{16}$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "risk": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "band"
+          ],
+          "properties": {
+            "score": {
+              "type": "string",
+              "pattern": "^(100\\.0|[0-9]{1,2}\\.[0-9])$"
+            },
+            "band": {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "rotate_credentials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "ref_kind",
+          "configured_in"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "ref_kind": {
+            "enum": [
+              "env",
+              "ci_secret",
+              "k8s_secret",
+              "file",
+              "other"
+            ]
+          },
+          "configured_in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "disable_mcp_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "line",
+          "server"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "server": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "disable_ci_workflows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "action",
+          "command",
+          "policy_entry"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "policy_entry": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stop_resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "action",
+          "command",
+          "policy_entry"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "policy_entry": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "policy_versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

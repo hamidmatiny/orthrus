@@ -19,6 +19,8 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 - **Score the blind set once** (operator, 2026-12-13; ADR-0026 O6). After all fixes, the operator hands over its manifest and labels. Check both committed fingerprints, validate the labels unchanged, score once into `bench/results/blind_ledger.jsonl` (id `phase-13`), totals only.
 
+- **Label permission classes on the fresh set** (operator, 2026-12-14; ADR-0029 O8). The same independent labeller process that labels the fresh set's other attributes also labels each agent's permission classes, from the seven classes in `policy/risk/permission_taxonomy.yaml`, as ground truth. Commit them with the set's labels, before any scan. Report permission-class accuracy next to the release gate and outside it: no new gate condition.
+
 ## Before Phase 13 (possible, not scheduled)
 
 - **A possible second accuracy round** (operator, 2026-12-12). Only if the operator decides to run it, and not now. The Phase 5 fixes that relied on documented framework APIs transferred to the holdout, and the structural ones mostly did not (ADR-0014, Results). A further round:

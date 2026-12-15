@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/policy/schema/risk.permission_taxonomy.schema.json",
+  "title": "ORTHRUS permission evidence taxonomy (ADR-0029 O4)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "policy_version",
+    "entries"
+  ],
+  "properties": {
+    "policy_version": {
+      "type": "string",
+      "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]+$"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "source"
+        ],
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "class",
+              "evidence",
+              "source",
+              "language",
+              "match"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              "class": {
+                "enum": [
+                  "exec",
+                  "fs_write",
+                  "net",
+                  "secrets",
+                  "msg",
+                  "pay",
+                  "cloud"
+                ]
+              },
+              "evidence": {
+                "enum": [
+                  "confirmed",
+                  "possible"
+                ]
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "kind": {
+                "const": "call"
+              },
+              "language": {
+                "enum": [
+                  "python",
+                  "ts"
+                ]
+              },
+              "match": {
+                "type": "string",
+                "minLength": 1
+              },
+              "write_mode": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "class",
+              "evidence",
+              "source",
+              "package"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              "class": {
+                "enum": [
+                  "exec",
+                  "fs_write",
+                  "net",
+                  "secrets",
+                  "msg",
+                  "pay",
+                  "cloud"
+                ]
+              },
+              "evidence": {
+                "enum": [
+                  "confirmed",
+                  "possible"
+                ]
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "kind": {
+                "const": "mcp_package"
+              },
+              "package": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "class",
+              "evidence",
+              "source"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              "class": {
+                "enum": [
+                  "exec",
+                  "fs_write",
+                  "net",
+                  "secrets",
+                  "msg",
+                  "pay",
+                  "cloud"
+                ]
+              },
+              "evidence": {
+                "enum": [
+                  "confirmed",
+                  "possible"
+                ]
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "kind": {
+                "const": "mcp_remote"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "class",
+              "evidence",
+              "source",
+              "word"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              "class": {
+                "enum": [
+                  "exec",
+                  "fs_write",
+                  "net",
+                  "secrets",
+                  "msg",
+                  "pay",
+                  "cloud"
+                ]
+              },
+              "evidence": {
+                "enum": [
+                  "confirmed",
+                  "possible"
+                ]
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "kind": {
+                "const": "name"
+              },
+              "word": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "class",
+              "evidence",
+              "source",
+              "framework",
+              "tool"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              "class": {
+                "enum": [
+                  "exec",
+                  "fs_write",
+                  "net",
+                  "secrets",
+                  "msg",
+                  "pay",
+                  "cloud"
+                ]
+              },
+              "evidence": {
+                "enum": [
+                  "confirmed",
+                  "possible"
+                ]
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "kind": {
+                "const": "builtin"
+              },
+              "framework": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "type": "string",
+                "pattern": "^[a-z_]+$"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "accessed"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "accessed": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "adr"
+          ],
+          "properties": {
+            "adr": {
+              "type": "string",
+              "pattern": "^ADR-[0-9]{4}$"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
