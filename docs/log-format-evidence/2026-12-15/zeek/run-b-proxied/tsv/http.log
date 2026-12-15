@@ -1,0 +1,11 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	http
+#open	2026-12-15-17-39-04
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	trans_depth	method	host	uri	referrer	version	user_agent	origin	request_body_len	response_body_len	status_code	status_msg	info_code	info_msg	tags	username	password	proxied	orig_fuids	orig_filenames	orig_mime_types	resp_fuids	resp_filenames	resp_mime_types
+#types	time	string	addr	port	addr	port	count	string	string	string	string	string	string	string	count	count	count	string	count	string	set[enum]	string	string	set[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]
+1797356335.363765	CRJQn92UXwupTbh5ua	172.30.0.3	55946	172.30.0.2	3128	1	CONNECT	example.org:443	example.org:443	-	1.1	curl/8.24.0	-	0	0	200	Connection established	-	-	(empty)	-	-	PROXY-CONNECTION -> Keep-Alive	-	-	-	-	-	-
+1797356335.528782	CEPHsw3anKKDwpSdcg	172.30.0.3	55954	172.30.0.2	3128	1	GET	example.com	http://example.com/	-	1.1	curl/8.24.0	-	0	577	200	OK	-	-	(empty)	-	-	PROXY-CONNECTION -> Keep-Alive	-	-	-	FOHrfV3xJALH1NCzZ	-	text/html
+#close	2026-12-15-17-39-04

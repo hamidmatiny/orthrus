@@ -1,0 +1,12 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	dns
+#open	2026-12-15-17-38-11
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	trans_id	rtt	query	qclass	qclass_name	qtype	qtype_name	rcode	rcode_name	AA	TC	RD	RA	Z	answers	TTLs	rejected	opcode	opcode_name
+#types	time	string	addr	port	addr	port	enum	count	interval	string	count	string	count	string	count	string	bool	bool	bool	bool	count	vector[string]	vector[interval]	bool	count	string
+1797356287.318043	CuIXDH1LjZU3Yq0255	172.30.0.2	58102	1.1.1.1	53	udp	33947	0.042355	example.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	2	172.66.147.243,104.20.23.154	185.000000,185.000000	F	0	query
+1797356287.375073	C6zKjg4gq4eY0SFZif	172.30.0.2	37238	1.1.1.1	53	udp	11068	0.109979	example.org	1	C_INTERNET	28	AAAA	0	NOERROR	F	F	T	T	2	2606:4700:10::6814:1a88,2606:4700:10::ac42:9ded	35.000000,35.000000	F	0	query
+1797356287.505895	Cvjc514iqc4z9b3y8l	172.30.0.2	51251	1.1.1.1	53	udp	43600	-	does-not-exist.invalid	1	C_INTERNET	1	A	3	NXDOMAIN	F	F	T	F	2	-	-	F	0	query
+#close	2026-12-15-17-38-11

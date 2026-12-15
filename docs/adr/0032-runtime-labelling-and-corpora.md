@@ -13,12 +13,27 @@ This ADR is written before any runtime corpus or label exists, and before any pa
 Three facts shape the corpora:
 - **No real logs are available.** Real proxy, DNS and network-monitor logs that contain LLM API traffic are not published under a usable licence: they reveal people's hosts and traffic.
 - **The labeller must be independent of the fixer.** Since ADR-0026, a holdout's labels come from a labeller of a different AI family, and Claude never edits them. Synthetic logs are a special case. Whoever writes the log also decides the truth, so the holdout's **logs** must come from that labeller too, not only its labels.
-- **Log formats were checked against primary documentation:**
+- **Log formats were checked against primary documentation, and Squid and Zeek also against their real output:**
   - Squid's built-in `squid` logformat is `%ts.%03tu %6tr %>a %Ss/%03>Hs %<st %rm %ru %[un %Sh/%<a %mt`.
   - Envoy's JSON access logs use arbitrary keys filled by command operators, for example `%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%` and `%REQ(:AUTHORITY)%`.
   - Zeek writes `dns.log`, `http.log` and `ssl.log`, with one JSON object per line when `LogAscii::use_json=T`, and flattens `id` to `id.orig_h` and the like.
   - CoreDNS's `log` plugin writes `{remote}:{port} - {>id} "{type} {class} {name} {proto} {size} {>do} {>bufsize}" {rcode} {>rflags} {rsize} {duration}`, printed with an `[INFO]` prefix.
-  - Not confirmed from a primary source: how Squid writes a `CONNECT` request's URL, and the Zeek TSV header lines.
+  - **A local run on 2026-12-15 recorded what Squid 6.13 and Zeek 9.0.2 really write** (`docs/log-format-evidence/2026-12-15/`, with image digests, client scripts and capture hashes). What it settled:
+    - **Squid `CONNECT`:** logs its URL as `host:port`, for example `TCP_TUNNEL/200 6519 CONNECT example.org:443 - HIER_DIRECT/172.66.157.237 -`. A `CONNECT` to a name that does not resolve logs `TCP_TUNNEL/503 0 ... HIER_NONE/- -`.
+    - **Zeek's default output is TSV.** Each log has these header lines:
+      - `#separator \x09`, `#set_separator`, `#empty_field (empty)`, `#unset_field -` and `#path`;
+      - `#open`;
+      - `#fields` and `#types`.
+
+      It ends with `#close`.
+    - **Zeek JSON leaves unset fields out of the object.**
+    - **Zeek 9.0.2's `dns.log`** ends with `opcode` and `opcode_name`.
+    - **Zeek uids** are 18 characters.
+    - **A proxied `CONNECT`:**
+      - In `http.log`, `host` and `uri` are both `host:port`, and `status_msg` is `Connection established`.
+      - Its TLS session appears in `ssl.log` under the same uid, with the proxy as responder and the real `server_name`.
+    - **A proxied `GET`** has an absolute `uri`.
+  - **Envoy and CoreDNS** rest on their documentation only. They were not run.
 
 ## Options considered
 
@@ -69,14 +84,20 @@ Labels describe ground truth: what the source did, as the scenario that produced
 - **No benchmark corpus in this phase.** The probe is tested against a local fixture server on `127.0.0.1` (P10-A4). No public set of real card endpoints can be labelled before probing without probing them.
 
 ### O4. Who writes the runtime corpora
-- **(a) `runtime/dev`: Claude writes the logs and labels, as for `bench/dev` (ADR-0007). `runtime/holdout`: the independent labeller writes both the logs and the labels (ADR-0026 O1(a)). Chosen, subject to the operator's confirmation.**
+- **(a) `runtime/dev`: Claude writes the logs and labels, as for `bench/dev` (ADR-0007). `runtime/holdout`: the independent labeller writes both the logs and the labels (ADR-0026 O1(a)). Chosen; approved by the operator on 2026-12-15 with the conditions below.**
   - **The dev set** may guide fixes. It covers:
-    - Squid native, Envoy JSON, and Zeek JSON (`dns`, `http`, `ssl`) and CoreDNS logs;
+    - Squid native, Envoy JSON, Zeek TSV and JSON (`dns`, `http`, `ssl`), and CoreDNS logs;
     - several providers;
     - remote MCP hosts;
     - lookalikes, single contacts, an internationalised name, and IPv6 sources.
   - **The holdout:**
     - **Written by the labeller from a written brief** (`docs/runtime-labeller-brief.md`): the four formats, balanced across formats and providers, with the same kinds of hard negatives.
+    - **Conditions set by the operator on approval (2026-12-15), and written into the brief:**
+      - **(a) No host list from ORTHRUS's policy.** The brief names no provider host. The labeller chooses LLM and MCP provider API hosts from vendor documentation, including providers ORTHRUS may not know, and cites each one with a URL and an access date. This keeps the holdout from measuring only the hosts ORTHRUS already lists.
+      - **(b) Realistic background traffic.** The logs include ordinary web, CDN, software-update and telemetry traffic, not only test cases.
+      - **(c) A minimum size:** at least 40 positive and at least 40 negative labels across the four formats.
+      - **(d) Client addresses** only from private ranges (RFC 1918, RFC 4193) and documentation ranges (RFC 5737, RFC 3849).
+    - **The architect reviews the brief** before the labeller receives it.
     - **Byte-for-byte.** The operator supplies the logs, `labels.yaml` and the labeller's full report, and Claude commits them unchanged.
     - **Validated first.** Claude runs every label check, the schema, the semantic checks and the anchor check. On any error Claude lists it and stops, without fixing anything.
     - **Never used for fixes.** It is scored once, at the Phase 10 boundary (`ORTHRUS_HOLDOUT_UNSEAL=phase-10`), with totals only.
@@ -85,12 +106,17 @@ Labels describe ground truth: what the source did, as the scenario that produced
 - (d) A seeded generator script. Rejected. Its author decides every scenario, so it is (b) with extra steps, and it would encode the detector's assumptions.
 
 ### O5. Formats in the corpora
-- **(a) Squid native; Envoy JSON with documented keys; Zeek JSON; CoreDNS default. Chosen.**
+- **(a) Squid native; Envoy JSON with documented keys; Zeek default TSV and Zeek JSON; CoreDNS default. Chosen.**
   - **Envoy keys.** Envoy's JSON keys are chosen by whoever configures it. The corpora name each key after its operator, in lower case: `start_time`, `downstream_remote_address`, `authority`, `method`, `path`, `response_code`, `upstream_host`. The parser takes a key mapping, with this as its default.
-  - **Zeek is JSON only** in this phase. The TSV header was not confirmed from a primary source, and Zeek documents JSON output.
+  - **Zeek in both encodings.** TSV is Zeek's default, and JSON is a common setting. Each set holds Zeek logs in `zeek/tsv/` and `zeek/json/`, shaped as the recorded run wrote them. Both count as one format for balance and stratification.
   - **CoreDNS lines carry no timestamp** in the default format, so the ten-minute window cannot be read from a line. Each CoreDNS corpus file states, in the set's README, that it covers a capture shorter than ten minutes, and its labels treat the whole file as one window. The parser does the same and reports that a file had no timestamps.
-  - **Squid `CONNECT` lines** carry `host:port` in the URL field. That is the request-target of `CONNECT` in RFC 9110 (authority-form). Squid's own documentation does not show this, so it is an assumption, to be checked against a real Squid log if one becomes available.
-- (b) Zeek TSV as well. Deferred until its header is confirmed.
+  - **Squid `CONNECT` lines** carry `host:port` in the URL field, as Squid 6.13 wrote them in the recorded run. This is the authority-form request-target of RFC 9110.
+- (b) Zeek JSON only. Rejected once the run showed the TSV header. TSV is Zeek's default, so a parser that reads only JSON would not read Zeek's default output.
+- (c) Formats from documentation only. Rejected for Squid and Zeek. The run found four differences from the first dev corpus, all in its Zeek logs, and all of which documentation alone had not caught:
+  - the `CONNECT` host in `http.log`;
+  - the tunnelled TLS in `ssl.log`;
+  - the `dns.log` opcode fields;
+  - the uid length.
 
 ### O6. Scoring
 - **Matching:** a finding matches a label when the file, the normalised source, the kind and the endpoint class are the same. Line numbers locate the label for the anchor check, but do not decide the match. A log's line order carries no meaning beyond time.
@@ -102,8 +128,8 @@ Labels describe ground truth: what the source did, as the scenario that produced
 - **O1(a):** one label per log file, source and endpoint class.
 - **O2:** K6 positives are two or more contacts within ten minutes to one class's API hosts. Lookalikes, non-API provider hosts and single contacts are negatives. A source the log cannot identify is uncertain.
 - **O3:** K7 rules as above, with no corpus this phase.
-- **O4(a):** dev by Claude. The holdout's logs and labels come from the independent labeller, committed unchanged, and are scored once with totals only. This needs the operator's confirmation, and the operator runs the labeller.
-- **O5(a):** the formats as listed.
+- **O4(a):** dev by Claude. The holdout's logs and labels come from the independent labeller, committed unchanged, and are scored once with totals only. Approved by the operator with conditions (a) to (d); the operator runs the labeller after the architect reviews the brief.
+- **O5(a):** the formats as listed. Squid and Zeek are as recorded in the 2026-12-15 run; Envoy and CoreDNS are from their documentation.
 - **O6:** matching by file, source, kind and class.
 
 **Label format.** `bench/scorer/labels.schema.json` gains:
@@ -128,7 +154,13 @@ Labels describe ground truth: what the source did, as the scenario that produced
 - Zeek, `DNS::Info`, `HTTP::Info`, `SSL::Info` and JSON logs: https://docs.zeek.org/en/master/scripts/base/protocols/dns/main.zeek.html, https://docs.zeek.org/en/master/scripts/base/protocols/http/main.zeek.html, https://docs.zeek.org/en/master/scripts/base/protocols/ssl/main.zeek.html, https://docs.zeek.org/en/master/logs/dns.html (accessed 2026-12-14).
 - CoreDNS, `log` plugin: https://coredns.io/plugins/log/ (accessed 2026-12-14).
 - RFC 9110, HTTP Semantics, §9.3.6 CONNECT (authority-form request target): https://www.rfc-editor.org/rfc/rfc9110#section-9.3.6
+- **Local run, 2026-12-15:** `docs/log-format-evidence/2026-12-15/README.md`.
+  - `ubuntu/squid@sha256:6a097f68bae708cedbabd6188d68c7e2e7a38cedd05a176e1cc0ba29e3bbe029` (Squid 6.13);
+  - `zeek/zeek@sha256:3e411089767bdcb3c5e6c07c1326d8bbad95a7a5515c7fc345ca48373ca66366` (Zeek 9.0.2);
+  - `alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc` (client).
+- Operator decision on O4 with conditions (a) to (d), 2026-12-15.
+- Address ranges: RFC 1918, RFC 4193, RFC 5737, RFC 3849.
 
 ## Status
 
-Proposed, 2026-12-14 (Phase 10). O4(a) awaits the operator's confirmation; the rest is accepted with this ADR.
+Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run.
