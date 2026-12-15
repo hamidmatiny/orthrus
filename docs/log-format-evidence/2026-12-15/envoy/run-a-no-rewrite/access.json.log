@@ -1,0 +1,6 @@
+{"authority":"svc.example.com","downstream_remote_address":"172.31.0.3","method":"GET","path":"/","response_code":530,"start_time":"2026-12-15T19:40:03.862Z","upstream_host":"104.20.23.154:80"}
+{"authority":"svc.example.com","downstream_remote_address":"172.31.0.3","method":"POST","path":"/v1/items","response_code":405,"start_time":"2026-12-15T19:40:04.193Z","upstream_host":"172.66.147.243:80"}
+{"authority":"other.example.net","downstream_remote_address":"172.31.0.3","method":"GET","path":"/","response_code":404,"start_time":"2026-12-15T19:40:04.278Z","upstream_host":null}
+{"authority":"svc.example.com","downstream_remote_address":"fd00:31::3","method":"GET","path":"/","response_code":530,"start_time":"2026-12-15T19:40:04.284Z","upstream_host":"172.66.147.243:80"}
+{"authority":"svc.example.com","downstream_remote_address":"fd00:31::3","method":"POST","path":"/v1/items","response_code":405,"start_time":"2026-12-15T19:40:04.380Z","upstream_host":"172.66.147.243:80"}
+{"authority":"other.example.net","downstream_remote_address":"fd00:31::3","method":"GET","path":"/","response_code":404,"start_time":"2026-12-15T19:40:04.524Z","upstream_host":null}

@@ -1,0 +1,6 @@
+[2026-12-15T19:40:03.862Z] "GET / HTTP/1.1" 530 - 0 17 325 324 "-" "curl/8.24.0" "b5e275f7-35d8-45b1-9bec-dcde887788cf" "svc.example.com" "104.20.23.154:80"
+[2026-12-15T19:40:04.193Z] "POST /v1/items HTTP/1.1" 405 - 7 558 76 76 "-" "curl/8.24.0" "b9180a25-6f84-407d-b03d-dbd7d6d1947d" "svc.example.com" "172.66.147.243:80"
+[2026-12-15T19:40:04.278Z] "GET / HTTP/1.1" 404 NR 0 0 0 - "-" "curl/8.24.0" "0210c20a-7949-44f1-a321-dcad3cedcce2" "other.example.net" "-"
+[2026-12-15T19:40:04.284Z] "GET / HTTP/1.1" 530 - 0 17 78 77 "-" "curl/8.24.0" "bca74f07-75f1-41f3-bf7e-dbd074611bd9" "svc.example.com" "172.66.147.243:80"
+[2026-12-15T19:40:04.380Z] "POST /v1/items HTTP/1.1" 405 - 7 558 134 133 "-" "curl/8.24.0" "00eca338-5bb7-4e12-bbea-5b7b6d160dd5" "svc.example.com" "172.66.147.243:80"
+[2026-12-15T19:40:04.524Z] "GET / HTTP/1.1" 404 NR 0 0 0 - "-" "curl/8.24.0" "fa894f30-30ef-49c3-a59d-febbca05d16d" "other.example.net" "-"

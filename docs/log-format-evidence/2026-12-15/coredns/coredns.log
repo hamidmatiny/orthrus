@@ -1,0 +1,6 @@
+[INFO] 172.31.0.4:44932 - 33215 "A IN example.com. udp 52 false 1232" NOERROR qr,rd,ra,ad 94 0.044278125s
+[INFO] 172.31.0.4:52481 - 51856 "AAAA IN example.org. udp 52 false 1232" NOERROR qr,rd,ra,ad 118 0.04755025s
+[INFO] 172.31.0.4:43366 - 51113 "A IN example.net. tcp 52 false 65535" NOERROR qr,rd,ra,ad 94 0.175219375s
+[INFO] 172.31.0.4:48505 - 62963 "A IN example.com. udp 52 true 1232" NOERROR qr,rd,ra,ad 214 0.066237167s
+[INFO] 172.31.0.4:42134 - 30287 "A IN does-not-exist.invalid. udp 63 false 1232" NXDOMAIN qr,rd,ra,ad 126 0.109411916s
+[INFO] [fd00:31::4]:49875 - 40586 "A IN example.com. udp 52 false 1232" NOERROR qr,rd,ra,ad 94 0.08415425s

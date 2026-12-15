@@ -48,10 +48,10 @@ packages = ["src/orthrus"]
 line-length = 100
 target-version = "py312"
 src = ["src", "tests", "scripts", "."]
-# Corpora are hostile test input, not project code (ADR-0007). docs/ is prose: ruff format once
+# Corpora are hostile test input, not project code (ADR-0007, ADR-0032 O4). docs/ is prose: ruff format once
 # rewrote code blocks inside docs/BUILD_PROMPT.md, so it is excluded even when named on the
 # command line (force-exclude). tests/meta/test_docs_guard.py checks both.
-extend-exclude = ["bench/dev", "bench/synthetic_holdout/corpus", "docs"]
+extend-exclude = ["bench/dev", "bench/synthetic_holdout/corpus", "bench/runtime/holdout", "docs"]
 force-exclude = true
 
 [tool.ruff.lint]
@@ -69,7 +69,7 @@ ignore = ["S101"]  # assert is how pytest works
 strict = true
 python_version = "3.12"
 files = ["src", "bench", "scripts"]
-exclude = ["^bench/dev/", "^bench/synthetic_holdout/corpus/"]
+exclude = ["^bench/dev/", "^bench/synthetic_holdout/corpus/", "^bench/runtime/holdout/"]
 
 [[tool.mypy.overrides]]
 module = ["ruamel", "ruamel.*"]

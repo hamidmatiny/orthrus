@@ -13,12 +13,12 @@ This ADR is written before any runtime corpus or label exists, and before any pa
 Three facts shape the corpora:
 - **No real logs are available.** Real proxy, DNS and network-monitor logs that contain LLM API traffic are not published under a usable licence: they reveal people's hosts and traffic.
 - **The labeller must be independent of the fixer.** Since ADR-0026, a holdout's labels come from a labeller of a different AI family, and Claude never edits them. Synthetic logs are a special case. Whoever writes the log also decides the truth, so the holdout's **logs** must come from that labeller too, not only its labels.
-- **Log formats were checked against primary documentation, and Squid and Zeek also against their real output:**
+- **Log formats were checked against primary documentation, and all four against their real output:**
   - Squid's built-in `squid` logformat is `%ts.%03tu %6tr %>a %Ss/%03>Hs %<st %rm %ru %[un %Sh/%<a %mt`.
   - Envoy's JSON access logs use arbitrary keys filled by command operators, for example `%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%` and `%REQ(:AUTHORITY)%`.
   - Zeek writes `dns.log`, `http.log` and `ssl.log`, with one JSON object per line when `LogAscii::use_json=T`, and flattens `id` to `id.orig_h` and the like.
   - CoreDNS's `log` plugin writes `{remote}:{port} - {>id} "{type} {class} {name} {proto} {size} {>do} {>bufsize}" {rcode} {>rflags} {rsize} {duration}`, printed with an `[INFO]` prefix.
-  - **A local run on 2026-12-15 recorded what Squid 6.13 and Zeek 9.0.2 really write** (`docs/log-format-evidence/2026-12-15/`, with image digests, client scripts and capture hashes). What it settled:
+  - **Local runs on 2026-12-15 recorded what Squid 6.13, Zeek 9.0.2, Envoy 1.40.2 and CoreDNS 1.15.0 really write** (`docs/log-format-evidence/2026-12-15/`, with image digests, client scripts and capture hashes). What it settled:
     - **Squid `CONNECT`:** logs its URL as `host:port`, for example `TCP_TUNNEL/200 6519 CONNECT example.org:443 - HIER_DIRECT/172.66.157.237 -`. A `CONNECT` to a name that does not resolve logs `TCP_TUNNEL/503 0 ... HIER_NONE/- -`.
     - **Zeek's default output is TSV.** Each log has these header lines:
       - `#separator \x09`, `#set_separator`, `#empty_field (empty)`, `#unset_field -` and `#path`;
@@ -33,7 +33,15 @@ Three facts shape the corpora:
       - In `http.log`, `host` and `uri` are both `host:port`, and `status_msg` is `Connection established`.
       - Its TLS session appears in `ssl.log` under the same uid, with the proxy as responder and the real `server_name`.
     - **A proxied `GET`** has an absolute `uri`.
-  - **Envoy and CoreDNS** rest on their documentation only. They were not run.
+    - **Envoy JSON:**
+      - It writes keys in sorted order.
+      - `response_code` is a JSON number, and `start_time` is RFC 3339 UTC with milliseconds.
+      - `upstream_host` is `ip:port`, or `null` when no upstream was chosen.
+      - An IPv6 client has no brackets.
+      - `%REQ(:AUTHORITY)%` logs the authority as Envoy forwarded it: the client's host with no rewrite, the rewritten host with `host_rewrite_literal`.
+    - **CoreDNS:**
+      - It writes the documented fields, with no timestamp.
+      - An IPv6 client is in brackets, the query name keeps its trailing dot, and `{do}` is `true` or `false`.
 
 ## Options considered
 
@@ -59,6 +67,9 @@ Labels describe ground truth: what the source did, as the scenario that produced
     - A tool-using agent calls the model again after each tool result, so it makes repeated calls. A single completion is not that shape (ADR-0002 D1).
     - Agent turns are seconds to minutes apart, so ten minutes is a generous window.
     - The value is recorded here, so the labeller and any later detector use the same definition.
+  - **Contacts are counted within one log file.** Each file is labelled and scored on its own (O1).
+    - One call can leave a line in several files: a DNS query in `dns.log` and the TLS session in `ssl.log`. It is then one contact in each file, never two in one.
+    - A proxied `CONNECT` and the TLS session inside it share a uid in Zeek, but sit in different files (`http.log` and `ssl.log`), so the same holds.
   - **Host comparison:**
     - case-insensitive;
     - after IDN conversion to A-labels;
@@ -98,25 +109,48 @@ Labels describe ground truth: what the source did, as the scenario that produced
       - **(c) A minimum size:** at least 40 positive and at least 40 negative labels across the four formats.
       - **(d) Client addresses** only from private ranges (RFC 1918, RFC 4193) and documentation ranges (RFC 5737, RFC 3849).
     - **The architect reviews the brief** before the labeller receives it.
-    - **Byte-for-byte.** The operator supplies the logs, `labels.yaml` and the labeller's full report, and Claude commits them unchanged.
-    - **Validated first.** Claude runs every label check, the schema, the semantic checks and the anchor check. On any error Claude lists it and stops, without fixing anything.
+    - **Two steps (operator, 2026-12-15):**
+      1. The labeller sends only the host citation table. The architect checks it.
+      2. After approval, the labeller sends the generator script and `labeller_report.md`.
+    - **The deliverable is a generator script** (operator, 2026-12-15):
+      - **One self-contained Python 3 script:** standard library only, no network, and deterministic. Any randomness comes from a fixed seed.
+      - **What it writes:** the complete `bench/runtime/holdout/` (logs, `labels.yaml`, `README.md`) under the current directory.
+      - **Line numbers** are computed by the script, not counted by hand.
+      - **`labeller_report.md`** stays a separate written answer.
+      - **Why a script:** a script makes the line numbers and anchors exact, and the corpus can be reproduced. Unlike rejected option (d), the script's author is the independent labeller, not Claude.
+    - **Byte-for-byte.** The operator supplies the script, its output and the report. Claude commits the script and its output together, unchanged.
+    - **Validated first.** Before committing, Claude:
+      - reads the script;
+      - checks that it imports only the standard library and opens no network connection;
+      - runs it twice with `python3 -I` in empty temporary directories;
+      - checks that both runs give the supplied files, SHA-256 for SHA-256;
+      - runs every label check: the schema, the semantic checks and the anchor check.
+
+      On any error Claude lists it and stops, without fixing anything.
     - **Never used for fixes.** It is scored once, at the Phase 10 boundary (`ORTHRUS_HOLDOUT_UNSEAL=phase-10`), with totals only.
 - (b) Claude writes both sets. Rejected. Whoever writes a synthetic log also decides its truth, so this would repeat the labeller-fixer overlap that ADR-0026 removed.
 - (c) Real public logs. Rejected. None with LLM API traffic is available under a usable licence, and real logs would put third parties' addresses into the repository.
-- (d) A seeded generator script. Rejected. Its author decides every scenario, so it is (b) with extra steps, and it would encode the detector's assumptions.
+- (d) A seeded generator script written by Claude. Rejected. Its author decides every scenario, so it is (b) with extra steps, and it would encode the detector's assumptions.
 
 ### O5. Formats in the corpora
 - **(a) Squid native; Envoy JSON with documented keys; Zeek default TSV and Zeek JSON; CoreDNS default. Chosen.**
-  - **Envoy keys.** Envoy's JSON keys are chosen by whoever configures it. The corpora name each key after its operator, in lower case: `start_time`, `downstream_remote_address`, `authority`, `method`, `path`, `response_code`, `upstream_host`. The parser takes a key mapping, with this as its default.
+  - **Envoy keys.** Envoy's JSON keys are chosen by whoever configures it.
+    - The corpora name each key after its operator, in lower case: `start_time`, `downstream_remote_address`, `authority`, `method`, `path`, `response_code`, `upstream_host`. The parser takes a key mapping, with this as its default.
+    - Lines are shaped as Envoy 1.40.2 wrote them in the recorded run.
+    - The corpora assume an egress gateway with no host rewrite, so `authority` is the host the client asked for.
   - **Zeek in both encodings.** TSV is Zeek's default, and JSON is a common setting. Each set holds Zeek logs in `zeek/tsv/` and `zeek/json/`, shaped as the recorded run wrote them. Both count as one format for balance and stratification.
   - **CoreDNS lines carry no timestamp** in the default format, so the ten-minute window cannot be read from a line. Each CoreDNS corpus file states, in the set's README, that it covers a capture shorter than ten minutes, and its labels treat the whole file as one window. The parser does the same and reports that a file had no timestamps.
   - **Squid `CONNECT` lines** carry `host:port` in the URL field, as Squid 6.13 wrote them in the recorded run. This is the authority-form request-target of RFC 9110.
 - (b) Zeek JSON only. Rejected once the run showed the TSV header. TSV is Zeek's default, so a parser that reads only JSON would not read Zeek's default output.
-- (c) Formats from documentation only. Rejected for Squid and Zeek. The run found four differences from the first dev corpus, all in its Zeek logs, and all of which documentation alone had not caught:
+- (c) Formats from documentation only. Rejected. The run found four differences from the first dev corpus, all in its Zeek logs, and all of which documentation alone had not caught:
   - the `CONNECT` host in `http.log`;
   - the tunnelled TLS in `ssl.log`;
   - the `dns.log` opcode fields;
   - the uid length.
+
+  The Envoy and CoreDNS runs found no difference from the dev corpus. They recorded facts that the brief now states from observation:
+  - Envoy's key order, `null` and authority after a rewrite;
+  - CoreDNS's bracketed IPv6 clients.
 
 ### O6. Scoring
 - **Matching:** a finding matches a label when the file, the normalised source, the kind and the endpoint class are the same. Line numbers locate the label for the anchor check, but do not decide the match. A log's line order carries no meaning beyond time.
@@ -126,10 +160,10 @@ Labels describe ground truth: what the source did, as the scenario that produced
 ## Decision
 
 - **O1(a):** one label per log file, source and endpoint class.
-- **O2:** K6 positives are two or more contacts within ten minutes to one class's API hosts. Lookalikes, non-API provider hosts and single contacts are negatives. A source the log cannot identify is uncertain.
+- **O2:** K6 positives are two or more contacts within ten minutes to one class's API hosts, counted within one log file. Lookalikes, non-API provider hosts and single contacts are negatives. A source the log cannot identify is uncertain.
 - **O3:** K7 rules as above, with no corpus this phase.
-- **O4(a):** dev by Claude. The holdout's logs and labels come from the independent labeller, committed unchanged, and are scored once with totals only. Approved by the operator with conditions (a) to (d); the operator runs the labeller after the architect reviews the brief.
-- **O5(a):** the formats as listed. Squid and Zeek are as recorded in the 2026-12-15 run; Envoy and CoreDNS are from their documentation.
+- **O4(a):** dev by Claude. The holdout's logs and labels come from the independent labeller, committed unchanged, and are scored once with totals only. Approved by the operator with conditions (a) to (d). The labeller works in two steps: the host table, then a deterministic generator script. The operator runs the labeller after the architect reviews the brief.
+- **O5(a):** the formats as listed. All four are as recorded in the 2026-12-15 runs.
 - **O6:** matching by file, source, kind and class.
 
 **Label format.** `bench/scorer/labels.schema.json` gains:
@@ -141,6 +175,7 @@ Labels describe ground truth: what the source did, as the scenario that produced
 
 ## Consequences
 
+- **The labeller's script is never linted or type-checked.** It is committed unchanged, so ruff (`extend-exclude`) and mypy (`exclude`) skip `bench/runtime/holdout/`, as they skip the other corpora (ADR-0007). It is still read before it is run, and it runs only with `python3 -I` in an empty temporary directory.
 - **The runtime holdout depends on the operator** running the labeller. Until it is supplied, P10-A5 cannot be scored, and the phase cannot close.
 - **The holdout's logs are vendored** in the repository. They are synthetic and small, and contain no third-party data. The "fetched, not vendored" rule (§0.11) applies to the real-code OSS holdout.
 - **What the corpora do and don't measure:** how well the parsers and matcher reproduce a written definition on logs written to exercise it. They do not measure performance on real traffic. The README says so.
@@ -157,10 +192,12 @@ Labels describe ground truth: what the source did, as the scenario that produced
 - **Local run, 2026-12-15:** `docs/log-format-evidence/2026-12-15/README.md`.
   - `ubuntu/squid@sha256:6a097f68bae708cedbabd6188d68c7e2e7a38cedd05a176e1cc0ba29e3bbe029` (Squid 6.13);
   - `zeek/zeek@sha256:3e411089767bdcb3c5e6c07c1326d8bbad95a7a5515c7fc345ca48373ca66366` (Zeek 9.0.2);
+  - `envoyproxy/envoy@sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb` (Envoy 1.40.2);
+  - `coredns/coredns@sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26` (CoreDNS 1.15.0);
   - `alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc` (client).
-- Operator decision on O4 with conditions (a) to (d), 2026-12-15.
+- Operator decision on O4 with conditions (a) to (d), 2026-12-15. Operator revision of the deliverable (two steps, a generator script, per-file counting), later the same day.
 - Address ranges: RFC 1918, RFC 4193, RFC 5737, RFC 3849.
 
 ## Status
 
-Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run.
+Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run, then from the Envoy and CoreDNS run. O2 and O4 were revised for per-file counting and the generator deliverable.
