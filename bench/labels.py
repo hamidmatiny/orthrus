@@ -35,7 +35,10 @@ KIND_RULE = {
     "ci_agent": "D1.K3",
     "k8s_workload": "D1.K4",
     "managed_cloud_agent": "D1.K5",
+    "runtime_observed": "D1.K6",  # ADR-0032 O2
+    "wellknown_card": "D1.K7",  # ADR-0032 O3
 }
+RUNTIME_ATTRIBUTES = ("endpoint_class", "endpoints", "source")  # ADR-0032 O2
 
 LANGUAGE_BY_SUFFIX = {
     ".py": "python",
@@ -157,6 +160,14 @@ def check_semantics(raw: Mapping[str, Any], where: str, path: Path | None = None
                 problems.append(f"{here}: mcp_server_config needs attributes.enabled")
             if attrs is not None and kind != "mcp_server_config" and "enabled" in attrs:
                 problems.append(f"{here}: attributes.enabled is only for mcp_server_config")
+            if attrs is not None and kind == "runtime_observed":
+                missing = [k for k in RUNTIME_ATTRIBUTES if k not in attrs]
+                if missing:
+                    problems.append(f"{here}: runtime_observed needs attributes {missing}")
+            if attrs is not None and kind != "runtime_observed":
+                extra = sorted(k for k in RUNTIME_ATTRIBUTES if k in attrs)
+                if extra:
+                    problems.append(f"{here}: attributes {extra} are only for runtime_observed")
         else:
             if attrs is not None:
                 problems.append(f"{here}: only positive labels carry attributes")
@@ -166,7 +177,7 @@ def check_semantics(raw: Mapping[str, Any], where: str, path: Path | None = None
             if not note:
                 problems.append(f"{here}: {polarity} label needs a note")
         if attrs:
-            for key in ("tools", "credential_refs", "permission_classes"):
+            for key in ("tools", "credential_refs", "permission_classes", "endpoints"):
                 values = attrs.get(key)
                 if values is not None and list(values) != sorted(values):
                     problems.append(f"{here}: attributes.{key} must be sorted")
@@ -285,6 +296,7 @@ def label_files(bench: Path = BENCH) -> list[Path]:
     files += sorted(p for p in [bench / "synthetic_holdout" / "labels.yaml"] if p.exists())
     for set_name in REMOTE_SETS:
         files += sorted((bench / set_name).glob("*/labels.yaml"))
+    files += sorted((bench / "runtime").glob("*/labels.yaml"))  # ADR-0032
     return files
 
 

@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -202,14 +203,29 @@ def tree_digest(root: Path, files: Iterable[str]) -> dict[str, str]:
     return {f: sha256(root / f) for f in sorted(set(files)) if (root / f).is_file()}
 
 
+PROGRESS_EVERY = 50  # items between progress lines in long runs
+
+
 class Pool:
     """N isolated copies of the repository and N dispatch threads (ADR-0009 O2)."""
 
-    def __init__(self, jobs: int, root: Path | None = None) -> None:
+    def __init__(
+        self,
+        jobs: int,
+        root: Path | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        every: int = PROGRESS_EVERY,
+    ) -> None:
         if jobs < 1:
             raise HarnessError("--jobs must be at least 1")
+        if every < 1:
+            raise HarnessError("progress interval must be at least 1")
         self.jobs = jobs
         self.root = REPO if root is None else root
+        self.progress = (
+            progress  # called as progress(done, total) every `every` items and at the end
+        )
+        self.every = every
 
     def map(self, fn: Callable[[Mutation, Path], R], items: Sequence[Mutation]) -> list[R]:
         """Run fn(item, copy) for every item; results come back in natural ID order."""
@@ -225,12 +241,20 @@ class Pool:
                 verify_copy(copy)
                 free.put(copy)
 
+            done = 0
+            lock = threading.Lock()
+
             def task(m: Mutation) -> R:
+                nonlocal done
                 copy = free.get()
                 try:
                     return fn(m, copy)
                 finally:
                     free.put(copy)
+                    with lock:
+                        done += 1
+                        if self.progress and (done % self.every == 0 or done == len(ordered)):
+                            self.progress(done, len(ordered))
 
             with ThreadPoolExecutor(max_workers=workers) as ex:
                 results = list(ex.map(task, ordered))

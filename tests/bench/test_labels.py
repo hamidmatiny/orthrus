@@ -40,7 +40,18 @@ def test_label_files_discovered() -> None:
         r"(oss_holdout|clean|dev2|author_dev|author_holdout)/[^/]+__[^/]+/labels\.yaml"
     )
     local = [n for n in names if not remote.fullmatch(n)]
-    assert local == [f"dev/{s}/labels.yaml" for s in DEV_STRATA] + ["synthetic_holdout/labels.yaml"]
+    # ADR-0032: every runtime labels file on disk is listed, after the local sets.
+    runtime = [
+        n
+        for n in ("runtime/dev/labels.yaml", "runtime/holdout/labels.yaml")
+        if (REPO / "bench" / n).is_file()
+    ]
+    assert (
+        local
+        == [f"dev/{s}/labels.yaml" for s in DEV_STRATA]
+        + ["synthetic_holdout/labels.yaml"]
+        + runtime
+    )
     assert all(n.split("/")[0] in REMOTE_SETS for n in names if n not in local)
 
 

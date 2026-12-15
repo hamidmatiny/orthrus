@@ -301,12 +301,17 @@ def main(argv: list[str] | None = None) -> int:
         changed = changed_files()
         breaks = select_changed(breaks, changed, head_breaks(), previous_kills(evidence))
 
+    def progress(done: int, total: int) -> None:
+        """A line every PROGRESS_EVERY breaks, so a long run can be checked from its log."""
+        elapsed = time.perf_counter() - start
+        print(f"progress: {done}/{total} breaks, {elapsed:.0f} s elapsed", flush=True)
+
     try:
-        pool = Pool(args.jobs)
-        [(code, all_ids, failed)] = pool.map(run_baseline, [BASELINE])
+        [(code, all_ids, failed)] = Pool(args.jobs).map(run_baseline, [BASELINE])
         if code != 0 or failed:
             print(f"unbroken suite does not pass: {sorted(failed)[:5]}", file=sys.stderr)
             return 1
+        pool = Pool(args.jobs, progress=progress)
         results = pool.map(run_break_whole if args.whole_suite else run_break, breaks)
     except HarnessError as exc:
         print(f"harness error: {exc}", file=sys.stderr)

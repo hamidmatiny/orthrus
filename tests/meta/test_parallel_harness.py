@@ -146,6 +146,50 @@ def test_working_tree_change_fails_the_run(tmp_path: Path, light_pool: None) -> 
         mutation.Pool(1, root=root).map(vandal, [_m("M1")])
 
 
+def test_progress_every_n_items_and_at_the_end(tmp_path: Path, light_pool: None) -> None:
+    """A long run reports done/total every `every` items, and once at the end."""
+    root = _git_repo(tmp_path / "repo")
+    seen: list[tuple[int, int]] = []
+    items = [_m(f"M{n}") for n in range(1, 8)]
+    pool = mutation.Pool(3, root=root, progress=lambda d, n: seen.append((d, n)), every=3)
+    pool.map(lambda _m, _copy: None, items)
+    assert seen == [(3, 7), (6, 7), (7, 7)]
+    assert mutation.PROGRESS_EVERY == 50
+    with pytest.raises(mutation.HarnessError, match="progress interval"):
+        mutation.Pool(1, every=0)
+
+
+def test_evidence_logs_progress_lines(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The evidence harness prints `progress: done/total breaks, N s elapsed`, flushed."""
+    calls: list[object] = []
+
+    class FakePool:
+        def __init__(self, jobs: int, progress: object = None) -> None:
+            calls.append(progress)
+            self.progress = progress
+
+        def map(self, fn: object, items: list[object]) -> list[object]:
+            if self.progress is None:
+                return [(0, [], {})]
+            for done in range(1, len(items) + 1):
+                if done % 2 == 0 or done == len(items):
+                    self.progress(done, len(items))  # type: ignore[operator]
+            raise mutation.HarnessError("stop after progress")
+
+    monkeypatch.setattr(evidence, "Pool", FakePool)
+    monkeypatch.setattr(evidence, "missing_selections", lambda _b: [])
+    assert evidence.main(["--phase", "x", "--whole-suite"]) == 2
+    out = capsys.readouterr().out.splitlines()
+    assert calls[0] is None and callable(calls[1])  # the baseline run logs no progress
+    assert out and all(line.startswith("progress: ") for line in out)
+    done, total = out[-1].split()[1].split("/")
+    assert done == total and int(total) > 0
+    assert out[-1].startswith(f"progress: {total}/{total} breaks, ")
+    assert out[-1].endswith(" s elapsed")
+
+
 def test_jobs_must_be_positive() -> None:
     with pytest.raises(mutation.HarnessError, match="at least 1"):
         mutation.Pool(0)
