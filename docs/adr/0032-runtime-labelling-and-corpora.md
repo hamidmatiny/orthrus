@@ -103,6 +103,7 @@ Labels describe ground truth: what the source did, as the scenario that produced
     - lookalikes, single contacts, an internationalised name, and IPv6 sources.
   - **The holdout:**
     - **Written by the labeller from a written brief** (`docs/runtime-labeller-brief.md`): the four formats, balanced across formats and providers, with the same kinds of hard negatives.
+      - **CoreDNS is exempt from the "repeats more than ten minutes apart" negative only** (amended 2026-12-15, after the architect's review of the brief). A CoreDNS file has no timestamps and must cover less than ten minutes (O5), so that negative cannot occur in it. Every other hard negative still applies.
     - **Conditions set by the operator on approval (2026-12-15), and written into the brief:**
       - **(a) No host list from ORTHRUS's policy.** The brief names no provider host. The labeller chooses LLM and MCP provider API hosts from vendor documentation, including providers ORTHRUS may not know, and cites each one with a URL and an access date. This keeps the holdout from measuring only the hosts ORTHRUS already lists.
       - **(b) Realistic background traffic.** The logs include ordinary web, CDN, software-update and telemetry traffic, not only test cases.
@@ -139,7 +140,7 @@ Labels describe ground truth: what the source did, as the scenario that produced
     - Lines are shaped as Envoy 1.40.2 wrote them in the recorded run.
     - The corpora assume an egress gateway with no host rewrite, so `authority` is the host the client asked for.
   - **Zeek in both encodings.** TSV is Zeek's default, and JSON is a common setting. Each set holds Zeek logs in `zeek/tsv/` and `zeek/json/`, shaped as the recorded run wrote them. Both count as one format for balance and stratification.
-  - **CoreDNS lines carry no timestamp** in the default format, so the ten-minute window cannot be read from a line. Each CoreDNS corpus file states, in the set's README, that it covers a capture shorter than ten minutes, and its labels treat the whole file as one window. The parser does the same and reports that a file had no timestamps.
+  - **CoreDNS lines carry no timestamp** in the default format, so the ten-minute window cannot be read from a line. Each CoreDNS corpus file states, in the set's README, that it covers a capture shorter than ten minutes, and its labels treat the whole file as one window. The parser does the same and reports that a file had no timestamps. For the same reason, a CoreDNS file cannot hold a "more than ten minutes apart" negative, and the brief exempts CoreDNS from that one requirement (2026-12-15).
   - **Squid `CONNECT` lines** carry `host:port` in the URL field, as Squid 6.13 wrote them in the recorded run. This is the authority-form request-target of RFC 9110.
 - (b) Zeek JSON only. Rejected once the run showed the TSV header. TSV is Zeek's default, so a parser that reads only JSON would not read Zeek's default output.
 - (c) Formats from documentation only. Rejected. The run found four differences from the first dev corpus, all in its Zeek logs, and all of which documentation alone had not caught:
@@ -200,4 +201,4 @@ Labels describe ground truth: what the source did, as the scenario that produced
 
 ## Status
 
-Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run, then from the Envoy and CoreDNS run. O2 and O4 were revised for per-file counting and the generator deliverable.
+Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run, then from the Envoy and CoreDNS run. O2 and O4 were revised for per-file counting and the generator deliverable. O4 was amended on 2026-12-15, after the architect's review: CoreDNS is exempt from the far-apart hard negative, because its files have no timestamps and cover less than ten minutes.
