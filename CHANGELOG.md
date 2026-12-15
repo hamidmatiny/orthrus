@@ -9,6 +9,71 @@ by hand.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-14
+
+Phase 8, the tamper-evident log. No holdout was scored.
+
+### Added
+
+- A tamper-evident log of material agent actions (ADR-0028): a hash chain of entries, each
+  linked to the one before it, with signed checkpoints written every so many entries or
+  seconds, or on demand. Checkpoints use the same local keys and trust files as signed manifests.
+- `orthrus log init`, `append`, `checkpoint`, `verify` and `export`. `append` is a sidecar that
+  reads JSON Lines records on standard input and stamps each with the current time; the library
+  takes the clock as a parameter. Records name credentials by reference, never by value.
+- `orthrus log verify` recomputes the chain, checks every checkpoint and reports the first
+  failure as a class (reorder, deletion, edit, truncation or bad signature) and an index. Error
+  text never quotes the log's contents.
+- `orthrus log export` writes a portable copy with the public keys that signed its checkpoints.
+  `docs/tlog-format.md` describes the format, with JSON Schemas for entries, checkpoints, log
+  metadata and verification results, and gives a standalone verifier that needs only the Python
+  standard library and `cryptography`; a test runs it on an export and on tampered copies.
+- Property tests over random logs with one random edit, deletion, swap, truncation or checkpoint
+  tamper, and two named mutations for the chain link and the checkpoint signature check.
+
+### Fixed
+
+- The property tests found two faults before release: integers outside the range that canonical
+  JSON serialises exactly passed the entry schema, and an edit to the last entry before a
+  checkpoint was reported at the wrong index. Both are fixed and covered by the tests.
+
+### Known limitations
+
+- Entries after the last checkpoint are not protected: deleting or editing them cannot be
+  detected unless checkpoints are published somewhere the log's writer does not control.
+- A deletion whose later entries were renumbered is reported as an edit.
+- The log is a hash chain, not a Merkle tree: it offers no inclusion or consistency proofs, and
+  its checkpoints do not follow the shared transparency-log checkpoint format (ADR-0028).
+  Checkpoint keys are not held to their validity windows, because a checkpoint's time is not
+  signed.
+- The log records what callers send it; ORTHRUS does not yet observe agent actions itself. The
+  sidecar is POSIX-only and allows one writer per log.
+
+<!-- generated:v0.8.0:start -->
+Results at this tag (the `make metrics` table in `README.md`):
+
+| Metric | Value | Source |
+|---|---|---|
+| Tests passing | 1209 / 1209 | `make test` |
+| Line and branch coverage of `src/orthrus` | 96% | `make cov` |
+| Named mutations caught | 113 / 113 | `make mutation` |
+| Supported discovery surfaces (policy entries) | 151 | `policy/surfaces/` |
+| Holdout ledger entries (totals only) | 2 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.8387 / 0.3190 / 0.4622 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.7917 / 0.3824 / 0.4193 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (sealed baseline, phase-4 at `e4baa02`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 1.0000 / 0.8727 / 0.9320 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (latest, phase-5 at `404c724`) | 0.8659 / 0.4356 / 0.5796 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (latest, phase-5 at `404c724`) | 0.8258 / 0.5028 / 0.5239 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (latest, phase-5 at `404c724`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (latest, phase-5 at `404c724`) | 1.0000 / 0.9091 / 0.9524 | `bench/results/holdout_ledger.jsonl` |
+| Author-dev positives (dev set, frozen start before F09) | 0 / 3 found, 0 false positives | `bench/results/author_dev_v1.json` |
+| Author-dev positives (dev set, after F09c) | 3 / 3 found, 0 false positives | `bench/results/dev_deltas.jsonl` |
+| Author holdout false alarms (author-baseline at `ae7f93e`) | 1 of 1 findings, 1 of 3 repositories | `bench/results/author_holdout_ledger.jsonl` |
+
+Holdout figures are totals only; per-file holdout results are never published.
+<!-- generated:v0.8.0:end -->
+
 ## [0.7.0] - 2026-12-14
 
 Phase 7, agent identity and signing, followed by a validation track before Phase 8. The author
@@ -329,6 +394,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
   release gate (ADR-0003) and the threat model.
 
 <!-- generated:links -->
+[0.8.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.8.0
 [0.7.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.7.0
 [0.6.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.6.0
 [0.5.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.5.0
