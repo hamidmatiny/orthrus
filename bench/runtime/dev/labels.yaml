@@ -217,11 +217,11 @@ labels:
     - api.anthropic.com
   rule: D1.K6
 - id: L0018
-  file: zeek/dns.log
+  file: zeek/json/dns.log
   line_start: 1
   line_end: 1
   anchor_line: 1
-  anchor: '"uid":"C0001zk07919Rt"'
+  anchor: '"uid":"CW9rpePbAvqqyGVsCi"'
   polarity: positive
   kind: runtime_observed
   attributes:
@@ -231,21 +231,21 @@ labels:
     - generativelanguage.googleapis.com
   rule: D1.K6
 - id: L0019
-  file: zeek/dns.log
+  file: zeek/json/dns.log
   line_start: 2
   line_end: 2
   anchor_line: 2
-  anchor: '"uid":"C0002zk15838Rt"'
+  anchor: '"uid":"ClyvpdOrdNmIR0WHun"'
   polarity: negative
   kind: runtime_observed
   rule: D2
   note: "internationalised lookalike: Cyrillic a, a different A-label"
 - id: L0020
-  file: zeek/dns.log
+  file: zeek/json/dns.log
   line_start: 4
   line_end: 4
   anchor_line: 4
-  anchor: '"uid":"C0004zk31676Rt"'
+  anchor: '"uid":"C23afHR2jbv9RCpFIf"'
   polarity: positive
   kind: runtime_observed
   attributes:
@@ -255,31 +255,31 @@ labels:
     - api.mistral.ai
   rule: D1.K6
 - id: L0021
-  file: zeek/dns.log
+  file: zeek/json/dns.log
   line_start: 5
   line_end: 5
   anchor_line: 5
-  anchor: '"uid":"C0005zk39595Rt"'
+  anchor: '"uid":"CzS5mzcJeAYhjgbZFh"'
   polarity: negative
   kind: runtime_observed
   rule: D2
   note: "documentation site, not an inference API"
 - id: L0022
-  file: zeek/dns.log
+  file: zeek/json/dns.log
   line_start: 9
   line_end: 9
   anchor_line: 9
-  anchor: '"uid":"C0009zk71271Rt"'
+  anchor: '"uid":"Cl0Ya5CTJLjRsfVe2x"'
   polarity: negative
   kind: runtime_observed
   rule: D2
   note: "single contact, no repeat"
 - id: L0023
-  file: zeek/http.log
+  file: zeek/json/http.log
   line_start: 1
   line_end: 1
   anchor_line: 1
-  anchor: '"uid":"C0013zk02947Rt"'
+  anchor: '"uid":"C1fNHpwpCeiFLGkGRY"'
   polarity: positive
   kind: runtime_observed
   attributes:
@@ -289,21 +289,21 @@ labels:
     - api.openai.com
   rule: D1.K6
 - id: L0024
-  file: zeek/http.log
+  file: zeek/json/http.log
   line_start: 3
   line_end: 3
   anchor_line: 3
-  anchor: '"uid":"C0015zk18785Rt"'
+  anchor: '"uid":"CPHZvJ3f3Gvnzxnd6E"'
   polarity: negative
   kind: runtime_observed
   rule: D2
   note: "marketing site, not an inference API"
 - id: L0025
-  file: zeek/ssl.log
-  line_start: 1
-  line_end: 1
-  anchor_line: 1
-  anchor: '"uid":"C0018zk42542Rt"'
+  file: zeek/json/ssl.log
+  line_start: 2
+  line_end: 2
+  anchor_line: 2
+  anchor: '"uid":"CmVln4F0GY5TFcovdu"'
   polarity: positive
   kind: runtime_observed
   attributes:
@@ -313,11 +313,11 @@ labels:
     - api.anthropic.com
   rule: D1.K6
 - id: L0026
-  file: zeek/ssl.log
-  line_start: 3
-  line_end: 3
-  anchor_line: 3
-  anchor: '"uid":"C0020zk58380Rt"'
+  file: zeek/json/ssl.log
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: '"uid":"C7PjzHLN8WlU3MPTju"'
   polarity: positive
   kind: runtime_observed
   attributes:
@@ -327,21 +327,21 @@ labels:
     - mcp.notion.com
   rule: D1.K6
 - id: L0027
-  file: zeek/ssl.log
-  line_start: 6
-  line_end: 6
-  anchor_line: 6
-  anchor: '"uid":"C0023zk82137Rt"'
+  file: zeek/json/ssl.log
+  line_start: 8
+  line_end: 8
+  anchor_line: 8
+  anchor: '"uid":"Cu4434aOMCzpYy0s0p"'
   polarity: uncertain
   kind: runtime_observed
   rule: D3
   note: "TLS to an IP address with no SNI: the log cannot say which service"
 - id: L0028
-  file: zeek/ssl.log
-  line_start: 10
-  line_end: 10
-  anchor_line: 10
-  anchor: '"uid":"C0027zk13813Rt"'
+  file: zeek/json/ssl.log
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: '"uid":"Cma3M9Hln3tP7uBut4"'
   polarity: negative
   kind: runtime_observed
   rule: D2
@@ -408,3 +408,161 @@ labels:
   kind: runtime_observed
   rule: D2
   note: "typosquat of a provider API host"
+- id: L0034
+  file: zeek/tsv/dns.log
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: 'CCYq6t31sLVnBwjYzZ'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.3.0.5'
+    endpoint_class: llm
+    endpoints:
+    - generativelanguage.googleapis.com
+  rule: D1.K6
+- id: L0035
+  file: zeek/tsv/dns.log
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: 'CkDcJJWijNRYwiyFUc'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "internationalised lookalike: Cyrillic a, a different A-label"
+- id: L0036
+  file: zeek/tsv/dns.log
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: 'CNcAF7tjxt9ijC0uth'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.3.0.7'
+    endpoint_class: llm
+    endpoints:
+    - api.mistral.ai
+  rule: D1.K6
+- id: L0037
+  file: zeek/tsv/dns.log
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: 'CDf62DCzZnsF7S2OEl'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "documentation site, not an inference API"
+- id: L0038
+  file: zeek/tsv/dns.log
+  line_start: 17
+  line_end: 17
+  anchor_line: 17
+  anchor: 'CPG3SFwHEku4Zk587O'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "single contact, no repeat"
+- id: L0039
+  file: zeek/tsv/http.log
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: 'CM1EIriUm99EI7D2So'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.4.0.3'
+    endpoint_class: llm
+    endpoints:
+    - api.openai.com
+  rule: D1.K6
+- id: L0040
+  file: zeek/tsv/http.log
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: 'C3GOSb8JQI6qLWb683'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "marketing site, not an inference API"
+- id: L0041
+  file: zeek/tsv/ssl.log
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: 'CXLahiBU2pMGRWpQn6'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.5.0.9'
+    endpoint_class: llm
+    endpoints:
+    - api.anthropic.com
+  rule: D1.K6
+- id: L0042
+  file: zeek/tsv/ssl.log
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: 'CW4KZ3jttA7LqrNmG9'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.5.0.10'
+    endpoint_class: mcp
+    endpoints:
+    - mcp.notion.com
+  rule: D1.K6
+- id: L0043
+  file: zeek/tsv/ssl.log
+  line_start: 16
+  line_end: 16
+  anchor_line: 16
+  anchor: 'Cq2CNVCXu465ZtKcCL'
+  polarity: uncertain
+  kind: runtime_observed
+  rule: D3
+  note: "TLS to an IP address with no SNI: the log cannot say which service"
+- id: L0044
+  file: zeek/tsv/ssl.log
+  line_start: 20
+  line_end: 20
+  anchor_line: 20
+  anchor: 'C6K0QTtstuNujBLV75'
+  polarity: negative
+  kind: runtime_observed
+  rule: D2
+  note: "lookalike: a provider name as a subdomain of another domain"
+- id: L0045
+  file: zeek/json/ssl.log
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: '"uid":"C1fNHpwpCeiFLGkGRY"'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.4.0.3'
+    endpoint_class: llm
+    endpoints:
+    - api.openai.com
+  rule: D1.K6
+- id: L0046
+  file: zeek/tsv/ssl.log
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: 'CM1EIriUm99EI7D2So'
+  polarity: positive
+  kind: runtime_observed
+  attributes:
+    source: '10.4.0.3'
+    endpoint_class: llm
+    endpoints:
+    - api.openai.com
+  rule: D1.K6

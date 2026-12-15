@@ -1,0 +1,21 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	dns
+#open	2026-12-01-09-00-03
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	trans_id	rtt	query	qclass	qclass_name	qtype	qtype_name	rcode	rcode_name	AA	TC	RD	RA	Z	answers	TTLs	rejected	opcode	opcode_name
+#types	time	string	addr	port	addr	port	enum	count	interval	string	count	string	count	string	count	string	bool	bool	bool	bool	count	vector[string]	vector[interval]	bool	count	string
+1796115603.894702	CCYq6t31sLVnBwjYzZ	10.3.0.5	40030	10.3.0.2	53	udp	1021	0.011800	generativelanguage.googleapis.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.31	300.000000	F	0	query
+1796115610.636706	CkDcJJWijNRYwiyFUc	10.3.0.6	40102	10.3.0.2	53	udp	1071	0.011800	xn--pi-6kc.openai.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.66	300.000000	F	0	query
+1796115611.729713	Cyab0B9M1vTa84Mv4g	10.3.0.6	40110	10.3.0.2	53	udp	1077	0.011800	xn--pi-6kc.openai.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.66	300.000000	F	0	query
+1796115640.300926	CNcAF7tjxt9ijC0uth	10.3.0.7	40407	10.3.0.2	53	udp	1284	0.011800	api.mistral.ai	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.42	300.000000	F	0	query
+1796115650.335907	CDf62DCzZnsF7S2OEl	10.3.0.8	40500	10.3.0.2	53	udp	1350	0.011800	docs.anthropic.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.50	300.000000	F	0	query
+1796115652.800991	CMv1fZWax6OFfCi0ut	10.3.0.8	40524	10.3.0.2	53	udp	1366	0.011800	docs.anthropic.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.50	300.000000	F	0	query
+1796115655.757226	CK4Fyd57T9i1WDApAO	10.3.0.8	40558	10.3.0.2	53	udp	1390	0.011800	docs.anthropic.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.50	300.000000	F	0	query
+1796115663.487286	C0iyaX3ieY2ZfCnmOG	10.3.0.5	40634	10.3.0.2	53	udp	1443	0.011800	generativelanguage.googleapis.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.31	300.000000	F	0	query
+1796115690.482862	CPG3SFwHEku4Zk587O	10.3.0.9	40903	10.3.0.2	53	udp	1632	0.011800	api.openai.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.11	300.000000	F	0	query
+1796115695.622778	CIClxhmwbxO4gQXd82	10.3.0.10	40950	10.3.0.2	53	udp	1665	0.011800	www.example.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.90	300.000000	F	0	query
+1796115728.843662	ChbC3Cufj9j3QhdSRO	10.3.0.5	41289	10.3.0.2	53	udp	1902	0.011800	generativelanguage.googleapis.com	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.31	300.000000	F	0	query
+1796115930.744962	Cb5fSh3n13DI17AmF3	10.3.0.7	43301	10.3.0.2	53	udp	3310	0.011800	api.mistral.ai	1	C_INTERNET	1	A	0	NOERROR	F	F	T	T	0	203.0.113.42	300.000000	F	0	query
+#close	2026-12-01-09-05-31

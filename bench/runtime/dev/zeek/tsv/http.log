@@ -1,0 +1,14 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	http
+#open	2026-12-01-09-00-04
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	trans_depth	method	host	uri	referrer	version	user_agent	origin	request_body_len	response_body_len	status_code	status_msg	info_code	info_msg	tags	username	password	proxied	orig_fuids	orig_filenames	orig_mime_types	resp_fuids	resp_filenames	resp_mime_types
+#types	time	string	addr	port	addr	port	count	string	string	string	string	string	string	string	count	count	count	string	count	string	set[enum]	string	string	set[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]
+1796115604.897066	CM1EIriUm99EI7D2So	10.4.0.3	50045	10.4.0.1	3128	1	CONNECT	api.openai.com:443	api.openai.com:443	-	1.1	python-httpx/0.28.1	-	0	0	200	Connection established	-	-	(empty)	-	-	-	-	-	-	-	-	-
+1796115619.836057	CwhZldMMikdJKseeKk	10.4.0.3	50198	10.4.0.1	3128	1	CONNECT	api.openai.com:443	api.openai.com:443	-	1.1	python-httpx/0.28.1	-	0	0	200	Connection established	-	-	(empty)	-	-	-	-	-	-	-	-	-
+1796115630.937196	C3GOSb8JQI6qLWb683	10.4.0.4	50300	10.4.0.1	3128	1	GET	openai.com	http://openai.com/	-	1.1	python-httpx/0.28.1	-	0	0	301	Moved Permanently	-	-	(empty)	-	-	-	-	-	-	-	-	-
+1796115633.288251	CTSiop2LJ2UOw11LlO	10.4.0.4	50332	10.4.0.1	3128	1	GET	openai.com	http://openai.com/index.html	-	1.1	python-httpx/0.28.1	-	0	0	301	Moved Permanently	-	-	(empty)	-	-	-	-	-	-	-	-	-
+1796115645.724885	Cnti72pggTFt0dIK3y	10.4.0.5	50450	10.4.0.1	3128	1	GET	intranet.example.org	http://intranet.example.org/wiki	-	1.1	python-httpx/0.28.1	-	0	0	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	-
+#close	2026-12-01-09-00-46
