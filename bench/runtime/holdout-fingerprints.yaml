@@ -1,0 +1,15 @@
+# Runtime holdout fingerprints (ADR-0032 O4). The holdout was written by the independent labeller
+# and checked by the operator's architect. The operator holds it outside this repository until the
+# runtime detector and its policy are committed and frozen. Claude has not seen its hosts,
+# scenarios, logs, labels or report. Only these SHA-256 values are committed.
+# At handover, every file is checked against its fingerprint before anything else is done.
+set: "runtime/holdout"
+labeller: "Grok (xAI)"
+date: "2026-12-15"
+fingerprints:
+  - covers: "generate_holdout.py"
+    sha256: "33faf632f900d06e3f0fc14378d99624799854a96f04153b9b4074a82b13d6f4"
+  - covers: "labeller_report.md"
+    sha256: "3be9c81b1c6207d3524828d4fbcaa85cc48de7c9410c5083297b0bc18de6a8f1"
+  - covers: "output_sha256.txt"
+    sha256: "a506660362f4f5d759e692dfff47407bcd989605a3af8ddee9174e18ea29fb69"
