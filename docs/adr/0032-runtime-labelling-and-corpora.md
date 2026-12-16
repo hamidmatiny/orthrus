@@ -128,6 +128,19 @@ Labels describe ground truth: what the source did, as the scenario that produced
       - runs every label check: the schema, the semantic checks and the anchor check.
 
       On any error Claude lists it and stops, without fixing anything.
+    - **Fixed before the detector, and unseen during development** (operator, 2026-12-15):
+      - The labeller (Grok, xAI) finished the holdout, and the operator's architect checked it, on 2026-12-15. This was before the runtime parsers, detector and policy were written.
+      - The operator holds the files outside the repository until the detector and its policy are committed and frozen.
+      - Only SHA-256 fingerprints of `generate_holdout.py`, `labeller_report.md` and `output_sha256.txt` are committed, in `bench/runtime/holdout-fingerprints.yaml` (commit `d8c96eb`).
+      - Claude had no access to the holdout's hosts, scenarios, logs, labels or report during development, and builds on `runtime/dev` only.
+    - **At handover,** Claude:
+      1. checks each file against its fingerprint;
+      2. reads the script;
+      3. runs it twice with `python3 -I`;
+      4. compares the output with `output_sha256.txt`;
+      5. runs the label checks;
+      6. commits everything unchanged;
+      7. scores the holdout once, totals only.
     - **Never used for fixes.** It is scored once, at the Phase 10 boundary (`ORTHRUS_HOLDOUT_UNSEAL=phase-10`), with totals only.
 - (b) Claude writes both sets. Rejected. Whoever writes a synthetic log also decides its truth, so this would repeat the labeller-fixer overlap that ADR-0026 removed.
 - (c) Real public logs. Rejected. None with LLM API traffic is available under a usable licence, and real logs would put third parties' addresses into the repository.
@@ -163,7 +176,7 @@ Labels describe ground truth: what the source did, as the scenario that produced
 - **O1(a):** one label per log file, source and endpoint class.
 - **O2:** K6 positives are two or more contacts within ten minutes to one class's API hosts, counted within one log file. Lookalikes, non-API provider hosts and single contacts are negatives. A source the log cannot identify is uncertain.
 - **O3:** K7 rules as above, with no corpus this phase.
-- **O4(a):** dev by Claude. The holdout's logs and labels come from the independent labeller, committed unchanged, and are scored once with totals only. Approved by the operator with conditions (a) to (d). The labeller works in two steps: the host table, then a deterministic generator script. The operator runs the labeller after the architect reviews the brief.
+- **O4(a):** dev by Claude. The holdout's logs and labels come from the independent labeller, committed unchanged, and are scored once with totals only. Approved by the operator with conditions (a) to (d). The labeller works in two steps: the host table, then a deterministic generator script. The holdout was fixed, and fingerprinted, before the runtime detector was finished. Claude did not see it during development. The operator runs the labeller after the architect reviews the brief.
 - **O5(a):** the formats as listed. All four are as recorded in the 2026-12-15 runs.
 - **O6:** matching by file, source, kind and class.
 
@@ -201,4 +214,4 @@ Labels describe ground truth: what the source did, as the scenario that produced
 
 ## Status
 
-Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run, then from the Envoy and CoreDNS run. O2 and O4 were revised for per-file counting and the generator deliverable. O4 was amended on 2026-12-15, after the architect's review: CoreDNS is exempt from the far-apart hard negative, because its files have no timestamps and cover less than ten minutes.
+Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run, then from the Envoy and CoreDNS run. O2 and O4 were revised for per-file counting and the generator deliverable. O4 was amended on 2026-12-15, after the architect's review: CoreDNS is exempt from the far-apart hard negative, because its files have no timestamps and cover less than ten minutes. The holdout was finished on 2026-12-15, before the runtime detector, and its fingerprints were committed while the operator holds the files.
