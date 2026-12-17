@@ -1,0 +1,52 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	http
+#open	2026-12-15-18-00-00
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	trans_depth	method	host	uri	referrer	version	user_agent	origin	request_body_len	response_body_len	status_code	status_msg	info_code	info_msg	tags	username	password	proxied	orig_fuids	orig_filenames	orig_mime_types	resp_fuids	resp_filenames	resp_mime_types
+#types	time	string	addr	port	addr	port	count	string	string	string	string	string	string	string	count	count	count	string	count	string	set[enum]	string	string	set[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]
+1797360200.300000	CWQNyG1eSg3lfM5Yvg	172.16.0.30	55273	203.0.113.30	80	1	GET	example.com	/	-	1.1	curl/8.29.0	-	0	7866	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360202.500000	CHhvtVQWJRQeRhJJ2c	172.16.2.32	48212	203.0.113.10	80	1	GET	example.net	/	-	1.1	curl/8.26.0	-	0	1925	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360204.700000	CAFFF5vnD3b7pR5jXj	172.16.4.34	47309	192.0.2.30	80	1	GET	static.example.com	/	-	1.1	curl/8.22.0	-	0	5355	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360206.900000	C8f19MsuYxa5d2TGj9	172.16.0.36	50217	192.0.2.10	80	1	GET	ocsp.example.net	/	-	1.1	curl/8.30.0	-	0	3260	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360209.100000	CZjvzTF2qgR7yRSHmv	172.16.2.38	44905	192.0.2.30	80	1	GET	packages.example.org	/	-	1.1	curl/8.26.0	-	0	4278	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360211.300000	CaaOoKkmUNRxiWa31N	172.16.4.40	44447	192.0.2.20	80	1	GET	www.example.com	/	-	1.1	curl/8.29.0	-	0	5461	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360213.500000	CCi2MpMktXfbNmgC5S	172.16.0.42	52246	198.51.100.10	80	1	GET	docs.example.org	/	-	1.1	curl/8.24.0	-	0	1288	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360215.700000	C13l2MaO663tZLb5Ph	172.16.2.44	54487	192.0.2.10	80	1	GET	example.com	/	-	1.1	curl/8.24.0	-	0	5904	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360217.900000	CFSWuCdVFoBKuyn1Mz	172.16.4.46	56026	192.0.2.10	80	1	GET	example.net	/	-	1.1	curl/8.20.0	-	0	5438	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360220.100000	C2HAYSLvzd1BX5coTj	172.16.0.48	47205	203.0.113.30	80	1	GET	static.example.com	/	-	1.1	curl/8.23.0	-	0	4703	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360222.300000	C6LbNEuJ9vE6xZ1mvK	172.16.2.30	40724	192.0.2.10	80	1	GET	ocsp.example.net	/	-	1.1	curl/8.24.0	-	0	6636	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360224.500000	Ca3xSlEU1Jg8T4fmM2	172.16.4.32	58534	203.0.113.10	80	1	GET	packages.example.org	/	-	1.1	curl/8.25.0	-	0	6244	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360226.700000	Cfxmjdw3qsJBKuMEJ2	172.16.0.34	58383	192.0.2.20	80	1	GET	www.example.com	/	-	1.1	curl/8.25.0	-	0	827	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360228.900000	CGJbNfFFZdosEc5k7d	172.16.2.36	50004	192.0.2.20	80	1	GET	docs.example.org	/	-	1.1	curl/8.30.0	-	0	5340	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360231.100000	CTJWJC3ZEhxjvPcNwg	172.16.4.38	51377	198.51.100.10	80	1	GET	example.com	/	-	1.1	curl/8.27.0	-	0	1952	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360233.300000	CcduAPyEkvXu8jAoM4	172.16.0.40	52231	192.0.2.20	80	1	GET	example.net	/	-	1.1	curl/8.22.0	-	0	3951	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360235.500000	C087ixdnR7v1T6YXA8	172.16.2.42	49853	198.51.100.20	80	1	GET	static.example.com	/	-	1.1	curl/8.21.0	-	0	6906	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360237.700000	CA6EO2rjBO13KvP6aH	172.16.4.44	45601	203.0.113.20	80	1	GET	ocsp.example.net	/	-	1.1	curl/8.24.0	-	0	6261	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360239.900000	Ckj4YncyvDt9kIgQKS	172.16.0.46	56188	198.51.100.20	80	1	GET	packages.example.org	/	-	1.1	curl/8.26.0	-	0	2204	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360242.100000	CtboJfFzZvCd01nV75	172.16.2.48	52893	192.0.2.10	80	1	GET	www.example.com	/	-	1.1	curl/8.25.0	-	0	961	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360244.300000	C0vVCCtoaahK2ySP08	172.16.4.30	47588	203.0.113.30	80	1	GET	docs.example.org	/	-	1.1	curl/8.20.0	-	0	3150	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360246.500000	CtqN3S1xnfH2Y0oTjh	172.16.0.32	55632	198.51.100.30	80	1	GET	example.com	/	-	1.1	curl/8.20.0	-	0	3327	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360248.700000	Cq6k2ITzBPp9UID4xT	172.16.2.34	41112	203.0.113.10	80	1	GET	example.net	/	-	1.1	curl/8.22.0	-	0	8618	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360250.900000	CkTugNjVcgEKHSnikC	172.16.4.36	48074	192.0.2.11	80	1	GET	static.example.com	/	-	1.1	curl/8.27.0	-	0	6375	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360253.100000	CJZpuFVXlUkIRpqdiI	172.16.0.38	51009	192.0.2.30	80	1	GET	ocsp.example.net	/	-	1.1	curl/8.24.0	-	0	5810	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360255.300000	CRlqNeagZdVDHpz56T	172.16.2.40	50731	203.0.113.30	80	1	GET	packages.example.org	/	-	1.1	curl/8.30.0	-	0	3750	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360257.500000	CqsbYPYnF7tQyywR9V	172.16.4.42	57852	203.0.113.20	80	1	GET	www.example.com	/	-	1.1	curl/8.27.0	-	0	5473	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360259.700000	ClFui78VGXva4WliYf	172.16.0.44	48651	198.51.100.20	80	1	GET	docs.example.org	/	-	1.1	curl/8.27.0	-	0	6276	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360261.900000	CKHFkFs459XeRirWPc	172.16.2.46	49452	203.0.113.20	80	1	GET	example.com	/	-	1.1	curl/8.23.0	-	0	2238	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360264.100000	CafaXygI0ESvYURxGv	172.16.4.48	55235	192.0.2.30	80	1	GET	example.net	/	-	1.1	curl/8.26.0	-	0	5554	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360266.300000	Cd6YlGLfoS1HfFI1oH	172.16.0.30	53958	203.0.113.20	80	1	GET	static.example.com	/	-	1.1	curl/8.30.0	-	0	1069	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360268.500000	CfKbT7QszY3RwxihRJ	172.16.2.32	46058	203.0.113.30	80	1	GET	ocsp.example.net	/	-	1.1	curl/8.23.0	-	0	4451	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360270.700000	CmoKpIbqbFFZz43XqH	172.16.4.34	48692	192.0.2.11	80	1	GET	packages.example.org	/	-	1.1	curl/8.24.0	-	0	7343	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360272.900000	CQwVfI48KbbYOKX6WL	172.16.0.36	50423	192.0.2.30	80	1	GET	www.example.com	/	-	1.1	curl/8.27.0	-	0	4735	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360275.100000	CRRw6zmTGH8x0L8lAn	172.16.2.38	40132	198.51.100.30	80	1	GET	docs.example.org	/	-	1.1	curl/8.26.0	-	0	7894	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360277.300000	CXiSNKulWzEyANQGhI	172.16.4.40	43562	198.51.100.20	80	1	GET	example.com	/	-	1.1	curl/8.29.0	-	0	2559	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360279.500000	C8Skcfty8hRXKP9mDa	172.16.0.42	42879	203.0.113.20	80	1	GET	example.net	/	-	1.1	curl/8.27.0	-	0	7093	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360281.700000	Cw7DDgGOpRBZm3qtFM	172.16.2.44	43920	203.0.113.20	80	1	GET	static.example.com	/	-	1.1	curl/8.27.0	-	0	7628	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360283.900000	Ce1UvxDuLGuqYEcYu9	172.16.4.46	45956	203.0.113.20	80	1	GET	ocsp.example.net	/	-	1.1	curl/8.29.0	-	0	5181	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360286.100000	CRyLXTOExUEusHmME1	172.16.0.48	58661	203.0.113.20	80	1	GET	packages.example.org	/	-	1.1	curl/8.23.0	-	0	8839	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360410.000000	C4Maol9Qn1QEkXnQk6	10.0.0.26	57580	198.51.100.10	80	1	GET	platform.openai.com	/	-	1.1	curl/8.23.0	-	0	4469	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360411.000000	CIuiKImvs2sR4VAcgP	192.168.10.26	54246	203.0.113.20	80	1	GET	docs.anthropic.com	/	-	1.1	curl/8.26.0	-	0	846	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+1797360412.000000	C6fLKYovUGpOxWoqqO	192.0.2.26	41472	192.0.2.30	80	1	GET	ai.google.dev	/	-	1.1	curl/8.29.0	-	0	8131	200	OK	-	-	(empty)	-	-	-	-	-	-	-	-	text/html
+#close	2026-12-15-18-20-00

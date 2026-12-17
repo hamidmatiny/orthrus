@@ -1,0 +1,1772 @@
+corpus: "runtime/holdout"
+labels:
+- id: "L0001"
+  file: "coredns/coredns.log"
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: "api.openai.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.4"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0002"
+  file: "coredns/coredns.log"
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: "mcp.notion.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::4"
+    endpoint_class: "mcp"
+    endpoints:
+    - "mcp.linear.app"
+    - "mcp.notion.com"
+- id: "L0003"
+  file: "coredns/coredns.log"
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: "api.openai.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.8"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.x.ai"
+- id: "L0004"
+  file: "coredns/coredns.log"
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: "api.anthropic.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.mistral.ai"
+- id: "L0005"
+  file: "coredns/coredns.log"
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: "api.groq.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.11"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.groq.com"
+- id: "L0006"
+  file: "coredns/coredns.log"
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: "api.deepseek.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.12"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.deepseek.com"
+    - "api.together.ai"
+- id: "L0007"
+  file: "coredns/coredns.log"
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: "us.api.x.ai."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.168.10.12"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "us.api.x.ai"
+- id: "L0008"
+  file: "coredns/coredns.log"
+  line_start: 15
+  line_end: 15
+  anchor_line: 15
+  anchor: "api.mistral.ai."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.13"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0009"
+  file: "coredns/coredns.log"
+  line_start: 17
+  line_end: 17
+  anchor_line: 17
+  anchor: "api.cohere.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::7"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.deepseek.com"
+- id: "L0010"
+  file: "coredns/coredns.log"
+  line_start: 19
+  line_end: 19
+  anchor_line: 19
+  anchor: "api.together.ai."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::8"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.together.ai"
+- id: "L0011"
+  file: "coredns/coredns.log"
+  line_start: 21
+  line_end: 21
+  anchor_line: 21
+  anchor: "api.openai.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.10"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.openai.com"
+- id: "L0012"
+  file: "coredns/coredns.log"
+  line_start: 23
+  line_end: 23
+  anchor_line: 23
+  anchor: "api.x.ai."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.19"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.deepseek.com"
+    - "api.x.ai"
+- id: "L0013"
+  file: "coredns/coredns.log"
+  line_start: 25
+  line_end: 25
+  anchor_line: 25
+  anchor: "api.mistral.ai."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.168.10.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.mistral.ai"
+- id: "L0014"
+  file: "coredns/coredns.log"
+  line_start: 27
+  line_end: 27
+  anchor_line: 27
+  anchor: "api.together.ai."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.16"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.together.ai"
+    - "us.api.x.ai"
+- id: "L0015"
+  file: "coredns/coredns.log"
+  line_start: 29
+  line_end: 29
+  anchor_line: 29
+  anchor: "api.anthropic.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::b"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0016"
+  file: "coredns/coredns.log"
+  line_start: 31
+  line_end: 31
+  anchor_line: 31
+  anchor: "generativelanguage.googleapis.com."
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.11"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.mistral.ai"
+    - "generativelanguage.googleapis.com"
+- id: "L0017"
+  file: "coredns/coredns.log"
+  line_start: 83
+  line_end: 83
+  anchor_line: 83
+  anchor: "10.0.0.30"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0018"
+  file: "coredns/coredns.log"
+  line_start: 84
+  line_end: 84
+  anchor_line: 84
+  anchor: "192.168.10.30"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0019"
+  file: "coredns/coredns.log"
+  line_start: 85
+  line_end: 85
+  anchor_line: 85
+  anchor: "192.0.2.30"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0020"
+  file: "coredns/coredns.log"
+  line_start: 86
+  line_end: 86
+  anchor_line: 86
+  anchor: "10.0.0.31"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0021"
+  file: "coredns/coredns.log"
+  line_start: 87
+  line_end: 87
+  anchor_line: 87
+  anchor: "192.168.10.31"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0022"
+  file: "coredns/coredns.log"
+  line_start: 88
+  line_end: 88
+  anchor_line: 88
+  anchor: "192.0.2.31"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0023"
+  file: "coredns/coredns.log"
+  line_start: 89
+  line_end: 89
+  anchor_line: 89
+  anchor: "10.0.0.32"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0024"
+  file: "coredns/coredns.log"
+  line_start: 90
+  line_end: 90
+  anchor_line: 90
+  anchor: "192.168.10.32"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0025"
+  file: "coredns/coredns.log"
+  line_start: 91
+  line_end: 91
+  anchor_line: 91
+  anchor: "192.0.2.32"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0026"
+  file: "envoy/access.json.log"
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: "api.openai.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.3"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.x.ai"
+- id: "L0027"
+  file: "envoy/access.json.log"
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: "mcp.mapbox.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::3"
+    endpoint_class: "mcp"
+    endpoints:
+    - "mcp.mapbox.com"
+    - "mcp.notion.com"
+- id: "L0028"
+  file: "envoy/access.json.log"
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: "api.together.ai"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.10"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.together.ai"
+    - "generativelanguage.googleapis.com"
+- id: "L0029"
+  file: "envoy/access.json.log"
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: "api.openai.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.5"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0030"
+  file: "envoy/access.json.log"
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: "api.x.ai"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.6"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.x.ai"
+- id: "L0031"
+  file: "envoy/access.json.log"
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: "pi.mistral.ai\",\"downstream_remote_address\":\"172.31.0.7\""
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.7"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.deepseek.com"
+    - "api.mistral.ai"
+- id: "L0032"
+  file: "envoy/access.json.log"
+  line_start: 16
+  line_end: 16
+  anchor_line: 16
+  anchor: "api.cohere.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.8"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.together.ai"
+- id: "L0033"
+  file: "envoy/access.json.log"
+  line_start: 18
+  line_end: 18
+  anchor_line: 18
+  anchor: "us.api.x.ai"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "us.api.x.ai"
+- id: "L0034"
+  file: "envoy/access.json.log"
+  line_start: 20
+  line_end: 20
+  anchor_line: 20
+  anchor: "api.groq.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.10"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0035"
+  file: "envoy/access.json.log"
+  line_start: 22
+  line_end: 22
+  anchor_line: 22
+  anchor: "api.deepseek.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.168.10.11"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.deepseek.com"
+- id: "L0036"
+  file: "envoy/access.json.log"
+  line_start: 24
+  line_end: 24
+  anchor_line: 24
+  anchor: "api.together.ai"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.12"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.together.ai"
+    - "api.x.ai"
+- id: "L0037"
+  file: "envoy/access.json.log"
+  line_start: 26
+  line_end: 26
+  anchor_line: 26
+  anchor: "api.anthropic.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::5"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0038"
+  file: "envoy/access.json.log"
+  line_start: 28
+  line_end: 28
+  anchor_line: 28
+  anchor: "generativelanguage.googleapis.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::6"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.mistral.ai"
+    - "generativelanguage.googleapis.com"
+- id: "L0039"
+  file: "envoy/access.json.log"
+  line_start: 30
+  line_end: 30
+  anchor_line: 30
+  anchor: "51.000Z"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.12"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.together.ai"
+- id: "L0040"
+  file: "envoy/access.json.log"
+  line_start: 32
+  line_end: 32
+  anchor_line: 32
+  anchor: "api.x.ai"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.17"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.x.ai"
+- id: "L0041"
+  file: "envoy/access.json.log"
+  line_start: 34
+  line_end: 34
+  anchor_line: 34
+  anchor: "api.deepseek.com"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.31.0.13"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.deepseek.com"
+    - "api.mistral.ai"
+- id: "L0042"
+  file: "envoy/access.json.log"
+  line_start: 91
+  line_end: 91
+  anchor_line: 91
+  anchor: "10.0.0.20"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0043"
+  file: "envoy/access.json.log"
+  line_start: 92
+  line_end: 92
+  anchor_line: 92
+  anchor: "192.168.10.20"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0044"
+  file: "envoy/access.json.log"
+  line_start: 93
+  line_end: 93
+  anchor_line: 93
+  anchor: "192.0.2.20"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0045"
+  file: "envoy/access.json.log"
+  line_start: 94
+  line_end: 94
+  anchor_line: 94
+  anchor: "platform.openai.com"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0046"
+  file: "envoy/access.json.log"
+  line_start: 95
+  line_end: 95
+  anchor_line: 95
+  anchor: "docs.anthropic.com"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0047"
+  file: "envoy/access.json.log"
+  line_start: 96
+  line_end: 96
+  anchor_line: 96
+  anchor: "ai.google.dev"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0048"
+  file: "envoy/access.json.log"
+  line_start: 97
+  line_end: 97
+  anchor_line: 97
+  anchor: "api.openai.com.evil.example"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0049"
+  file: "envoy/access.json.log"
+  line_start: 98
+  line_end: 98
+  anchor_line: 98
+  anchor: "api-openai.com"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0050"
+  file: "envoy/access.json.log"
+  line_start: 99
+  line_end: 99
+  anchor_line: 99
+  anchor: "api.xn--penai-iye.com"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0051"
+  file: "envoy/access.json.log"
+  line_start: 100
+  line_end: 100
+  anchor_line: 100
+  anchor: "172.31.0.20"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0052"
+  file: "envoy/access.json.log"
+  line_start: 101
+  line_end: 101
+  anchor_line: 101
+  anchor: "172.31.0.21"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0053"
+  file: "envoy/access.json.log"
+  line_start: 102
+  line_end: 102
+  anchor_line: 102
+  anchor: "172.31.0.22"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0054"
+  file: "squid/access.log"
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: "1797356101.827"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.3"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0055"
+  file: "squid/access.log"
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: "1797356113.563"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.5"
+    endpoint_class: "mcp"
+    endpoints:
+    - "mcp.linear.app"
+    - "mcp.notion.com"
+- id: "L0056"
+  file: "squid/access.log"
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: "1797356125.646"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.10"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.deepseek.com"
+    - "api.groq.com"
+- id: "L0057"
+  file: "squid/access.log"
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: "1797356137.607"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.5"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.x.ai"
+- id: "L0058"
+  file: "squid/access.log"
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: "1797356149.334"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.6"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.mistral.ai"
+- id: "L0059"
+  file: "squid/access.log"
+  line_start: 14
+  line_end: 14
+  anchor_line: 14
+  anchor: "1797356161.989"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.7"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.groq.com"
+- id: "L0060"
+  file: "squid/access.log"
+  line_start: 16
+  line_end: 16
+  anchor_line: 16
+  anchor: "1797356173.585"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.8"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.deepseek.com"
+    - "api.together.ai"
+- id: "L0061"
+  file: "squid/access.log"
+  line_start: 18
+  line_end: 18
+  anchor_line: 18
+  anchor: "1797356185.578"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.6"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "us.api.x.ai"
+- id: "L0062"
+  file: "squid/access.log"
+  line_start: 20
+  line_end: 20
+  anchor_line: 20
+  anchor: "1797356197.455"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.7"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0063"
+  file: "squid/access.log"
+  line_start: 22
+  line_end: 22
+  anchor_line: 22
+  anchor: "1797356209.006"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.8"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.deepseek.com"
+- id: "L0064"
+  file: "squid/access.log"
+  line_start: 24
+  line_end: 24
+  anchor_line: 24
+  anchor: "1797356221.302"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.168.10.8"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.together.ai"
+- id: "L0065"
+  file: "squid/access.log"
+  line_start: 26
+  line_end: 26
+  anchor_line: 26
+  anchor: "1797356233.903"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.168.10.9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.x.ai"
+- id: "L0066"
+  file: "squid/access.log"
+  line_start: 28
+  line_end: 28
+  anchor_line: 28
+  anchor: "1797356245.477"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.11"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.mistral.ai"
+    - "generativelanguage.googleapis.com"
+- id: "L0067"
+  file: "squid/access.log"
+  line_start: 30
+  line_end: 30
+  anchor_line: 30
+  anchor: "1797356257.616"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.12"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.openai.com"
+- id: "L0068"
+  file: "squid/access.log"
+  line_start: 32
+  line_end: 32
+  anchor_line: 32
+  anchor: "1797356269.643"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.deepseek.com"
+    - "api.x.ai"
+- id: "L0069"
+  file: "squid/access.log"
+  line_start: 34
+  line_end: 34
+  anchor_line: 34
+  anchor: "1797356281.435"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.13"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.together.ai"
+- id: "L0070"
+  file: "squid/access.log"
+  line_start: 96
+  line_end: 96
+  anchor_line: 96
+  anchor: "1797356500.106"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0071"
+  file: "squid/access.log"
+  line_start: 97
+  line_end: 97
+  anchor_line: 97
+  anchor: "1797356501.526"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0072"
+  file: "squid/access.log"
+  line_start: 98
+  line_end: 98
+  anchor_line: 98
+  anchor: "1797356502.734"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0073"
+  file: "squid/access.log"
+  line_start: 99
+  line_end: 99
+  anchor_line: 99
+  anchor: "1797356510.622"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0074"
+  file: "squid/access.log"
+  line_start: 100
+  line_end: 100
+  anchor_line: 100
+  anchor: "1797356511.562"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0075"
+  file: "squid/access.log"
+  line_start: 101
+  line_end: 101
+  anchor_line: 101
+  anchor: "1797356512.487"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0076"
+  file: "squid/access.log"
+  line_start: 102
+  line_end: 102
+  anchor_line: 102
+  anchor: "1797356520.261"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0077"
+  file: "squid/access.log"
+  line_start: 103
+  line_end: 103
+  anchor_line: 103
+  anchor: "1797356521.003"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0078"
+  file: "squid/access.log"
+  line_start: 104
+  line_end: 104
+  anchor_line: 104
+  anchor: "1797356522.846"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0079"
+  file: "squid/access.log"
+  line_start: 105
+  line_end: 105
+  anchor_line: 105
+  anchor: "1797356850.031"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0080"
+  file: "squid/access.log"
+  line_start: 106
+  line_end: 106
+  anchor_line: 106
+  anchor: "1797356851.586"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0081"
+  file: "squid/access.log"
+  line_start: 107
+  line_end: 107
+  anchor_line: 107
+  anchor: "1797356852.455"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0082"
+  file: "zeek/json/dns.log"
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: "1797360001.0"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.2"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0083"
+  file: "zeek/json/dns.log"
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: "1797360016.0"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.4"
+    endpoint_class: "mcp"
+    endpoints:
+    - "mcp.linear.app"
+    - "mcp.mapbox.com"
+- id: "L0084"
+  file: "zeek/json/dns.log"
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: "1797360031.0"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::4"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0085"
+  file: "zeek/json/dns.log"
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: "1797360046.0"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.x.ai"
+- id: "L0086"
+  file: "zeek/json/dns.log"
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: "1797360061.0"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.13"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.x.ai"
+- id: "L0087"
+  file: "zeek/json/dns.log"
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: "1797360076.0"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.deepseek.com"
+- id: "L0088"
+  file: "zeek/json/dns.log"
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: "1797360091.0"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "us.api.x.ai"
+- id: "L0089"
+  file: "zeek/json/dns.log"
+  line_start: 15
+  line_end: 15
+  anchor_line: 15
+  anchor: "1797360106.0"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0090"
+  file: "zeek/json/http.log"
+  line_start: 41
+  line_end: 41
+  anchor_line: 41
+  anchor: "1797360410.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0091"
+  file: "zeek/json/http.log"
+  line_start: 42
+  line_end: 42
+  anchor_line: 42
+  anchor: "1797360411.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0092"
+  file: "zeek/json/http.log"
+  line_start: 43
+  line_end: 43
+  anchor_line: 43
+  anchor: "1797360412.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0093"
+  file: "zeek/json/ssl.log"
+  line_start: 1
+  line_end: 1
+  anchor_line: 1
+  anchor: "1797360001.4"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.2"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0094"
+  file: "zeek/json/ssl.log"
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: "1797360016.4"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.4"
+    endpoint_class: "mcp"
+    endpoints:
+    - "mcp.linear.app"
+    - "mcp.mapbox.com"
+- id: "L0095"
+  file: "zeek/json/ssl.log"
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: "1797360031.4"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::4"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0096"
+  file: "zeek/json/ssl.log"
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: "1797360046.4"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.x.ai"
+- id: "L0097"
+  file: "zeek/json/ssl.log"
+  line_start: 12
+  line_end: 12
+  anchor_line: 12
+  anchor: "1797360061.4"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.13"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.x.ai"
+- id: "L0098"
+  file: "zeek/json/ssl.log"
+  line_start: 14
+  line_end: 14
+  anchor_line: 14
+  anchor: "1797360076.4"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.deepseek.com"
+- id: "L0099"
+  file: "zeek/json/ssl.log"
+  line_start: 16
+  line_end: 16
+  anchor_line: 16
+  anchor: "1797360091.4"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "us.api.x.ai"
+- id: "L0100"
+  file: "zeek/json/ssl.log"
+  line_start: 18
+  line_end: 18
+  anchor_line: 18
+  anchor: "1797360106.4"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0101"
+  file: "zeek/json/ssl.log"
+  line_start: 60
+  line_end: 60
+  anchor_line: 60
+  anchor: "1797360400.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0102"
+  file: "zeek/json/ssl.log"
+  line_start: 61
+  line_end: 61
+  anchor_line: 61
+  anchor: "1797360401.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0103"
+  file: "zeek/json/ssl.log"
+  line_start: 62
+  line_end: 62
+  anchor_line: 62
+  anchor: "1797360402.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0104"
+  file: "zeek/json/ssl.log"
+  line_start: 63
+  line_end: 63
+  anchor_line: 63
+  anchor: "1797360420.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0105"
+  file: "zeek/json/ssl.log"
+  line_start: 64
+  line_end: 64
+  anchor_line: 64
+  anchor: "1797360421.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0106"
+  file: "zeek/json/ssl.log"
+  line_start: 65
+  line_end: 65
+  anchor_line: 65
+  anchor: "1797360422.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0107"
+  file: "zeek/json/ssl.log"
+  line_start: 66
+  line_end: 66
+  anchor_line: 66
+  anchor: "1797360770.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0108"
+  file: "zeek/json/ssl.log"
+  line_start: 67
+  line_end: 67
+  anchor_line: 67
+  anchor: "1797360771.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0109"
+  file: "zeek/json/ssl.log"
+  line_start: 68
+  line_end: 68
+  anchor_line: 68
+  anchor: "1797360772.0"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0110"
+  file: "zeek/tsv/dns.log"
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: "1797360001.000000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.2"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0111"
+  file: "zeek/tsv/dns.log"
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: "1797360016.000000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.4"
+    endpoint_class: "mcp"
+    endpoints:
+    - "mcp.linear.app"
+    - "mcp.mapbox.com"
+- id: "L0112"
+  file: "zeek/tsv/dns.log"
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: "1797360031.000000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::4"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0113"
+  file: "zeek/tsv/dns.log"
+  line_start: 15
+  line_end: 15
+  anchor_line: 15
+  anchor: "1797360046.000000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.x.ai"
+- id: "L0114"
+  file: "zeek/tsv/dns.log"
+  line_start: 17
+  line_end: 17
+  anchor_line: 17
+  anchor: "1797360061.000000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.13"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.x.ai"
+- id: "L0115"
+  file: "zeek/tsv/dns.log"
+  line_start: 19
+  line_end: 19
+  anchor_line: 19
+  anchor: "1797360076.000000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.deepseek.com"
+- id: "L0116"
+  file: "zeek/tsv/dns.log"
+  line_start: 21
+  line_end: 21
+  anchor_line: 21
+  anchor: "1797360091.000000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "us.api.x.ai"
+- id: "L0117"
+  file: "zeek/tsv/dns.log"
+  line_start: 23
+  line_end: 23
+  anchor_line: 23
+  anchor: "1797360106.000000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0118"
+  file: "zeek/tsv/http.log"
+  line_start: 49
+  line_end: 49
+  anchor_line: 49
+  anchor: "1797360410.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0119"
+  file: "zeek/tsv/http.log"
+  line_start: 50
+  line_end: 50
+  anchor_line: 50
+  anchor: "1797360411.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0120"
+  file: "zeek/tsv/http.log"
+  line_start: 51
+  line_end: 51
+  anchor_line: 51
+  anchor: "1797360412.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "provider non-API host"
+- id: "L0121"
+  file: "zeek/tsv/ssl.log"
+  line_start: 9
+  line_end: 9
+  anchor_line: 9
+  anchor: "1797360001.400000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.2"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "api.openai.com"
+- id: "L0122"
+  file: "zeek/tsv/ssl.log"
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: "1797360016.400000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.4"
+    endpoint_class: "mcp"
+    endpoints:
+    - "mcp.linear.app"
+    - "mcp.mapbox.com"
+- id: "L0123"
+  file: "zeek/tsv/ssl.log"
+  line_start: 13
+  line_end: 13
+  anchor_line: 13
+  anchor: "1797360031.400000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::4"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0124"
+  file: "zeek/tsv/ssl.log"
+  line_start: 15
+  line_end: 15
+  anchor_line: 15
+  anchor: "1797360046.400000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "172.30.0.9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.openai.com"
+    - "api.x.ai"
+- id: "L0125"
+  file: "zeek/tsv/ssl.log"
+  line_start: 20
+  line_end: 20
+  anchor_line: 20
+  anchor: "1797360061.400000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.13"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.x.ai"
+- id: "L0126"
+  file: "zeek/tsv/ssl.log"
+  line_start: 22
+  line_end: 22
+  anchor_line: 22
+  anchor: "1797360076.400000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "10.0.0.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.cohere.com"
+    - "api.deepseek.com"
+- id: "L0127"
+  file: "zeek/tsv/ssl.log"
+  line_start: 24
+  line_end: 24
+  anchor_line: 24
+  anchor: "1797360091.400000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "192.0.2.14"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.anthropic.com"
+    - "us.api.x.ai"
+- id: "L0128"
+  file: "zeek/tsv/ssl.log"
+  line_start: 26
+  line_end: 26
+  anchor_line: 26
+  anchor: "1797360106.400000"
+  polarity: "positive"
+  kind: "runtime_observed"
+  rule: "D1.K6"
+  attributes:
+    source: "fd00:31::9"
+    endpoint_class: "llm"
+    endpoints:
+    - "api.groq.com"
+    - "api.mistral.ai"
+- id: "L0129"
+  file: "zeek/tsv/ssl.log"
+  line_start: 68
+  line_end: 68
+  anchor_line: 68
+  anchor: "1797360400.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0130"
+  file: "zeek/tsv/ssl.log"
+  line_start: 69
+  line_end: 69
+  anchor_line: 69
+  anchor: "1797360401.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0131"
+  file: "zeek/tsv/ssl.log"
+  line_start: 70
+  line_end: 70
+  anchor_line: 70
+  anchor: "1797360402.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "single contact"
+- id: "L0132"
+  file: "zeek/tsv/ssl.log"
+  line_start: 71
+  line_end: 71
+  anchor_line: 71
+  anchor: "1797360420.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0133"
+  file: "zeek/tsv/ssl.log"
+  line_start: 72
+  line_end: 72
+  anchor_line: 72
+  anchor: "1797360421.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0134"
+  file: "zeek/tsv/ssl.log"
+  line_start: 73
+  line_end: 73
+  anchor_line: 73
+  anchor: "1797360422.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "lookalike host"
+- id: "L0135"
+  file: "zeek/tsv/ssl.log"
+  line_start: 74
+  line_end: 74
+  anchor_line: 74
+  anchor: "1797360770.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0136"
+  file: "zeek/tsv/ssl.log"
+  line_start: 75
+  line_end: 75
+  anchor_line: 75
+  anchor: "1797360771.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
+- id: "L0137"
+  file: "zeek/tsv/ssl.log"
+  line_start: 76
+  line_end: 76
+  anchor_line: 76
+  anchor: "1797360772.000000"
+  polarity: "negative"
+  kind: "runtime_observed"
+  rule: "D2"
+  note: "contacts more than ten minutes apart"
