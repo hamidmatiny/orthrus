@@ -12,8 +12,10 @@ CLOCK = SRC / "clock.py"
 # Modules allowed to import orthrus.clock: the CLI entry point (and, from Phase 8, the sidecar).
 CLOCK_CALLERS = {SRC / "cli.py"}
 BENCH = REPO / "bench"
-# Corpora are scanned data, not benchmark code (ADR-0007 O11).
-CORPORA = (BENCH / "dev", BENCH / "synthetic_holdout" / "corpus")
+# Corpora are scanned data, not benchmark code (ADR-0007 O11). The runtime holdout holds the
+# labeller's own generator script, handed over with the set (ADR-0032 O4): data, not our code,
+# and excluded from ruff and mypy in the same way (pyproject.toml).
+CORPORA = (BENCH / "dev", BENCH / "synthetic_holdout" / "corpus", BENCH / "runtime" / "holdout")
 
 WALL_CLOCK = re.compile(
     r"\.(now|utcnow|today|fromtimestamp|utcfromtimestamp)\s*\("

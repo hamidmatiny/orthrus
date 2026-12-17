@@ -9,6 +9,15 @@ by hand.
 
 ## [Unreleased]
 
+### Notes
+
+- The runtime holdout (ADR-0032) covers only simple cases, and its score measures detection
+  on those cases, not on realistic traffic. Every positive is two contacts to two different hosts
+  seconds apart; no source mixes endpoint classes; every Squid positive is a `CONNECT` line; Zeek
+  `dns.log` holds only positives and Zeek `http.log` only negatives; MCP is a small share of the
+  positives (counts in ADR-0032). A harder runtime holdout is a later item in `docs/todo.md`.
+  This note was written before the holdout was scored.
+
 ## [0.9.0] - 2026-12-14
 
 Phase 9, risk scoring and revocation. No holdout was scored.

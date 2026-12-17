@@ -147,6 +147,14 @@ Labels describe ground truth: what the source did, as the scenario that produced
       - The detector (ADR-0033, frozen at commit `044d077`) and the policy under `policy/endpoints/` and `policy/runtime/` are not changed in Phase 10 in response to the score.
       - If the misses suggest a fix, it is written up as a proposal for a later phase. The proposal states that this holdout cannot validate it, because the holdout has already been seen through its score. Validating a fix needs a new holdout fixed before the fix.
       - Tests never write to the committed `bench/results/`. An autouse guard in `tests/conftest.py` fails any test that changes a file there, and the runner tests use a temporary repository and ledger.
+    - **Coverage limits of this holdout** (operator, 2026-12-17, written after the label checks and before the holdout is scored). The label checks found these properties of the handed-over set:
+      - Every positive is exactly two contacts, to two different hosts, a few seconds apart (CoreDNS lines carry no time).
+      - No source mixes endpoint classes.
+      - Every Squid positive is a `CONNECT` line.
+      - Zeek `dns.log` holds only positives, and Zeek `http.log` only negatives.
+      - MCP is 7 of the 80 positives; the other 73 are LLM.
+
+      The result therefore measures detection on these simple cases, not on realistic traffic. It says nothing about longer or interleaved sequences, mixed-class sources, plain-HTTP Squid positives, Zeek HTTP positives or a balanced MCP share. A harder runtime holdout is a later item in `docs/todo.md`. This note is recorded next to the result in `CHANGELOG.md`.
 - (b) Claude writes both sets. Rejected. Whoever writes a synthetic log also decides its truth, so this would repeat the labeller-fixer overlap that ADR-0026 removed.
 - (c) Real public logs. Rejected. None with LLM API traffic is available under a usable licence, and real logs would put third parties' addresses into the repository.
 - (d) A seeded generator script written by Claude. Rejected. Its author decides every scenario, so it is (b) with extra steps, and it would encode the detector's assumptions.

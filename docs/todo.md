@@ -21,6 +21,10 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 - **Label permission classes on the fresh set** (operator, 2026-12-14; ADR-0029 O8). The same independent labeller process that labels the fresh set's other attributes also labels each agent's permission classes, from the seven classes in `policy/risk/permission_taxonomy.yaml`, as ground truth. Commit them with the set's labels, before any scan. Report permission-class accuracy next to the release gate and outside it: no new gate condition.
 
+## Later phase (not yet scheduled)
+
+- **A harder runtime holdout** (operator, 2026-12-17; ADR-0032 O4, Coverage limits). The Phase 10 runtime holdout covers only simple cases: every positive is two contacts to two hosts seconds apart, no source mixes classes, Squid positives are all `CONNECT`, Zeek `dns.log` holds only positives and `http.log` only negatives, and MCP is a small share of positives. A new set, fixed and labelled by an independent labeller before the detector it tests, should add longer and interleaved sequences, mixed-class sources, plain-HTTP and Zeek HTTP positives, positives near the window edge and a larger MCP share. It is also the set that can validate any fix proposed from the Phase 10 score.
+
 ## Before Phase 13 (possible, not scheduled)
 
 - **A possible second accuracy round** (operator, 2026-12-12). Only if the operator decides to run it, and not now. The Phase 5 fixes that relied on documented framework APIs transferred to the holdout, and the structural ones mostly did not (ADR-0014, Results). A further round:
