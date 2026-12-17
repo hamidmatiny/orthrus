@@ -126,11 +126,32 @@ def test_holdout_needs_the_phase_10_unseal(repo: Path) -> None:
             build_holdout(env, bench=repo / "bench", repo=repo)
 
 
-def test_main_without_unseal_records_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
-    ledger = REPO / "bench" / "results" / LEDGER
-    before = ledger.read_bytes() if ledger.exists() else b""
-    assert main(["--set", "holdout"], environ={}) == 2
-    assert (ledger.read_bytes() if ledger.exists() else b"") == before
+def _main(root: Path, environ: dict[str, str]) -> int:
+    return main(["--set", "holdout"], environ, bench=root / "bench", repo=root)
+
+
+def test_main_without_unseal_records_nothing(repo: Path) -> None:
+    assert _main(repo, {}) == 2
+    assert not (repo / "bench" / "results" / LEDGER).exists()
+
+
+def test_main_records_a_refusal_as_a_failed_line(repo: Path) -> None:
+    assert _main(repo, UNSEAL) == 2
+    (line,) = (repo / "bench" / "results" / LEDGER).read_text().splitlines()
+    assert json.loads(line) | {"commit": "x"} == {
+        "commit": "x",
+        "error": "missing_labels",
+        "outcome": "failed",
+        "phase": "phase-10",
+    }
+
+
+def test_main_appends_one_totals_line(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    _with_holdout(repo)
+    assert _main(repo, UNSEAL) == 0
+    (line,) = (repo / "bench" / "results" / LEDGER).read_text().splitlines()
+    assert json.loads(line)["outcome"] == "scored" and "details" not in line
+    assert json.loads(capsys.readouterr().out) == json.loads(line)
 
 
 def test_holdout_refuses_a_dirty_tree(repo: Path) -> None:

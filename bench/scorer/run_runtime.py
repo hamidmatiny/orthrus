@@ -98,13 +98,19 @@ def build_holdout(
     return line, ledger
 
 
-def main(argv: list[str] | None = None, environ: Mapping[str, str] = os.environ) -> int:
+def main(
+    argv: list[str] | None = None,
+    environ: Mapping[str, str] = os.environ,
+    *,
+    bench: Path = BENCH,
+    repo: Path | None = None,
+) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--set", dest="corpus_set", choices=("dev", "holdout"), default="dev")
     parser.add_argument("--out", type=Path, help="dev only: write the report here")
     args = parser.parse_args(argv)
     if args.corpus_set == "dev":
-        report = build_dev()
+        report = build_dev(bench)
         if args.out is not None:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_bytes(canonicalize(report) + b"\n")
@@ -118,10 +124,10 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] = os.environ)
     if environ.get(UNSEAL_ENV) != HOLDOUT_ID:
         print(f"bench-runtime-holdout: set {UNSEAL_ENV}={HOLDOUT_ID}", file=sys.stderr)
         return 2
-    repo = BENCH.parent
-    ledger = BENCH / "results" / LEDGER
+    repo = repo or bench.parent
+    ledger = bench / "results" / LEDGER
     try:
-        line, ledger = build_holdout(environ)
+        line, ledger = build_holdout(environ, bench=bench, repo=repo)
     except Exception as exc:  # every failure is recorded, by type only (§0.11)
         code = exc.code if isinstance(exc, HoldoutError) else "unexpected"
         exception = exc.exception if isinstance(exc, HoldoutError) else type(exc).__name__

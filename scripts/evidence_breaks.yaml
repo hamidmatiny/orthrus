@@ -6082,3 +6082,27 @@
   find: "        m = _COREDNS.match(text)\n        if m is None:\n            out.lines_unparsed += 1\n"
   replace: "        m = _COREDNS.match(text)\n        if m is None:\n"
   tests: [tests/runtime/test_parsers.py]
+- id: E993
+  description: "the results guard reports no change"
+  file: tests/conftest.py
+  find: "    return sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))\n"
+  replace: "    return []\n"
+  tests: [tests/meta/test_results_guard.py]
+- id: E994
+  description: "the results guard watches another directory"
+  file: tests/conftest.py
+  find: "RESULTS = REPO / \"bench\" / \"results\"\n"
+  replace: "RESULTS = REPO / \"bench\" / \"runtime\"\n"
+  tests: [tests/meta/test_results_guard.py]
+- id: E995
+  description: "the runtime runner writes refusals to the committed ledger"
+  file: bench/scorer/run_runtime.py
+  find: "    ledger = bench / \"results\" / LEDGER\n    try:\n"
+  replace: "    ledger = BENCH / \"results\" / LEDGER\n    try:\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E996
+  description: "the runtime runner scores the committed bench"
+  file: bench/scorer/run_runtime.py
+  find: "        line, ledger = build_holdout(environ, bench=bench, repo=repo)\n"
+  replace: "        line, ledger = build_holdout(environ, repo=repo)\n"
+  tests: [tests/bench/test_run_runtime.py]

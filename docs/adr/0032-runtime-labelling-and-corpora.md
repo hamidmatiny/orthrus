@@ -142,6 +142,11 @@ Labels describe ground truth: what the source did, as the scenario that produced
       6. commits everything unchanged;
       7. scores the holdout once, totals only.
     - **Never used for fixes.** It is scored once, at the Phase 10 boundary (`ORTHRUS_HOLDOUT_UNSEAL=phase-10`), with totals only.
+    - **After the score** (operator, 2026-12-16, written before any score exists):
+      - The result is recorded as it is, totals only: in `bench/results/runtime_holdout_ledger.jsonl`, in this ADR and in `CHANGELOG.md`.
+      - The detector (ADR-0033, frozen at commit `044d077`) and the policy under `policy/endpoints/` and `policy/runtime/` are not changed in Phase 10 in response to the score.
+      - If the misses suggest a fix, it is written up as a proposal for a later phase. The proposal states that this holdout cannot validate it, because the holdout has already been seen through its score. Validating a fix needs a new holdout fixed before the fix.
+      - Tests never write to the committed `bench/results/`. An autouse guard in `tests/conftest.py` fails any test that changes a file there, and the runner tests use a temporary repository and ledger.
 - (b) Claude writes both sets. Rejected. Whoever writes a synthetic log also decides its truth, so this would repeat the labeller-fixer overlap that ADR-0026 removed.
 - (c) Real public logs. Rejected. None with LLM API traffic is available under a usable licence, and real logs would put third parties' addresses into the repository.
 - (d) A seeded generator script written by Claude. Rejected. Its author decides every scenario, so it is (b) with extra steps, and it would encode the detector's assumptions.
@@ -214,4 +219,4 @@ Labels describe ground truth: what the source did, as the scenario that produced
 
 ## Status
 
-Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run, then from the Envoy and CoreDNS run. O2 and O4 were revised for per-file counting and the generator deliverable. O4 was amended on 2026-12-15, after the architect's review: CoreDNS is exempt from the far-apart hard negative, because its files have no timestamps and cover less than ten minutes. The holdout was finished on 2026-12-15, before the runtime detector, and its fingerprints were committed while the operator holds the files.
+Accepted, 2026-12-15 (Phase 10). Proposed 2026-12-14. The operator approved O4(a) on 2026-12-15 with conditions (a) to (d). O5 was revised the same day from the recorded Squid and Zeek run, then from the Envoy and CoreDNS run. O2 and O4 were revised for per-file counting and the generator deliverable. O4 was amended on 2026-12-15, after the architect's review: CoreDNS is exempt from the far-apart hard negative, because its files have no timestamps and cover less than ten minutes. The holdout was finished on 2026-12-15, before the runtime detector, and its fingerprints were committed while the operator holds the files. On 2026-12-16, before scoring, the operator fixed how the result is recorded and ruled out detector or policy changes in response to it within Phase 10.
