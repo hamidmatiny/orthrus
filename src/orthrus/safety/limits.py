@@ -34,6 +34,8 @@ class Limits:
     max_yaml_expanded_nodes: int
     max_json_depth: int
     max_log_line_bytes: int
+    max_log_file_bytes: int
+    max_log_lines: int
 
     @classmethod
     def field_names(cls) -> tuple[str, ...]:
@@ -65,6 +67,8 @@ BOOTSTRAP = Limits(
     max_yaml_expanded_nodes=100000,
     max_json_depth=32,
     max_log_line_bytes=1024,
+    max_log_file_bytes=1024 * 1024,
+    max_log_lines=10000,
 )
 
 

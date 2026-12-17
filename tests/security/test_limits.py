@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
+from orthrus.discover.runtime.parsers import read_lines
 from orthrus.errors import LimitExceeded, ParseError
 from orthrus.safety.limits import (
     ScanBudget,
@@ -138,3 +141,22 @@ def test_scan_budget_total_bytes_boundary() -> None:
     with pytest.raises(LimitExceeded) as exc:
         budget.add_file(1)
     assert exc.value.limit_id == "max_total_bytes"
+
+
+# ---- max_log_file_bytes and max_log_lines (ADR-0033 O7)
+def test_log_file_size_limit_boundary(tmp_path: Path) -> None:
+    log = tmp_path / "s.log"
+    log.write_bytes(b"a\n" * 100)  # 200 bytes
+    assert len(list(read_lines(log, small(max_log_file_bytes=200, max_log_lines=1000)))) == 100
+    with pytest.raises(LimitExceeded) as exc:
+        list(read_lines(log, small(max_log_file_bytes=199, max_log_lines=1000)))
+    assert exc.value.limit_id == "max_log_file_bytes"
+
+
+def test_log_line_count_limit_boundary(tmp_path: Path) -> None:
+    log = tmp_path / "n.log"
+    log.write_bytes(b"a\n" * 8)
+    assert len(list(read_lines(log, small(max_log_lines=8)))) == 8
+    with pytest.raises(LimitExceeded) as exc:
+        list(read_lines(log, small(max_log_lines=7)))
+    assert exc.value.limit_id == "max_log_lines"

@@ -1,0 +1,163 @@
+# Model provider inference API hosts (BUILD_PROMPT §5.6, ADR-0033 O3, O4). Each host or pattern
+# was read from the vendor's own page on the access date (ADR-0001 Appendix A.6, 2026-12-15).
+# Matching is exact, or by pattern: {name} stands for one or more of [a-z0-9-] inside one DNS
+# label, anchored at both ends. Never a plain suffix test. Hosts are lower-case A-labels.
+policy_version: "2026.12.15-1"
+entries:
+  - id: openai
+    provider: "OpenAI"
+    class: llm
+    hosts: [api.openai.com]
+    source: {url: "https://developers.openai.com/api/reference/overview", accessed: "2026-12-15"}
+  - id: anthropic
+    provider: "Anthropic"
+    class: llm
+    hosts: [api.anthropic.com]
+    source: {url: "https://platform.claude.com/docs/en/api/overview", accessed: "2026-12-15"}
+  - id: google-gemini
+    provider: "Google Gemini API"
+    class: llm
+    hosts: [generativelanguage.googleapis.com]
+    source: {url: "https://aistudio.google.com/api-reference", accessed: "2026-12-15"}
+  - id: google-vertex
+    provider: "Google Vertex AI"
+    class: llm
+    hosts: [aiplatform.googleapis.com]
+    patterns: ["{region}-aiplatform.googleapis.com"]
+    source: {url: "https://docs.cloud.google.com/vertex-ai/docs/reference/rest", accessed: "2026-12-15"}
+  - id: aws-bedrock
+    provider: "AWS Bedrock"
+    class: llm
+    patterns: ["bedrock-runtime.{region}.amazonaws.com", "bedrock-runtime-fips.{region}.amazonaws.com"]
+    source: {url: "https://docs.aws.amazon.com/general/latest/gr/bedrock.html", accessed: "2026-12-15"}
+  - id: azure-openai
+    provider: "Azure OpenAI"
+    class: llm
+    patterns: ["{resource}.openai.azure.com"]
+    source: {url: "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/reference", accessed: "2026-12-15"}
+  - id: azure-foundry
+    provider: "Microsoft Foundry Models"
+    class: llm
+    patterns: ["{resource}.services.ai.azure.com"]
+    source: {url: "https://learn.microsoft.com/en-us/azure/ai-foundry/model-inference/concepts/endpoints", accessed: "2026-12-15"}
+  - id: mistral
+    provider: "Mistral"
+    class: llm
+    hosts: [api.mistral.ai]
+    source: {url: "https://docs.mistral.ai/api/endpoint/chat", accessed: "2026-12-15"}
+  - id: groq
+    provider: "Groq"
+    class: llm
+    hosts: [api.groq.com]
+    source: {url: "https://console.groq.com/docs/api-reference", accessed: "2026-12-15"}
+  - id: xai
+    provider: "xAI"
+    class: llm
+    hosts: [api.x.ai]
+    source: {url: "https://docs.grok.com/docs/api-reference", accessed: "2026-12-15"}
+  - id: openrouter
+    provider: "OpenRouter"
+    class: llm
+    hosts: [openrouter.ai]
+    source: {url: "https://openrouter.ai/docs/api-reference/overview", accessed: "2026-12-15"}
+  - id: deepseek
+    provider: "DeepSeek"
+    class: llm
+    hosts: [api.deepseek.com]
+    source: {url: "https://api-docs.deepseek.com/", accessed: "2026-12-15"}
+  - id: cohere
+    provider: "Cohere"
+    class: llm
+    hosts: [api.cohere.com]
+    source: {url: "https://docs.cohere.com/reference/chat", accessed: "2026-12-15"}
+  - id: together
+    provider: "Together AI"
+    class: llm
+    hosts: [api.together.ai, api-inference.together.ai]
+    source: {url: "https://docs.together.ai/reference/chat-completions-1", accessed: "2026-12-15"}
+  - id: fireworks
+    provider: "Fireworks AI"
+    class: llm
+    hosts: [api.fireworks.ai]
+    source: {url: "https://docs.fireworks.ai/api-reference/post-chatcompletions", accessed: "2026-12-15"}
+  - id: perplexity
+    provider: "Perplexity"
+    class: llm
+    hosts: [api.perplexity.ai]
+    source: {url: "https://docs.perplexity.ai/api-reference/chat-completions-post", accessed: "2026-12-15"}
+  - id: cerebras
+    provider: "Cerebras"
+    class: llm
+    hosts: [api.cerebras.ai]
+    source: {url: "https://inference-docs.cerebras.ai/api-reference/chat-completions", accessed: "2026-12-15"}
+  - id: huggingface-router
+    provider: "Hugging Face Inference Providers"
+    class: llm
+    hosts: [router.huggingface.co]
+    source: {url: "https://huggingface.co/docs/inference-providers/index", accessed: "2026-12-15"}
+  - id: replicate
+    provider: "Replicate"
+    class: llm
+    hosts: [api.replicate.com]
+    source: {url: "https://replicate.com/docs/reference/http", accessed: "2026-12-15"}
+  - id: deepinfra
+    provider: "DeepInfra"
+    class: llm
+    hosts: [api.deepinfra.com]
+    source: {url: "https://docs.deepinfra.com/chat/overview", accessed: "2026-12-15"}
+  - id: nvidia-nim
+    provider: "NVIDIA NIM"
+    class: llm
+    hosts: [integrate.api.nvidia.com]
+    source: {url: "https://docs.api.nvidia.com/nim/reference/llm-apis", accessed: "2026-12-15"}
+  - id: sambanova
+    provider: "SambaNova"
+    class: llm
+    hosts: [api.sambanova.ai]
+    source: {url: "https://docs.sambanova.ai/docs/en/get-started/api-keys-urls.md", accessed: "2026-12-15"}
+  - id: moonshot
+    provider: "Moonshot AI (Kimi)"
+    class: llm
+    hosts: [api.moonshot.ai]
+    source: {url: "https://platform.kimi.ai/docs/api/chat", accessed: "2026-12-15"}
+  - id: zai
+    provider: "Z.ai"
+    class: llm
+    hosts: [api.z.ai]
+    source: {url: "https://docs.z.ai/api-reference/introduction", accessed: "2026-12-15"}
+  - id: alibaba-model-studio
+    provider: "Alibaba Cloud Model Studio"
+    class: llm
+    hosts: [dashscope.aliyuncs.com, dashscope-intl.aliyuncs.com, cn-hongkong.dashscope.aliyuncs.com]
+    patterns: ["{workspace}.{region}.maas.aliyuncs.com"]
+    source: {url: "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope", accessed: "2026-12-15"}
+  - id: minimax
+    provider: "MiniMax"
+    class: llm
+    hosts: [api.minimax.io]
+    source: {url: "https://platform.minimax.io/docs/api-reference/text-openai-api", accessed: "2026-12-15"}
+  - id: ai21
+    provider: "AI21 Labs"
+    class: llm
+    hosts: [api.ai21.com]
+    source: {url: "https://docs.ai21.com/reference/jamba-1-6-api-ref", accessed: "2026-12-15"}
+  - id: vercel-ai-gateway
+    provider: "Vercel AI Gateway"
+    class: llm
+    hosts: [ai-gateway.vercel.sh]
+    source: {url: "https://vercel.com/docs/ai-gateway", accessed: "2026-12-15"}
+  - id: nebius
+    provider: "Nebius Token Factory"
+    class: llm
+    hosts: [api.tokenfactory.nebius.com]
+    source: {url: "https://docs.tokenfactory.nebius.com/", accessed: "2026-12-15"}
+  - id: novita
+    provider: "Novita AI"
+    class: llm
+    hosts: [api.novita.ai]
+    source: {url: "https://docs.novita.ai/guides/llm-api", accessed: "2026-12-15"}
+  - id: hyperbolic
+    provider: "Hyperbolic"
+    class: llm
+    hosts: [api.hyperbolic.ai]
+    source: {url: "https://hyperbolic.ai/docs/inference/overview.md", accessed: "2026-12-15"}

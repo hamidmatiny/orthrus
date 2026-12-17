@@ -6,7 +6,7 @@ PHASE ?= 1
 JOBS ?=
 JOBS_FLAG = $(if $(JOBS),--jobs $(JOBS),)
 
-.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed evidence-full metrics bench-null bench-dev bench-holdout bench-author-holdout fetch-corpora label-stats
+.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed evidence-full metrics bench-null bench-dev bench-holdout bench-author-holdout bench-runtime-dev bench-runtime-holdout fetch-corpora label-stats
 
 setup:
 	$(UV) sync --locked
@@ -59,6 +59,13 @@ bench-holdout:
 
 bench-author-holdout:
 	$(UV) run python -m bench.scorer.run_author_holdout
+
+# ADR-0033 O8: runtime dev set with details; runtime holdout once (phase-10), totals only.
+bench-runtime-dev:
+	$(UV) run python -m bench.scorer.run_runtime --set dev
+
+bench-runtime-holdout:
+	$(UV) run python -m bench.scorer.run_runtime --set holdout
 
 # ADR-0012 O8, ADR-0013: verified, extracted OSS holdout, clean and dev-2 corpora in $ORTHRUS_CACHE (not vendored).
 fetch-corpora:

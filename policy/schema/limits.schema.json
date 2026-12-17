@@ -19,11 +19,12 @@
             "enum": [
               "max_file_bytes", "max_total_bytes", "max_file_count", "max_dir_depth",
               "max_archive_nesting", "max_decompression_ratio", "max_yaml_aliases",
-              "max_yaml_expanded_nodes", "max_json_depth", "max_log_line_bytes"
+              "max_yaml_expanded_nodes", "max_json_depth", "max_log_line_bytes",
+              "max_log_file_bytes", "max_log_lines"
             ]
           },
           "value": {"type": "integer", "minimum": 0},
-          "unit": {"enum": ["bytes", "files", "levels", "ratio", "aliases", "nodes"]},
+          "unit": {"enum": ["bytes", "files", "levels", "ratio", "aliases", "nodes", "lines"]},
           "source": {"$ref": "#/$defs/source"}
         }
       }

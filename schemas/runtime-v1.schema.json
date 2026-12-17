@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/schemas/runtime-v1.schema.json",
+  "title": "ORTHRUS runtime observations v1 (ADR-0033 O6)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool_version",
+    "policy_versions",
+    "rule",
+    "files",
+    "findings",
+    "below_threshold"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "policy_versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_contacts",
+        "window_seconds"
+      ],
+      "properties": {
+        "min_contacts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "window_seconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "format",
+          "lines",
+          "lines_unparsed",
+          "lines_too_long",
+          "contacts",
+          "timestamps"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "enum": [
+              "squid",
+              "envoy",
+              "zeek",
+              "coredns"
+            ]
+          },
+          "lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lines_unparsed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lines_too_long": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contacts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timestamps": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "line",
+          "source",
+          "endpoint_class",
+          "endpoints",
+          "providers",
+          "contacts"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endpoint_class": {
+            "enum": [
+              "llm",
+              "mcp"
+            ]
+          },
+          "endpoints": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "providers": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "contacts": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "below_threshold": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "line",
+          "source",
+          "endpoint_class",
+          "endpoints",
+          "providers",
+          "contacts"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endpoint_class": {
+            "enum": [
+              "llm",
+              "mcp"
+            ]
+          },
+          "endpoints": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "providers": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "contacts": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

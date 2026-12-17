@@ -181,6 +181,17 @@ def test_corpus_names_and_paths(tmp_path: Path) -> None:
             labels_path_for(bad)
 
 
+def test_a_ledger_of_failed_attempts_only_names_no_corpus_and_is_fine(tmp_path: Path) -> None:
+    """ADR-0022: a failed attempt carries no results, so there is nothing to order."""
+    failed = tmp_path / "f.jsonl"
+    failed.write_text('{"outcome": "failed", "phase": "phase-10", "error": "dirty_tree"}\n')
+    assert corpora_in_result(failed) == []
+    mixed = tmp_path / "m.jsonl"
+    mixed.write_text('{"outcome": "failed", "phase": "phase-10"}\n{"outcome": "scored"}\n')
+    with pytest.raises(HistoryError, match="names no corpus"):
+        corpora_in_result(mixed)
+
+
 # ---------------------------------------------------------------- remote sets (ADR-0012 O8)
 LEDGER = {"bench/results/holdout_ledger.jsonl": json.dumps({"corpus": "oss_holdout"}) + "\n"}
 

@@ -56,7 +56,7 @@ Mitigations reference the standing rules (§0.8 hostile input, §0.9 supply chai
 | Oversized lines, binary junk, invalid UTF-8 | Max log line length; lines over the limit are counted and skipped (not truncated into a misleading parse); decoding with explicit error handling | §0.8; S5 |
 | Hostname spoofing to fake or hide LLM traffic (IDN homographs, trailing dots, case tricks, suffix confusion like `api.openai.com.evil.example`) | IDN normalisation (UTS-46), trailing-dot stripping, lower-casing, label-wise suffix matching against `policy/endpoints/llm_api.yaml` | §0.8; S2 |
 | Log forging to frame a benign workload as a shadow agent | Runtime findings carry evidence and source; reconcile reports evidence, never acts on it; ORTHRUS does not cut off on runtime evidence alone | §0.10 |
-| Reading logs the user did not intend | `runtime ingest` requires `--allow` and reads only listed paths | §0.10; S2, M02 |
+| Reading logs the user did not intend | `runtime ingest` requires `--allow` and reads only listed paths | §0.10; S2, M02, M116, M117 |
 
 ### 4.3 Attacker-controlled manifests and tlogs (AD3)
 

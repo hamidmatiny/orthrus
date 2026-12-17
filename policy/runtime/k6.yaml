@@ -1,0 +1,10 @@
+# K6 runtime_observed: two or more contacts within ten minutes (ADR-0032 O2, ADR-0033 O5).
+# Changing either value changes the label definition and needs a new ADR (ADR-0032 Consequences).
+policy_version: "2026.12.15-1"
+entries:
+  - id: min_contacts
+    value: 2
+    source: {adr: ADR-0032}
+  - id: window_seconds
+    value: 600
+    source: {adr: ADR-0032}

@@ -18,11 +18,14 @@ def test_version_prints_tool_and_policy_versions(capsys: pytest.CaptureFixture[s
     assert main(["--version"]) == 0
     assert capsys.readouterr().out.splitlines() == [
         f"orthrus {__version__}",
-        "policy limits.yaml 2026.12.06-1",
+        "policy endpoints/llm_api.yaml 2026.12.15-1",
+        "policy endpoints/mcp_remote.yaml 2026.12.15-1",
+        "policy limits.yaml 2026.12.15-1",
         "policy risk/hitl.yaml 2026.12.14-1",
         "policy risk/permission_taxonomy.yaml 2026.12.14-1",
         "policy risk/playbook_actions.yaml 2026.12.14-1",
         "policy risk/weights.yaml 2026.12.14-1",
+        "policy runtime/k6.yaml 2026.12.15-1",
         "policy surfaces/agent_clis.yaml 2026.12.11-1",
         "policy surfaces/ci.yaml 2026.12.11-2",
         "policy surfaces/frameworks.yaml 2026.12.11-4",

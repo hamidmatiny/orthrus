@@ -285,6 +285,75 @@ No vendor facts to re-verify; the signals (image, env, args, ServiceAccount, RBA
 | OpenRouter | `openrouter.ai` (`/api/v1`) | OK | † https://openrouter.ai/docs/api-reference/overview |
 | Vertex AI, AgentCore (`bedrock-agentcore.{region}…`), Foundry (`*.services.ai.azure.com`), Mistral, DeepSeek, Cohere, Together, Fireworks, Perplexity | not confirmed from a primary doc in Phase 0 | PENDING VERIFICATION | — |
 
+**Re-verified for Phase 10, 2026-12-15 (ADR-0033 O4).** Each host was read from the vendor's own page on that date. These rows supersede the PENDING row above for the providers they name; AgentCore remains PENDING.
+
+| Provider or operator | Class | Host or pattern | Source (accessed 2026-12-15) |
+|---|---|---|---|
+| OpenAI | llm | `api.openai.com` | https://developers.openai.com/api/reference/overview |
+| Anthropic | llm | `api.anthropic.com` | https://platform.claude.com/docs/en/api/overview |
+| Google Gemini API | llm | `generativelanguage.googleapis.com` | https://aistudio.google.com/api-reference |
+| Google Vertex AI | llm | `aiplatform.googleapis.com`, `{region}-aiplatform.googleapis.com` | https://docs.cloud.google.com/vertex-ai/docs/reference/rest |
+| AWS Bedrock | llm | `bedrock-runtime.{region}.amazonaws.com`, `bedrock-runtime-fips.{region}.amazonaws.com` | https://docs.aws.amazon.com/general/latest/gr/bedrock.html |
+| Azure OpenAI | llm | `{resource}.openai.azure.com` | https://learn.microsoft.com/en-us/azure/ai-foundry/openai/reference |
+| Microsoft Foundry Models | llm | `{resource}.services.ai.azure.com` | https://learn.microsoft.com/en-us/azure/ai-foundry/model-inference/concepts/endpoints |
+| Mistral | llm | `api.mistral.ai` | https://docs.mistral.ai/api/endpoint/chat |
+| Groq | llm | `api.groq.com` | https://console.groq.com/docs/api-reference |
+| xAI | llm | `api.x.ai` | https://docs.grok.com/docs/api-reference |
+| OpenRouter | llm | `openrouter.ai` | https://openrouter.ai/docs/api-reference/overview |
+| DeepSeek | llm | `api.deepseek.com` | https://api-docs.deepseek.com/ |
+| Cohere | llm | `api.cohere.com` | https://docs.cohere.com/reference/chat |
+| Together AI | llm | `api.together.ai`, `api-inference.together.ai` | https://docs.together.ai/reference/chat-completions-1 |
+| Fireworks AI | llm | `api.fireworks.ai` | https://docs.fireworks.ai/api-reference/post-chatcompletions |
+| Perplexity | llm | `api.perplexity.ai` | https://docs.perplexity.ai/api-reference/chat-completions-post |
+| Cerebras | llm | `api.cerebras.ai` | https://inference-docs.cerebras.ai/api-reference/chat-completions |
+| Hugging Face Inference Providers | llm | `router.huggingface.co` | https://huggingface.co/docs/inference-providers/index |
+| Replicate | llm | `api.replicate.com` | https://replicate.com/docs/reference/http |
+| DeepInfra | llm | `api.deepinfra.com` | https://docs.deepinfra.com/chat/overview |
+| NVIDIA NIM | llm | `integrate.api.nvidia.com` | https://docs.api.nvidia.com/nim/reference/llm-apis |
+| SambaNova | llm | `api.sambanova.ai` | https://docs.sambanova.ai/docs/en/get-started/api-keys-urls.md |
+| Moonshot AI (Kimi) | llm | `api.moonshot.ai` | https://platform.kimi.ai/docs/api/chat |
+| Z.ai | llm | `api.z.ai` | https://docs.z.ai/api-reference/introduction |
+| Alibaba Cloud Model Studio | llm | `dashscope.aliyuncs.com`, `dashscope-intl.aliyuncs.com`, `cn-hongkong.dashscope.aliyuncs.com`, `{workspace}.{region}.maas.aliyuncs.com` | https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope |
+| MiniMax | llm | `api.minimax.io` | https://platform.minimax.io/docs/api-reference/text-openai-api |
+| AI21 Labs | llm | `api.ai21.com` | https://docs.ai21.com/reference/jamba-1-6-api-ref |
+| Vercel AI Gateway | llm | `ai-gateway.vercel.sh` | https://vercel.com/docs/ai-gateway |
+| Nebius Token Factory | llm | `api.tokenfactory.nebius.com` | https://docs.tokenfactory.nebius.com/ |
+| Novita AI | llm | `api.novita.ai` | https://docs.novita.ai/guides/llm-api |
+| Hyperbolic | llm | `api.hyperbolic.ai` | https://hyperbolic.ai/docs/inference/overview.md |
+| Linear | mcp | `mcp.linear.app` | https://linear.app/docs/mcp |
+| Notion | mcp | `mcp.notion.com` | https://developers.notion.com/guides/mcp/get-started-with-mcp |
+| Atlassian | mcp | `mcp.atlassian.com` | https://support.atlassian.com/rovo/docs/getting-started-with-the-atlassian-remote-mcp-server/ |
+| Asana | mcp | `mcp.asana.com` | https://developers.asana.com/docs/using-asanas-mcp-server |
+| Sentry | mcp | `mcp.sentry.dev` | https://mcp.sentry.dev/ (redirected from https://docs.sentry.io/product/sentry-mcp/) |
+| Stripe | mcp | `mcp.stripe.com` | https://docs.stripe.com/mcp |
+| PayPal | mcp | `mcp.paypal.com`, `mcp.sandbox.paypal.com` | https://developer.paypal.com/tools/mcp-server/ |
+| Square | mcp | `mcp.squareup.com` | https://developer.squareup.com/docs/mcp |
+| Cloudflare | mcp | `mcp.cloudflare.com`, `{product}.mcp.cloudflare.com` | https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/ |
+| Vercel | mcp | `mcp.vercel.com` | https://vercel.com/docs/mcp/vercel-mcp |
+| Intercom | mcp | `mcp.intercom.com`, `mcp.eu.intercom.com` | https://developers.intercom.com/docs/guides/mcp |
+| Box | mcp | `mcp.box.com` | https://developer.box.com/guides/box-mcp/remote/ |
+| Figma | mcp | `mcp.figma.com` | https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Dev-Mode-MCP-Server |
+| HubSpot | mcp | `mcp.hubspot.com` | https://developers.hubspot.com/mcp |
+| Supabase | mcp | `mcp.supabase.com` | https://supabase.com/docs/guides/getting-started/mcp |
+| Neon | mcp | `mcp.neon.tech` | https://neon.com/docs/ai/neon-mcp-server |
+| Context7 (Upstash) | mcp | `mcp.context7.com` | https://github.com/upstash/context7 |
+| DeepWiki (Cognition) | mcp | `mcp.deepwiki.com` | https://docs.devin.ai/work-with-devin/deepwiki-mcp |
+| Exa | mcp | `mcp.exa.ai` | https://docs.exa.ai/reference/exa-mcp |
+| Prisma | mcp | `mcp.prisma.io` | https://www.prisma.io/docs/postgres/integrations/mcp-server |
+| Make | mcp | `mcp.make.com` | https://developers.make.com/mcp-server |
+| Postman | mcp | `mcp.postman.com`, `mcp.eu.postman.com` | https://learning.postman.com/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server/ |
+| Wix | mcp | `mcp.wix.com` | https://dev.wix.com/docs/sdk/articles/use-the-wix-mcp/about-the-wix-mcp |
+
+**Not listed, with the reason (ADR-0033 O4):**
+- **Shared hosts:** a documented remote MCP URL on a host that also serves the vendor's site or other APIs. These are `huggingface.co/mcp`, `developers.webflow.com/_mcp/server`, `api.githubcopilot.com/mcp/` and `agents.cloudflare.com/mcp`.
+- **A retired service:** GitHub Models was retired on 2026-07-30, according to https://docs.github.com/en/rest/models/inference.
+- **No remote URL documented:**
+  - monday.com and Canva document only local servers.
+  - Zapier's page names no endpoint.
+- **Sources that could not be read:**
+  - Semgrep's MCP page returned HTTP 405.
+  - The `docs.mcp.cloudflare.com` root returned 404. The Cloudflare product hosts are covered by the developer page above.
+
 ### A.7 Well-known and DNS discovery (§5.7)
 
 | Item | Finding | Status | Source |

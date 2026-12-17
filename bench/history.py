@@ -79,6 +79,8 @@ def _corpora_in_text(text: str, path: Path) -> list[str]:
     else:
         docs = [json.loads(line) for line in text.splitlines() if line.strip()]
     names = sorted({name for doc in docs for name in _corpus_names(doc)})
+    if not names and docs and all(d.get("outcome") == "failed" for d in docs):
+        return []  # failed attempts only: no results, so nothing to order (ADR-0022)
     if not names:
         raise HistoryError(f"{path}: result file names no corpus")
     return names

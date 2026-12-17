@@ -1,0 +1,121 @@
+# Remote MCP server hosts (ADR-0032 O2, ADR-0033 O4). Listed only when the operator documents the
+# remote MCP URL and the host is dedicated to MCP; shared hosts are excluded (ADR-0001 A.6).
+# Same matching rules as llm_api.yaml.
+policy_version: "2026.12.15-1"
+entries:
+  - id: linear
+    provider: "Linear"
+    class: mcp
+    hosts: [mcp.linear.app]
+    source: {url: "https://linear.app/docs/mcp", accessed: "2026-12-15"}
+  - id: notion
+    provider: "Notion"
+    class: mcp
+    hosts: [mcp.notion.com]
+    source: {url: "https://developers.notion.com/guides/mcp/get-started-with-mcp", accessed: "2026-12-15"}
+  - id: atlassian
+    provider: "Atlassian"
+    class: mcp
+    hosts: [mcp.atlassian.com]
+    source: {url: "https://support.atlassian.com/rovo/docs/getting-started-with-the-atlassian-remote-mcp-server/", accessed: "2026-12-15"}
+  - id: asana
+    provider: "Asana"
+    class: mcp
+    hosts: [mcp.asana.com]
+    source: {url: "https://developers.asana.com/docs/using-asanas-mcp-server", accessed: "2026-12-15"}
+  - id: sentry
+    provider: "Sentry"
+    class: mcp
+    hosts: [mcp.sentry.dev]
+    source: {url: "https://mcp.sentry.dev/", accessed: "2026-12-15"}
+  - id: stripe
+    provider: "Stripe"
+    class: mcp
+    hosts: [mcp.stripe.com]
+    source: {url: "https://docs.stripe.com/mcp", accessed: "2026-12-15"}
+  - id: paypal
+    provider: "PayPal"
+    class: mcp
+    hosts: [mcp.paypal.com, mcp.sandbox.paypal.com]
+    source: {url: "https://developer.paypal.com/tools/mcp-server/", accessed: "2026-12-15"}
+  - id: square
+    provider: "Square"
+    class: mcp
+    hosts: [mcp.squareup.com]
+    source: {url: "https://developer.squareup.com/docs/mcp", accessed: "2026-12-15"}
+  - id: cloudflare
+    provider: "Cloudflare"
+    class: mcp
+    hosts: [mcp.cloudflare.com]
+    patterns: ["{product}.mcp.cloudflare.com"]
+    source: {url: "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/", accessed: "2026-12-15"}
+  - id: vercel
+    provider: "Vercel"
+    class: mcp
+    hosts: [mcp.vercel.com]
+    source: {url: "https://vercel.com/docs/mcp/vercel-mcp", accessed: "2026-12-15"}
+  - id: intercom
+    provider: "Intercom"
+    class: mcp
+    hosts: [mcp.intercom.com, mcp.eu.intercom.com]
+    source: {url: "https://developers.intercom.com/docs/guides/mcp", accessed: "2026-12-15"}
+  - id: box
+    provider: "Box"
+    class: mcp
+    hosts: [mcp.box.com]
+    source: {url: "https://developer.box.com/guides/box-mcp/remote/", accessed: "2026-12-15"}
+  - id: figma
+    provider: "Figma"
+    class: mcp
+    hosts: [mcp.figma.com]
+    source: {url: "https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Dev-Mode-MCP-Server", accessed: "2026-12-15"}
+  - id: hubspot
+    provider: "HubSpot"
+    class: mcp
+    hosts: [mcp.hubspot.com]
+    source: {url: "https://developers.hubspot.com/mcp", accessed: "2026-12-15"}
+  - id: supabase
+    provider: "Supabase"
+    class: mcp
+    hosts: [mcp.supabase.com]
+    source: {url: "https://supabase.com/docs/guides/getting-started/mcp", accessed: "2026-12-15"}
+  - id: neon
+    provider: "Neon"
+    class: mcp
+    hosts: [mcp.neon.tech]
+    source: {url: "https://neon.com/docs/ai/neon-mcp-server", accessed: "2026-12-15"}
+  - id: context7
+    provider: "Context7 (Upstash)"
+    class: mcp
+    hosts: [mcp.context7.com]
+    source: {url: "https://github.com/upstash/context7", accessed: "2026-12-15"}
+  - id: deepwiki
+    provider: "DeepWiki (Cognition)"
+    class: mcp
+    hosts: [mcp.deepwiki.com]
+    source: {url: "https://docs.devin.ai/work-with-devin/deepwiki-mcp", accessed: "2026-12-15"}
+  - id: exa
+    provider: "Exa"
+    class: mcp
+    hosts: [mcp.exa.ai]
+    source: {url: "https://docs.exa.ai/reference/exa-mcp", accessed: "2026-12-15"}
+  - id: prisma
+    provider: "Prisma"
+    class: mcp
+    hosts: [mcp.prisma.io]
+    source: {url: "https://www.prisma.io/docs/postgres/integrations/mcp-server", accessed: "2026-12-15"}
+  - id: make
+    provider: "Make"
+    class: mcp
+    hosts: [mcp.make.com]
+    source: {url: "https://developers.make.com/mcp-server", accessed: "2026-12-15"}
+  - id: postman
+    provider: "Postman"
+    class: mcp
+    hosts: [mcp.postman.com, mcp.eu.postman.com]
+    source: {url: "https://learning.postman.com/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server/", accessed: "2026-12-15"}
+  - id: wix
+    provider: "Wix"
+    class: mcp
+    hosts: [mcp.wix.com]
+    source: {url: "https://dev.wix.com/docs/sdk/articles/use-the-wix-mcp/about-the-wix-mcp", accessed: "2026-12-15"}

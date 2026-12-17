@@ -766,6 +766,55 @@ def _cutoff_change(
     append(log, records, clock.now_utc, limits, signer, every=1 if signer else 0)
 
 
+runtime_app = typer.Typer(
+    help="Runtime discovery from allowlisted logs (ADR-0033).", no_args_is_help=True
+)
+app.add_typer(runtime_app, name="runtime")
+
+
+@runtime_app.command("ingest")
+def runtime_ingest(
+    logs: Annotated[list[str], typer.Argument(help="Log files, relative to --root.")],
+    root: Annotated[Path, typer.Option("--root", help="The directory the log paths are under.")],
+    allow: Annotated[
+        Path | None,
+        typer.Option("--allow", help="Allowlist (orthrus.allow.yaml) naming every log file."),
+    ] = None,
+    log_format: Annotated[
+        str | None,
+        typer.Option("--format", help="squid, envoy, zeek or coredns (default: detect)."),
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write runtime.json here (default: stdout).")
+    ] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Parse allowlisted logs and report sources with repeated LLM or MCP API contacts (K6)."""
+    from orthrus.discover.runtime.ingest import LogInput, ingest
+    from orthrus.identity.manifest import validate
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.resources import schemas_dir
+    from orthrus.risk.cutoff import Allowlist, allowed
+    from orthrus.safety.limits import load_yaml
+
+    if allow is None:
+        raise UsageError("no allowlist given (--allow): deny by default, no log was read")
+    policy_set = _load(policy)
+    limits = policy_set.limits()
+    allow_doc = load_yaml(allow.read_bytes(), limits)
+    validate(allow_doc, schemas_dir(), "allow-v1.schema.json")
+    allowlist = Allowlist.from_doc(allow_doc)
+    items = [
+        LogInput(rel.replace("\\", "/"), allowed(root, allowlist, rel), log_format) for rel in logs
+    ]
+    doc = ingest(items, policy_set, __version__)
+    validate(doc, schemas_dir(), "runtime-v1.schema.json")
+    _emit(canonicalize(doc) + b"\n", out)
+    raise typer.Exit(EXIT_FINDINGS if doc["findings"] else EXIT_CLEAN)
+
+
 def main(argv: list[str] | None = None) -> int:
     command = typer.main.get_command(app)
     try:

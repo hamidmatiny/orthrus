@@ -20,6 +20,8 @@ SMALL = Limits(
     max_yaml_expanded_nodes=50,
     max_json_depth=4,
     max_log_line_bytes=20,
+    max_log_file_bytes=200,
+    max_log_lines=8,
 )
 
 

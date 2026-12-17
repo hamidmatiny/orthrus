@@ -5439,7 +5439,7 @@
   file: src/orthrus/risk/cutoff.py
   find: "        if any(w in f for f in files for w in WILDCARDS):\n"
   replace: "        if False:\n"
-  tests: [tests/security/test_cutoff_allowlist.py]
+  tests: [tests/security/test_cutoff_allowlist.py, tests/security/test_runtime_allowlist.py]
 - id: E886
   description: "the allowlist schema allows duplicates"
   file: schemas/allow-v1.schema.json
@@ -5614,3 +5614,471 @@
   find: "        pool = Pool(args.jobs, progress=progress)\n"
   replace: "        pool = Pool(args.jobs)\n"
   tests: [tests/meta/test_parallel_harness.py]
+- id: E915
+  description: "a bracketed host keeps its brackets"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "        return value[1:end] if end > 0 else value\n"
+  replace: "        return value\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E916
+  description: "a host keeps its port"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "        if tail.isdigit() or tail == \"\":\n            return head\n"
+  replace: "        if False:\n            return head\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E917
+  description: "a trailing dot is kept"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "    if value.endswith(\".\"):\n        value = value[:-1]\n"
+  replace: "    pass\n"
+  tests: [tests/runtime/test_endpoints.py, tests/runtime/test_k6.py]
+- id: E918
+  description: "ASCII hosts are not lower-cased"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "        if label.isascii():\n            label = label.lower()\n"
+  replace: "        if label.isascii():\n            pass\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E919
+  description: "internationalised labels are not converted to A-labels"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "label = label.encode(\"idna\").decode(\"ascii\").lower()"
+  replace: "label = label"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E920
+  description: "IP literals count as hosts"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "        ipaddress.ip_address(value)\n        return None\n"
+  replace: "        ipaddress.ip_address(value)\n        return value\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E921
+  description: "labels may be empty or contain underscores"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "_LABEL = re.compile(r\"^[a-z0-9-]{1,63}$\")"
+  replace: "_LABEL = re.compile(r\"^[a-z0-9_-]{0,63}$\")"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E922
+  description: "sources are not normalised to compressed IPs"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "        return ipaddress.ip_address(value).compressed\n"
+  replace: "        return value.lower()\n"
+  tests: [tests/runtime/test_endpoints.py, tests/runtime/test_k6.py, tests/bench/test_run_runtime.py]
+- id: E923
+  description: "patterns are not anchored at the end"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "    return re.compile(rf\"^{body}$\")\n"
+  replace: "    return re.compile(rf\"^{body}\")\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E924
+  description: "a placeholder may span labels"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "    body = \"[a-z0-9-]+\".join(re.escape(p) for p in parts)\n"
+  replace: "    body = \"[a-z0-9.-]+\".join(re.escape(p) for p in parts)\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E925
+  description: "patterns are never tried"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "            if regex.match(host):\n"
+  replace: "            if False:\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E926
+  description: "a host listed twice is accepted"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "            if host in exact:\n"
+  replace: "            if False:\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E927
+  description: "only the LLM endpoint file is loaded"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "ENDPOINT_FILES = (\"endpoints/llm_api.yaml\", \"endpoints/mcp_remote.yaml\")"
+  replace: "ENDPOINT_FILES = (\"endpoints/llm_api.yaml\",)"
+  tests: [tests/runtime/test_endpoints.py, tests/runtime/test_k6.py]
+- id: E928
+  description: "a policy host is missing from ADR-0001 A.6"
+  file: policy/endpoints/llm_api.yaml
+  find: "    hosts: [api.openai.com]\n"
+  replace: "    hosts: [api.openai.com, api2.openai.com]\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E929
+  description: "the LLM schema accepts the MCP class"
+  file: policy/schema/endpoints.llm_api.schema.json
+  find: "      \"const\": \"llm\"\n"
+  replace: "      \"enum\": [\"llm\", \"mcp\"]\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E930
+  description: "Squid CONNECT lines have no host"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "    if method == \"CONNECT\":\n        return url\n"
+  replace: "    if method == \"CONNECT\":\n        return None\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E931
+  description: "Squid URLs are kept whole"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "            return urlsplit(url).netloc.rsplit(\"@\", 1)[-1] or None\n"
+  replace: "            return url\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E932
+  description: "Squid lines lose their time"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "        out.contacts.append(Contact(number, Decimal(f[0]), f[2], host))\n"
+  replace: "        out.contacts.append(Contact(number, None, f[2], host))\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E933
+  description: "Squid lines are not validated"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "        if len(f) < 10 or not _SQUID_TS.match(f[0]) or \"/\" not in f[3]:\n"
+  replace: "        if len(f) < 3:\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E934
+  description: "RFC 3339 times drop their fraction"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "    return Decimal(whole) + Decimal(dt.microsecond) / Decimal(1_000_000)\n"
+  replace: "    return Decimal(whole)\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E935
+  description: "Envoy hosts come from upstream_host"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "    \"host\": \"authority\",\n"
+  replace: "    \"host\": \"upstream_host\",\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E936
+  description: "Envoy lines without a time are accepted"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "        if not isinstance(source, str) or ts is None:\n"
+  replace: "        if not isinstance(source, str):\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E937
+  description: "the Zeek separator escape is not decoded"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "                sep = text[len(\"#separator \") :].encode(\"ascii\", \"replace\").decode(\"unicode_escape\")\n"
+  replace: "                sep = text[len(\"#separator \") :]\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E938
+  description: "Zeek unset fields are kept"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "            doc = {k: v for k, v in zip(fields, values, strict=True) if v != unset}\n"
+  replace: "            doc = dict(zip(fields, values, strict=True))\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E939
+  description: "Zeek JSON DNS records are read as HTTP"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "    if \"query\" in doc or \"qtype_name\" in doc:\n        return \"dns\"\n"
+  replace: "    if \"query\" in doc or \"qtype_name\" in doc:\n        return \"http\"\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E940
+  description: "Zeek TLS hosts come from the subject"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "_ZEEK_HOST_FIELD = {\"dns\": \"query\", \"http\": \"host\", \"ssl\": \"server_name\"}"
+  replace: "_ZEEK_HOST_FIELD = {\"dns\": \"query\", \"http\": \"host\", \"ssl\": \"subject\"}"
+  tests: [tests/runtime/test_parsers.py]
+- id: E941
+  description: "CoreDNS logs claim timestamps"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "    out.timestamps = False\n"
+  replace: "    out.timestamps = True\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E942
+  description: "CoreDNS contacts take the query type as host"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "m.group(\"remote\"), m.group(\"name\")"
+  replace: "m.group(\"remote\"), m.group(\"type\")"
+  tests: [tests/runtime/test_parsers.py]
+- id: E943
+  description: "over-long lines are decoded instead of skipped"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "            if too_long or len(body) > cap:\n"
+  replace: "            if False:\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E944
+  description: "Zeek TSV is detected as Squid"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "        if text.startswith(\"#separator\"):\n            return \"zeek\"\n"
+  replace: "        if text.startswith(\"#separator\"):\n            return \"squid\"\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E945
+  description: "Zeek JSON is not detected"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "            if doc is not None and \"id.orig_h\" in doc:\n"
+  replace: "            if False:\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E946
+  description: "Envoy JSON is detected as Zeek"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "            if doc is not None and ENVOY_KEYS[\"source\"] in doc:\n                return \"envoy\"\n"
+  replace: "            if doc is not None and ENVOY_KEYS[\"source\"] in doc:\n                return \"zeek\"\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E947
+  description: "CoreDNS is detected as Squid"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "        if text.startswith(\"[INFO] \"):\n            return \"coredns\"\n"
+  replace: "        if text.startswith(\"[INFO] \"):\n            return \"squid\"\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E948
+  description: "Squid is detected as Envoy"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "            return \"squid\"\n        break\n"
+  replace: "            return \"envoy\"\n        break\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E949
+  description: "an unknown format is guessed as Squid"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "    raise UsageError(f\"{path.name}: log format not recognised; give --format\")\n"
+  replace: "    return \"squid\"\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E950
+  description: "an unknown format name is accepted"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "    if fmt not in FORMATS:\n"
+  replace: "    if False:\n"
+  tests: [tests/runtime/test_parsers.py]
+- id: E951
+  description: "exactly the window apart is outside"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "ordered[i + span] - ordered[i] <= window"
+  replace: "ordered[i + span] - ordered[i] < window"
+  tests: [tests/runtime/test_k6.py]
+- id: E952
+  description: "times are not sorted before the window test"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "    ordered = sorted(times)\n"
+  replace: "    ordered = list(times)\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E953
+  description: "the window always spans two contacts"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "    span = rule.min_contacts - 1\n"
+  replace: "    span = 1\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E954
+  description: "an untimed file is never one window"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "            positive = True  # no timestamps"
+  replace: "            positive = False  # no timestamps"
+  tests: [tests/runtime/test_k6.py]
+- id: E955
+  description: "a single contact may be positive"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "        if len(items) < rule.min_contacts:\n"
+  replace: "        if len(items) < 1:\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E956
+  description: "hosts are not normalised before matching"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "        host = normalise_host(contact.host)\n"
+  replace: "        host = contact.host\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E957
+  description: "unmatched hosts are not skipped"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "        if endpoint is None:\n            continue\n"
+  replace: ""
+  tests: [tests/runtime/test_k6.py]
+- id: E958
+  description: "all sources share one group"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "        key = (normalise_source(contact.source), endpoint.endpoint_class)\n"
+  replace: "        key = (\"*\", endpoint.endpoint_class)\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E959
+  description: "the endpoint class is not part of the group"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "        key = (normalise_source(contact.source), endpoint.endpoint_class)\n"
+  replace: "        key = (normalise_source(contact.source), \"llm\")\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E960
+  description: "the first line is the last contact"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "                first_line=min(c.line for c, _, _ in items),\n"
+  replace: "                first_line=max(c.line for c, _, _ in items),\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E961
+  description: "endpoints are not sorted"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "                endpoints=tuple(sorted({h for _, h, _ in items})),\n"
+  replace: "                endpoints=tuple(dict.fromkeys(h for _, h, _ in items)),\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E962
+  description: "a missing window defaults instead of failing closed"
+  file: src/orthrus/discover/runtime/k6.py
+  find: "        return K6Rule(values[\"min_contacts\"], values[\"window_seconds\"])\n"
+  replace: "        return K6Rule(values[\"min_contacts\"], values.get(\"window_seconds\", 600))\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E963
+  description: "the K6 window is fifteen minutes"
+  file: policy/runtime/k6.yaml
+  find: "    value: 600\n"
+  replace: "    value: 900\n"
+  tests: [tests/runtime/test_k6.py]
+- id: E964
+  description: "the format override is ignored"
+  file: src/orthrus/discover/runtime/ingest.py
+  find: "    fmt = item.fmt or detect_format(item.path, limits)\n"
+  replace: "    fmt = detect_format(item.path, limits)\n"
+  tests: [tests/runtime/test_ingest_cli.py]
+- id: E965
+  description: "the contact count is the group count"
+  file: src/orthrus/discover/runtime/ingest.py
+  find: "        \"contacts\": len(parsed.contacts),\n"
+  replace: "        \"contacts\": len(groups),\n"
+  tests: [tests/runtime/test_ingest_cli.py]
+- id: E966
+  description: "files are reported in argument order"
+  file: src/orthrus/discover/runtime/ingest.py
+  find: "    for item in sorted(items, key=lambda i: i.relpath):\n"
+  replace: "    for item in items:\n"
+  tests: [tests/runtime/test_ingest_cli.py]
+- id: E967
+  description: "the output omits the policy versions"
+  file: src/orthrus/discover/runtime/ingest.py
+  find: "        \"policy_versions\": policy.versions(),\n"
+  replace: "        \"policy_versions\": {},\n"
+  tests: [tests/runtime/test_ingest_cli.py]
+- id: E968
+  description: "runtime ingest exits 0 with findings"
+  file: src/orthrus/cli.py
+  find: "    raise typer.Exit(EXIT_FINDINGS if doc[\"findings\"] else EXIT_CLEAN)\n"
+  replace: "    raise typer.Exit(EXIT_CLEAN)\n"
+  tests: [tests/runtime/test_ingest_cli.py, tests/security/test_runtime_allowlist.py]
+- id: E969
+  description: "unmatched positives are not false negatives"
+  file: bench/scorer/runtime_score.py
+  find: "        if lab.id not in matched:\n            bump(lab.file, fn=1)\n"
+  replace: "        if False:\n            bump(lab.file, fn=1)\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E970
+  description: "unmatched findings are not false positives"
+  file: bench/scorer/runtime_score.py
+  find: "        bump(f[\"file\"], fp=1)\n"
+  replace: "        bump(f[\"file\"], tp=0)\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E971
+  description: "a label can be matched twice"
+  file: bench/scorer/runtime_score.py
+  find: "        if hit is not None and hit.id not in matched:\n"
+  replace: "        if hit is not None:\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E972
+  description: "the class is not part of the match"
+  file: bench/scorer/runtime_score.py
+  find: "    return (file, normalise_source(source), cls)\n"
+  replace: "    return (file, normalise_source(source), \"llm\")\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E973
+  description: "scorer sources are not normalised"
+  file: bench/scorer/runtime_score.py
+  find: "    return (file, normalise_source(source), cls)\n"
+  replace: "    return (file, source, cls)\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E974
+  description: "endpoints always count as matched"
+  file: bench/scorer/runtime_score.py
+  find: "            if sorted(hit.attributes[\"endpoints\"]) == sorted(f[\"endpoints\"]):\n"
+  replace: "            if True:\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E975
+  description: "findings on uncertain labels are false positives"
+  file: bench/scorer/runtime_score.py
+  find: "        unc = uncertain_lines.get((f[\"file\"], int(f[\"line\"])))\n"
+  replace: "        unc = None\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E976
+  description: "totals-only reports keep their details"
+  file: bench/scorer/runtime_score.py
+  find: "    if not totals_only:\n"
+  replace: "    if True:\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E977
+  description: "reports have no format strata"
+  file: bench/scorer/runtime_score.py
+  find: "        \"by_format\": {k: strata[k].to_dict() for k in sorted(strata)},\n"
+  replace: "        \"by_format\": {},\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E978
+  description: "the runtime holdout ignores the unseal"
+  file: bench/scorer/run_runtime.py
+  find: "    if environ.get(UNSEAL_ENV) != HOLDOUT_ID:\n        raise HoldoutError("
+  replace: "    if False:\n        raise HoldoutError("
+  tests: [tests/bench/test_run_runtime.py]
+- id: E979
+  description: "the runtime runner skips its unseal check"
+  file: bench/scorer/run_runtime.py
+  find: "    if environ.get(UNSEAL_ENV) != HOLDOUT_ID:\n        print("
+  replace: "    if False:\n        print("
+  tests: [tests/bench/test_run_runtime.py]
+- id: E980
+  description: "the runtime holdout may be scored twice"
+  file: bench/scorer/run_runtime.py
+  find: "    if HOLDOUT_ID in ledger_phases(ledger):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E981
+  description: "the runtime holdout scores a dirty tree"
+  file: bench/scorer/run_runtime.py
+  find: "    if git_dirty(repo):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E982
+  description: "an absent runtime holdout is not refused by name"
+  file: bench/scorer/run_runtime.py
+  find: "    if not (set_dir / \"labels.yaml\").is_file():\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E983
+  description: "a failed attempt counts as a scoring"
+  file: bench/scorer/run_holdout.py
+  find: "            if doc.get(\"outcome\", \"scored\") == \"scored\":\n"
+  replace: "            if True:\n"
+  tests: [tests/bench/test_run_runtime.py]
+- id: E984
+  description: "the runtime holdout line keeps no format strata"
+  file: bench/scorer/run_runtime.py
+  find: "        \"by_format\": report[\"by_format\"],\n"
+  replace: ""
+  tests: [tests/bench/test_run_runtime.py]
+- id: E985
+  description: "a ledger of failed attempts names no corpus"
+  file: bench/history.py
+  find: "    if not names and docs and all(d.get(\"outcome\") == \"failed\" for d in docs):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_history.py]
+- id: E986
+  description: "the log file size check is off by one"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "    if size > limits.max_log_file_bytes:\n"
+  replace: "    if size >= limits.max_log_file_bytes:\n"
+  tests: [tests/security/test_limits.py]
+- id: E987
+  description: "the log line count check is off by one"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "            if number > limits.max_log_lines:\n"
+  replace: "            if number >= limits.max_log_lines:\n"
+  tests: [tests/security/test_limits.py]
+- id: E988
+  description: "exact hosts are never looked up"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "        hit = self.exact.get(host)\n        if hit is not None:\n            return hit\n"
+  replace: "        hit = None\n        if hit is not None:\n            return hit\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E989
+  description: "a known host anywhere in the name matches"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "        \"\"\"The endpoint a *normalised* host belongs to, or None.\"\"\"\n        hit = self.exact.get(host)\n"
+  replace: "        \"\"\"The endpoint a *normalised* host belongs to, or None.\"\"\"\n        hit = next((e for h, e in sorted(self.exact.items()) if h in host), None)\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E990
+  description: "normalised hosts keep a trailing dot"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "    return \".\".join(labels)\n"
+  replace: "    return \".\".join(labels) + \".\"\n"
+  tests: [tests/runtime/test_endpoints.py]
+- id: E991
+  description: "a dash is taken for a host"
+  file: src/orthrus/discover/runtime/endpoints.py
+  find: "    if value == \"-\":\n        return None\n"
+  replace: ""
+  tests: [tests/runtime/test_endpoints.py]
+- id: E992
+  description: "CoreDNS lines that do not match are not counted"
+  file: src/orthrus/discover/runtime/parsers.py
+  find: "        m = _COREDNS.match(text)\n        if m is None:\n            out.lines_unparsed += 1\n"
+  replace: "        m = _COREDNS.match(text)\n        if m is None:\n"
+  tests: [tests/runtime/test_parsers.py]
