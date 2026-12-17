@@ -155,6 +155,19 @@ Labels describe ground truth: what the source did, as the scenario that produced
       - MCP is 7 of the 80 positives; the other 73 are LLM.
 
       The result therefore measures detection on these simple cases, not on realistic traffic. It says nothing about longer or interleaved sequences, mixed-class sources, plain-HTTP Squid positives, Zeek HTTP positives or a balanced MCP share. A harder runtime holdout is a later item in `docs/todo.md`. This note is recorded next to the result in `CHANGELOG.md`.
+    - **Result** (scored once on 2026-12-17, phase id `phase-10`, at commit `fb54c9e`, after the coverage note above in `109255e`; totals only, copied from the ledger line):
+
+      | Stratum | Positive labels | Negative labels | TP | FP | FN | Precision | Recall | F1 |
+      |---|---|---|---|---|---|---|---|---|
+      | All | 80 | 57 | 67 | 0 | 13 | 1.0000 | 0.8375 | 0.9116 |
+      | Squid | 16 | 12 | 15 | 0 | 1 | 1.0000 | 0.9375 | 0.9677 |
+      | Envoy | 16 | 12 | 14 | 0 | 2 | 1.0000 | 0.8750 | 0.9333 |
+      | Zeek | 32 | 24 | 24 | 0 | 8 | 1.0000 | 0.7500 | 0.8571 |
+      | CoreDNS | 16 | 9 | 14 | 0 | 2 | 1.0000 | 0.8750 | 0.9333 |
+
+      Endpoints attribute: 67 assessed, 67 matched. No uncertain labels.
+
+      It is recorded as it is. The detector and policy are unchanged in Phase 10. The ledger holds totals only, so it does not say which positives were missed, and the misses are not inspected label by label. Any fix for them is a proposal for a later phase, designed from the dev sets, and this holdout cannot validate it. Read with the coverage limits above: these numbers describe simple cases, not realistic traffic.
 - (b) Claude writes both sets. Rejected. Whoever writes a synthetic log also decides its truth, so this would repeat the labeller-fixer overlap that ADR-0026 removed.
 - (c) Real public logs. Rejected. None with LLM API traffic is available under a usable licence, and real logs would put third parties' addresses into the repository.
 - (d) A seeded generator script written by Claude. Rejected. Its author decides every scenario, so it is (b) with extra steps, and it would encode the detector's assumptions.

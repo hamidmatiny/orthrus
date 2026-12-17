@@ -17,6 +17,11 @@ by hand.
   `dns.log` holds only positives and Zeek `http.log` only negatives; MCP is a small share of the
   positives (counts in ADR-0032). A harder runtime holdout is a later item in `docs/todo.md`.
   This note was written before the holdout was scored.
+- The runtime holdout was scored once, after that note, and the result is recorded as it is:
+  totals only, in `bench/results/runtime_holdout_ledger.jsonl` and ADR-0032. The detector raised no
+  false positives and missed some positives in every format, most in Zeek. The detector and
+  policy were not changed in response; any fix is a later proposal that this holdout cannot
+  validate.
 
 ## [0.9.0] - 2026-12-14
 
