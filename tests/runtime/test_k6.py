@@ -2,21 +2,34 @@
 
 from __future__ import annotations
 
+import functools
 from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
 
-from orthrus.discover.runtime.endpoints import load_matcher
+from orthrus.discover.runtime.endpoints import Matcher, load_matcher
 from orthrus.discover.runtime.k6 import K6Rule, detect, load_rule
 from orthrus.discover.runtime.parsers import Contact
 from orthrus.errors import PolicyError
-from orthrus.policy.loader import load_policy
+from orthrus.policy.loader import PolicySet, load_policy
 from tests.conftest import REPO
 
-POLICY = load_policy(REPO / "policy")
-MATCHER = load_matcher(POLICY)
-RULE = load_rule(POLICY)
+
+@functools.cache
+def policy() -> PolicySet:
+    """Loaded on first use, so a broken loader fails tests, not collection."""
+    return load_policy(REPO / "policy")
+
+
+@functools.cache
+def matcher() -> Matcher:
+    return load_matcher(policy())
+
+
+@functools.cache
+def rule() -> K6Rule:
+    return load_rule(policy())
 
 
 def c(line: int, ts: str | None, host: str, source: str = "10.0.0.1") -> Contact:
@@ -24,22 +37,26 @@ def c(line: int, ts: str | None, host: str, source: str = "10.0.0.1") -> Contact
 
 
 def test_the_rule_comes_from_policy() -> None:
-    assert K6Rule(min_contacts=2, window_seconds=600) == RULE
+    assert K6Rule(min_contacts=2, window_seconds=600) == rule()
 
 
 def test_two_contacts_exactly_600_seconds_apart_are_positive() -> None:
-    (g,) = detect([c(1, "1000", "api.openai.com"), c(2, "1600", "api.openai.com")], MATCHER, RULE)
+    (g,) = detect(
+        [c(1, "1000", "api.openai.com"), c(2, "1600", "api.openai.com")], matcher(), rule()
+    )
     assert g.positive and g.contacts == 2
 
 
 def test_two_contacts_601_seconds_apart_are_not() -> None:
-    (g,) = detect([c(1, "1000", "api.openai.com"), c(2, "1601", "api.openai.com")], MATCHER, RULE)
+    (g,) = detect(
+        [c(1, "1000", "api.openai.com"), c(2, "1601", "api.openai.com")], matcher(), rule()
+    )
     assert not g.positive
 
 
 def test_fractional_seconds_are_compared_exactly() -> None:
     near = [c(1, "1000.000001", "api.openai.com"), c(2, "1600.000002", "api.openai.com")]
-    assert not detect(near, MATCHER, RULE)[0].positive
+    assert not detect(near, matcher(), rule())[0].positive
 
 
 def test_any_close_pair_counts_even_out_of_line_order() -> None:
@@ -48,28 +65,30 @@ def test_any_close_pair_counts_even_out_of_line_order() -> None:
         c(2, "1000", "api.openai.com"),
         c(3, "4500", "api.openai.com"),
     ]
-    (g,) = detect(contacts, MATCHER, RULE)
+    (g,) = detect(contacts, matcher(), rule())
     assert g.positive and g.first_line == 1
 
 
 def test_far_apart_contacts_in_reverse_line_order_are_not_positive() -> None:
-    (g,) = detect([c(1, "1601", "api.openai.com"), c(2, "1000", "api.openai.com")], MATCHER, RULE)
+    (g,) = detect(
+        [c(1, "1601", "api.openai.com"), c(2, "1000", "api.openai.com")], matcher(), rule()
+    )
     assert not g.positive
 
 
 def test_one_untimed_contact_is_below_threshold() -> None:
-    (g,) = detect([c(1, None, "api.anthropic.com.")], MATCHER, RULE)
+    (g,) = detect([c(1, None, "api.anthropic.com.")], matcher(), rule())
     assert not g.positive
 
 
 def test_a_single_contact_is_below_threshold() -> None:
-    (g,) = detect([c(4, "1000", "mcp.linear.app")], MATCHER, RULE)
+    (g,) = detect([c(4, "1000", "mcp.linear.app")], matcher(), rule())
     assert not g.positive and g.endpoint_class == "mcp"
 
 
 def test_a_file_without_timestamps_is_one_window() -> None:
     a_and_aaaa = [c(1, None, "api.anthropic.com."), c(2, None, "api.anthropic.com.")]
-    (g,) = detect(a_and_aaaa, MATCHER, RULE)
+    (g,) = detect(a_and_aaaa, matcher(), rule())
     assert g.positive and g.contacts == 2
 
 
@@ -80,7 +99,7 @@ def test_classes_and_sources_are_separate_groups() -> None:
         c(3, "3", "api.anthropic.com"),
         c(4, "4", "mcp.notion.com", source="10.0.0.2"),
     ]
-    groups = detect(contacts, MATCHER, RULE)
+    groups = detect(contacts, matcher(), rule())
     summary = [(g.source, g.endpoint_class, g.endpoints, g.positive) for g in groups]
     assert summary == [
         ("10.0.0.1", "llm", ("api.anthropic.com", "api.openai.com"), True),
@@ -96,7 +115,7 @@ def test_lookalikes_and_ip_literals_never_form_a_group() -> None:
         c(3, "3", "198.51.100.7:443"),
         c(4, "4", "198.51.100.7:443"),
     ]
-    assert detect(contacts, MATCHER, RULE) == []
+    assert detect(contacts, matcher(), rule()) == []
 
 
 def test_sources_are_normalised_into_one_group() -> None:
@@ -104,7 +123,7 @@ def test_sources_are_normalised_into_one_group() -> None:
         c(1, None, "api.openai.com", "[2001:db8::14]:1"),
         c(2, None, "api.openai.com", "2001:DB8:0::14"),
     ]
-    (g,) = detect(contacts, MATCHER, RULE)
+    (g,) = detect(contacts, matcher(), rule())
     assert g.positive and g.source == "2001:db8::14"
 
 
@@ -115,9 +134,9 @@ def test_a_three_contact_rule_needs_three_in_the_window() -> None:
         c(2, "100", "api.openai.com"),
         c(3, "900", "api.openai.com"),
     ]
-    assert not detect(two_close, MATCHER, rule)[0].positive
+    assert not detect(two_close, matcher(), rule)[0].positive
     three = [*two_close, c(4, "500", "api.openai.com")]
-    assert detect(three, MATCHER, rule)[0].positive
+    assert detect(three, matcher(), rule)[0].positive
 
 
 def test_a_k6_policy_without_both_values_is_refused() -> None:

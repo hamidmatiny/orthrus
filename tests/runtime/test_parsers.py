@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 from decimal import Decimal
 from pathlib import Path
 
@@ -10,18 +11,24 @@ import pytest
 from orthrus.discover.runtime.parsers import detect_format, parse_log
 from orthrus.errors import UsageError
 from orthrus.policy.loader import load_policy
+from orthrus.safety.limits import Limits
 from tests.conftest import REPO, small
 
 EV = REPO / "docs" / "log-format-evidence" / "2026-12-15"
-LIMITS = load_policy(REPO / "policy").limits()
+
+
+@functools.cache
+def limits() -> Limits:
+    """Loaded on first use, so a broken loader fails tests, not collection."""
+    return load_policy(REPO / "policy").limits()
 
 
 def hosts(path: Path, fmt: str) -> list[tuple[int, str, str]]:
-    return [(c.line, c.source, c.host) for c in parse_log(path, fmt, LIMITS).contacts]
+    return [(c.line, c.source, c.host) for c in parse_log(path, fmt, limits()).contacts]
 
 
 def test_squid_native_lines_including_connect() -> None:
-    parsed = parse_log(EV / "squid" / "access.log", "squid", LIMITS)
+    parsed = parse_log(EV / "squid" / "access.log", "squid", limits())
     assert parsed.lines == 7 and parsed.lines_unparsed == 0
     assert parsed.contacts[0].ts == Decimal("1797356254.980")
     assert [(c.source, c.host) for c in parsed.contacts[:3]] == [
@@ -47,19 +54,19 @@ def test_zeek_dns_http_ssl_in_both_encodings(enc: str) -> None:
         "example.org:443",
         "example.com",
     ]
-    ssl = parse_log(run_b / "ssl.log", "zeek", LIMITS)
+    ssl = parse_log(run_b / "ssl.log", "zeek", limits())
     assert [c.host for c in ssl.contacts] == ["example.org"]  # the no-SNI session has no host
     assert ssl.lines_unparsed == 0
 
 
 def test_zeek_tsv_header_lines_count_as_lines() -> None:
-    first = parse_log(EV / "zeek" / "run-a-direct" / "tsv" / "dns.log", "zeek", LIMITS)
+    first = parse_log(EV / "zeek" / "run-a-direct" / "tsv" / "dns.log", "zeek", limits())
     assert first.contacts[0].line == 9
     assert first.contacts[0].ts == Decimal("1797356287.318043")
 
 
 def test_envoy_json_with_ipv6_clients_and_null_upstream() -> None:
-    parsed = parse_log(EV / "envoy" / "run-a-no-rewrite" / "access.json.log", "envoy", LIMITS)
+    parsed = parse_log(EV / "envoy" / "run-a-no-rewrite" / "access.json.log", "envoy", limits())
     assert parsed.lines_unparsed == 0
     assert [(c.source, c.host) for c in parsed.contacts][2:4] == [
         ("172.31.0.3", "other.example.net"),
@@ -69,7 +76,7 @@ def test_envoy_json_with_ipv6_clients_and_null_upstream() -> None:
 
 
 def test_coredns_lines_have_no_time_and_bracketed_ipv6() -> None:
-    parsed = parse_log(EV / "coredns" / "coredns.log", "coredns", LIMITS)
+    parsed = parse_log(EV / "coredns" / "coredns.log", "coredns", limits())
     assert not parsed.timestamps and parsed.lines_unparsed == 0
     assert parsed.contacts[0].ts is None
     assert parsed.contacts[-1].source == "[fd00:31::4]:49875"
@@ -77,7 +84,7 @@ def test_coredns_lines_have_no_time_and_bracketed_ipv6() -> None:
 
 
 def test_coredns_startup_lines_are_counted_as_unparsed() -> None:
-    parsed = parse_log(EV / "coredns" / "startup.txt", "coredns", LIMITS)
+    parsed = parse_log(EV / "coredns" / "startup.txt", "coredns", limits())
     assert parsed.contacts == [] and parsed.lines_unparsed == 4
 
 
@@ -92,15 +99,15 @@ def test_coredns_startup_lines_are_counted_as_unparsed() -> None:
     ],
 )
 def test_formats_are_detected(rel: str, fmt: str) -> None:
-    assert detect_format(EV / rel, LIMITS) == fmt
+    assert detect_format(EV / rel, limits()) == fmt
 
 
 def test_an_unknown_format_is_refused_not_guessed(tmp_path: Path) -> None:
     (tmp_path / "x.log").write_text("hello world\n")
     with pytest.raises(UsageError, match="not recognised"):
-        detect_format(tmp_path / "x.log", LIMITS)
+        detect_format(tmp_path / "x.log", limits())
     with pytest.raises(UsageError, match="unknown log format"):
-        parse_log(tmp_path / "x.log", "syslog", LIMITS)
+        parse_log(tmp_path / "x.log", "syslog", limits())
 
 
 def test_garbage_lines_are_counted_never_guessed(tmp_path: Path) -> None:
@@ -111,13 +118,13 @@ def test_garbage_lines_are_counted_never_guessed(tmp_path: Path) -> None:
         "not a squid line\n"
         '{"start_time": "nope"}\n'
     )
-    parsed = parse_log(log, "squid", LIMITS)
+    parsed = parse_log(log, "squid", limits())
     assert len(parsed.contacts) == 1 and parsed.lines_unparsed == 2
     envoy = tmp_path / "e.log"
     envoy.write_text(
         '{"start_time":"bad","downstream_remote_address":"10.0.0.1","authority":"a"}\n[1]\n'
     )
-    parsed = parse_log(envoy, "envoy", LIMITS)
+    parsed = parse_log(envoy, "envoy", limits())
     assert parsed.contacts == [] and parsed.lines_unparsed == 2
 
 

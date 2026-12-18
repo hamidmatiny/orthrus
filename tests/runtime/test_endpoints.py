@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import re
 import shutil
 from pathlib import Path
@@ -9,17 +10,26 @@ from pathlib import Path
 import pytest
 
 from orthrus.discover.runtime.endpoints import (
+    Matcher,
     build_matcher,
     load_matcher,
     normalise_host,
     normalise_source,
 )
 from orthrus.errors import PolicyError
-from orthrus.policy.loader import load_policy
+from orthrus.policy.loader import PolicySet, load_policy
 from tests.conftest import REPO
 
-POLICY = load_policy(REPO / "policy")
-MATCHER = load_matcher(POLICY)
+
+@functools.cache
+def policy() -> PolicySet:
+    """Loaded on first use, so a broken loader fails tests, not collection."""
+    return load_policy(REPO / "policy")
+
+
+@functools.cache
+def matcher() -> Matcher:
+    return load_matcher(policy())
 
 
 @pytest.mark.parametrize(
@@ -74,7 +84,7 @@ def test_sources_drop_brackets_and_ports_and_compress_ipv6() -> None:
     ],
 )
 def test_documented_hosts_and_patterns_match(host: str, cls: str) -> None:
-    hit = MATCHER.classify(host)
+    hit = matcher().classify(host)
     assert hit is not None and hit.endpoint_class == cls
 
 
@@ -94,7 +104,7 @@ LOOKALIKES = [
 
 
 def test_lookalikes_and_non_api_hosts_do_not_match() -> None:
-    matched = [host for host in LOOKALIKES if MATCHER.classify(host) is not None]
+    matched = [host for host in LOOKALIKES if matcher().classify(host) is not None]
     assert matched == []
 
 
@@ -110,7 +120,7 @@ def test_every_policy_host_is_recorded_in_adr_0001_appendix_a6() -> None:
     recorded = set(re.findall(r"`([a-z0-9{}.-]+\.[a-z]{2,})`", adr))
     missing = []
     for rel in ("endpoints/llm_api.yaml", "endpoints/mcp_remote.yaml"):
-        for entry in POLICY.get(rel).entries:
+        for entry in policy().get(rel).entries:
             for host in [*entry.get("hosts", []), *entry.get("patterns", [])]:
                 if host not in recorded:
                     missing.append(host)

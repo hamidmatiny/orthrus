@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -17,14 +18,21 @@ from orthrus.discover.runtime.wellknown import (
 )
 from orthrus.errors import EXIT_CLEAN, EXIT_FINDINGS, PolicyError
 from orthrus.identity.manifest import validate
-from orthrus.policy.loader import load_policy
+from orthrus.policy.loader import PolicySet, load_policy
 from orthrus.resources import default_policy_dir, schemas_dir
 from tests.conftest import small
 from tests.http_fixture import Fixture, fixture_server
 
 CARD_PATH = "/.well-known/agent-card.json"
 CATALOG_PATH = "/.well-known/ai-catalog.json"
-POLICY = load_policy(default_policy_dir())
+
+
+@functools.cache
+def policy() -> PolicySet:
+    """Loaded on first use, so a broken loader fails tests, not collection."""
+    return load_policy(default_policy_dir())
+
+
 LIMITS = small(max_file_bytes=1 << 20, max_json_depth=16)
 
 
@@ -52,7 +60,7 @@ def card(**override: object) -> dict:
 
 
 def config(**override: int) -> ProbeConfig:
-    return replace(load_config(POLICY), **override)
+    return replace(load_config(policy()), **override)
 
 
 def run(
@@ -71,7 +79,7 @@ def run(
         sleep=(sleeps.append if sleeps is not None else lambda _s: None),
         experimental=experimental,
         tool_version="0.10.0",
-        policy_versions=POLICY.versions(),
+        policy_versions=policy().versions(),
     )
     validate(doc, schemas_dir(), "probe-v1.schema.json")
     return doc
