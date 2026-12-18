@@ -119,16 +119,24 @@ def test_a_trailing_dot_is_a_different_name(root: Path) -> None:
 @pytest.mark.parametrize(
     "doc",
     [
-        {"schema_version": "1", "files": [CONFIG], "hosts": ["example.com"]},
+        {"schema_version": "1", "files": [CONFIG], "hosts": [443]},
         {"schema_version": "1", "files": [CONFIG, CONFIG]},
-        {"schema_version": "1"},
+        {"schema_version": "1", "files": CONFIG},
         {"schema_version": "2", "files": []},
     ],
-    ids=["hosts-reserved", "duplicates", "no-files", "version"],
+    ids=["hosts-not-strings", "duplicates", "files-not-a-list", "version"],
 )
 def test_the_allowlist_schema_refuses_malformed_files(doc: dict[str, object]) -> None:
     with pytest.raises((OrthrusError, ValidationError)):
         validate(doc, schemas_dir(), "allow-v1.schema.json")
+
+
+def test_a_hosts_only_allowlist_names_no_files(root: Path) -> None:
+    """ADR-0034 O3: `files:` is optional in the schema, but cutoff and ingest still deny."""
+    doc = {"schema_version": "1", "hosts": ["https://api.example.com"]}
+    validate(doc, schemas_dir(), "allow-v1.schema.json")
+    with pytest.raises(UsageError, match="names no files"):
+        allowed(root, Allowlist.from_doc(doc), CONFIG)
 
 
 def test_a_nul_byte_is_refused(root: Path) -> None:

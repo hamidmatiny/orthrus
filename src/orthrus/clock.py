@@ -17,3 +17,10 @@ def now_utc() -> _dt.datetime:
 def today_utc() -> _dt.date:
     """Current UTC date, used as the default ``--as-of``."""
     return now_utc().date()
+
+
+def sleep(seconds: float) -> None:
+    """Wait between probe requests (ADR-0034 O4). Kept here with the other real-time calls."""
+    import time
+
+    time.sleep(seconds)

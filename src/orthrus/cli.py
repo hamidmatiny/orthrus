@@ -815,6 +815,122 @@ def runtime_ingest(
     raise typer.Exit(EXIT_FINDINGS if doc["findings"] else EXIT_CLEAN)
 
 
+@app.command("reconcile")
+def reconcile_cmd(
+    inventory: Annotated[Path, typer.Argument(help="An inventory.json from `orthrus scan`.")],
+    runtime: Annotated[Path, typer.Argument(help="A runtime.json from `orthrus runtime ingest`.")],
+    source_map: Annotated[
+        Path | None,
+        typer.Option("--map", help="Source map (YAML) linking client addresses to agent IDs."),
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write reconcile.json here (default: stdout).")
+    ] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Split agents into matched, static-only and shadow: runtime traffic, no inventory record."""
+    import hashlib
+
+    from orthrus.discover.runtime.reconcile import agent_ids, build_map, reconcile
+    from orthrus.identity.manifest import read_json_file, validate
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.resources import schemas_dir
+    from orthrus.safety.limits import check_file_size, load_yaml
+
+    policy_set = _load(policy)
+    limits = policy_set.limits()
+    inv = _inventory(inventory, policy_set)
+    run = read_json_file(runtime, limits)
+    validate(run, schemas_dir(), "runtime-v1.schema.json")
+    map_doc = None
+    if source_map is not None:
+        if not source_map.is_file():
+            raise UsageError(f"not a file: {source_map}")
+        check_file_size(source_map.stat().st_size, limits)
+        map_doc = load_yaml(source_map.read_bytes(), limits)
+        validate(map_doc, schemas_dir(), "reconcile-map-v1.schema.json")
+
+    def digest(path: Path | None) -> str | None:
+        return None if path is None else hashlib.sha256(path.read_bytes()).hexdigest()
+
+    doc = reconcile(
+        inv,
+        run,
+        build_map(map_doc, agent_ids(inv)),
+        inputs={
+            "inventory_sha256": digest(inventory),
+            "runtime_sha256": digest(runtime),
+            "map_sha256": digest(source_map),
+        },
+        policy_versions=policy_set.versions(),
+        tool_version=__version__,
+    )
+    validate(doc, schemas_dir(), "reconcile-v1.schema.json")
+    _emit(canonicalize(doc) + b"\n", out)
+    raise typer.Exit(EXIT_FINDINGS if doc["shadow"] else EXIT_CLEAN)
+
+
+probe_app = typer.Typer(
+    help="Allowlisted network probes, GET only (ADR-0034).", no_args_is_help=True
+)
+app.add_typer(probe_app, name="probe")
+
+
+@probe_app.command("wellknown")
+def probe_wellknown(
+    allow: Annotated[
+        Path | None,
+        typer.Option("--allow", help="Allowlist (orthrus.allow.yaml) naming every origin."),
+    ] = None,
+    experimental: Annotated[
+        bool,
+        typer.Option(
+            "--experimental", help="Also probe paths whose policy status is experimental."
+        ),
+    ] = False,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write probe.json here (default: stdout).")
+    ] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """GET well-known agent-card paths on allowlisted origins only; report schema-valid cards."""
+    from orthrus import clock
+    from orthrus.discover.runtime.wellknown import HostAllowlist, load_config, probe
+    from orthrus.identity.manifest import validate
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.resources import schemas_dir
+    from orthrus.safety.limits import check_file_size, load_yaml
+
+    if allow is None:
+        raise UsageError("no allowlist given (--allow): deny by default, nothing was probed")
+    policy_set = _load(policy)
+    limits = policy_set.limits()
+    if not allow.is_file():
+        raise UsageError(f"not a file: {allow}")
+    check_file_size(allow.stat().st_size, limits)
+    allow_doc = load_yaml(allow.read_bytes(), limits)
+    validate(allow_doc, schemas_dir(), "allow-v1.schema.json")
+    hosts = HostAllowlist.from_doc(allow_doc)
+    doc = probe(
+        hosts,
+        load_config(policy_set),
+        limits,
+        sleep=clock.sleep,
+        experimental=experimental,
+        tool_version=__version__,
+        policy_versions=policy_set.versions(),
+    )
+    validate(doc, schemas_dir(), "probe-v1.schema.json")
+    _emit(canonicalize(doc) + b"\n", out)
+    raise typer.Exit(
+        EXIT_FINDINGS if any(r["outcome"] == "card" for r in doc["results"]) else EXIT_CLEAN
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     command = typer.main.get_command(app)
     try:

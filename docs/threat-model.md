@@ -57,6 +57,10 @@ Mitigations reference the standing rules (§0.8 hostile input, §0.9 supply chai
 | Hostname spoofing to fake or hide LLM traffic (IDN homographs, trailing dots, case tricks, suffix confusion like `api.openai.com.evil.example`) | IDN normalisation (UTS-46), trailing-dot stripping, lower-casing, label-wise suffix matching against `policy/endpoints/llm_api.yaml` | §0.8; S2 |
 | Log forging to frame a benign workload as a shadow agent | Runtime findings carry evidence and source; reconcile reports evidence, never acts on it; ORTHRUS does not cut off on runtime evidence alone | §0.10 |
 | Reading logs the user did not intend | `runtime ingest` requires `--allow` and reads only listed paths | §0.10; S2, M02, M116, M117 |
+| Probing hosts the user did not intend | `probe wellknown` requires `--allow` and requests only the exact origins under `hosts:`. A redirect is followed only to an allowlisted origin, so a hostile server cannot send the probe elsewhere | §0.10; S2, M118, M119; ADR-0034 O3 |
+| The probe leaks credentials or does more than read | GET only, with exactly `Host`, `User-Agent` and `Accept`. No `Authorization`, no cookies (a `Set-Cookie` is never sent back), no proxy from the environment; a timeout, a body cap and a minimum interval between requests | §0.10; S2, M120; ADR-0034 O4 |
+| A hostile card or server floods or corrupts the report | Body cap and JSON depth limit; only the card's name and version are echoed, and only if printable and short; the body is recorded by SHA-256 | §0.8; S5; ADR-0034 O4 |
+| Probed name resolves to an unexpected address (DNS rebinding) | Not prevented: the allowlist limits names, not addresses. Documented | ADR-0034 Consequences |
 
 ### 4.3 Attacker-controlled manifests and tlogs (AD3)
 
@@ -72,9 +76,9 @@ Mitigations reference the standing rules (§0.8 hostile input, §0.9 supply chai
 
 | Threat | Mitigation | Rule / test |
 |---|---|---|
-| Allowlist widens scope (wildcards like `*`, `/`, `~`, `*.com`) | File entries are exact paths: any `*`, `?` or `[` invalidates the whole allowlist; entries must be regular files inside `--root`. Host entries are reserved until Phase 10, and the schema refuses any now | §0.10; S2; ADR-0030 O4 |
+| Allowlist widens scope (wildcards like `*`, `/`, `~`, `*.com`) | File entries are exact paths: any `*`, `?` or `[` invalidates the whole allowlist; entries must be regular files inside `--root`. Host entries are exact origins: any `*` or `?`, or an entry that is not `scheme://host[:port]`, invalidates the allowlist | §0.10; S2, M121; ADR-0030 O4, ADR-0034 O3 |
 | Allowlist entry escapes via symlink or `..` | Both paths go through `resolve_within` (no `..`, no absolute paths, no symlink leaving the root); a target or entry that is itself a symlink is refused; membership is by file identity (`samefile`) | S2, M02, M03 |
-| Case/Unicode tricks to match unintended targets | Paths are compared by file identity, not text, so two spellings match only if the file system says they are one file (case-insensitive or normalising file systems included). Host normalisation (case-fold, IDN to A-label) comes with host entries in Phase 10 | S2; ADR-0030 O4 |
+| Case/Unicode tricks to match unintended targets | Paths are compared by file identity, not text, so two spellings match only if the file system says they are one file (case-insensitive or normalising file systems included). Host entries are compared after lower-casing, trailing-dot removal, IDN to A-label and an explicit default port, so a homograph is a different origin | S2; ADR-0030 O4, ADR-0034 O3 |
 | Empty or missing allowlist | Deny: do nothing, explain, exit 2 | §0.10; S2 |
 | `cutoff --apply` corrupts a config | Byte-for-byte backup before edit, checked by SHA-256; atomic replace; recorded in the tlog; idempotent; `--revert` restores only if the file is unchanged since, tested by round trip | ADR-0030 O5; `tests/risk/test_cli_risk.py` |
 | A crafted name in scanned code turns a printed playbook command into a different shell command (`x; rm -rf ~`) | A repository value enters a command only if it matches a plain-name pattern; otherwise a `<placeholder>` is printed | ADR-0030 O2; `tests/risk/test_playbook.py` |

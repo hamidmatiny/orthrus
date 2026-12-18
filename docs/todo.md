@@ -23,6 +23,10 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 ## Later phase (not yet scheduled)
 
+- **DNS-based MCP discovery** (ADR-0034 O5, 2026-12-18). Roadmap only: the drafts are individual and expired or experimental. If a draft reaches working-group status, add it behind a flag, deny by default, with its own ADR.
+
+- **Follow AI Catalog entries** (ADR-0034 O4, 2026-12-18). `probe wellknown --experimental` reports that a catalog is present but does not follow its entries to MCP Server Cards. Following them needs the catalog format verified and each entry's origin on the allowlist.
+
 - **A harder runtime holdout** (operator, 2026-12-17; ADR-0032 O4, Coverage limits). The Phase 10 runtime holdout covers only simple cases: every positive is two contacts to two hosts seconds apart, no source mixes classes, Squid positives are all `CONNECT`, Zeek `dns.log` holds only positives and `http.log` only negatives, and MCP is a small share of positives. A new set, fixed and labelled by an independent labeller before the detector it tests, should add longer and interleaved sequences, mixed-class sources, plain-HTTP and Zeek HTTP positives, positives near the window edge and a larger MCP share. It is also the set that can validate any fix proposed from the Phase 10 score.
 
 ## Before Phase 13 (possible, not scheduled)

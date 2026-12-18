@@ -156,6 +156,28 @@ def author_rows(
     return rows
 
 
+# ADR-0032 O4: the runtime holdout. Quoted only with its caveat and as counts: never a bare F1.
+RUNTIME_LEDGER = REPO / "bench" / "results" / "runtime_holdout_ledger.jsonl"
+RUNTIME_CAVEAT = "simple synthetic cases, labels by an independent AI"
+RUNTIME_NOTE = (
+    "The runtime holdout measures detection on simple synthetic cases written by an independent "
+    "AI labeller, not on realistic traffic (ADR-0032)."
+)
+
+
+def runtime_rows(ledger: Path = RUNTIME_LEDGER) -> list[tuple[str, str, str]]:
+    rows: list[tuple[str, str, str]] = []
+    for entry in ledger_entries(ledger):
+        t = entry["totals"]
+        rows.append(
+            (f"Runtime holdout positives found ({RUNTIME_CAVEAT}; {entry['phase']} at "
+             f"`{entry['commit'][:7]}`)",
+             f"{t['tp']} of {t['labels_positive']} found, {t['fp']} false positives",
+             "`bench/results/runtime_holdout_ledger.jsonl`")
+        )  # fmt: skip
+    return rows
+
+
 def holdout_note(entries: list[dict[str, Any]]) -> str:
     if not entries:
         return "No holdout has been scored yet."
@@ -165,6 +187,7 @@ def holdout_note(entries: list[dict[str, Any]]) -> str:
 def block() -> str:
     passed, total, cov = tests_and_coverage()
     entries = ledger_entries()
+    runtime = runtime_rows()
     rows = [
         ("Tests passing", f"{passed} / {total}", "`make test`"),
         ("Line and branch coverage of `src/orthrus`", f"{cov}%", "`make cov`"),
@@ -177,10 +200,13 @@ def block() -> str:
         ),
         *holdout_rows(entries),
         *author_rows(),
+        *runtime,
     ]
     lines = ["| Metric | Value | Source |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
     lines += ["", holdout_note(entries)]
+    if runtime:
+        lines += ["", RUNTIME_NOTE]
     return "\n".join(lines)
 
 

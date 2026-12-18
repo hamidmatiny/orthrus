@@ -113,6 +113,20 @@ The phase-5 holdout scoring (ledger line `"phase":"phase-5"`, commit `404c724`) 
 
 **Reading.** The fixes that transferred taught the detector a framework's documented constructor or builder, which looks the same in every repository. The fixes that did not transfer generalised from the shapes that dev-2's repositories happen to use: how a hand-written tool loop is spelled, how a CLI is launched, how Go and TS/JS code wires tools. This is the JANUS failure (§0.11) in a milder form. A further accuracy round would need a fresh dev set and would target structural-detector generality (see `docs/todo.md`).
 
+### Appendix: Phase 10 regression re-score (recorded 2026-12-18)
+
+P10-A5 re-scores the static holdouts once, as a regression check: `phase-10` in `bench/results/holdout_ledger.jsonl`, at commit `cf3c6a0`, detector `static-v2`, totals only. The static detector is the one in use since the Phase 5 line, with the later changes up to that commit (F09, ADR-0027). No fix was made in response to this score, and none will be in Phase 10.
+
+| Set | Phase 5 (`404c724`) | Phase 10 (`cf3c6a0`) |
+|---|---|---|
+| OSS holdout micro: TP / FP / FN | 71 / 11 / 92 | 72 / 11 / 91 |
+| OSS holdout micro P / R | 0.8659 / 0.4356 | 0.8675 / 0.4417 |
+| OSS holdout per-repository average P / R | 0.8258 / 0.5028 | 0.8258 / 0.5083 |
+| Clean corpora findings | 0 | 0 |
+| Synthetic holdout: TP / FP / FN | 100 / 0 / 10 | 100 / 0 / 10 |
+
+No regression: no set lost a true positive or gained a false positive. The OSS holdout gained one true positive. The OSS holdout remains a validation set, not a final test (ADR-0026 O4). It has now been scored three times.
+
 ## Sources
 
 - BUILD_PROMPT §0.11, §8.4, §10 Phase 5; ADR-0007 O9; ADR-0010 A5; ADR-0011; ADR-0013 O4 and O8.

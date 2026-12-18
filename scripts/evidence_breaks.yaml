@@ -1482,8 +1482,8 @@
 - id: E237
   description: docs/ dropped from ruff's exclude list
   file: pyproject.toml
-  find: "\"bench/synthetic_holdout/corpus\", \"docs\"]"
-  replace: "\"bench/synthetic_holdout/corpus\"]"
+  find: "\"bench/runtime/holdout\", \"docs\"]"
+  replace: "\"bench/runtime/holdout\"]"
   tests: [tests/meta/test_docs_guard.py]
 - id: E238
   description: BUILD_PROMPT.md edited in the working tree (outside the CLAUDE.md copy)
@@ -5441,22 +5441,22 @@
   replace: "        if False:\n"
   tests: [tests/security/test_cutoff_allowlist.py, tests/security/test_runtime_allowlist.py]
 - id: E886
-  description: "the allowlist schema allows duplicates"
+  description: "the allowlist schema allows duplicate files"
   file: schemas/allow-v1.schema.json
-  find: "      \"uniqueItems\": true,\n"
-  replace: "      \"uniqueItems\": false,\n"
+  find: "      \"uniqueItems\": true,\n      \"items\": {\n        \"type\": \"string\",\n        \"minLength\": 1,\n        \"maxLength\": 4096\n"
+  replace: "      \"uniqueItems\": false,\n      \"items\": {\n        \"type\": \"string\",\n        \"minLength\": 1,\n        \"maxLength\": 4096\n"
   tests: [tests/security/test_cutoff_allowlist.py]
 - id: E887
-  description: "the allowlist schema allows host entries"
+  description: "the allowlist schema accepts host entries that are not strings"
   file: schemas/allow-v1.schema.json
-  find: "      \"maxItems\": 0,\n"
-  replace: "      \"maxItems\": 10,\n"
+  find: "        \"type\": \"string\",\n        \"minLength\": 1,\n        \"maxLength\": 2048\n"
+  replace: "        \"minLength\": 1,\n        \"maxLength\": 2048\n"
   tests: [tests/security/test_cutoff_allowlist.py]
 - id: E888
-  description: "the allowlist schema does not require files"
+  description: "the allowlist schema accepts files that are not a list"
   file: schemas/allow-v1.schema.json
-  find: "    \"schema_version\",\n    \"files\"\n"
-  replace: "    \"schema_version\"\n"
+  find: "    \"files\": {\n      \"type\": \"array\",\n"
+  replace: "    \"files\": {\n"
   tests: [tests/security/test_cutoff_allowlist.py]
 - id: E889
   description: "the allowlist schema accepts any version"
@@ -6106,3 +6106,225 @@
   find: "        line, ledger = build_holdout(environ, bench=bench, repo=repo)\n"
   replace: "        line, ledger = build_holdout(environ, repo=repo)\n"
   tests: [tests/bench/test_run_runtime.py]
+- id: E997
+  description: "unmapped runtime sources are not reported as shadow"
+  file: src/orthrus/discover/runtime/reconcile.py
+  find: "            shadow.setdefault(source, []).append(finding)\n"
+  replace: "            pass\n"
+  tests: [tests/runtime/test_reconcile.py]
+- id: E998
+  description: "below-threshold groups take part in reconcile"
+  file: src/orthrus/discover/runtime/reconcile.py
+  find: "    for finding in runtime[\"findings\"]:\n"
+  replace: "    for finding in [*runtime[\"findings\"], *runtime[\"below_threshold\"]]:\n"
+  tests: [tests/runtime/test_reconcile.py]
+- id: E999
+  description: "map sources are not normalised"
+  file: src/orthrus/discover/runtime/reconcile.py
+  find: "        source = normalise_source(str(entry[\"source\"]))\n"
+  replace: "        source = str(entry[\"source\"])\n"
+  tests: [tests/runtime/test_reconcile.py]
+- id: E1000
+  description: "a map naming unknown agents is accepted"
+  file: src/orthrus/discover/runtime/reconcile.py
+  find: "        if unknown:\n"
+  replace: "        if False:\n"
+  tests: [tests/runtime/test_reconcile.py]
+- id: E1001
+  description: "two map entries for one source are accepted"
+  file: src/orthrus/discover/runtime/reconcile.py
+  find: "        if source in out:\n"
+  replace: "        if False:\n"
+  tests: [tests/runtime/test_reconcile.py]
+- id: E1002
+  description: "reconcile does not validate the map"
+  file: src/orthrus/cli.py
+  find: "        validate(map_doc, schemas_dir(), \"reconcile-map-v1.schema.json\")\n"
+  replace: ""
+  tests: [tests/runtime/test_reconcile.py]
+- id: E1003
+  description: "reconcile does not validate the runtime file"
+  file: src/orthrus/cli.py
+  find: "    validate(run, schemas_dir(), \"runtime-v1.schema.json\")\n"
+  replace: ""
+  tests: [tests/runtime/test_reconcile.py]
+- id: E1004
+  description: "reconcile records the wrong map hash"
+  file: src/orthrus/cli.py
+  find: "            \"map_sha256\": digest(source_map),\n"
+  replace: "            \"map_sha256\": digest(runtime),\n"
+  tests: [tests/runtime/test_reconcile.py]
+- id: E1005
+  description: "the probe echoes the description as the card name"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "            \"name\": _echo(doc.get(\"name\")),\n"
+  replace: "            \"name\": _echo(doc.get(\"description\")),\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1006
+  description: "the probe does not validate cards"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "    if not path.validator.is_valid(doc):\n"
+  replace: "    if False:\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1007
+  description: "a 404 is not classed as not found"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "    if resp.status == 404:\n"
+  replace: "    if resp.status == 405:\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1008
+  description: "another status is classed as not found"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        return {\"outcome\": \"http_status\"}\n"
+  replace: "        return {\"outcome\": \"not_found\"}\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1009
+  description: "invalid JSON is classed as not a card"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        return {\"outcome\": \"not_json\"}\n"
+  replace: "        return {\"outcome\": \"not_card\"}\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1010
+  description: "a JSON limit hit is classed as invalid JSON"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        return {\"outcome\": \"limit_exceeded\"}\n"
+  replace: "        return {\"outcome\": \"not_json\"}\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1011
+  description: "the body cap is off by one"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "    if len(resp.body) > cap:\n"
+  replace: "    if len(resp.body) > cap + 1:\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1012
+  description: "a timeout is classed as an error"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "            return {**result, \"outcome\": \"timeout\"}\n"
+  replace: "            return {**result, \"outcome\": \"error\"}\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1013
+  description: "a connection error is classed as a timeout"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "            return {**result, \"outcome\": \"error\"}\n"
+  replace: "            return {**result, \"outcome\": \"timeout\"}\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1014
+  description: "a redirect re-requests the original path"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        target = (parts.path or \"/\") + (f\"?{parts.query}\" if parts.query else \"\")\n"
+  replace: "        target = path.path\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1015
+  description: "the redirect limit is off by one"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        if result[\"redirects\"] >= config.max_redirects:\n"
+  replace: "        if result[\"redirects\"] > config.max_redirects:\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1016
+  description: "the probe waits before the first request too"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        if self.started:\n"
+  replace: "        if True:\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1017
+  description: "experimental paths are always probed"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        p for p in config.paths if p.status == \"stable\" or experimental\n"
+  replace: "        p for p in config.paths if True\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1018
+  description: "any catalog body counts as a catalog"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        return {\"outcome\": \"catalog_present\" if isinstance(doc, dict) else \"not_catalog\"}\n"
+  replace: "        return {\"outcome\": \"catalog_present\"}\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1019
+  description: "card text is echoed whatever its length or characters"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "    if isinstance(value, str) and len(value) <= ECHO_MAX and value.isprintable():\n"
+  replace: "    if isinstance(value, str):\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1020
+  description: "an invalid card schema in policy is not refused"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "                Draft202012Validator.check_schema(entry[\"card_schema\"])\n"
+  replace: "                pass\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1021
+  description: "probe output carries a per-run value"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        \"redirects\": 0,\n"
+  replace: "        \"redirects\": __import__(\"os\").urandom(1)[0],\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1022
+  description: "probe wellknown never exits 1"
+  file: src/orthrus/cli.py
+  find: "        EXIT_FINDINGS if any(r[\"outcome\"] == \"card\" for r in doc[\"results\"]) else EXIT_CLEAN\n"
+  replace: "        EXIT_CLEAN\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1023
+  description: "probe wellknown always exits 1"
+  file: src/orthrus/cli.py
+  find: "        EXIT_FINDINGS if any(r[\"outcome\"] == \"card\" for r in doc[\"results\"]) else EXIT_CLEAN\n"
+  replace: "        EXIT_FINDINGS\n"
+  tests: [tests/runtime/test_wellknown.py]
+- id: E1024
+  description: "an allowlist without hosts is not refused"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        if not origins:\n"
+  replace: "        if False:\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: E1025
+  description: "host entries that are not origins are accepted"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "            if origin is None:\n"
+  replace: "            if False:\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: E1026
+  description: "origins print with the default port"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        default = DEFAULT_PORTS[self.scheme] == self.port\n"
+  replace: "        default = False\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: E1027
+  description: "host names are not converted to A-labels"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        return normalise_host(value) if value else None\n"
+  replace: "        return value.lower() if value else None\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: E1028
+  description: "IP literals are not put in canonical form"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        return ipaddress.ip_address(value).compressed\n"
+  replace: "        return value if ipaddress.ip_address(value) else value\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: E1029
+  description: "origins with user information are accepted"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "    if parts.scheme not in DEFAULT_PORTS or parts.username is not None or parts.password:\n        return None\n    if parts.path not in (\"\", \"/\") or parts.query or parts.fragment or \"@\" in parts.netloc:\n"
+  replace: "    if parts.scheme not in DEFAULT_PORTS:\n        return None\n    if parts.path not in (\"\", \"/\") or parts.query or parts.fragment:\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: E1030
+  description: "the runtime metrics row gives an F1"
+  file: scripts/metrics.py
+  find: "             f\"{t['tp']} of {t['labels_positive']} found, {t['fp']} false positives\",\n"
+  replace: "             f\"F1 {t['f1']}\",\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E1031
+  description: "runtime ingest output carries the process ID"
+  file: src/orthrus/discover/runtime/ingest.py
+  find: "        \"tool_version\": tool_version,\n"
+  replace: "        \"tool_version\": f\"{tool_version}+{__import__('os').getpid()}\",\n"
+  tests: [tests/golden/test_runtime_determinism.py]
+- id: E1032
+  description: "reconcile output carries the process ID"
+  file: src/orthrus/discover/runtime/reconcile.py
+  find: "        \"tool_version\": tool_version,\n"
+  replace: "        \"tool_version\": f\"{tool_version}+{__import__('os').getpid()}\",\n"
+  tests: [tests/golden/test_runtime_determinism.py]
+- id: E1033
+  description: "probe output carries the process ID"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        \"tool_version\": tool_version,\n"
+  replace: "        \"tool_version\": f\"{tool_version}+{__import__('os').getpid()}\",\n"
+  tests: [tests/golden/test_runtime_determinism.py]

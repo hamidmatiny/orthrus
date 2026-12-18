@@ -868,3 +868,31 @@
   find: "    if allow is None:\n        raise UsageError(\"no allowlist given (--allow): deny by default, no log was read\")\n"
   replace: "    if allow is None:\n        allow = root / \"orthrus.allow.yaml\"\n"
   tests: [tests/runtime/test_ingest_cli.py]
+- id: M118
+  check: S2
+  description: the probe follows a redirect off the allowlist (BUILD_PROMPT §9, ADR-0034 O4)
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        if not allow.allows(nxt):\n"
+  replace: "        if nxt is None:\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: M119
+  check: S2
+  description: probe wellknown without --allow probes anyway (§0.10 deny by default, ADR-0034 O3)
+  file: src/orthrus/cli.py
+  find: "    if allow is None:\n        raise UsageError(\"no allowlist given (--allow): deny by default, nothing was probed\")\n"
+  replace: "    if allow is None:\n        allow = Path(\"orthrus.allow.yaml\")\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: M120
+  check: S2
+  description: the probe sends a method other than GET (BUILD_PROMPT §9, ADR-0034 O4)
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        conn.putrequest(\"GET\", target, skip_host=True, skip_accept_encoding=True)\n"
+  replace: "        conn.putrequest(\"POST\", target, skip_host=True, skip_accept_encoding=True)\n"
+  tests: [tests/security/test_probe_allowlist.py]
+- id: M121
+  check: S2
+  description: wildcard host entries are not refused (BUILD_PROMPT §9, ADR-0034 O3)
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "        if any(w in e for e in entries for w in WILDCARDS):\n"
+  replace: "        if False:\n"
+  tests: [tests/security/test_probe_allowlist.py]

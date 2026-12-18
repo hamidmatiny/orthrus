@@ -9,6 +9,33 @@ by hand.
 
 ## [Unreleased]
 
+Phase 10, runtime discovery. The runtime holdout was scored once, and the static holdouts were
+re-scored once as a regression check.
+
+### Added
+
+- `orthrus runtime ingest` reads allowlisted Squid, Envoy JSON, Zeek and CoreDNS logs, with size
+  and line limits, and reports each source that contacts one class of LLM or MCP API hosts
+  repeatedly within a time window (ADR-0033). Hosts are matched exactly or by an anchored
+  pattern from policy, after case, trailing-dot and IDNA normalisation; lookalikes do not match.
+  It is deny by default: a log not named in the allowlist is never read.
+- `orthrus reconcile` compares a static inventory with a runtime report and sorts agents into
+  matched, static-only and shadow, each shadow source with its log evidence (ADR-0034). Runtime
+  sources are linked to inventory agents only through a source map the operator writes.
+- `orthrus probe wellknown`, optional and deny by default: GET requests to the well-known Agent
+  Card path on exact allowlisted origins only, with a timeout, a body cap, a rate limit, no
+  credentials, no proxy and no redirect off the allowlist (ADR-0034). A response that matches the
+  Agent Card schema in policy is reported as a card. The AI Catalog path is probed only with
+  `--experimental`, and its entries are not followed.
+- The allowlist accepts exact origins under `hosts:`. Security tests and named mutations cover
+  deny by default, wildcard entries, homographs, redirects off the allowlist and the request
+  method.
+
+### Changed
+
+- The static holdouts were re-scored as a regression check (ADR-0014, Appendix): no set lost a
+  true positive or gained a false positive.
+
 ### Notes
 
 - The runtime holdout (ADR-0032) covers only simple cases, and its score measures detection
@@ -17,8 +44,9 @@ by hand.
   `dns.log` holds only positives and Zeek `http.log` only negatives; MCP is a small share of the
   positives (counts in ADR-0032). A harder runtime holdout is a later item in `docs/todo.md`.
   This note was written before the holdout was scored.
-- The runtime holdout was scored once, after that note, and the result is recorded as it is:
-  totals only, in `bench/results/runtime_holdout_ledger.jsonl` and ADR-0032. The detector raised no
+- The runtime holdout was scored once, after that note, and the result is recorded as it is.
+  Its logs and labels are simple synthetic cases written by an independent AI labeller. Totals
+  only, in `bench/results/runtime_holdout_ledger.jsonl` and ADR-0032. The detector raised no
   false positives and missed some positives in every format, most in Zeek. The detector and
   policy were not changed in response; any fix is a later proposal that this holdout cannot
   validate.

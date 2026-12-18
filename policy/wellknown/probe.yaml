@@ -1,0 +1,15 @@
+# Request limits for `orthrus probe wellknown` (ADR-0034 O4).
+policy_version: "2026.12.18-1"
+entries:
+  - id: timeout_seconds
+    value: 10
+    source: {adr: ADR-0034}
+  - id: max_body_bytes
+    value: 262144
+    source: {adr: ADR-0034}
+  - id: min_interval_ms
+    value: 1000
+    source: {adr: ADR-0034}
+  - id: max_redirects
+    value: 3
+    source: {adr: ADR-0034}

@@ -123,3 +123,21 @@ def test_author_rows_come_from_the_start_the_ledger_and_the_author_holdout(tmp_p
 
 def test_no_author_files_give_no_author_rows(tmp_path: Path) -> None:
     assert metrics.author_rows(tmp_path / "a", tmp_path / "b", tmp_path / "c") == []
+
+
+def test_runtime_rows_are_counts_with_their_caveat_and_never_an_f1(tmp_path: Path) -> None:
+    ledger = tmp_path / "runtime.jsonl"
+    failed = {"phase": "phase-10", "commit": "b" * 40, "outcome": "failed", "error": "dirty_tree"}
+    totals = {"tp": 67, "fp": 0, "fn": 13, "labels_positive": 80, "f1": "0.9116"}
+    scored = {"phase": "phase-10", "commit": "c" * 40, "outcome": "scored", "totals": totals}
+    ledger.write_text("".join(json.dumps(x) + "\n" for x in (failed, scored)), "utf-8")
+    rows = metrics.runtime_rows(ledger)
+    assert [(name, value) for name, value, _ in rows] == [
+        (
+            "Runtime holdout positives found (simple synthetic cases, labels by an independent AI;"
+            " phase-10 at `ccccccc`)",
+            "67 of 80 found, 0 false positives",
+        )
+    ]
+    assert "0.9116" not in str(rows) and "F1" not in str(rows)
+    assert metrics.runtime_rows(tmp_path / "missing.jsonl") == []

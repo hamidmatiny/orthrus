@@ -5,8 +5,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version",
-    "files"
+    "schema_version"
   ],
   "properties": {
     "schema_version": {
@@ -24,8 +23,14 @@
     },
     "hosts": {
       "type": "array",
-      "maxItems": 0,
-      "description": "Reserved for Phase 10 (probe, runtime ingest)."
+      "maxItems": 1000,
+      "uniqueItems": true,
+      "description": "Exact origins scheme://host[:port] for `probe wellknown` (ADR-0034 O3).",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      }
     }
   }
 }
