@@ -9,6 +9,8 @@ by hand.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-18
+
 Phase 10, runtime discovery. The runtime holdout was scored once, and the static holdouts were
 re-scored once as a regression check.
 
@@ -34,10 +36,24 @@ re-scored once as a regression check.
 ### Changed
 
 - The static holdouts were re-scored as a regression check (ADR-0014, Appendix): no set lost a
-  true positive or gained a false positive.
+  true positive or gained a false positive. The OSS holdout gained one true positive since the
+  Phase 5 scoring. It came after the fix for hand-written LangChain tool loops (ADR-0027) and the
+  other static changes since then; the holdout keeps totals only, so which change found it is
+  not known. That fix's generality is still unmeasured (ADR-0026).
+
+### Fixed
+
+- Four runtime test modules loaded the policy when they were imported. Under the release
+  cross-check's break of the policy loader's schema-path rule (ADR-0009), that import failed,
+  pytest stopped the whole run at collection, and three older tests that only this break makes
+  fail were never run. The modules now load the policy on first use, so a broken loader fails
+  tests instead of collection.
 
 ### Notes
 
+- The [first Phase 10 tag](https://github.com/hamidmatiny/orthrus/tree/v0.10.0) was pushed but
+  never released: its whole-suite cross-check did not show every test failing, for the reason
+  under Fixed. The tag is left where it is. This release is the same Phase 10 work with that fix.
 - The runtime holdout (ADR-0032) covers only simple cases, and its score measures detection
   on those cases, not on realistic traffic. Every positive is two contacts to two different hosts
   seconds apart; no source mixes endpoint classes; every Squid positive is a `CONNECT` line; Zeek
@@ -50,6 +66,34 @@ re-scored once as a regression check.
   false positives and missed some positives in every format, most in Zeek. The detector and
   policy were not changed in response; any fix is a later proposal that this holdout cannot
   validate.
+
+<!-- generated:v0.10.1:start -->
+Results at this tag (the `make metrics` table in `README.md`):
+
+| Metric | Value | Source |
+|---|---|---|
+| Tests passing | 1517 / 1517 | `make test` |
+| Line and branch coverage of `src/orthrus` | 96% | `make cov` |
+| Named mutations caught | 121 / 121 | `make mutation` |
+| Supported discovery surfaces (policy entries) | 151 | `policy/surfaces/` |
+| Holdout ledger entries (totals only) | 3 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.8387 / 0.3190 / 0.4622 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.7917 / 0.3824 / 0.4193 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (sealed baseline, phase-4 at `e4baa02`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 1.0000 / 0.8727 / 0.9320 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (latest, phase-10 at `cf3c6a0`) | 0.8675 / 0.4417 / 0.5854 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (latest, phase-10 at `cf3c6a0`) | 0.8258 / 0.5083 / 0.5294 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (latest, phase-10 at `cf3c6a0`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (latest, phase-10 at `cf3c6a0`) | 1.0000 / 0.9091 / 0.9524 | `bench/results/holdout_ledger.jsonl` |
+| Author-dev positives (dev set, frozen start before F09) | 0 / 3 found, 0 false positives | `bench/results/author_dev_v1.json` |
+| Author-dev positives (dev set, after F09c) | 3 / 3 found, 0 false positives | `bench/results/dev_deltas.jsonl` |
+| Author holdout false alarms (author-baseline at `ae7f93e`) | 1 of 1 findings, 1 of 3 repositories | `bench/results/author_holdout_ledger.jsonl` |
+| Runtime holdout positives found (simple synthetic cases, labels by an independent AI; phase-10 at `fb54c9e`) | 67 of 80 found, 0 false positives | `bench/results/runtime_holdout_ledger.jsonl` |
+
+Holdout figures are totals only; per-file holdout results are never published.
+
+The runtime holdout measures detection on simple synthetic cases written by an independent AI labeller, not on realistic traffic (ADR-0032).
+<!-- generated:v0.10.1:end -->
 
 ## [0.9.0] - 2026-12-14
 
@@ -509,6 +553,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
   release gate (ADR-0003) and the threat model.
 
 <!-- generated:links -->
+[0.10.1]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.10.1
 [0.9.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.9.0
 [0.8.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.8.0
 [0.7.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.7.0

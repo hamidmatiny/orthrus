@@ -23,6 +23,12 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 ## Later phase (not yet scheduled)
 
+- **Run `make evidence-full` in GitHub Actions, split across parallel runners** (operator, 2026-12-18; ADR-0009). Standard GitHub-hosted runners are free for public repositories. The local run is now over four hours and grows with every phase, because each break runs the whole suite and both the break count and the suite grow. Recorded wall-clock times on the operator's Mac, `jobs=16`:
+  - 16251.6 s at `e6cc357` (Phase 10, the run that failed);
+  - 15569.9 s at `0c958ab` (Phase 10, the run that passed with 1150 breaks against 1517 tests).
+
+  The plan: a manually triggered workflow that shards the break list across a matrix of runners, each writing its part of the kill table as an artifact, and one final job that merges the parts and applies the same N/N check. The local `make evidence-full` stays as the reference until a sharded run has matched it on the same commit.
+
 - **DNS-based MCP discovery** (ADR-0034 O5, 2026-12-18). Roadmap only: the drafts are individual and expired or experimental. If a draft reaches working-group status, add it behind a flag, deny by default, with its own ADR.
 
 - **Follow AI Catalog entries** (ADR-0034 O4, 2026-12-18). `probe wellknown --experimental` reports that a catalog is present but does not follow its entries to MCP Server Cards. Following them needs the catalog format verified and each entry's origin on the allowlist.
