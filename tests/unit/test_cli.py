@@ -20,6 +20,7 @@ def test_version_prints_tool_and_policy_versions(capsys: pytest.CaptureFixture[s
         f"orthrus {__version__}",
         "policy endpoints/llm_api.yaml 2026.12.15-1",
         "policy endpoints/mcp_remote.yaml 2026.12.15-1",
+        "policy incident/rules.yaml 2026.12.18-1",
         "policy limits.yaml 2026.12.15-1",
         "policy risk/hitl.yaml 2026.12.14-1",
         "policy risk/permission_taxonomy.yaml 2026.12.14-1",

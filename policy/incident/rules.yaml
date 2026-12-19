@@ -1,0 +1,46 @@
+# Incident rules over the tamper-evident log (ADR-0035 O3). The rule logic is code; severities,
+# thresholds and caps are data. Each rule fires on examined entries only (at or after --as-of).
+policy_version: "2026.12.18-1"
+entries:
+  - id: I1
+    kind: scope_creep
+    severity: high
+    max_findings: 1000
+    rationale: >-
+      A tool call the agent's signed manifest does not declare is a use of capability nobody
+      signed off; H.R. 10362 section 2(a)(1)(F) names anomalous tool invocation for runtime
+      monitoring.
+    source: {adr: ADR-0035}
+  - id: I2
+    kind: tool_not_allowlisted
+    severity: high
+    max_findings: 1000
+    rationale: >-
+      The operator approves a set of tools per agent, which may be narrower than the manifest;
+      a call outside it is an action the operator did not permit.
+    source: {adr: ADR-0035}
+  - id: I3
+    kind: new_destination
+    severity: medium
+    max_findings: 1000
+    rationale: >-
+      A destination no agent reached before --as-of is where data exfiltration would first show
+      up in the log; it is reported once, with every agent that reached it.
+    source: {adr: ADR-0035}
+  - id: I4
+    kind: unexpected_credential_read
+    severity: high
+    max_findings: 1000
+    rationale: >-
+      A credential read by an agent the operator did not list for it is the first step of
+      credential misuse; the log names credentials by reference only.
+    source: {adr: ADR-0035}
+  - id: I5
+    kind: burst
+    severity: medium
+    max_findings: 1000
+    params: {min_actions: 60, window_seconds: 60}
+    rationale: >-
+      Many actions by one agent in a short time are a sign of a runaway loop; the default is a
+      starting point chosen in ADR-0035, not a published threshold, and operators tune it.
+    source: {adr: ADR-0035}

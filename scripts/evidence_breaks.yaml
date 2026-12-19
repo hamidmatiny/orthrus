@@ -6328,3 +6328,273 @@
   find: "        \"tool_version\": tool_version,\n"
   replace: "        \"tool_version\": f\"{tool_version}+{__import__('os').getpid()}\",\n"
   tests: [tests/golden/test_runtime_determinism.py]
+- id: E1034
+  description: "the I5 default threshold changed in policy"
+  file: policy/incident/rules.yaml
+  find: "    params: {min_actions: 60, window_seconds: 60}\n"
+  replace: "    params: {min_actions: 61, window_seconds: 60}\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1035
+  description: "a rules file missing a kind is accepted"
+  file: src/orthrus/incident/rules.py
+  find: "    if kinds != sorted(KINDS):\n"
+  replace: "    if False:\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1036
+  description: "I1 flags declared tools instead of undeclared ones"
+  file: src/orthrus/incident/rules.py
+  find: "            elif e[\"action\"] == \"tool_call\" and str(e[\"target\"]) not in manifest_tools[agent]:\n"
+  replace: "            elif e[\"action\"] == \"tool_call\" and str(e[\"target\"]) in manifest_tools[agent]:\n"
+  tests: [tests/incident/test_rules.py, tests/incident/test_cli_incident.py, tests/incident/test_inputs.py, tests/golden/test_incident_determinism.py]
+- id: E1037
+  description: "baseline entries are examined too"
+  file: src/orthrus/incident/rules.py
+  find: "        if parse_ts(str(e[\"ts\"])) >= start and (end is None or parse_ts(str(e[\"ts\"])) < end)\n"
+  replace: "        if end is None or parse_ts(str(e[\"ts\"])) < end\n"
+  tests: [tests/incident/test_rules.py, tests/incident/test_cli_incident.py]
+- id: E1038
+  description: "an agent without a manifest is reported on every action"
+  file: src/orthrus/incident/rules.py
+  find: "                if agent not in reported_unmanifested:\n"
+  replace: "                if True:\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1039
+  description: "I1's not-run reason changed"
+  file: src/orthrus/incident/rules.py
+  find: "        not_run.append({\"rule\": by_kind[\"scope_creep\"].id, \"why\": \"no --manifests given\"})\n"
+  replace: "        not_run.append({\"rule\": by_kind[\"scope_creep\"].id, \"why\": \"\"})\n"
+  tests: [tests/incident/test_rules.py, tests/incident/test_cli_incident.py]
+- id: E1040
+  description: "I2 compares tool names without case"
+  file: src/orthrus/incident/rules.py
+  find: "            if e[\"action\"] == \"tool_call\" and target not in expect.tools.get(agent, frozenset()):\n"
+  replace: "            if e[\"action\"] == \"tool_call\" and target.lower() not in expect.tools.get(agent, frozenset()):\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1041
+  description: "I2 flags allowlisted tools instead of others"
+  file: src/orthrus/incident/rules.py
+  find: "            if e[\"action\"] == \"tool_call\" and target not in expect.tools.get(agent, frozenset()):\n"
+  replace: "            if e[\"action\"] == \"tool_call\" and target in expect.tools.get(agent, frozenset()):\n"
+  tests: [tests/incident/test_rules.py, tests/incident/test_cli_incident.py, tests/golden/test_incident_determinism.py]
+- id: E1042
+  description: "an agent absent from the expectations may use any tool it names"
+  file: src/orthrus/incident/rules.py
+  find: "expect.tools.get(agent, frozenset())"
+  replace: "expect.tools.get(agent, frozenset({target}))"
+  tests: [tests/incident/test_rules.py]
+- id: E1043
+  description: "I3 reports a destination at its last entry, not its first"
+  file: src/orthrus/incident/rules.py
+  find: "        first.setdefault(dest, e)\n"
+  replace: "        first[dest] = e\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1044
+  description: "destinations are not normalised"
+  file: src/orthrus/incident/rules.py
+  find: "    return normalise_host(raw) or normalise_source(raw)\n"
+  replace: "    return raw\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1045
+  description: "I4 flags expected credential reads instead of unexpected ones"
+  file: src/orthrus/incident/rules.py
+  find: "            if e[\"action\"] == \"credential_read\" and target not in expect.credentials.get(\n"
+  replace: "            if e[\"action\"] == \"credential_read\" and target in expect.credentials.get(\n"
+  tests: [tests/incident/test_rules.py, tests/incident/test_cli_incident.py, tests/golden/test_incident_determinism.py]
+- id: E1046
+  description: "I4 is not listed as not run without expectations"
+  file: src/orthrus/incident/rules.py
+  find: "        for kind in (\"tool_not_allowlisted\", \"unexpected_credential_read\"):\n"
+  replace: "        for kind in (\"tool_not_allowlisted\",):\n"
+  tests: [tests/incident/test_rules.py, tests/incident/test_cli_incident.py]
+- id: E1047
+  description: "a burst drops its last entry"
+  file: src/orthrus/incident/rules.py
+  find: "        runs.append(list(entries[first : k + 1]))\n"
+  replace: "        runs.append(list(entries[first:k]))\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1048
+  description: "the burst window is one second wider"
+  file: src/orthrus/incident/rules.py
+  find: "        return (max(span) - min(span)).total_seconds() <= window\n"
+  replace: "        return (max(span) - min(span)).total_seconds() <= window + 1\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1049
+  description: "bursts are counted across agents"
+  file: src/orthrus/incident/rules.py
+  find: "        per_agent.setdefault(str(e[\"agent_id\"]), []).append(e)\n"
+  replace: "        per_agent.setdefault(\"\", []).append(e)\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1050
+  description: "only the first burst per agent is found"
+  file: src/orthrus/incident/rules.py
+  find: "        k += min_actions  # the next run shares no entry with this one\n"
+  replace: "        break\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1051
+  description: "the window end is inclusive"
+  file: src/orthrus/incident/rules.py
+  find: "(end is None or parse_ts(str(e[\"ts\"])) < end)"
+  replace: "(end is None or parse_ts(str(e[\"ts\"])) <= end)"
+  tests: [tests/incident/test_rules.py]
+- id: E1052
+  description: "the cap on listed findings is ignored"
+  file: src/orthrus/incident/rules.py
+  find: "        if len(self.listed) < self.rule.max_findings:\n"
+  replace: "        if True:\n"
+  tests: [tests/incident/test_rules.py]
+- id: E1053
+  description: "a clean scan exits 1"
+  file: src/orthrus/cli.py
+  find: "    if doc[\"findings\"] or v[\"failure\"] is not None:\n"
+  replace: "    if True:\n"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1054
+  description: "findings never change the exit code"
+  file: src/orthrus/cli.py
+  find: "    if doc[\"findings\"] or v[\"failure\"] is not None:\n"
+  replace: "    if v[\"failure\"] is not None:\n"
+  tests: [tests/incident/test_cli_incident.py, tests/incident/test_inputs.py]
+- id: E1055
+  description: "manifests declare no tools"
+  file: src/orthrus/incident/scan.py
+  find: "        tools[agent] = frozenset(str(t[\"name\"]) for t in manifest[\"tools\"])\n"
+  replace: "        tools[agent] = frozenset()\n"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1056
+  description: "--manifests without --manifest-trust is ignored"
+  file: src/orthrus/cli.py
+  find: "    if (manifests is None) != (manifest_trust is None):\n"
+  replace: "    if False:\n"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1057
+  description: "the expectations file is never loaded"
+  file: src/orthrus/cli.py
+  find: "        None if expect is None else load_expectations(expect, schemas_dir(), limits),\n"
+  replace: "        None,\n"
+  tests: [tests/incident/test_cli_incident.py, tests/golden/test_incident_determinism.py]
+- id: E1058
+  description: "an agent listed twice in the expectations is accepted"
+  file: src/orthrus/incident/scan.py
+  find: "        if agent_id in tools:\n"
+  replace: "        if False:\n"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1059
+  description: "--as-of is not checked"
+  file: src/orthrus/cli.py
+  find: "    as_of = _as_of(as_of)  # the format; required here, so never None\n    try:\n        start_of(as_of)\n    except ValueError:\n        raise UsageError(\"--as-of is not a calendar date\") from None\n"
+  replace: "    pass\n"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1060
+  description: "--as-of has a default for scan"
+  file: src/orthrus/cli.py
+  find: "    as_of: Annotated[str, _INC_AS_OF],\n    trust: Annotated[Path, _INC_TRUST],\n    manifests:"
+  replace: "    trust: Annotated[Path, _INC_TRUST],\n    as_of: Annotated[str, _INC_AS_OF] = \"2026-12-14\",\n    manifests:"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1061
+  description: "the report window is an hour longer"
+  file: src/orthrus/incident/scan.py
+  find: "    end = None if window_hours is None else start + dt.timedelta(hours=window_hours)\n"
+  replace: "    end = None if window_hours is None else start + dt.timedelta(hours=window_hours + 1)\n"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1062
+  description: "a cut-off reports the agent as its file"
+  file: src/orthrus/incident/scan.py
+  find: "                \"file\": e[\"target\"],\n"
+  replace: "                \"file\": e[\"agent_id\"],\n"
+  tests: [tests/incident/test_cli_incident.py, tests/incident/test_inputs.py]
+- id: E1063
+  description: "the framing says the report is a filing"
+  file: src/orthrus/incident/markdown.py
+  find: "\"--window 24h. The letters are a request, not law. This report is an aid, not a filing, \""
+  replace: "\"--window 24h. This report is a filing, \""
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1064
+  description: "the default window is a day"
+  file: src/orthrus/cli.py
+  find: "    ] = \"48h\",\n"
+  replace: "    ] = \"24h\",\n"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1065
+  description: "any window is accepted as two days"
+  file: src/orthrus/incident/scan.py
+  find: "    digits = value[:-1]\n"
+  replace: "    return 48\n"
+  tests: [tests/incident/test_cli_incident.py]
+- id: E1066
+  description: "a broken manifest gets a different message"
+  file: src/orthrus/incident/scan.py
+  find: "            raise UsageError(f\"{path.name}: not a valid signed manifest\") from None\n"
+  replace: "            raise UsageError(f\"{path.name}: invalid\") from None\n"
+  tests: [tests/incident/test_inputs.py]
+- id: E1067
+  description: "two manifests for one agent are accepted"
+  file: src/orthrus/incident/scan.py
+  find: "        if agent in tools:\n"
+  replace: "        if False:\n"
+  tests: [tests/incident/test_inputs.py]
+- id: E1068
+  description: "symlinked manifests are followed"
+  file: src/orthrus/incident/scan.py
+  find: "        if path.is_symlink() or not path.is_file():\n"
+  replace: "        if not path.is_file():\n"
+  tests: [tests/incident/test_inputs.py]
+- id: E1069
+  description: "an empty manifest directory is accepted"
+  file: src/orthrus/incident/scan.py
+  find: "    if not files:\n"
+  replace: "    if False:\n"
+  tests: [tests/incident/test_inputs.py]
+- id: E1070
+  description: "a missing manifest directory is not named as such"
+  file: src/orthrus/incident/scan.py
+  find: "    if not directory.is_dir():\n        raise UsageError(f\"not a directory: {directory}\")\n    tools:"
+  replace: "    tools:"
+  tests: [tests/incident/test_inputs.py]
+- id: E1071
+  description: "a missing expectations file is not named as such"
+  file: src/orthrus/incident/scan.py
+  find: "    if not path.is_file():\n        raise UsageError(f\"not a file: {path}\")\n    check_file_size"
+  replace: "    check_file_size"
+  tests: [tests/incident/test_inputs.py]
+- id: E1072
+  description: "the expectations file is not validated"
+  file: src/orthrus/incident/scan.py
+  find: "    validate(doc, schemas, \"incident-expect-v1.schema.json\")\n"
+  replace: "    pass\n"
+  tests: [tests/incident/test_inputs.py]
+- id: E1073
+  description: "a log path that is not a directory is not named as such"
+  file: src/orthrus/cli.py
+  find: "    if not log.is_dir():\n        raise UsageError(f\"not a directory: {log}\")\n    if (manifests"
+  replace: "    if (manifests"
+  tests: [tests/incident/test_inputs.py]
+- id: E1074
+  description: "the entry total skips lines that do not start like JSON"
+  file: src/orthrus/incident/scan.py
+  find: "    total = sum(1 for x in raw if x.strip())\n"
+  replace: "    total = sum(1 for x in raw if x.strip() and x[:1] == b\"{\")\n"
+  tests: [tests/incident/test_inputs.py]
+- id: E1075
+  description: "cut-off fields are copied whatever their type"
+  file: src/orthrus/incident/scan.py
+  find: "    return value if isinstance(value, str) else None\n"
+  replace: "    return value\n"
+  tests: [tests/incident/test_inputs.py]
+- id: E1076
+  description: "cut-offs outside the window are listed"
+  file: src/orthrus/incident/scan.py
+  find: "        if when < start or (end is not None and when >= end):\n            continue\n        out.append("
+  replace: "        out.append("
+  tests: [tests/incident/test_inputs.py]
+- id: E1077
+  description: "the report does not name the first failure"
+  file: src/orthrus/incident/markdown.py
+  find: "            f\"- First failure: {_code(v['failure']['class'])} \"\n"
+  replace: "            f\"- Failure: {_code(v['failure']['class'])} \"\n"
+  tests: [tests/incident/test_inputs.py]
+- id: E1078
+  description: "incident output carries the process ID"
+  file: src/orthrus/incident/scan.py
+  find: "        \"tool_version\": tool_version,\n"
+  replace: "        \"tool_version\": f\"{tool_version}+{__import__('os').getpid()}\",\n"
+  tests: [tests/golden/test_incident_determinism.py]

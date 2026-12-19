@@ -931,6 +931,149 @@ def probe_wellknown(
     )
 
 
+incident_app = typer.Typer(
+    help="Incident rules over the tamper-evident log, and the 48-hour report aid (ADR-0035).",
+    no_args_is_help=True,
+)
+app.add_typer(incident_app, name="incident")
+
+_INC_AS_OF = typer.Option(
+    "--as-of", help="Required. Entries before this day (00:00 UTC) are the baseline."
+)
+_INC_TRUST = typer.Option("--trust", help="Trust file listing the log's checkpoint keys.")
+_INC_MANIFESTS = typer.Option(
+    "--manifests", help="Directory of signed manifests (DSSE envelopes, *.json) for rule I1."
+)
+_INC_MANIFEST_TRUST = typer.Option(
+    "--manifest-trust", help="Trust file listing the keys allowed to sign manifests."
+)
+_INC_EXPECT = typer.Option(
+    "--expect", help="Expectations file (YAML): approved tools and credentials per agent."
+)
+
+
+def _incident(
+    log: Path,
+    as_of: str,
+    window_hours: int | None,
+    trust: Path,
+    manifests: Path | None,
+    manifest_trust: Path | None,
+    expect: Path | None,
+    policy: Path | None,
+) -> dict[str, Any]:
+    import hashlib
+
+    from orthrus.identity.keys import parse_trust
+    from orthrus.incident.scan import incident_doc, load_expectations, load_manifests, start_of
+    from orthrus.report.canonical_json import canonicalize
+    from orthrus.resources import schemas_dir
+
+    as_of = _as_of(as_of)  # the format; required here, so never None
+    try:
+        start_of(as_of)
+    except ValueError:
+        raise UsageError("--as-of is not a calendar date") from None
+    if not log.is_dir():
+        raise UsageError(f"not a directory: {log}")
+    if (manifests is None) != (manifest_trust is None):
+        raise UsageError("--manifests and --manifest-trust go together")
+    policy_set = _load(policy)
+    limits = policy_set.limits()
+    trust_doc = _trust(trust, policy_set)
+    loaded = None
+    if manifests is not None and manifest_trust is not None:
+        m_doc = _trust(manifest_trust, policy_set)
+        loaded = load_manifests(
+            manifests,
+            parse_trust(m_doc),
+            hashlib.sha256(canonicalize(m_doc)).hexdigest(),
+            as_of,
+            schemas_dir(),
+            limits,
+        )
+    return incident_doc(
+        log,
+        parse_trust(trust_doc),
+        hashlib.sha256(canonicalize(trust_doc)).hexdigest(),
+        as_of,
+        window_hours,
+        policy_set,
+        loaded,
+        None if expect is None else load_expectations(expect, schemas_dir(), limits),
+        __version__,
+        schemas_dir(),
+    )
+
+
+def _incident_exit(doc: dict[str, Any]) -> None:
+    v = doc["verification"]
+    typer.echo(
+        f"findings: {len(doc['findings'])}; log {v['result']}"
+        + f" (verified through {v['verified_through']})"
+        + (
+            f"; rules not run: {', '.join(n['rule'] for n in doc['not_run'])}"
+            if doc["not_run"]
+            else ""
+        ),
+        err=True,
+    )
+    if doc["findings"] or v["failure"] is not None:
+        raise typer.Exit(EXIT_FINDINGS)
+
+
+@incident_app.command("scan")
+def incident_scan(
+    log: Annotated[Path, typer.Argument(help="Log directory or export (ADR-0028).")],
+    as_of: Annotated[str, _INC_AS_OF],
+    trust: Annotated[Path, _INC_TRUST],
+    manifests: Annotated[Path | None, _INC_MANIFESTS] = None,
+    manifest_trust: Annotated[Path | None, _INC_MANIFEST_TRUST] = None,
+    expect: Annotated[Path | None, _INC_EXPECT] = None,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write incident.json here (default: stdout).")
+    ] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Run the incident rules over every entry from --as-of on; exit 1 on any finding."""
+    from orthrus.report.canonical_json import canonicalize
+
+    doc = _incident(log, as_of, None, trust, manifests, manifest_trust, expect, policy)
+    _emit(canonicalize(doc) + b"\n", out)
+    _incident_exit(doc)
+
+
+@incident_app.command("report")
+def incident_report(
+    log: Annotated[Path, typer.Argument(help="Log directory or export (ADR-0028).")],
+    as_of: Annotated[str, _INC_AS_OF],
+    trust: Annotated[Path, _INC_TRUST],
+    out: Annotated[Path, typer.Option("--out", help="Directory for incident-report.json and .md.")],
+    window: Annotated[
+        str, typer.Option("--window", help="Hours from --as-of, as <n>h (1h to 720h).")
+    ] = "48h",
+    manifests: Annotated[Path | None, _INC_MANIFESTS] = None,
+    manifest_trust: Annotated[Path | None, _INC_MANIFEST_TRUST] = None,
+    expect: Annotated[Path | None, _INC_EXPECT] = None,
+    policy: Annotated[
+        Path | None, typer.Option("--policy", help="Policy directory (default: bundled policy).")
+    ] = None,
+) -> None:
+    """Package the window's findings as JSON and Markdown: an aid, not a filing (ADR-0035 O5)."""
+    from orthrus.incident.markdown import render
+    from orthrus.incident.scan import parse_window
+    from orthrus.report.canonical_json import canonicalize
+
+    hours = parse_window(window)
+    doc = _incident(log, as_of, hours, trust, manifests, manifest_trust, expect, policy)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "incident-report.json").write_bytes(canonicalize(doc) + b"\n")
+    (out / "incident-report.md").write_text(render(doc), encoding="utf-8")
+    _incident_exit(doc)
+
+
 def main(argv: list[str] | None = None) -> int:
     command = typer.main.get_command(app)
     try:

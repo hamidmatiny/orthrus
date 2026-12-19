@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hamidmatiny/orthrus/schemas/incident-v1.schema.json",
+  "title": "ORTHRUS incident scan or report v1 (ADR-0035 O4, O5)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "log_id",
+    "as_of",
+    "window",
+    "verification",
+    "entries",
+    "rules",
+    "not_run",
+    "findings",
+    "affected_agents",
+    "cutoffs",
+    "inputs",
+    "policy_versions",
+    "tool_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "enum": [
+        "scan",
+        "report"
+      ]
+    },
+    "log_id": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "hours"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "end": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+            }
+          ]
+        },
+        "hours": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720
+            }
+          ]
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "log_id",
+        "result",
+        "entries",
+        "checkpoints",
+        "verified_through",
+        "failure"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "log_id": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "ok",
+            "tampered"
+          ]
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checkpoints": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_through": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failure": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "class",
+                "index"
+              ],
+              "properties": {
+                "class": {
+                  "enum": [
+                    "edit",
+                    "deletion",
+                    "reorder",
+                    "truncation",
+                    "bad_signature"
+                  ]
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "entries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "scanned",
+        "left_out"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "left_out": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "kind",
+          "severity",
+          "found",
+          "listed"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "scope_creep",
+              "tool_not_allowlisted",
+              "new_destination",
+              "unexpected_credential_read",
+              "burst"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "found": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "listed": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "not_run": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "why"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "kind",
+          "severity",
+          "reason",
+          "agent_id",
+          "ts",
+          "seq",
+          "entry"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "scope_creep",
+              "tool_not_allowlisted",
+              "new_destination",
+              "unexpected_credential_read",
+              "burst"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "no_manifest",
+              "tool_not_in_manifest",
+              "tool_not_allowlisted",
+              "destination_not_in_baseline",
+              "credential_not_expected",
+              "burst"
+            ]
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "entry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "ts",
+              "agent_id",
+              "action",
+              "target",
+              "prev",
+              "entry_sha256",
+              "checkpointed"
+            ],
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "ts": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+              },
+              "agent_id": {
+                "type": "string"
+              },
+              "action": {
+                "enum": [
+                  "tool_call",
+                  "outbound",
+                  "file_write",
+                  "credential_read",
+                  "approval"
+                ]
+              },
+              "target": {
+                "type": "string"
+              },
+              "prev": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "entry_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "checkpointed": {
+                "type": "boolean"
+              }
+            }
+          },
+          "destination": {
+            "type": "string"
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "actions": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "first_seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "last_seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "window_seconds": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "affected_agents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agent_id",
+          "rules",
+          "first_ts",
+          "last_ts"
+        ],
+        "properties": {
+          "agent_id": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "first_ts": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "last_ts": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+        }
+      }
+    },
+    "cutoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "ts",
+          "operation",
+          "file",
+          "agent_id",
+          "before_sha256",
+          "after_sha256"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ts": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "operation": {
+            "enum": [
+              "cutoff_apply",
+              "cutoff_revert"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "agent_id": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "before_sha256": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "after_sha256": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "log",
+        "trust_sha256",
+        "manifest_trust_sha256",
+        "manifests",
+        "expect_sha256"
+      ],
+      "properties": {
+        "log": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "meta_sha256",
+            "entries_sha256",
+            "checkpoints_sha256"
+          ],
+          "properties": {
+            "meta_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "entries_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "checkpoints_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "trust_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "manifest_trust_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "manifests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "sha256",
+              "agent_id"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "agent_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "expect_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        }
+      }
+    },
+    "policy_versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "tool_version": {
+      "type": "string"
+    }
+  }
+}

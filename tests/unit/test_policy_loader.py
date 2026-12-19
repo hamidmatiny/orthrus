@@ -48,7 +48,8 @@ def test_bundled_policy_loads_and_yields_limits(policy_dir: Path) -> None:
     risk = {f"risk/{n}.yaml" for n in names}
     runtime = {"endpoints/llm_api.yaml", "endpoints/mcp_remote.yaml", "runtime/k6.yaml"}
     runtime |= {"wellknown/paths.yaml", "wellknown/probe.yaml"}
-    assert set(policy.versions()) == {LIMITS} | surfaces | risk | runtime
+    incident = {"incident/rules.yaml"}
+    assert set(policy.versions()) == {LIMITS} | surfaces | risk | runtime | incident
     assert policy.limits().max_json_depth == 64
 
 

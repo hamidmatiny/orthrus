@@ -896,3 +896,45 @@
   find: "        if any(w in e for e in entries for w in WILDCARDS):\n"
   replace: "        if False:\n"
   tests: [tests/security/test_probe_allowlist.py]
+- id: M122
+  check: S3
+  description: "incident scan reads entries past a verification failure (ADR-0035 O4)"
+  file: src/orthrus/incident/scan.py
+  find: "    if failure is None or failure[\"index\"] == 0:\n        return entries\n"
+  replace: "    if True:\n        return entries\n"
+  tests: [tests/incident/test_cli_incident.py, tests/incident/test_inputs.py]
+- id: M123
+  check: S3
+  description: "every finding is marked checkpointed (ADR-0035 O4)"
+  file: src/orthrus/incident/rules.py
+  find: "        \"checkpointed\": int(entry[\"seq\"]) <= checkpointed_through,\n"
+  replace: "        \"checkpointed\": True,\n"
+  tests: [tests/incident/test_rules.py, tests/incident/test_cli_incident.py]
+- id: M124
+  check: S4
+  description: "incident accepts a manifest whose signature did not verify (ADR-0035 O1)"
+  file: src/orthrus/incident/scan.py
+  find: "        if key is None:\n            raise UsageError(f\"{path.name}: signature not verified"
+  replace: "        if False:\n            raise UsageError(f\"{path.name}: signature not verified"
+  tests: [tests/incident/test_cli_incident.py, tests/incident/test_inputs.py]
+- id: M125
+  check: S6
+  description: "the incident Markdown copies log strings unescaped (ADR-0035 O6)"
+  file: src/orthrus/incident/markdown.py
+  find: "    return md_escape(str(value)) if value is not None else \"-\"\n"
+  replace: "    return str(value) if value is not None else \"-\"\n"
+  tests: [tests/incident/test_cli_incident.py, tests/incident/test_inputs.py]
+- id: M126
+  check: S7
+  description: "incident findings are not sorted (ADR-0035 O5)"
+  file: src/orthrus/incident/rules.py
+  find: "        key=lambda f: (f[\"ts\"], f[\"seq\"], f[\"rule\"]),\n"
+  replace: "        key=lambda f: 0,\n"
+  tests: [tests/incident/test_rules.py]
+- id: M127
+  check: S2
+  description: "the log's trust file vouches for manifests (ADR-0035 O1)"
+  file: src/orthrus/cli.py
+  find: "            parse_trust(m_doc),\n"
+  replace: "            parse_trust(trust_doc),\n"
+  tests: [tests/incident/test_cli_incident.py]

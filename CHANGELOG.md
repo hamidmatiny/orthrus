@@ -9,6 +9,37 @@ by hand.
 
 ## [Unreleased]
 
+Phase 11, the incident module. No holdout was scored.
+
+### Added
+
+- `orthrus incident scan` runs five rules over a tamper-evident log (ADR-0035): a tool the
+  agent's signed manifest does not declare, a tool outside the operator's allowlist, a
+  destination no agent reached before `--as-of`, a credential read by an agent not expected to
+  read it, and a burst of actions by one agent. Severities and thresholds are sourced policy data
+  in `policy/incident/rules.yaml`. `--as-of` is required, so the same log always gives the same
+  output. Rules whose inputs were not given are listed as not run, never as clean.
+- The log is verified before it is scanned. Only its intact prefix is scanned, the verification
+  result leads the output, and each finding cites its entry by sequence number and content hash and
+  says whether a verified checkpoint covers it. Manifests are checked against their own trust
+  file, separate from the log's checkpoint keys.
+- `orthrus incident report` packages a window of findings, by default two days from `--as-of`,
+  as JSON and Markdown: checkpoint verification, a timeline, affected agents, log excerpt hashes
+  and the cut-offs logged in the window. It is framed around the
+  [letters](https://democrats-energycommerce.house.gov/media/press-releases/house-democratic-committee-leaders-request-frontier-ai-companies-report) in which three House Democratic ranking members (Pallone, Energy and
+  Commerce; Lofgren, Science, Space, and Technology; Raskin, Judiciary) asked five frontier AI
+  developers for prompt notice of incidents, with a shorter deadline where critical
+  infrastructure appears to be involved, which a shorter `--window` covers. The letters are a
+  request, not law; the report is an aid, not a filing.
+- Each rule has fixture tests with a benign look-alike. Named mutations cover the verification
+  prefix, checkpoint marking, manifest signatures, the separate manifest trust file, Markdown
+  escaping and the order of findings.
+
+### Notes
+
+- The rules are tested on fixtures, not benchmarked: no labelled corpus of real agent logs exists
+  in this project, and the burst threshold is a judgement recorded in ADR-0035.
+
 ## [0.10.1] - 2026-12-18
 
 Phase 10, runtime discovery. The runtime holdout was scored once, and the static holdouts were

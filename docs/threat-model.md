@@ -71,6 +71,10 @@ Mitigations reference the standing rules (§0.8 hostile input, §0.9 supply chai
 | Tlog edit, deletion, reorder, truncation before last checkpoint, bad checkpoint signature | Hash chain with `prev` links and `seq`; signed checkpoints; verify reports first failing index and class | S3, M04, M05 |
 | Tail truncation after the last checkpoint | **Not detectable** without external publication of checkpoints; documented in Limitations; checkpoint publication is an operator choice | README Limitations |
 | Malformed JSON in tlog/manifest to crash or exhaust the verifier | JSON depth and size limits; schema validation before semantic checks | §0.8; S5 |
+| A tampered log yields a clean incident report | `incident` verifies the log first, scans only the intact prefix, puts the verification result first in the report and exits 1 on a failure; each finding says whether a verified checkpoint covers it | S3, M122, M123; ADR-0035 O4 |
+| A forged, expired or swapped manifest hides scope creep | Manifests are checked against `--manifest-trust`, separate from the log's checkpoint keys; any failure, or two manifests for one agent, refuses the run | S4, M124; S2, M127; ADR-0035 O1 |
+| Log strings inject Markdown or HTML into an incident report | Every log string goes through the ADR-0024 Markdown escaping; attribute values are never copied | S6, M125; ADR-0035 O6 |
+| An agent that does not log, or logs falsely, evades the incident rules | **Not detectable** by rules over the log; the report says it covers only what was logged | README Limitations |
 
 ### 4.4 Malicious or careless allowlist (AD4)
 

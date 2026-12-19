@@ -23,6 +23,8 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 ## Later phase (not yet scheduled)
 
+- **An incident window that ends at `--as-of`** (ADR-0035 O2, 2026-12-18). `incident report` covers `[as-of, as-of + window)`, so that "not seen before `--as-of`" keeps its meaning for new destinations. If operators prefer "the window before discovery", add it as a separate option with its own baseline cut, not by changing the default.
+
 - **Run `make evidence-full` in GitHub Actions, split across parallel runners** (operator, 2026-12-18; ADR-0009). Standard GitHub-hosted runners are free for public repositories. The local run is now over four hours and grows with every phase, because each break runs the whole suite and both the break count and the suite grow. Recorded wall-clock times on the operator's Mac, `jobs=16`:
   - 16251.6 s at `e6cc357` (Phase 10, the run that failed);
   - 15569.9 s at `0c958ab` (Phase 10, the run that passed with 1150 breaks against 1517 tests).
