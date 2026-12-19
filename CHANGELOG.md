@@ -9,6 +9,8 @@ by hand.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-18
+
 Phase 11, the incident module. No holdout was scored.
 
 ### Added
@@ -39,6 +41,34 @@ Phase 11, the incident module. No holdout was scored.
 
 - The rules are tested on fixtures, not benchmarked: no labelled corpus of real agent logs exists
   in this project, and the burst threshold is a judgement recorded in ADR-0035.
+
+<!-- generated:v0.11.0:start -->
+Results at this tag (the `make metrics` table in `README.md`):
+
+| Metric | Value | Source |
+|---|---|---|
+| Tests passing | 1579 / 1579 | `make test` |
+| Line and branch coverage of `src/orthrus` | 96% | `make cov` |
+| Named mutations caught | 127 / 127 | `make mutation` |
+| Supported discovery surfaces (policy entries) | 151 | `policy/surfaces/` |
+| Holdout ledger entries (totals only) | 3 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.8387 / 0.3190 / 0.4622 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 0.7917 / 0.3824 / 0.4193 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (sealed baseline, phase-4 at `e4baa02`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (sealed baseline, phase-4 at `e4baa02`) | 1.0000 / 0.8727 / 0.9320 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout micro P / R / F1 (latest, phase-10 at `cf3c6a0`) | 0.8675 / 0.4417 / 0.5854 | `bench/results/holdout_ledger.jsonl` |
+| OSS holdout per-repository average P / R / F1 (latest, phase-10 at `cf3c6a0`) | 0.8258 / 0.5083 / 0.5294 | `bench/results/holdout_ledger.jsonl` |
+| Clean-corpus findings (latest, phase-10 at `cf3c6a0`) | 0 | `bench/results/holdout_ledger.jsonl` |
+| Synthetic holdout P / R / F1 (latest, phase-10 at `cf3c6a0`) | 1.0000 / 0.9091 / 0.9524 | `bench/results/holdout_ledger.jsonl` |
+| Author-dev positives (dev set, frozen start before F09) | 0 / 3 found, 0 false positives | `bench/results/author_dev_v1.json` |
+| Author-dev positives (dev set, after F09c) | 3 / 3 found, 0 false positives | `bench/results/dev_deltas.jsonl` |
+| Author holdout false alarms (author-baseline at `ae7f93e`) | 1 of 1 findings, 1 of 3 repositories | `bench/results/author_holdout_ledger.jsonl` |
+| Runtime holdout positives found (simple synthetic cases, labels by an independent AI; phase-10 at `fb54c9e`) | 67 of 80 found, 0 false positives | `bench/results/runtime_holdout_ledger.jsonl` |
+
+Holdout figures are totals only; per-file holdout results are never published.
+
+The runtime holdout measures detection on simple synthetic cases written by an independent AI labeller, not on realistic traffic (ADR-0032).
+<!-- generated:v0.11.0:end -->
 
 ## [0.10.1] - 2026-12-18
 
@@ -584,6 +614,7 @@ No benchmark or accuracy results exist yet: there are no detectors.
   release gate (ADR-0003) and the threat model.
 
 <!-- generated:links -->
+[0.11.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.11.0
 [0.10.1]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.10.1
 [0.9.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.9.0
 [0.8.0]: https://github.com/hamidmatiny/orthrus/releases/tag/v0.8.0
