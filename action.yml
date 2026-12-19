@@ -1,0 +1,101 @@
+# ORTHRUS GitHub Action (ADR-0036 O4): a composite Action that runs `orthrus scan` from this
+# Action's own locked environment, uploads SARIF to code scanning and the reports as an artifact.
+# Inputs reach the shell only through environment variables, never interpolated into a script.
+name: ORTHRUS agent discovery
+description: Discover AI agents in a repository, upload SARIF to code scanning and the HTML and Markdown reports as an artifact.
+branding:
+  icon: search
+  color: gray-dark
+
+inputs:
+  path:
+    description: Directory to scan, relative to the workspace.
+    required: false
+    default: "."
+  fail-on:
+    description: Fail when any agent's risk band is at or above this band (low, medium, high, critical). Empty never fails on risk.
+    required: false
+    default: ""
+  sarif-threshold:
+    description: Lowest risk band reported in SARIF (low, medium, high, critical). Unscored agents are always reported.
+    required: false
+    default: low
+  as-of:
+    description: Inventory date YYYY-MM-DD. Empty means today (UTC).
+    required: false
+    default: ""
+  repo:
+    description: Repository name used in agent IDs.
+    required: false
+    default: ${{ github.repository }}
+  upload-sarif:
+    description: Upload the SARIF file to code scanning ("true" or "false"). Needs security-events write permission.
+    required: false
+    default: "true"
+  artifact-name:
+    description: Name of the artifact that holds the reports.
+    required: false
+    default: orthrus-reports
+
+outputs:
+  report-dir:
+    description: Directory holding inventory.json, orthrus.sarif, report.html and report.md.
+    value: ${{ steps.scan.outputs.report-dir }}
+  exit-code:
+    description: Exit code of orthrus scan (0 clean, 1 a risk band at or above fail-on, 2 usage error, 3 a file skipped at a parse limit).
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: false
+
+    - id: scan
+      shell: bash
+      env:
+        ORTHRUS_PATH: ${{ inputs.path }}
+        ORTHRUS_FAIL_ON: ${{ inputs.fail-on }}
+        ORTHRUS_SARIF_THRESHOLD: ${{ inputs.sarif-threshold }}
+        ORTHRUS_AS_OF: ${{ inputs.as-of }}
+        ORTHRUS_REPO: ${{ inputs.repo }}
+      run: |
+        set -euo pipefail
+        out="$RUNNER_TEMP/orthrus-reports"
+        mkdir -p "$out"
+        args=(scan "$ORTHRUS_PATH" --out "$out" --format json,sarif,html,md
+              --sarif-threshold "$ORTHRUS_SARIF_THRESHOLD" --repo "$ORTHRUS_REPO")
+        if [[ -n "$ORTHRUS_FAIL_ON" ]]; then args+=(--fail-on "$ORTHRUS_FAIL_ON"); fi
+        if [[ -n "$ORTHRUS_AS_OF" ]]; then args+=(--as-of "$ORTHRUS_AS_OF"); fi
+        status=0
+        uv run --locked --no-dev --python 3.12 --project "$GITHUB_ACTION_PATH" orthrus "${args[@]}" || status=$?
+        echo "report-dir=$out" >> "$GITHUB_OUTPUT"
+        echo "exit-code=$status" >> "$GITHUB_OUTPUT"
+        if [[ -f "$out/orthrus.sarif" ]]; then echo "sarif=$out/orthrus.sarif" >> "$GITHUB_OUTPUT"; fi
+
+    - if: inputs.upload-sarif == 'true' && github.event.pull_request.head.repo.fork == true
+      shell: bash
+      run: echo "::notice::ORTHRUS SARIF upload skipped on a pull request from a fork (no security-events write permission)."
+
+    - if: inputs.upload-sarif == 'true' && steps.scan.outputs.sarif != '' && github.event.pull_request.head.repo.fork != true
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif }}
+        category: orthrus
+
+    - if: steps.scan.outputs.report-dir != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.scan.outputs.report-dir }}
+        if-no-files-found: error
+
+    - shell: bash
+      env:
+        ORTHRUS_STATUS: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        if [[ "$ORTHRUS_STATUS" != "0" ]]; then
+          echo "::error::orthrus scan exited with $ORTHRUS_STATUS"
+          exit "$ORTHRUS_STATUS"
+        fi

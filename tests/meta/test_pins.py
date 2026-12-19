@@ -14,6 +14,8 @@ SHA_REF = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 DOCKER_REF = re.compile(r"^docker://[^@\s]+@sha256:[0-9a-f]{64}$")
 VERSION_COMMENT = re.compile(r"^#\s*v?\d")
 FROM = re.compile(r"^\s*FROM\s+(?:--platform=\S+\s+)?(\S+)(?:\s+AS\s+(\S+))?", re.IGNORECASE)
+COPY_FROM = re.compile(r"^\s*COPY\s+(?:--\S+\s+)*?--from=(\S+)", re.IGNORECASE)
+SYNTAX = re.compile(r"^#\s*syntax\s*=\s*(\S+)", re.IGNORECASE)
 DIGEST = re.compile(r"@sha256:[0-9a-f]{64}$")
 SKIP_DIRS = {".git", ".venv", "node_modules"}
 
@@ -35,10 +37,21 @@ def unpinned_uses(text: str) -> list[str]:
 
 
 def unpinned_from(text: str) -> list[str]:
-    """Every FROM must be digest-pinned, `scratch`, or an earlier build stage."""
+    """Every image a Dockerfile pulls must be digest-pinned (ADR-0036 O2): each FROM, each
+    `COPY --from=` that names an image rather than an earlier stage, and a `# syntax=` frontend.
+    `scratch` and earlier build stages are not pulls."""
     stages: set[str] = set()
     bad = []
     for line in text.splitlines():
+        syntax = SYNTAX.match(line)
+        if syntax and not DIGEST.search(syntax.group(1)):
+            bad.append(syntax.group(1))
+        copy = COPY_FROM.match(line)
+        if copy:
+            source = copy.group(1)
+            if not (source.lower() in stages or source.isdigit() or DIGEST.search(source)):
+                bad.append(source)
+            continue
         m = FROM.match(line)
         if not m:
             continue
@@ -76,6 +89,7 @@ def test_fixture_workflow_is_fully_pinned() -> None:
 def test_dockerfiles_are_digest_pinned() -> None:
     files = _repo_files("Dockerfile*")
     assert REPO / "tests" / "fixtures" / "Dockerfile.pinned" in files
+    assert REPO / "Dockerfile" in files
     assert {f.name: unpinned_from(f.read_text("utf-8")) for f in files} == {
         f.name: [] for f in files
     }
@@ -113,3 +127,20 @@ def test_from_checks() -> None:
     assert unpinned_from(good) == []
     assert unpinned_from("FROM python:3.12-slim\n") == ["python:3.12-slim"]
     assert unpinned_from("FROM --platform=linux/amd64 alpine:latest\n") == ["alpine:latest"]
+
+
+def test_copy_from_and_syntax_checks() -> None:
+    pinned = "@sha256:" + "b" * 64
+    good = (
+        f"# syntax=docker/dockerfile:1{pinned}\n"
+        f"FROM python:3.12-slim{pinned} AS build\n"
+        f"COPY --from=ghcr.io/astral-sh/uv:0.11.26{pinned} /uv /usr/local/bin/uv\n"
+        "FROM scratch\nCOPY --from=build /opt /opt\nCOPY --from=0 /a /a\n"
+        "COPY --chown=1:1 --from=build /b /b\n"
+    )
+    assert unpinned_from(good) == []
+    assert unpinned_from("COPY --from=ghcr.io/astral-sh/uv:0.11.26 /uv /uv\n") == [
+        "ghcr.io/astral-sh/uv:0.11.26"
+    ]
+    assert unpinned_from("COPY --link --from=alpine /a /a\n") == ["alpine"]
+    assert unpinned_from("# syntax=docker/dockerfile:1\nFROM scratch\n") == ["docker/dockerfile:1"]

@@ -1,0 +1,12 @@
+# Allowlist: only what the image build copies (ADR-0036 O2). Everything else stays out of the
+# build context, including .git, .venv, bench corpora and any local keys.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+!policy/
+!schemas/
+**/__pycache__
+**/*.pyc

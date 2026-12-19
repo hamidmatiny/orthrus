@@ -15,7 +15,9 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Raised from 20 after the run on 494379c was cancelled at 20 minutes in Mutation: the green
+    # runs before it took 17 to 18 minutes, so runner speed alone decided the outcome.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,3 +45,19 @@ jobs:
         run: make cov
       - name: Mutation
         run: make mutation
+
+  # ADR-0036 O3: build the image and run it read-only, without network, as a non-root user.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: docker build -t orthrus:ci .
+      - name: Check
+        run: uv run --locked python scripts/check_image.py orthrus:ci

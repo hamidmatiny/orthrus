@@ -6,8 +6,8 @@ import re
 
 from tests.conftest import REPO
 
-GUARDED = ("Results", "Status")
-BLOCK = re.compile(r"<!-- metrics:start -->.*?<!-- metrics:end -->", re.DOTALL)
+GUARDED = ("Results", "Status", "Supported surfaces")
+BLOCK = re.compile(r"<!-- (metrics|surfaces):start -->.*?<!-- \1:end -->", re.DOTALL)
 
 
 def sections(markdown: str) -> dict[str, str]:
@@ -50,3 +50,11 @@ def test_guard_flags_digits_and_ignores_marker_content() -> None:
         "## Other\nVersion 3 is fine here.\n"
     )
     assert stray_digits(doc) == {"Status": ["12"]}
+
+
+def test_guard_ignores_the_generated_surfaces_table_only() -> None:
+    doc = (
+        "## Supported surfaces\n<!-- surfaces:start -->\n| a | 34 |\n<!-- surfaces:end -->\n"
+        "Plus 7 more.\n"
+    )
+    assert stray_digits(doc) == {"Supported surfaces": ["7"]}

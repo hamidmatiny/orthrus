@@ -8,9 +8,9 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 ## Phase 12
 
-- **Set up GitHub code scanning** (operator, 2026-12-13). Add a CodeQL workflow (free for public repositories), with every action pinned by full commit SHA (§0.9, `tests/test_pins.py`), so the ADR-0003 condition "0 open code-scanning alerts" can be checked. Today the code-scanning API returns "no analysis found", and the Phase 5 gate preview listed that condition as unknown (ADR-0003, Appendix: Phase 5 gate preview).
+- **Set up GitHub code scanning** (operator, 2026-12-13). Add a CodeQL workflow (free for public repositories), with every action pinned by full commit SHA (§0.9, `tests/test_pins.py`), so the ADR-0003 condition "0 open code-scanning alerts" can be checked. Today the code-scanning API returns "no analysis found", and the Phase 5 gate preview listed that condition as unknown (ADR-0003, Appendix: Phase 5 gate preview). **Not done in Phase 12; carried to Phase 13, before the gate decision.**
 
-- **`orthrus diff --fail-on`** (operator, 2026-12-13). An opt-in flag, for example `--fail-on added` and possibly `--fail-on changed-permissions`, that makes `orthrus diff` exit 1 when the diff contains that kind of change, so a CI job can block a new agent appearing. The default stays exit 0 (ADR-0024).
+- **`orthrus diff --fail-on`** (operator, 2026-12-13). An opt-in flag, for example `--fail-on added` and possibly `--fail-on changed-permissions`, that makes `orthrus diff` exit 1 when the diff contains that kind of change, so a CI job can block a new agent appearing. The default stays exit 0 (ADR-0024). **Not done in Phase 12; carried to Phase 13.**
 
 ## Phase 13
 
@@ -30,6 +30,8 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
   - 15569.9 s at `0c958ab` (Phase 10, the run that passed with 1150 breaks against 1517 tests).
 
   The plan: a manually triggered workflow that shards the break list across a matrix of runners, each writing its part of the kill table as an artifact, and one final job that merges the parts and applies the same N/N check. The local `make evidence-full` stays as the reference until a sharded run has matched it on the same commit.
+
+  **CI timeout stopgap** (operator, 2026-12-19). The `checks` job in `.github/workflows/ci.yml` has `timeout-minutes: 40`, raised from 20 after the v0.11.0 release commit's run was cancelled at the limit on a slow runner. That is a stopgap until both `make evidence-full` and the CI checks (tests, coverage, mutation) are split across parallel runners; when they are, bring the limit back down.
 
 - **DNS-based MCP discovery** (ADR-0034 O5, 2026-12-18). Roadmap only: the drafts are individual and expired or experimental. If a draft reaches working-group status, add it behind a flag, deny by default, with its own ADR.
 

@@ -9,6 +9,34 @@ by hand.
 
 ## [Unreleased]
 
+Phase 12, packaging. No holdout was scored, and nothing was published.
+
+### Added
+
+- A container image built in two stages from a Python base pinned by digest, with uv copied from
+  an image pinned by digest and every runtime dependency installed from the lock file
+  (ADR-0036). It runs as a non-root user, needs no network and works with a read-only root. A
+  new CI job builds it on every push and checks it with `scripts/check_image.py`: the user, the
+  entry point, the version, and a read-only scan whose reports must be byte-identical to the same
+  scan run on the host. The multi-architecture build (Intel and Arm) is checked locally with
+  `make image-multiarch`.
+- A composite GitHub Action (`action.yml`) that runs `orthrus scan` from its own locked
+  environment, uploads SARIF to code scanning and the HTML and Markdown reports as an artifact,
+  and then fails with the scan's exit code. Inputs reach the shell only through environment
+  variables. A test workflow runs it on `bench/dev`, once clean and once with `fail-on`. It does
+  not upload SARIF to this repository, so the hand-made agents in `bench/dev` open no alerts here.
+- A release workflow (`release.yml`) that builds the multi-architecture image, pushes it to
+  ghcr.io, writes a CycloneDX SBOM of the image with syft, attests its build provenance and
+  attaches the SBOM to the release. It runs only on manual dispatch, behind the `release`
+  environment, and has not run.
+- The README has a quickstart for uv, Docker and the Action, a supported-surfaces table generated
+  by `make metrics` from the policy files, and a preview of the release gate's holdout recall and
+  precision conditions computed from the holdout ledger. The release decision is still made at
+  Phase 13.
+- Every row of the bill-alignment matrix now names the tests behind it, and a meta test checks
+  that each named path exists and holds tests. No row is planned or pending.
+- The pin test now also checks images copied with `COPY --from=` and any syntax directive.
+
 ## [0.11.0] - 2026-12-18
 
 Phase 11, the incident module. No holdout was scored.

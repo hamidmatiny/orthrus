@@ -6,7 +6,7 @@ PHASE ?= 1
 JOBS ?=
 JOBS_FLAG = $(if $(JOBS),--jobs $(JOBS),)
 
-.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed evidence-full metrics bench-null bench-dev bench-holdout bench-author-holdout bench-runtime-dev bench-runtime-holdout fetch-corpora label-stats
+.PHONY: setup lint format typecheck test cov mutation evidence evidence-changed evidence-full metrics bench-null bench-dev bench-holdout bench-author-holdout bench-runtime-dev bench-runtime-holdout fetch-corpora label-stats image image-check image-multiarch
 
 setup:
 	$(UV) sync --locked
@@ -73,3 +73,16 @@ fetch-corpora:
 
 label-stats:
 	$(UV) run python -m bench.label_stats --anchors
+
+# ADR-0036: build the image locally, check it (read-only, no network, non-root, byte-identical to
+# a host scan), and verify the multi-arch build without pushing or loading anything.
+IMAGE ?= orthrus:dev
+
+image:
+	docker build -t $(IMAGE) .
+
+image-check: image
+	$(UV) run python scripts/check_image.py $(IMAGE)
+
+image-multiarch:
+	docker buildx build --platform linux/amd64,linux/arm64 .

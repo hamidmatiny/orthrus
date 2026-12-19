@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET  # parsing our own pytest junit output
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,7 @@ from ruamel.yaml import YAML
 REPO = Path(__file__).resolve().parents[1]
 README = REPO / "README.md"
 START, END = "<!-- metrics:start -->", "<!-- metrics:end -->"
+SURFACES_START, SURFACES_END = "<!-- surfaces:start -->", "<!-- surfaces:end -->"
 
 
 def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
@@ -66,10 +68,85 @@ def mutations() -> str:
     return f"{m.group(1)} / {m.group(2)}"
 
 
-def surfaces() -> int:
+def _surface_files(root: Path = REPO) -> list[tuple[str, list[dict[str, Any]]]]:
     yaml = YAML(typ="safe", pure=True)
-    files = sorted((REPO / "policy" / "surfaces").glob("*.yaml"))
-    return sum(len(yaml.load(f.read_text("utf-8")).get("entries", [])) for f in files)
+    files = sorted((root / "policy" / "surfaces").glob("*.yaml"))
+    return [(f.stem, yaml.load(f.read_text("utf-8")).get("entries", [])) for f in files]
+
+
+def surfaces() -> int:
+    return sum(len(entries) for _, entries in _surface_files())
+
+
+# ADR-0036 O8: what each surfaces file covers. A new file without a line here stops `make metrics`.
+SURFACE_LABELS = {
+    "agent_clis": "Agent CLIs launched in scripts (ADR-0016)",
+    "ci": "CI steps that run an agent (ADR-0017)",
+    "frameworks": "Agent framework constructors (ADR-0010, ADR-0018, ADR-0019)",
+    "iac": "Managed cloud agents in Terraform (ADR-0010)",
+    "k8s": "Kubernetes workloads linked to agent code (ADR-0010)",
+    "mcp_clients": "MCP client configuration files (ADR-0020)",
+    "raw_sdks": "Tool loops written on raw model SDKs (ADR-0015)",
+    "scope": "Scope rules: skipped paths, credential names, provider inference (ADR-0010)",
+}
+
+
+def surfaces_block(root: Path = REPO) -> str:
+    """The supported-surfaces table, generated from policy/surfaces/*.yaml."""
+    lines = [
+        "| Surface | Policy file | Entries | Frameworks and clients | Languages |",
+        "|---|---|---|---|---|",
+    ]
+    for stem, entries in _surface_files(root):
+        if stem not in SURFACE_LABELS:
+            raise SystemExit(f"policy/surfaces/{stem}.yaml has no line in SURFACE_LABELS")
+        frameworks = sorted({str(e["framework"]) for e in entries if "framework" in e})
+        languages = sorted({str(e["language"]) for e in entries if "language" in e})
+        lines.append(
+            f"| {SURFACE_LABELS[stem]} | `policy/surfaces/{stem}.yaml` | {len(entries)} | "
+            f"{', '.join(frameworks) or '—'} | {', '.join(languages) or '—'} |"
+        )
+    return "\n".join(lines)
+
+
+def _bar(base: Decimal) -> Decimal:
+    """ADR-0003: min(2R, R + (1 - R) / 2)."""
+    return min(2 * base, base + (1 - base) / 2)
+
+
+def gate_row(entries: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
+    """A preview of the ADR-0003 holdout recall and precision conditions (with A1) at the latest
+    ledger line. The release decision, with every other condition, is made at Phase 13."""
+    if len(entries) < 2:
+        return []
+    base, last = entries[0], entries[-1]
+
+    def oss(entry: dict[str, Any]) -> dict[str, Any]:
+        return dict(next(s for s in entry["sets"] if s["corpus"] == "oss_holdout"))
+
+    b, latest = oss(base), oss(last)
+    parts, ok = [], True
+    for name, key in (("micro", "micro"), ("per-repository", "per_repo_average")):
+        bar = _bar(Decimal(b[key]["recall"]))
+        got = Decimal(latest[key]["recall"])
+        ok &= got >= bar
+        parts.append(f"{name} recall {got} (bar {bar:.4f}, {'pass' if got >= bar else 'fail'})")
+    floor = Decimal("0.80")
+    for name, key in (("micro", "micro"), ("per-repository", "per_repo_average")):
+        got = Decimal(latest[key]["precision"])
+        ok &= got >= floor
+        parts.append(
+            f"{name} precision {got} (floor {floor}, {'pass' if got >= floor else 'fail'})"
+        )
+    verdict = "pass" if ok else "fail"
+    return [
+        (
+            f"Release gate holdout conditions (ADR-0003 with A1; preview at {last['phase']}, "
+            "decided at Phase 13)",
+            f"{verdict}: {'; '.join(parts)}",
+            LEDGER_SOURCE,
+        )
+    ]
 
 
 LEDGER = REPO / "bench" / "results" / "holdout_ledger.jsonl"
@@ -199,6 +276,7 @@ def block() -> str:
             LEDGER_SOURCE,
         ),
         *holdout_rows(entries),
+        *gate_row(entries),
         *author_rows(),
         *runtime,
     ]
@@ -210,13 +288,22 @@ def block() -> str:
     return "\n".join(lines)
 
 
+def replace_block(text: str, start: str, end: str, body: str) -> str:
+    head, rest = text.split(start, 1)
+    _, tail = rest.split(end, 1)
+    return f"{head}{start}\n{body}\n{end}{tail}"
+
+
 def main() -> int:
     text = README.read_text(encoding="utf-8")
     if text.count(START) != 1 or text.count(END) != 1:
         raise SystemExit("README must contain exactly one metrics block")
+    if text.count(SURFACES_START) != 1 or text.count(SURFACES_END) != 1:
+        raise SystemExit("README must contain exactly one surfaces block")
     head, rest = text.split(START, 1)
     _, tail = rest.split(END, 1)
     new = f"{head}{START}\n{block()}\n{END}{tail}"
+    new = replace_block(new, SURFACES_START, SURFACES_END, surfaces_block())
     if new != text:
         README.write_text(new, encoding="utf-8")
         print("README metrics updated")

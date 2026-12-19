@@ -141,3 +141,64 @@ def test_runtime_rows_are_counts_with_their_caveat_and_never_an_f1(tmp_path: Pat
     ]
     assert "0.9116" not in str(rows) and "F1" not in str(rows)
     assert metrics.runtime_rows(tmp_path / "missing.jsonl") == []
+
+
+# ADR-0036 O8: the release-gate preview row and the supported-surfaces table.
+
+
+def _gate_entry(phase: str, recall: str, repo_recall: str, precision: str) -> dict[str, Any]:
+    micro = {"precision": precision, "recall": recall, "f1": "0.5000"}
+    per_repo = {"precision": precision, "recall": repo_recall, "f1": "0.5000"}
+    return {
+        "phase": phase,
+        "commit": "c" * 40,
+        "sets": [{"corpus": "oss_holdout", "micro": micro, "per_repo_average": per_repo}],
+    }
+
+
+def test_gate_bar_is_the_smaller_of_double_and_half_the_gap() -> None:
+    from decimal import Decimal
+
+    assert metrics._bar(Decimal("0.3190")) == Decimal("0.6380")  # 2R is smaller
+    assert metrics._bar(Decimal("0.6000")) == Decimal("0.8000")  # R + (1 - R) / 2 is smaller
+
+
+def test_gate_row_needs_a_scoring_after_the_baseline() -> None:
+    assert metrics.gate_row([]) == []
+    assert metrics.gate_row([_gate_entry("phase-4", "0.3190", "0.3824", "0.8387")]) == []
+
+
+def test_gate_row_fails_below_either_recall_bar_or_the_precision_floor() -> None:
+    base = _gate_entry("phase-4", "0.3190", "0.3824", "0.8387")
+    ((_, value, _),) = metrics.gate_row([base, _gate_entry("p", "0.6380", "0.6912", "0.8000")])
+    assert value.startswith("pass: micro recall 0.6380 (bar 0.6380, pass)")
+    for latest in (
+        _gate_entry("p", "0.6379", "0.6912", "0.9000"),
+        _gate_entry("p", "0.6380", "0.6911", "0.9000"),
+        _gate_entry("p", "0.9000", "0.9000", "0.7999"),
+    ):
+        ((_, value, _),) = metrics.gate_row([base, latest])
+        assert value.startswith("fail:"), latest
+
+
+def test_gate_row_in_the_readme_matches_the_ledger() -> None:
+    ((label, value, source),) = metrics.gate_row(metrics.ledger_entries())
+    readme = (REPO / "README.md").read_text("utf-8")
+    assert f"| {label} | {value} | {source} |" in readme
+
+
+def test_surfaces_table_in_the_readme_is_generated() -> None:
+    readme = (REPO / "README.md").read_text("utf-8")
+    body = readme.split(metrics.SURFACES_START, 1)[1].split(metrics.SURFACES_END, 1)[0]
+    assert body == f"\n{metrics.surfaces_block()}\n"
+    rows = metrics.surfaces_block().splitlines()[2:]
+    assert sum(int(r.split(" | ")[2]) for r in rows) == metrics.surfaces()
+
+
+def test_a_surfaces_file_without_a_label_stops_metrics(tmp_path: Path) -> None:
+    import pytest
+
+    (tmp_path / "policy" / "surfaces").mkdir(parents=True)
+    (tmp_path / "policy" / "surfaces" / "new.yaml").write_text("entries: []\n", "utf-8")
+    with pytest.raises(SystemExit, match=r"new\.yaml has no line"):
+        metrics.surfaces_block(tmp_path)

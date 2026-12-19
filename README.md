@@ -6,7 +6,7 @@ ORTHRUS is aligned with the controls described in H.R. 10362 (119th), as introdu
 
 ## Status
 
-Pre-release, under construction. Not ready for use. Static discovery is in place, and an inventory can be exported as CycloneDX or SARIF, rendered as an HTML or Markdown report, compared with an earlier one using `orthrus diff`, and described by a signed agent manifest that `orthrus manifest verify` checks against the code. The sealed holdout baseline was scored once before any accuracy fixes, and the holdout was scored once more after the dev-set accuracy fixes; both sets of totals are under Results. Precision held, but recall on the holdout rose far less than on the dev sets, and a preview of the release gate fails its recall conditions (see Limitations). A validation track then added author-truth sets and a fix for tool loops written by hand around LangChain and LangGraph. The fix's author-dev results and the author holdout's false alarms are under Results; how far the fix generalises is not yet measured (see Limitations). A tamper-evident log now records material agent actions in a hash chain with signed checkpoints; `orthrus log verify` reports the first tampered entry and how it was tampered with, and an export can be checked with a short standalone script. Each agent now gets a risk score built from static evidence of its permissions, approval gates and owner, a revocation playbook, and a cut-off that disables its MCP entries in allowlisted local files, with a backup and a log record. Runtime discovery now reads allowlisted Squid, Envoy, Zeek and CoreDNS logs and reports sources that repeatedly contact LLM or MCP APIs. `orthrus reconcile` sorts agents into matched, static-only and shadow, and an optional probe, deny by default, reads published agent cards from allowlisted origins. The runtime holdout result under Results covers only simple synthetic cases, and its labels were written by an independent AI; it says nothing about realistic traffic (see Limitations). The static holdouts were re-scored as a regression check, with no loss. `orthrus incident scan` runs five rules over a tamper-evident log: scope creep against signed manifests, tools outside an operator allowlist, new destinations, unexpected credential reads and bursts. `orthrus incident report` packages a window of findings, with the log's verification status and the cut-offs taken, as an aid for preparing the prompt incident notice that three House Democratic ranking members asked five frontier AI developers for, in letters that are a request, not law; the report is an aid, not a filing. The rules are tested on fixtures, not benchmarked.
+Pre-release, under construction. Not ready for use. Static discovery is in place, and an inventory can be exported as CycloneDX or SARIF, rendered as an HTML or Markdown report, compared with an earlier one using `orthrus diff`, and described by a signed agent manifest that `orthrus manifest verify` checks against the code. The sealed holdout baseline was scored once before any accuracy fixes, and the holdout was scored once more after the dev-set accuracy fixes; both sets of totals are under Results. Precision held, but recall on the holdout rose far less than on the dev sets, and a preview of the release gate fails its recall conditions (see Limitations). A validation track then added author-truth sets and a fix for tool loops written by hand around LangChain and LangGraph. The fix's author-dev results and the author holdout's false alarms are under Results; how far the fix generalises is not yet measured (see Limitations). A tamper-evident log now records material agent actions in a hash chain with signed checkpoints; `orthrus log verify` reports the first tampered entry and how it was tampered with, and an export can be checked with a short standalone script. Each agent now gets a risk score built from static evidence of its permissions, approval gates and owner, a revocation playbook, and a cut-off that disables its MCP entries in allowlisted local files, with a backup and a log record. Runtime discovery now reads allowlisted Squid, Envoy, Zeek and CoreDNS logs and reports sources that repeatedly contact LLM or MCP APIs. `orthrus reconcile` sorts agents into matched, static-only and shadow, and an optional probe, deny by default, reads published agent cards from allowlisted origins. The runtime holdout result under Results covers only simple synthetic cases, and its labels were written by an independent AI; it says nothing about realistic traffic (see Limitations). The static holdouts were re-scored as a regression check, with no loss. `orthrus incident scan` runs five rules over a tamper-evident log: scope creep against signed manifests, tools outside an operator allowlist, new destinations, unexpected credential reads and bursts. `orthrus incident report` packages a window of findings, with the log's verification status and the cut-offs taken, as an aid for preparing the prompt incident notice that three House Democratic ranking members asked five frontier AI developers for, in letters that are a request, not law; the report is an aid, not a filing. The rules are tested on fixtures, not benchmarked. ORTHRUS now builds as a container image that runs as a non-root user with a read-only root and no network, and as a GitHub Action that uploads SARIF to code scanning; CI builds and checks the image on every push. A release workflow builds both architectures, an SBOM and build provenance, but it runs only on manual dispatch after the operator's approval, and nothing has been published. The Results table now carries a preview of the release gate's holdout conditions; the release decision is made at the last phase.
 
 ## Quickstart
 
@@ -17,7 +17,56 @@ uv sync
 uv run orthrus --version
 ```
 
-Docker and GitHub Action instructions arrive with the packaging phase.
+Scan a directory and write every report format:
+
+```sh
+uv run orthrus scan path/to/repo --out out --format json,cdx,sarif,html,md
+```
+
+With Docker, build the image from this checkout (no image is published yet), then run it with a read-only root and no network. The scanned tree is mounted read-only, and only the output directory is writable:
+
+```sh
+docker build -t orthrus .
+mkdir -p out
+docker run --rm --read-only --network none --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work:ro" -v "$PWD/out:/out" \
+  orthrus scan /work --out /out --format json,sarif,html,md
+```
+
+As a GitHub Action, pin this repository by full commit SHA. The Action uploads SARIF to code scanning, which needs `security-events: write`, and uploads the HTML and Markdown reports as an artifact. Inputs are listed in [`action.yml`](action.yml).
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@<commit-sha> # <version>
+    with:
+      persist-credentials: false
+  - uses: hamidmatiny/orthrus@<commit-sha> # <version>
+    with:
+      path: .
+      fail-on: high
+```
+
+Every command, option and exit code is in [`docs/cli.md`](docs/cli.md). The container, Action and release workflow are described in ADR-0036.
+
+## Supported surfaces
+
+Generated by `make metrics` from `policy/surfaces/`. Every entry cites its source in the policy file.
+
+<!-- surfaces:start -->
+| Surface | Policy file | Entries | Frameworks and clients | Languages |
+|---|---|---|---|---|
+| Agent CLIs launched in scripts (ADR-0016) | `policy/surfaces/agent_clis.yaml` | 6 | antigravity, claude-code, codex, copilot-cli, gemini-cli | — |
+| CI steps that run an agent (ADR-0017) | `policy/surfaces/ci.yaml` | 4 | claude-code-action, codex-action, copilot-coding-agent, run-gemini-cli | — |
+| Agent framework constructors (ADR-0010, ADR-0018, ADR-0019) | `policy/surfaces/frameworks.yaml` | 34 | agent-framework, claude-agent-sdk, crewai, google-adk, langchain, langchain4j, langchaingo, llamaindex, mastra, openai-agents, pydantic-ai, semantic-kernel, smolagents, spring-ai, strands, vercel-ai | csharp, go, java, python, ts_js |
+| Managed cloud agents in Terraform (ADR-0010) | `policy/surfaces/iac.yaml` | 4 | bedrock-agentcore, bedrock-agents, vertex-agent-engine | — |
+| Kubernetes workloads linked to agent code (ADR-0010) | `policy/surfaces/k8s.yaml` | 2 | — | — |
+| MCP client configuration files (ADR-0020) | `policy/surfaces/mcp_clients.yaml` | 13 | antigravity, claude-code, claude-desktop, cline, codex, copilot-cli, cursor, gemini-cli, kiro, vscode | — |
+| Tool loops written on raw model SDKs (ADR-0015) | `policy/surfaces/raw_sdks.yaml` | 32 | anthropic-sdk, custom, langchain, openai-sdk | csharp, go, java, python, ts_js |
+| Scope rules: skipped paths, credential names, provider inference (ADR-0010) | `policy/surfaces/scope.yaml` | 56 | — | — |
+<!-- surfaces:end -->
 
 ## Results
 
@@ -39,6 +88,7 @@ Every number below is generated by `make metrics` from real runs. Do not edit by
 | OSS holdout per-repository average P / R / F1 (latest, phase-10 at `cf3c6a0`) | 0.8258 / 0.5083 / 0.5294 | `bench/results/holdout_ledger.jsonl` |
 | Clean-corpus findings (latest, phase-10 at `cf3c6a0`) | 0 | `bench/results/holdout_ledger.jsonl` |
 | Synthetic holdout P / R / F1 (latest, phase-10 at `cf3c6a0`) | 1.0000 / 0.9091 / 0.9524 | `bench/results/holdout_ledger.jsonl` |
+| Release gate holdout conditions (ADR-0003 with A1; preview at phase-10, decided at Phase 13) | fail: micro recall 0.4417 (bar 0.6380, fail); per-repository recall 0.5083 (bar 0.6912, fail); micro precision 0.8675 (floor 0.80, pass); per-repository precision 0.8258 (floor 0.80, pass) | `bench/results/holdout_ledger.jsonl` |
 | Author-dev positives (dev set, frozen start before F09) | 0 / 3 found, 0 false positives | `bench/results/author_dev_v1.json` |
 | Author-dev positives (dev set, after F09c) | 3 / 3 found, 0 false positives | `bench/results/dev_deltas.jsonl` |
 | Author holdout false alarms (author-baseline at `ae7f93e`) | 1 of 1 findings, 1 of 3 repositories | `bench/results/author_holdout_ledger.jsonl` |

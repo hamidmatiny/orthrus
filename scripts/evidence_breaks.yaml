@@ -587,14 +587,14 @@
 - id: E90
   description: digit guard covers Results only
   file: tests/meta/test_readme_digits.py
-  find: 'GUARDED = ("Results", "Status")'
-  replace: 'GUARDED = ("Results",)'
+  find: 'GUARDED = ("Results", "Status", "Supported surfaces")'
+  replace: 'GUARDED = ("Results", "Supported surfaces")'
   tests: [tests/meta/test_readme_digits.py]
 - id: E91
   description: CI workflow checkout unpinned
   file: .github/workflows/ci.yml
-  find: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
-  replace: "actions/checkout@v7.0.1"
+  find: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          persist-credentials: false\n          fetch-depth: 0"
+  replace: "actions/checkout@v7.0.1\n        with:\n          persist-credentials: false\n          fetch-depth: 0"
   tests: [tests/meta/test_pins.py]
 - id: E92
   description: fixture Dockerfile unpinned
@@ -6598,3 +6598,147 @@
   find: "        \"tool_version\": tool_version,\n"
   replace: "        \"tool_version\": f\"{tool_version}+{__import__('os').getpid()}\",\n"
   tests: [tests/golden/test_incident_determinism.py]
+- id: E1079
+  description: "the build stage's base is pulled by tag"
+  file: Dockerfile
+  find: "FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS build\n"
+  replace: "FROM python:3.12-slim AS build\n"
+  tests: [tests/meta/test_pins.py, tests/meta/test_packaging.py]
+- id: E1080
+  description: "the image runs as root"
+  file: Dockerfile
+  find: "USER 65532:65532\n"
+  replace: ""
+  tests: [tests/meta/test_packaging.py]
+- id: E1081
+  description: "the image installs without the lock file"
+  file: Dockerfile
+  find: "RUN uv sync --locked --no-dev"
+  replace: "RUN uv sync --no-dev"
+  tests: [tests/meta/test_packaging.py]
+- id: E1082
+  description: "the build context lets bench corpora in"
+  file: .dockerignore
+  find: "!schemas/\n"
+  replace: "!schemas/\n!bench/\n"
+  tests: [tests/meta/test_packaging.py]
+- id: E1083
+  description: "the image check accepts a named user such as root"
+  file: scripts/check_image.py
+  find: "uid.isdigit() and uid != \"0\""
+  replace: "uid != \"0\""
+  tests: [tests/meta/test_packaging.py]
+- id: E1084
+  description: "the Action interpolates an input into its script"
+  file: action.yml
+  find: "args=(scan \"$ORTHRUS_PATH\""
+  replace: "args=(scan \"${{ inputs.path }}\""
+  tests: [tests/meta/test_packaging.py]
+- id: E1085
+  description: "the injection check looks only for github expressions"
+  file: tests/meta/test_packaging.py
+  find: "and \"${{\" in s[\"run\"]]"
+  replace: "and \"${{ github\" in s[\"run\"]]"
+  tests: [tests/meta/test_packaging.py]
+- id: E1086
+  description: "the Action runs without the lock file"
+  file: action.yml
+  find: "uv run --locked --no-dev"
+  replace: "uv run --no-dev"
+  tests: [tests/meta/test_packaging.py]
+- id: E1087
+  description: "the Action uploads SARIF on fork pull requests"
+  file: action.yml
+  find: "steps.scan.outputs.sarif != '' && github.event.pull_request.head.repo.fork != true"
+  replace: "steps.scan.outputs.sarif != ''"
+  tests: [tests/meta/test_packaging.py]
+- id: E1088
+  description: "the Action test stops at the expected failure"
+  file: .github/workflows/action-test.yml
+  find: "        continue-on-error: true\n"
+  replace: ""
+  tests: [tests/meta/test_packaging.py]
+- id: E1089
+  description: "the release workflow also runs on tag pushes"
+  file: .github/workflows/release.yml
+  find: "on:\n  workflow_dispatch:\n"
+  replace: "on:\n  push:\n    tags: ['v*']\n  workflow_dispatch:\n"
+  tests: [tests/meta/test_packaging.py]
+- id: E1090
+  description: "the release job is not behind the release environment"
+  file: .github/workflows/release.yml
+  find: "    environment: release\n"
+  replace: ""
+  tests: [tests/meta/test_packaging.py]
+- id: E1091
+  description: "the release builds one architecture"
+  file: .github/workflows/release.yml
+  find: "platforms: linux/amd64,linux/arm64"
+  replace: "platforms: linux/amd64"
+  tests: [tests/meta/test_packaging.py]
+- id: E1092
+  description: "CI builds the image but does not check it"
+  file: .github/workflows/ci.yml
+  find: "run: uv run --locked python scripts/check_image.py orthrus:ci"
+  replace: "run: docker image inspect orthrus:ci"
+  tests: [tests/meta/test_packaging.py]
+- id: E1093
+  description: "an alignment row names a test file that does not exist"
+  file: docs/bill-alignment.md
+  find: "`tests/meta/test_packaging.py`"
+  replace: "`tests/meta/test_packagin.py`"
+  tests: [tests/meta/test_bill_alignment.py]
+- id: E1094
+  description: "the evaluation row is dropped from the alignment matrix"
+  file: docs/bill-alignment.md
+  find: "| \u00a72(a)(1)(E) | Evaluation before and after deployment | Not addressed; on the roadmap | none | Not addressed |\n"
+  replace: ""
+  tests: [tests/meta/test_bill_alignment.py]
+- id: E1095
+  description: "a not-addressed row may name tests"
+  file: tests/meta/test_bill_alignment.py
+  find: "            if paths:\n"
+  replace: "            if False:\n"
+  tests: [tests/meta/test_bill_alignment.py]
+- id: E1096
+  description: "the gate bar takes the larger term"
+  file: scripts/metrics.py
+  find: "    return min(2 * base, base + (1 - base) / 2)\n"
+  replace: "    return max(2 * base, base + (1 - base) / 2)\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E1097
+  description: "the gate row is shown with the baseline alone"
+  file: scripts/metrics.py
+  find: "    if len(entries) < 2:\n        return []\n    base, last"
+  replace: "    if not entries:\n        return []\n    base, last"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E1098
+  description: "the gate row ignores the precision floor"
+  file: scripts/metrics.py
+  find: "        ok &= got >= floor\n"
+  replace: ""
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E1099
+  description: "the README gate row is edited by hand"
+  file: README.md
+  find: "(bar 0.6380, fail)"
+  replace: "(bar 0.6380, pass)"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E1100
+  description: "a surfaces label differs from the README table"
+  file: scripts/metrics.py
+  find: "\"agent_clis\": \"Agent CLIs launched in scripts (ADR-0016)\","
+  replace: "\"agent_clis\": \"Agent CLIs (ADR-0016)\","
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E1101
+  description: "an unlabelled surfaces file is skipped"
+  file: scripts/metrics.py
+  find: "            raise SystemExit(f\"policy/surfaces/{stem}.yaml has no line in SURFACE_LABELS\")\n"
+  replace: "            continue\n"
+  tests: [tests/meta/test_metrics_holdout.py]
+- id: E1102
+  description: "the digit guard skips the surfaces section"
+  file: tests/meta/test_readme_digits.py
+  find: "GUARDED = (\"Results\", \"Status\", \"Supported surfaces\")"
+  replace: "GUARDED = (\"Results\", \"Status\")"
+  tests: [tests/meta/test_readme_digits.py]

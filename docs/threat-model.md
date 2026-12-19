@@ -4,7 +4,7 @@ Status: Phase 0 draft, 2026-12-06. Revisit at each phase that adds an input surf
 
 ## 1. What ORTHRUS is, for this analysis
 
-A local CLI (and, later, a container and a GitHub Action) that reads repositories, configs, IaC, archives, logs, manifests and tlogs; writes reports to an output directory; and, only when given an explicit allowlist, (a) edits allowlisted local config files (`cutoff --apply`), (b) reads allowlisted log files (`runtime ingest`), and (c) sends allowlisted HTTP GETs and DNS lookups (`probe wellknown`). It makes no LLM or paid-API calls and never uses discovered credentials.
+A local CLI, also packaged as a container image and a GitHub Action (ADR-0036), that reads repositories, configs, IaC, archives, logs, manifests and tlogs; writes reports to an output directory; and, only when given an explicit allowlist, (a) edits allowlisted local config files (`cutoff --apply`), (b) reads allowlisted log files (`runtime ingest`), and (c) sends allowlisted HTTP GETs and DNS lookups (`probe wellknown`). It makes no LLM or paid-API calls and never uses discovered credentials.
 
 ## 2. Assets
 
@@ -113,10 +113,12 @@ Mitigations reference the standing rules (§0.8 hostile input, §0.9 supply chai
 | Threat | Mitigation | Rule / test |
 |---|---|---|
 | Compromised GitHub Action tag | Every `uses:` pinned by 40-char SHA with version comment; meta test | §0.9; S10, M12 |
-| Compromised base image tag | `FROM` pinned by digest; meta test | §0.9; S10 |
-| Compromised Python dependency | `uv.lock` with hashes; minimal dependencies (ADR-0001 O2); SBOM per release | §0.9 |
-| Tampered release artefact | CycloneDX SBOM and SLSA provenance via GitHub artifact attestations | §0.9 |
-| Unreviewed publication | No publishing, tags or releases without the operator's explicit yes | §0.9 |
+| Compromised base image tag | Every image the Dockerfile pulls (`FROM`, `COPY --from=` and any `# syntax=` frontend) is pinned by digest; the Dockerfile has no syntax directive (ADR-0036 O2); meta test | §0.9; S10, M128–M130 |
+| Compromised Python dependency | `uv.lock` with hashes; the image installs with `uv sync --locked` only (ADR-0036 O2); minimal dependencies (ADR-0001 O2); SBOM per release | §0.9; `tests/meta/test_packaging.py` |
+| Script injection through Action inputs | Inputs reach the shell only as environment variables; a test fails on any `${{ … }}` inside a `run:` script of the Action or a workflow (ADR-0036 O4) | `tests/meta/test_packaging.py` |
+| Container escape or tampering at runtime | The image runs as a non-root user and needs no network or writable root; CI runs it with `--read-only --network none --cap-drop ALL --security-opt no-new-privileges` and compares its output with a host scan (ADR-0036 O3) | `scripts/check_image.py` |
+| Tampered release artefact | CycloneDX SBOM of the image (syft) and SLSA build provenance via GitHub artifact attestations, pushed with the image (ADR-0036 O5, O6) | §0.9 |
+| Unreviewed publication | No publishing, tags or releases without the operator's explicit yes. `release.yml` runs only on manual dispatch, and its job waits for the required reviewer of the `release` environment (ADR-0036 O5) | §0.9; `tests/meta/test_packaging.py` |
 
 ### 4.8 Benchmark integrity (AS7)
 

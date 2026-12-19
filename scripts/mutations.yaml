@@ -938,3 +938,27 @@
   find: "            parse_trust(m_doc),\n"
   replace: "            parse_trust(trust_doc),\n"
   tests: [tests/incident/test_cli_incident.py]
+
+- id: M128
+  check: S10
+  description: "pin check accepts COPY --from of an image by tag (ADR-0036 O2)"
+  file: tests/meta/test_pins.py
+  find: "            if not (source.lower() in stages or source.isdigit() or DIGEST.search(source)):\n"
+  replace: "            if False:\n"
+  tests: [tests/meta/test_pins.py]
+
+- id: M129
+  check: S10
+  description: "pin check ignores the syntax directive (ADR-0036 O2)"
+  file: tests/meta/test_pins.py
+  find: "        if syntax and not DIGEST.search(syntax.group(1)):\n"
+  replace: "        if False:\n"
+  tests: [tests/meta/test_pins.py]
+
+- id: M130
+  check: S10
+  description: "the Dockerfile copies uv from an image by tag (ADR-0036 O2)"
+  file: Dockerfile
+  find: "COPY --from=ghcr.io/astral-sh/uv:0.11.26@sha256:3d868e555f8f1dbc324afa005066cd11e1053fc4743b9808ca8025283e65efa5 /uv"
+  replace: "COPY --from=ghcr.io/astral-sh/uv:0.11.26 /uv"
+  tests: [tests/meta/test_pins.py]
