@@ -85,7 +85,8 @@ ADR-0026 O4 records why. This ADR records how `scripts/select_fresh.py` implemen
   - **Reporting.** Claude reports only the folders that fail, with the errors written so they can go straight back to the labeller. `~/orthrus-labelling/status.md` holds one row per repository, plus the running stop-rule count.
   - **Committing.** A file that passes goes into `bench/fresh/<owner>__<name>/labels.yaml` byte for byte (JSON is YAML). Labels go in `bench(labels): fresh …` commits, after the operator's "go" and before any scan.
   - **Never run on these trees:** no detector, scanner or scorer. Claude reads them only as far as fetching, pinning and the anchor check need.
-  - **Open (Q4, for the operator).** ADR-0029 O8 (operator, 2026-12-14) says permission classes are labelled on this set. The kit prompt tells the labeller never to include `permission_classes`. Until the operator decides, the kit follows the prompt.
+  - **No permission classes (operator, 2026-12-29).** The prompt tells the labeller never to include `permission_classes`. ADR-0029 O8's plan to label them on this set is withdrawn.
+  - **Notes (operator, 2026-12-29).** The prompt requires a `note` on every negative and uncertain label, as the loader does, and its self-check tests for it.
 
 ### O6. Freezing the detectors before the capture (operator, 2026-12-29)
 - **(a) Freeze at a tag, and guard it with a test. Chosen.**
@@ -114,4 +115,4 @@ Adopt O1(b) and O2(a) (operator, 2026-12-29), and O3(a), O4(a), O5(a) and O6(a).
 
 ## Status
 
-Proposed 2026-12-19. Accepted 2026-12-29: the operator chose O1(b) and O2(a), and added O6 and the O5 kit. Q4 (permission classes) is open.
+Proposed 2026-12-19. Accepted 2026-12-29: the operator chose O1(b) and O2(a), and added O6 and the O5 kit (without permission classes).

@@ -114,7 +114,8 @@ Every weight is a judgement. The sources rank kinds of harm; none gives numbers.
 
 ### O8. Measuring the inputs
 No benchmark labels yet assess `permission_classes` (ADR-0007).
-- **Operator decision (2026-12-14):** permission classes are labelled on the Phase 13 fresh set, before any scan of it.
+- **Withdrawn (operator, 2026-12-29), before any fresh-set labelling:** permission classes are **not** labelled on the fresh set, to keep the labeller's task small. The fresh-set labelling prompt tells the labeller never to include `permission_classes` (ADR-0037 O5). The risk score's inputs therefore stay unvalidated against labels, and the README's Limitations section says so.
+- *Superseded:* **Operator decision (2026-12-14):** permission classes are labelled on the Phase 13 fresh set, before any scan of it.
   - The labelling uses the same independent labeller process as the set's other attributes (ADR-0002, ADR-0003 Amendment A2).
   - The labels name classes from this taxonomy's seven classes, not from what the classifier can see (§0.11: labels describe ground truth).
   - They are committed alone, with the set's other labels, before any scan (§0.11, label commits are a mid-phase stop).
@@ -131,7 +132,7 @@ Until labels exist, the README keeps the limitation that the score's inputs are 
 - O5 tool-level and agent-level gates, in `policy/risk/hitl.yaml`.
 - O6 CODEOWNERS owners.
 - O7 scoring in `scan` and `risk`, with opt-in `--fail-on`.
-- O8 permission classes labelled on the Phase 13 fresh set by the independent labeller process, before any scan; reported next to the release gate, outside it (operator, 2026-12-14).
+- O8 permission classes labelled on the Phase 13 fresh set by the independent labeller process, before any scan; reported next to the release gate, outside it (operator, 2026-12-14). **Withdrawn by the operator on 2026-12-29**, before any fresh-set labelling: no permission-class labels.
 
 Weights live in `policy/risk/weights.yaml`, each with its source.
 
@@ -165,4 +166,4 @@ Weights live in `policy/risk/weights.yaml`, each with its source.
 
 ## Status
 
-Accepted, 2026-12-14 (Phase 9).
+Accepted, 2026-12-14 (Phase 9). Amended 2026-12-29: O8's permission-class labelling withdrawn by the operator.

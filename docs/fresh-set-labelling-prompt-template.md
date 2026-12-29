@@ -100,7 +100,7 @@ Field rules:
   - `credential_refs`: environment variable or secret **names** only (e.g. `ANTHROPIC_API_KEY`), never values.
   - `enabled`: only for MCP entries that are explicitly enabled or disabled.
   - **Never** include `permission_classes`.
-- `note`: optional, one short sentence. Required for `uncertain`.
+- `note`: one short sentence. **Required for `negative` and `uncertain` labels** (say why it is not an agent, or what is unclear); optional for `positive`.
 
 ## Before you answer: self-check with code
 
@@ -129,8 +129,8 @@ for l in data["labels"]:
     tl = l.get("attributes", {}).get("tools")
     if tl is not None and tl != sorted(tl):
         print(l["id"], "attributes.tools not sorted"); problems += 1
-    if l["polarity"] == "uncertain" and not l.get("note"):
-        print(l["id"], "uncertain without note"); problems += 1
+    if l["polarity"] in ("negative", "uncertain") and not l.get("note"):
+        print(l["id"], l["polarity"], "without note"); problems += 1
 unc = sum(l["polarity"] == "uncertain" for l in data["labels"])
 print("labels:", len(ids), "positive:", sum(l["polarity"]=="positive" for l in data["labels"]),
       "negative:", sum(l["polarity"]=="negative" for l in data["labels"]), "uncertain:", unc,
