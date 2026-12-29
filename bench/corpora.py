@@ -67,6 +67,15 @@ def cache_dir(environ: Mapping[str, str] = os.environ) -> Path:
     return path
 
 
+def present_sets(bench: Path = BENCH) -> tuple[str, ...]:
+    """REMOTE_SETS, without ``fresh`` until the walk writes its manifest (ADR-0037 O4).
+
+    Every other set must have a manifest: a missing one still fails when it is loaded.
+    """
+    walked = (bench / "fresh" / "manifest.yaml").is_file()
+    return tuple(s for s in REMOTE_SETS if s != "fresh" or walked)
+
+
 def load_manifest(set_name: str, bench: Path = BENCH) -> list[Entry]:
     doc = load_yaml((bench / set_name / "manifest.yaml").read_bytes(), BOOTSTRAP)
     entries = []

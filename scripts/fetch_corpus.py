@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from bench.corpora import REMOTE_SETS, cache_dir, fetch_all
+from bench.corpora import REMOTE_SETS, cache_dir, fetch_all, present_sets
 from orthrus.errors import OrthrusError
 from orthrus.policy.loader import load_policy
 from orthrus.resources import default_policy_dir
@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--set", dest="sets", action="append", choices=REMOTE_SETS)
     args = parser.parse_args(argv)
-    sets = tuple(args.sets or REMOTE_SETS)
+    sets = tuple(args.sets or present_sets())
     try:
         limits = load_policy(default_policy_dir()).limits()
         fetched = fetch_all(sets, cache_dir(), limits)

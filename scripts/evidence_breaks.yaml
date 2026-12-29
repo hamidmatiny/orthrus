@@ -7088,3 +7088,35 @@
   find: "if s != \"fresh\" or walked)"
   replace: "if s != \"fresh\" or not walked)"
   tests: [tests/bench/test_tree_hashes.py]
+
+# ---- remote sets present before the fresh walk (bench/corpora.py present_sets, ADR-0037 O4)
+- id: E1160
+  description: "the fresh set is listed before it has a manifest"
+  file: bench/corpora.py
+  find: "    return tuple(s for s in REMOTE_SETS if s != \"fresh\" or walked)\n"
+  replace: "    return REMOTE_SETS\n"
+  tests: [tests/bench/test_corpora.py, tests/bench/test_label_stats.py]
+- id: E1161
+  description: "an empty fresh folder counts as walked"
+  file: bench/corpora.py
+  find: "    walked = (bench / \"fresh\" / \"manifest.yaml\").is_file()\n"
+  replace: "    walked = (bench / \"fresh\").is_dir()\n"
+  tests: [tests/bench/test_corpora.py]
+- id: E1162
+  description: "corpus fetching defaults to every remote set"
+  file: scripts/fetch_corpus.py
+  find: "args.sets or present_sets()"
+  replace: "args.sets or REMOTE_SETS"
+  tests: [tests/bench/test_corpora.py]
+- id: E1163
+  description: "tree pinning defaults to every remote set"
+  file: scripts/tree_hashes.py
+  find: "args.sets or present_sets()"
+  replace: "args.sets or REMOTE_SETS"
+  tests: [tests/bench/test_corpora.py]
+- id: E1164
+  description: "label statistics read a fresh manifest that is not there yet"
+  file: bench/label_stats.py
+  find: "    for set_name in present_sets(bench):\n"
+  replace: "    for set_name in (*present_sets(bench), \"fresh\"):\n"
+  tests: [tests/bench/test_label_stats.py]

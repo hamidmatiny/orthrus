@@ -17,10 +17,9 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from fractions import Fraction
 from pathlib import Path
 
-from bench.corpora import load_manifest
+from bench.corpora import load_manifest, present_sets
 from bench.labels import (
     BENCH,
-    REMOTE_SETS,
     UNCERTAIN_CAP,
     LabelFile,
     check_anchors,
@@ -86,7 +85,7 @@ def main(argv: list[str] | None = None, bench: Path = BENCH) -> int:
     out: list[str] = []
     anchor_files = 0
     anchor_problems: list[str] = []
-    for set_name in REMOTE_SETS:
+    for set_name in present_sets(bench):
         entries = load_manifest(set_name, bench)
         strata = {e.repo.replace("/", "__"): e.stratum for e in entries}
         dirs = sorted(p.parent.name for p in (bench / set_name).glob("*/labels.yaml"))

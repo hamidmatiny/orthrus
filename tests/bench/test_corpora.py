@@ -284,3 +284,20 @@ def test_manifest_entry_without_a_valid_tree_hash_is_refused(tmp_path: Path, tre
     )
     with pytest.raises(FetchError, match="no valid tree_sha256 pinned"):
         corpora.load_manifest("oss_holdout", bench)
+
+
+def test_present_sets_leave_out_fresh_until_it_is_walked(tmp_path: Path) -> None:
+    others = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout")
+    assert corpora.present_sets(tmp_path) == others
+    (tmp_path / "fresh").mkdir()
+    assert corpora.present_sets(tmp_path) == others
+    (tmp_path / "fresh" / "manifest.yaml").write_text("repos: []\n", encoding="utf-8")
+    assert corpora.present_sets(tmp_path) == (*others, "fresh")
+
+
+def test_scripts_default_to_the_present_sets() -> None:
+    # CI runs `make fetch-corpora` with no --set; before the walk there is no fresh manifest.
+    for rel in ("scripts/fetch_corpus.py", "scripts/tree_hashes.py"):
+        text = (REPO / rel).read_text(encoding="utf-8")
+        assert "args.sets or present_sets()" in text
+        assert "args.sets or REMOTE_SETS" not in text

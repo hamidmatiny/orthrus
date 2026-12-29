@@ -30,6 +30,7 @@ from bench.corpora import (
     FetchError,
     archive_tree_sha256,
     cache_dir,
+    present_sets,
     sha256_file,
 )
 from orthrus.errors import OrthrusError
@@ -135,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         tarballs = cache_dir() / "tarballs"
         changed = [
             s
-            for s in tuple(args.sets or REMOTE_SETS)
+            for s in tuple(args.sets or present_sets())
             if pin_set(s, tarballs, limits, write=not args.check)
         ]
     except OrthrusError as exc:
