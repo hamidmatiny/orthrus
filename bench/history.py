@@ -34,8 +34,8 @@ def git(repo: Path, *args: str) -> str:
     return proc.stdout
 
 
-# dev2: ADR-0013; author_dev, author_holdout: ADR-0026
-REMOTE_SETS = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout")
+# dev2: ADR-0013; author_dev, author_holdout: ADR-0026; fresh: ADR-0037 O5
+REMOTE_SETS = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout", "fresh")
 
 
 def labels_paths_for(corpus: str, tracked: set[str]) -> list[Path]:

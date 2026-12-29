@@ -259,7 +259,9 @@ def test_only_pinned_codeload_urls(tmp_path: Path) -> None:
 
 
 def test_committed_manifests_are_pinned() -> None:
-    for set_name in corpora.REMOTE_SETS:
+    # ADR-0037: the fresh manifest exists only once the walk has pinned its first batch.
+    walked = (REPO / "bench" / "fresh" / "manifest.yaml").is_file()
+    for set_name in (s for s in corpora.REMOTE_SETS if s != "fresh" or walked):
         entries = corpora.load_manifest(set_name)
         assert entries
         assert all(len(e.commit) == 40 and len(e.tree_sha256) == 64 for e in entries)

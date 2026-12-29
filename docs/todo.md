@@ -8,7 +8,7 @@ Agreed follow-ups that belong to a later phase. Each item names who decided it a
 
 ## Phase 12
 
-- **Set up GitHub code scanning** (operator, 2026-12-13). Add a CodeQL workflow (free for public repositories), with every action pinned by full commit SHA (§0.9, `tests/test_pins.py`), so the ADR-0003 condition "0 open code-scanning alerts" can be checked. Today the code-scanning API returns "no analysis found", and the Phase 5 gate preview listed that condition as unknown (ADR-0003, Appendix: Phase 5 gate preview). **Not done in Phase 12; carried to Phase 13, before the gate decision.**
+- **Set up GitHub code scanning** (operator, 2026-12-13). Add a CodeQL workflow (free for public repositories), with every action pinned by full commit SHA (§0.9, `tests/test_pins.py`), so the ADR-0003 condition "0 open code-scanning alerts" can be checked. Today the code-scanning API returns "no analysis found", and the Phase 5 gate preview listed that condition as unknown (ADR-0003, Appendix: Phase 5 gate preview). **Not done in Phase 12; carried to Phase 13, before the gate decision.** Drafted in Phase 13 as ADR-0038 and `.github/workflows/codeql.yml`; the operator chose `security-extended` on everything except `bench/` and `tests/` (2026-12-29).
 
 - **`orthrus diff --fail-on`** (operator, 2026-12-13). An opt-in flag, for example `--fail-on added` and possibly `--fail-on changed-permissions`, that makes `orthrus diff` exit 1 when the diff contains that kind of change, so a CI job can block a new agent appearing. The default stays exit 0 (ADR-0024). **Not done in Phase 12; carried to Phase 13.**
 

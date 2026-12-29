@@ -62,6 +62,7 @@ ignore = ["S101"]  # assert is how pytest works
 "tests/**" = ["S603", "S607", "S311", "S105"]  # subprocess in tests; seeded shuffles; fake field names
 "scripts/**" = ["S603", "S607"]
 "bench/history.py" = ["S603", "S607"]  # git with argument lists, never a shell
+"bench/freeze.py" = ["S603", "S607"]  # git with argument lists, never a shell
 "bench/synthetic_holdout/templates.py" = ["E501"]  # template text is emitted verbatim
 "tests/discover/**" = ["E501"]  # one-line source snippets are fixtures; line numbers matter
 

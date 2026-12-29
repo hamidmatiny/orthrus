@@ -1,0 +1,9 @@
+# ADR-0038 O2: analyse what ORTHRUS ships and runs (src/, scripts/, the workflows and action.yml).
+# bench/ holds hand-made agents and the benchmark code; tests/ holds hostile-input fixtures
+# written on purpose (path traversal, YAML bombs, fake secrets).
+name: orthrus
+queries:
+  - uses: security-extended
+paths-ignore:
+  - bench
+  - tests

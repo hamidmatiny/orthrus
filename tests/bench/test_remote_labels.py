@@ -76,7 +76,9 @@ def _write(bench: Path, set_name: str, dirname: str, doc: dict[str, object]) -> 
     return path
 
 
-@pytest.mark.parametrize("set_name", ["oss_holdout", "dev2", "author_dev", "author_holdout"])
+@pytest.mark.parametrize(
+    "set_name", ["oss_holdout", "dev2", "author_dev", "author_holdout", "fresh"]
+)
 def test_remote_labels_read_the_fetched_tree(bench: Path, set_name: str) -> None:
     path = _write(
         bench,
@@ -194,6 +196,7 @@ def test_every_module_agrees_on_the_remote_sets() -> None:
         "dev2",
         "author_dev",
         "author_holdout",
+        "fresh",
     )
 
 
@@ -204,12 +207,13 @@ def test_dev2_corpus_name_is_in_the_schema() -> None:
     assert not pattern.match("dev3")
 
 
-@pytest.mark.parametrize("name", ["author_dev", "author_holdout"])
+@pytest.mark.parametrize("name", ["author_dev", "author_holdout", "fresh"])
 def test_author_set_corpus_names_are_in_the_schema(name: str) -> None:
     schema = json.loads((REPO / "bench" / "scorer" / "labels.schema.json").read_text("utf-8"))
     pattern = re.compile(schema["properties"]["corpus"]["pattern"])
     assert pattern.match(name)
     assert not pattern.match("author_blind")
+    assert not pattern.match("fresh2")
 
 
 def test_author_label_file_with_a_comment_header_loads_as_supplied(bench: Path) -> None:

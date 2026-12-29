@@ -2414,8 +2414,8 @@
 - id: E389
   description: history treats dev2 as a single-file corpus
   file: bench/history.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
   tests: [tests/bench/test_history.py, tests/bench/test_remote_labels.py]
 - id: E390
   description: results whose corpus has no labels are not reported
@@ -2426,14 +2426,14 @@
 - id: E391
   description: label loading treats dev2 as a local corpus
   file: bench/labels.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E392
   description: corpus fetching does not know dev2
   file: bench/corpora.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E393
   description: the label schema refuses corpus dev2
@@ -4277,20 +4277,20 @@
 - id: E694
   description: history treats the author sets as single-file corpora
   file: bench/history.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"fresh\")\n"
   tests: [tests/bench/test_history.py, tests/bench/test_remote_labels.py]
 - id: E695
   description: label loading treats the author sets as local corpora
   file: bench/labels.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"fresh\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E696
   description: corpus fetching does not know the author sets
   file: bench/corpora.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"fresh\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E697
   description: the label schema refuses the author sets
@@ -6742,3 +6742,349 @@
   find: "GUARDED = (\"Results\", \"Status\", \"Supported surfaces\")"
   replace: "GUARDED = (\"Results\", \"Status\")"
   tests: [tests/meta/test_readme_digits.py]
+- id: E1103
+  description: "the fresh-set order key keeps the name's case"
+  file: scripts/select_fresh.py
+  find: 'f"{SALT}\n{repo.lower()}"'
+  replace: 'f"{SALT}\n{repo}"'
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1104
+  description: "names that differ only in case are accepted"
+  file: scripts/select_fresh.py
+  find: "        raise FreshError(\"two candidates differ only in case\")\n"
+  replace: "        pass\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1105
+  description: "the fresh-set cap is 90, not A2's 80"
+  file: scripts/select_fresh.py
+  find: "CAP = 80\n"
+  replace: "CAP = 90\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1106
+  description: "a query at exactly the search cap is not split"
+  file: scripts/select_fresh.py
+  find: "        if total >= SEARCH_CAP:\n"
+  replace: "        if total > SEARCH_CAP:\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1107
+  description: "a one-second range at the cap is dropped silently"
+  file: scripts/select_fresh.py
+  find: "                raise FreshError(f\"cannot split {q!r} below one second ({total} results)\")\n"
+  replace: "                continue\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1108
+  description: "the query log reports the total instead of what was collected"
+  file: scripts/select_fresh.py
+  find: "\"collected\": len(set(got))"
+  replace: "\"collected\": total"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1109
+  description: "a candidate keeps only its last topic"
+  file: scripts/select_fresh.py
+  find: "            union.setdefault(n, []).append(topic)\n"
+  replace: "            union[n] = [topic]\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1110
+  description: "the set exclusion compares names case-sensitively"
+  file: scripts/select_fresh.py
+  find: "    if repo.lower() in others:\n"
+  replace: "    if repo in others:\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1111
+  description: "the author holdout is left out of the exclusions"
+  file: scripts/select_fresh.py
+  find: "\"author_dev\", \"author_holdout\")"
+  replace: "\"author_dev\")"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1112
+  description: "the walk takes one repository more than asked"
+  file: scripts/select_fresh.py
+  find: "        if len(out.taken) >= want:\n"
+  replace: "        if len(out.taken) > want:\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1113
+  description: "the licence at the pinned commit is not checked"
+  file: scripts/select_fresh.py
+  find: "    if pin[\"licence_at_commit\"] not in sh.LICENCES:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1114
+  description: "the stop rule needs only one of its two floors"
+  file: scripts/select_fresh.py
+  find: "if total >= MIN_POSITIVES and repos >= MIN_POSITIVE_REPOS:"
+  replace: "if total >= MIN_POSITIVES or repos >= MIN_POSITIVE_REPOS:"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1115
+  description: "C# is not mapped to the jvm_dotnet stratum"
+  file: scripts/select_fresh.py
+  find: "    \"C#\": \"jvm_dotnet\",\n"
+  replace: "    \"C#\": \"other\",\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1116
+  description: "invert: a second capture is expected to succeed"
+  file: tests/bench/test_select_fresh.py
+  find: "    assert fresh.main([\"collect\"]) == 2\n"
+  replace: "    assert fresh.main([\"collect\"]) == 0\n"
+  tests: [tests/bench/test_select_fresh.py]
+
+# ---- the fresh set as a remote set, and the detector freeze (ADR-0037 O5, O6)
+- id: E1117
+  description: "label loading treats the fresh set as a local corpus"
+  file: bench/labels.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E1118
+  description: "corpus fetching does not know the fresh set"
+  file: bench/corpora.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E1119
+  description: "history treats the fresh set as a single-file corpus"
+  file: bench/history.py
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E1120
+  description: "the label schema refuses corpus fresh"
+  file: bench/scorer/labels.schema.json
+  find: "|author_holdout|fresh|"
+  replace: "|author_holdout|"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E1121
+  description: "the freeze is checked before the fresh set exists"
+  file: bench/freeze.py
+  find: "    if not (repo / \"bench\" / \"fresh\").exists():\n"
+  replace: "    if False:\n"
+  tests: [tests/meta/test_detector_freeze.py]
+- id: E1122
+  description: "untracked files under the frozen paths are ignored"
+  file: bench/freeze.py
+  find: "{*diff.stdout.split(\"\\n\"), *new.stdout.split(\"\\n\")}"
+  replace: "{*diff.stdout.split(\"\\n\")}"
+  tests: [tests/meta/test_detector_freeze.py]
+- id: E1123
+  description: "the frozen paths are compared with HEAD, not the tag"
+  file: bench/freeze.py
+  find: "\"--name-only\", f\"{tag}^{{commit}}\", \"--\", *FROZEN_PATHS)"
+  replace: "\"--name-only\", \"HEAD\", \"--\", *FROZEN_PATHS)"
+  tests: [tests/meta/test_detector_freeze.py]
+- id: E1124
+  description: "a missing tag is not reported as missing"
+  file: bench/freeze.py
+  find: "\"--verify\", \"--quiet\", f\"refs/tags/{tag}\").returncode != 0:"
+  replace: "\"--verify\", \"--quiet\", f\"refs/tags/{tag}\").returncode == 99:"
+  tests: [tests/meta/test_detector_freeze.py]
+- id: E1125
+  description: "policy/ is not frozen"
+  file: bench/freeze.py
+  find: "FROZEN_PATHS = (\"src/orthrus/discover\", \"policy\")\n"
+  replace: "FROZEN_PATHS = (\"src/orthrus/discover\",)\n"
+  tests: [tests/meta/test_detector_freeze.py]
+- id: E1126
+  description: "the diff is not limited to the frozen paths"
+  file: bench/freeze.py
+  find: "\"--name-only\", f\"{tag}^{{commit}}\", \"--\", *FROZEN_PATHS)"
+  replace: "\"--name-only\", f\"{tag}^{{commit}}\")"
+  tests: [tests/meta/test_detector_freeze.py]
+- id: E1127
+  description: "an empty path is reported as a change"
+  file: bench/freeze.py
+  find: " - {\"\"})"
+  replace: ")"
+  tests: [tests/meta/test_detector_freeze.py]
+- id: E1128
+  description: "the problem does not say the fresh set is void"
+  file: bench/freeze.py
+  find: "; this voids the fresh set (ADR-0037 O6)"
+  replace: ""
+  tests: [tests/meta/test_detector_freeze.py]
+- id: E1129
+  description: "invert: this repository is expected to differ from the freeze"
+  file: tests/meta/test_detector_freeze.py
+  find: "    assert freeze_problems(REPO) == []\n"
+  replace: "    assert freeze_problems(REPO) != []\n"
+  tests: [tests/meta/test_detector_freeze.py]
+
+# ---- the fresh-set labelling kit (scripts/fresh_kit.py, ADR-0037 O5)
+- id: E1130
+  description: "folder numbers are not zero-padded"
+  file: scripts/fresh_kit.py
+  find: "{index:02d}"
+  replace: "{index:d}"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1131
+  description: "the filler's note is kept in the prompt"
+  file: scripts/fresh_kit.py
+  find: "    if lines[0].startswith(\"<!--\") and lines[0].endswith(\"-->\"):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1132
+  description: "a template without a placeholder is accepted"
+  file: scripts/fresh_kit.py
+  find: "    if REPO_PLACEHOLDER not in template or COMMIT_PLACEHOLDER not in template:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1133
+  description: "a template with another corpus value is accepted"
+  file: scripts/fresh_kit.py
+  find: "    if f'\"corpus\": \"{CORPUS}\"' not in template:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1134
+  description: "the commit is not filled in"
+  file: scripts/fresh_kit.py
+  find: ".replace(COMMIT_PLACEHOLDER, commit)"
+  replace: ""
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1135
+  description: "the zip keeps a top-level folder"
+  file: scripts/fresh_kit.py
+  find: "zipfile.ZipInfo(path.relative_to(root).as_posix(), ZIP_TIME)"
+  replace: "zipfile.ZipInfo(path.relative_to(root.parent).as_posix(), ZIP_TIME)"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1136
+  description: "the zip is written in reverse order"
+  file: scripts/fresh_kit.py
+  find: "sorted(root.rglob(\"*\"))"
+  replace: "sorted(root.rglob(\"*\"), reverse=True)"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1137
+  description: "a symlink in the tree is not refused"
+  file: scripts/fresh_kit.py
+  find: "        if path.is_symlink():\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1138
+  description: "an existing kit folder is rebuilt"
+  file: scripts/fresh_kit.py
+  find: "        if folder.exists():\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1139
+  description: "an unfetched tree is zipped as empty"
+  file: scripts/fresh_kit.py
+  find: "        if not root.is_dir():\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1140
+  description: "an answer without a JSON block is not refused"
+  file: scripts/fresh_kit.py
+  find: "    if len(blocks) != 1:\n"
+  replace: "    if len(blocks) > 1:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1141
+  description: "an answer with two JSON blocks is not refused"
+  file: scripts/fresh_kit.py
+  find: "    if len(blocks) != 1:\n"
+  replace: "    if not blocks:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1142
+  description: "the JSON block is not kept verbatim"
+  file: scripts/fresh_kit.py
+  find: "    text: str = blocks[0]\n"
+  replace: "    text: str = blocks[0].strip()\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1143
+  description: "negatives are counted as uncertain"
+  file: scripts/fresh_kit.py
+  find: "        counts[\"negative\"],\n"
+  replace: "        counts[\"uncertain\"],\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1144
+  description: "anchors are not checked"
+  file: scripts/fresh_kit.py
+  find: "    anchor_problems = tuple(p.removeprefix(f\"{CORPUS}:\") for p in check_anchors(lf))\n"
+  replace: "    anchor_problems: tuple[str, ...] = ()\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1145
+  description: "anchor errors keep the corpus prefix"
+  file: scripts/fresh_kit.py
+  find: "tuple(p.removeprefix(f\"{CORPUS}:\") for p in check_anchors(lf))"
+  replace: "tuple(p for p in check_anchors(lf))"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1146
+  description: "a loader error is reported as a pass"
+  file: scripts/fresh_kit.py
+  find: "        return Result(\"\", entry.repo, \"fail\", tuple(message.split(\"; \")))\n"
+  replace: "        return Result(\"\", entry.repo, \"pass\", ())\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1147
+  description: "loader errors keep the staging path"
+  file: scripts/fresh_kit.py
+  find: "message = str(exc).replace(f\"{path}: \", \"\")"
+  replace: "message = str(exc)"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1148
+  description: "another repository name is not refused"
+  file: scripts/fresh_kit.py
+  find: "        if raw.get(\"repo\") != entry.repo:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1149
+  description: "another corpus value is not refused"
+  file: scripts/fresh_kit.py
+  find: "        if raw.get(\"corpus\") != CORPUS:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1150
+  description: "a parse error is not described"
+  file: scripts/fresh_kit.py
+  find: "(f\"the JSON block does not parse: {exc}\",)"
+  replace: "(f\"{exc}\",)"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1151
+  description: "the stop count skips a repository not passed"
+  file: scripts/fresh_kit.py
+  find: "        if r.status != \"pass\":\n            break\n"
+  replace: "        if r.status != \"pass\":\n            continue\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1152
+  description: "the stop rule needs only one floor"
+  file: scripts/fresh_kit.py
+  find: "met = positives >= min_positives and repos >= min_repos"
+  replace: "met = positives >= min_positives or repos >= min_repos"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1153
+  description: "a failing row does not count its errors"
+  file: scripts/fresh_kit.py
+  find: "| fail ({len(r.problems)} errors) |"
+  replace: "| fail |"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1154
+  description: "a stale labels.json survives a failed check"
+  file: scripts/fresh_kit.py
+  find: "            (folder / \"labels.json\").unlink(missing_ok=True)\n"
+  replace: "            pass\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1155
+  description: "a folder without an answer is read anyway"
+  file: scripts/fresh_kit.py
+  find: "        if not answer.is_file():\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1156
+  description: "the fix message does not list the errors as bullets"
+  file: scripts/fresh_kit.py
+  find: "lines += [f\"- {p}\" for p in r.problems]"
+  replace: "lines += [f\"{p}\" for p in r.problems]"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1157
+  description: "results do not name their folder"
+  file: scripts/fresh_kit.py
+  find: "        r = replace(r, folder=name)\n"
+  replace: "        r = r\n"
+  tests: [tests/bench/test_fresh_kit.py]
+- id: E1158
+  description: "the corpora pin test reads a fresh manifest that is not there yet"
+  file: tests/bench/test_corpora.py
+  find: "if s != \"fresh\" or walked)"
+  replace: "if s != \"fresh\" or not walked)"
+  tests: [tests/bench/test_corpora.py]
+- id: E1159
+  description: "the tree-hash test reads a fresh manifest that is not there yet"
+  file: tests/bench/test_tree_hashes.py
+  find: "if s != \"fresh\" or walked)"
+  replace: "if s != \"fresh\" or not walked)"
+  tests: [tests/bench/test_tree_hashes.py]

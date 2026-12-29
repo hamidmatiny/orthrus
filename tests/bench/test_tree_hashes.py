@@ -110,7 +110,9 @@ def test_tarball_flag_prints_the_tree_hash(
 
 
 def test_committed_manifests_pin_every_entry_once() -> None:
-    for set_name in th.REMOTE_SETS:
+    # ADR-0037: the fresh manifest exists only once the walk has pinned its first batch.
+    walked = (REPO / "bench" / "fresh" / "manifest.yaml").is_file()
+    for set_name in (s for s in th.REMOTE_SETS if s != "fresh" or walked):
         text = (REPO / "bench" / set_name / "manifest.yaml").read_text(encoding="utf-8")
         assert text.count("    tree_sha256: ") == text.count("    tarball_bytes: ")
         trees = {e.repo: e.tree_sha256 for e in th._entries(set_name)}
