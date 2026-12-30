@@ -83,6 +83,17 @@ def test_a_dirty_run_records_the_sha256_of_its_diff(tmp_path: Path) -> None:
     assert _lines(bench)[-1] == again
 
 
+def test_untracked_files_are_in_the_diff_hash(tmp_path: Path) -> None:
+    bench = _repo(tmp_path)
+    (bench / "new_fixture.py").write_text("agent = 1\n", encoding="utf-8")
+    first = scoring_runs.record(bench, REPORT)
+    assert first["dirty"] is True  # type: ignore[index]
+    assert first["diff_sha256"] != hashlib.sha256(b"").hexdigest()  # type: ignore[index]
+    (bench / "new_fixture.py").write_text("agent = 2\n", encoding="utf-8")
+    second = scoring_runs.record(bench, REPORT)
+    assert second["diff_sha256"] != first["diff_sha256"]  # type: ignore[index]
+
+
 @pytest.mark.parametrize("corpus_set", ["dev", "author_dev"])
 def test_other_sets_are_not_recorded(tmp_path: Path, corpus_set: str) -> None:
     bench = _repo(tmp_path)

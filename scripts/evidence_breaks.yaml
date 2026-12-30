@@ -7877,6 +7877,25 @@
 - id: E1290
   description: "the recorded hash does not depend on the diff"
   file: bench/scoring_runs.py
-  find: "    return hashlib.sha256(proc.stdout).hexdigest()\n"
-  replace: "    return hashlib.sha256(b\"\").hexdigest()\n"
+  find: "    h = hashlib.sha256(diff)\n"
+  replace: "    h = hashlib.sha256(b\"\")\n"
   tests: [tests/bench/test_scoring_runs.py]
+- id: E1291
+  description: "untracked files are left out of the diff hash"
+  file: bench/scoring_runs.py
+  find: "    for name in sorted(x for x in listed.split(b\"\\0\") if x):\n"
+  replace: "    for name in sorted(x for x in listed.split(b\"\\0\") if x and False):\n"
+  tests: [tests/bench/test_scoring_runs.py]
+# ---- no detector on a labelled corpus with uncommitted or untracked changes (ADR-0040 O5)
+- id: E1292
+  description: "the dev runner scores a corpus with uncommitted or untracked changes"
+  file: bench/scorer/run_dev.py
+  find: "    require_committed(files)  # ADR-0040 O5: no detector on uncommitted corpora\n"
+  replace: ""
+  tests: [tests/bench/test_run_dev.py]
+- id: E1293
+  description: "untracked files are not looked for"
+  file: bench/scorer/run_dev.py
+  find: "\"status\", \"--porcelain\", \"--untracked-files=all\", \"--\", \".\"],"
+  replace: "\"status\", \"--porcelain\", \"--untracked-files=no\", \"--\", \".\"],"
+  tests: [tests/bench/test_run_dev.py]

@@ -131,7 +131,18 @@ author-dev has no misses.
     - a sequence number;
     - the git commit and whether the working tree had changes;
     - the detector and the totals.
-  - **From 2026-12-30 (operator):** when the working tree has changes, the line also holds `diff_sha256`, the SHA-256 of the bytes of `git diff HEAD --binary` with the log itself excluded. Every run is then tied to exact code. Untracked files are not in that diff, so a run whose only changes are new files carries the hash of an empty diff. Delta runs are preferably scored on committed code. Runs 1 to 9 came before this rule and carry no hash.
+  - **From 2026-12-30 (operator):** when the working tree has changes, the line also holds `diff_sha256`. Every run is then tied to exact code. Delta runs are preferably scored on committed code. Runs 1 to 9 came before this rule and carry no hash.
+    - The hash covers the bytes of `git diff HEAD --binary`, then every untracked file git does not ignore, as sorted paths with their bytes. The log itself is excluded.
+    - That covers new files under `src/`, `bench/`, `scripts/` and `policy/` (operator, 2026-12-30). A run never carries the hash of an empty diff while new files are present.
+    - The first version (a1c7cd6) hashed the diff alone and left untracked files out. It recorded no run before it was corrected.
+- **No detector on an uncommitted corpus (operator, 2026-12-30).**
+  - **The breach.** On 2026-12-30, the F11 dev fixtures were written into `bench/dev/` with their labels, uncommitted. The full test suite was then run. `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run` ran the detector over `bench/dev`, including those files, and failed.
+    - Only the failing test's name was read, never its output.
+    - The fixtures were stashed before the next run.
+    - The fixtures and their labels were not changed afterwards. The operator kept them.
+  - **The guard.** `bench/scorer/run_dev.py` refuses to score a set when any of its labelled corpus directories, inside a git work tree, has uncommitted or untracked changes. The refusal names the files, and it comes before any scan.
+    - It covers every caller: `make bench-dev`, the delta ledger, and every test that scores the repository's own bench.
+    - The holdout runners already refuse a dirty tree.
   - The round's report gives the counts.
   - Test-suite runs on the repository's own bench are not recorded, because tests may not change `bench/results/`. Two lines that early test runs wrote were removed before the log was first committed.
 - **One override of the 0.02 rule (operator, 2026-12-30), a one-off and not a new rule.** F10b was refused by the 0.02 rule (dev3/all dF1 −0.1288) and accepted by the operator after seeing the refused line. It only reverses F10's own gain on the same repository, a gain that came through a stop check ADR-0042 A1 identified as not being dispatch. Against the state before F10, no stratum on any dev set is worse. The ledger line is marked `operator_override`. Reasons and numbers are in ADR-0042 A2. Every other step in the round stays under the 0.02 rule and the one-rework limit above.
@@ -157,4 +168,4 @@ Adopt O1(a), O2(a), O3(a), O4(a) and O5 (operator, 2026-12-30).
 
 Accepted 2026-12-30 (operator): O1(a) to O4(a), and the O5 rules. Each fix's rule is recorded before its code.
 The single-repo-evidence rule was added to O5 on 2026-12-30 (operator).
-The `diff_sha256` field was added to the scoring-run record on 2026-12-30 (operator).
+The `diff_sha256` field was added to the scoring-run record on 2026-12-30 (operator). On the same day it was extended to untracked files, and the uncommitted-corpus breach and its guard were recorded (operator).

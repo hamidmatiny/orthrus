@@ -5,11 +5,16 @@ Dev only (ADR-0010 O7): refuses any holdout corpus. ``--set dev`` scans each
 (ADR-0013) and groups its reports by the manifest stratum. Output is canonical JSON,
 byte-identical across runs. Scans run with ``continue_on_limit`` and every report carries
 ``files_skipped_limit`` (ADR-0011).
+
+Before any scan, every labelled corpus directory of the set must be committed: a corpus inside a
+git work tree with uncommitted or untracked changes is refused, naming the files (ADR-0040 O5,
+operator 2026-12-30). So no detector runs on files or labels that are not yet committed.
 """
 
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -94,6 +99,32 @@ def _score_one(lf: LabelFile, policy: PolicySet) -> dict[str, Any]:
     )
 
 
+def uncommitted(paths: Sequence[Path]) -> list[str]:
+    """Files under ``paths`` that git reports as changed or untracked, sorted; a path outside any
+    git work tree (a temporary bench) has none."""
+    found: set[str] = set()
+    for path in paths:
+        proc = subprocess.run(
+            ["git", "-C", str(path), "status", "--porcelain", "--untracked-files=all", "--", "."],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode == 0:
+            found.update(line[3:] for line in proc.stdout.splitlines() if line.strip())
+    return sorted(found)
+
+
+def require_committed(files: Sequence[tuple[LabelFile, str]]) -> None:
+    """Refuse to score a set whose labelled corpora are not committed (ADR-0040 O5)."""
+    dirty = uncommitted([p for lf, _ in files for p in (lf.path.parent, lf.root) if p.is_dir()])
+    if dirty:
+        raise SystemExit(
+            "run_dev: refusing: labelled corpora have uncommitted or untracked changes: "
+            + ", ".join(dirty)
+        )
+
+
 def _dev_files(bench: Path) -> list[tuple[LabelFile, str]]:
     out = []
     for path in sorted((bench / "dev").glob("*/labels.yaml")):
@@ -136,6 +167,7 @@ def build(
         raise SystemExit(f"run_dev: refusing non-dev set {corpus_set}")
     policy = load_policy(policy_dir or default_policy_dir())
     files = _dev_files(bench) if corpus_set == "dev" else _remote_files(bench, corpus_set)
+    require_committed(files)  # ADR-0040 O5: no detector on uncommitted corpora
     reports = [_score_one(lf, policy) for lf, _ in files]
     if corpus_set in REMOTE_DEV_SETS:  # ADR-0014 O7: a dev set may name its repositories
         for rep, (lf, _) in zip(reports, files, strict=True):

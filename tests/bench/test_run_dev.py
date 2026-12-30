@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -67,6 +68,43 @@ def test_output_is_byte_identical(tmp_path: Path) -> None:
     assert canonicalize(run_dev.build(bench, REPO / "policy")) == canonicalize(
         run_dev.build(bench, REPO / "policy")
     )
+
+
+def _committed_bench(tmp_path: Path) -> Path:
+    bench = make_bench(tmp_path / "bench")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for k, v in (("user.email", "t@example.invalid"), ("user.name", "t")):
+        subprocess.run(["git", "-C", str(tmp_path), "config", k, v], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-q", "-m", "labels"], check=True)
+    return bench
+
+
+def test_a_committed_corpus_is_scored(tmp_path: Path) -> None:
+    report = run_dev.build(_committed_bench(tmp_path), REPO / "policy")
+    assert (report["micro"]["tp"], report["micro"]["fp"]) == (1, 0)
+
+
+def test_an_untracked_file_in_a_labelled_corpus_is_refused_by_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bench = _committed_bench(tmp_path)
+    (bench / "dev" / "python" / "new_agent.py").write_text(AGENT, encoding="utf-8")
+    scanned: list[Path] = []
+    monkeypatch.setattr(run_dev, "scan", lambda root, *a, **k: scanned.append(root))
+    with pytest.raises(
+        SystemExit, match=r"uncommitted or untracked changes: bench/dev/python/new_agent\.py"
+    ):
+        run_dev.build(bench, REPO / "policy")
+    assert scanned == []  # refused before any scan
+
+
+def test_an_uncommitted_label_change_is_refused_by_name(tmp_path: Path) -> None:
+    bench = _committed_bench(tmp_path)
+    labels = bench / "dev" / "python" / "labels.yaml"
+    labels.write_text(labels.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match=r"bench/dev/python/labels\.yaml"):
+        run_dev.build(bench, REPO / "policy")
 
 
 def test_refuses_a_holdout_corpus_placed_under_dev(tmp_path: Path) -> None:

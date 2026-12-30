@@ -4,8 +4,9 @@ Every ``bench.scorer.run_dev.build`` on dev-2 or dev3 appends one line to
 ``<bench>/results/dev_scoring_runs.jsonl``: a sequence number, the corpus (dev2 or dev3), the
 git commit and whether the working tree had other changes, the detector and the totals. When the
 tree has changes, the line also holds ``diff_sha256``, the SHA-256 of the bytes of
-``git diff HEAD --binary`` (the log itself excluded), so the run is tied to exact code. Untracked
-files are not in that diff. The lines are never rewritten.
+``git diff HEAD --binary`` followed by every untracked file git does not ignore (sorted paths and
+their bytes; the log itself excluded), so the run is tied to exact code. That covers new files
+under ``src/``, ``bench/``, ``scripts/`` and ``policy/``. The lines are never rewritten.
 
 Runs of the test suite on the repository's own bench are not recorded: tests may not change
 ``bench/results/`` (the results guard). The only such test compares a fresh run with the committed
@@ -36,12 +37,24 @@ def _git(repo: Path, *args: str) -> str:
 
 
 def _diff_sha256(repo: Path, exclude: str) -> str:
-    proc = subprocess.run(
+    """SHA-256 of ``git diff HEAD --binary``, then of every untracked file that git does not
+    ignore, in sorted path order, each as its path and its bytes (the log itself excluded)."""
+    diff = subprocess.run(
         ["git", "-C", str(repo), "diff", "HEAD", "--binary", "--", ".", exclude],
         capture_output=True,
         check=True,
-    )
-    return hashlib.sha256(proc.stdout).hexdigest()
+    ).stdout
+    others = ["ls-files", "--others", "--exclude-standard", "-z", "--", ".", exclude]
+    listed = subprocess.run(
+        ["git", "-C", str(repo), *others],
+        capture_output=True,
+        check=True,
+    ).stdout
+    h = hashlib.sha256(diff)
+    for name in sorted(x for x in listed.split(b"\0") if x):
+        data = (repo / name.decode("utf-8")).read_bytes()
+        h.update(b"\0untracked\0" + name + b"\0" + str(len(data)).encode() + b"\0" + data)
+    return h.hexdigest()
 
 
 def record(bench: Path, report: Mapping[str, Any]) -> dict[str, Any] | None:
