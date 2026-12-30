@@ -37,6 +37,9 @@ START = {"dev": RESULTS / "dev_v1.json", "dev2": RESULTS / "dev2_v1.json"}
 MAX_F1_LOSS = Fraction(2, 100)
 FIX_RE = re.compile(r"F[0-9]{2}[a-z]?")  # ADR-0027: a fix in steps is F09a, F09b, ...
 RELABEL_RE = re.compile(r"R[0-9]{2}")  # ADR-0014 O7: a label correction, not a fix
+# ADR-0042 A2: the one fix the operator accepted over the 0.02 rule, after seeing it refused.
+# A one-off, not a rule: no other fix id may be appended over a refusal.
+OVERRIDES = {"F10b": {"adr": "ADR-0042 A2", "decided": "2026-12-30", "by": "operator"}}
 COUNTS = ("labels_positive", "tp", "fp", "fn")
 # ADR-0014 O3: each dev stratum and each dev-2 stratum pooled into one group per language family.
 POOL = {
@@ -358,6 +361,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--title", required=True)
     parser.add_argument("--append", action="store_true", help="append the line to the ledger")
+    parser.add_argument(
+        "--operator-override",
+        action="store_true",
+        help="append over a 0.02 refusal; only for the fix ids in OVERRIDES (ADR-0042 A2)",
+    )
     args = parser.parse_args(argv)
     try:
         ledger = read_ledger()
@@ -371,7 +379,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(table(line))
     bad = [] if line["relabel"] else violations(before, after)
-    if bad:
+    if bad and args.operator_override and args.fix in OVERRIDES:
+        line["operator_override"] = {**OVERRIDES[args.fix], "refused": sorted(bad)}
+        print("deltas: operator override (ADR-0042 A2): " + "; ".join(bad))
+    elif bad:
         print("deltas: refused, F1 loss over 0.02: " + "; ".join(bad), file=sys.stderr)
         return 1
     if args.append:

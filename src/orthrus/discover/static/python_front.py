@@ -349,10 +349,40 @@ def _reads_name(node: ast.AST, var: str) -> bool:
     return isinstance(root, ast.Name) and root.id == var
 
 
-def _used(node: ast.AST, parent: ast.AST | None) -> bool:
-    """Compared, indexed with, matched on or passed to a call: not only shown in a message."""
-    if isinstance(parent, ast.Compare):
+def _ends_loop(stmt: ast.stmt) -> bool:
+    """``break``, ``continue``, ``return`` or ``flag = <literal>`` (ADR-0042 A1)."""
+    if isinstance(stmt, ast.Break | ast.Continue | ast.Return):
         return True
+    return isinstance(stmt, ast.Assign | ast.AnnAssign) and isinstance(stmt.value, ast.Constant)
+
+
+def _stop_check(cmp: ast.Compare, parents: dict[int, ast.AST]) -> bool:
+    """ADR-0042 A1: ``if <name> == "literal": <only ends the loop>``, with no ``else``; the
+    comparison is the condition or one operand of an ``and`` that forms it."""
+    if len(cmp.ops) != 1 or not isinstance(cmp.ops[0], ast.Eq | ast.NotEq):
+        return False
+    if not any(
+        isinstance(side, ast.Constant) and isinstance(side.value, str)
+        for side in (cmp.left, *cmp.comparators)
+    ):
+        return False
+    cond: ast.AST = cmp
+    up = parents.get(id(cmp))
+    if isinstance(up, ast.BoolOp) and isinstance(up.op, ast.And):
+        cond, up = up, parents.get(id(up))
+    return (
+        isinstance(up, ast.If)
+        and up.test is cond
+        and not up.orelse
+        and all(_ends_loop(b) for b in up.body)
+    )
+
+
+def _used(node: ast.AST, parent: ast.AST | None, parents: dict[int, ast.AST]) -> bool:
+    """Compared, indexed with, matched on or passed to a call: not only shown in a message, and
+    not only compared with a literal to end the loop (ADR-0042 A1)."""
+    if isinstance(parent, ast.Compare):
+        return not _stop_check(parent, parents)
     if isinstance(parent, ast.Call):
         return node is not parent.func
     if isinstance(parent, ast.keyword):
@@ -384,7 +414,7 @@ def _dispatches(body: list[ast.stmt], var: str) -> bool:
         named = _reads_name(n, var) or (
             isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in locals_
         )
-        if named and _used(n, parents.get(id(n))):
+        if named and _used(n, parents.get(id(n)), parents):
             return True
     return False
 

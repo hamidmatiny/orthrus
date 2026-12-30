@@ -8,6 +8,7 @@ import pytest
 
 from orthrus.discover.static.raw_sdk import INDIRECT, load_raw
 from orthrus.discover.static.scan import scan
+from tests.conftest import REPO
 from tests.discover.helpers import indirect, parse, policy, write_tree
 
 # A wrapper call that carries tools, in a loop; each tool call the model chose is run by name.
@@ -74,7 +75,6 @@ def test_feedback_names_are_needed_beside_the_dispatch() -> None:
 @pytest.mark.parametrize(
     "use",
     [
-        'if call.name == "finish":\n                break',
         "out = run_tool(call.name, call.arguments)",
         "out = run_tool(name=call.name)",
         'match call.name:\n                case "x":\n                    pass',
@@ -324,3 +324,86 @@ def test_the_scan_reports_an_indirect_loop(tmp_path: Path) -> None:
     root = write_tree(tmp_path / "repo", {"agent/run.py": PY})
     got = [(f.file, f.line_start, f.signature) for f in scan(root, policy()).findings]
     assert got == [("agent/run.py", 3, INDIRECT)]
+
+
+STOP = PY.replace("            out = registry[call.function.name](call.arguments)\n", "USE\n")
+
+
+@pytest.mark.parametrize(
+    "use",
+    [
+        '            if call.name == "finish":\n                break',
+        '            if call.name == "finish" and call.ok:\n                done = True',
+        '            if call.name != "answer":\n                continue',
+        '            if (call.name == "answer"):\n                return call.arguments',
+        '            fn = call.name\n            if fn == "answer":\n                return None',
+    ],
+)
+def test_a_literal_stop_check_is_not_dispatch(use: str) -> None:
+    assert indirect("a.py", STOP.replace("USE", use)) == []
+
+
+@pytest.mark.parametrize(
+    "use",
+    [
+        # the branch does work
+        '            if call.name == "finish":\n                run(call)',
+        # an else branch
+        '            if call.name == "finish":\n                break\n            else:\n                pass',
+        # compared with a value, not a literal
+        "            if call.name == wanted:\n                break",
+        # an or, not an and
+        '            if call.name == "finish" or call.ok:\n                break',
+        # a comparison that is not the if's condition
+        '            done = call.name == "finish"',
+    ],
+)
+def test_other_comparisons_still_count(use: str) -> None:
+    assert [f.line_start for f in indirect("a.py", STOP.replace("USE", use))] == [3]
+
+
+@pytest.mark.parametrize(
+    ("path", "source", "old", "stop", "work"),
+    [
+        (
+            "a.ts",
+            TS,
+            "const out = await registry[call.function.name](call.arguments);",
+            'if (call.name === "answer" && call.ok) { return JSON.parse(call.arguments); }',
+            'if (call.name === "answer") { run(call); }',
+        ),
+        (
+            "a.go",
+            GO,
+            "out := a.Exec(ctx, call.Function.Name, call.Function.Arguments)",
+            'if call.Function.Name == "answer" {\n\t\t\t\tdone = true\n\t\t\t}\n\t\t\tout := ""',
+            'if call.Function.Name == "answer" {\n\t\t\t\ta.run(call)\n\t\t\t}\n\t\t\tout := ""',
+        ),
+        (
+            "A.java",
+            JAVA,
+            "String out = registry.get(call.getName()).apply(call.arguments());",
+            'if ("answer".equals(call.getName())) { return; }\n        String out = "";',
+            'if ("answer".equals(call.getName())) { run(call); }\n        String out = "";',
+        ),
+        (
+            "A.java",
+            JAVA,
+            "String out = registry.get(call.getName()).apply(call.arguments());",
+            'if (call.getName().equals("answer")) break;\n        String out = "";',
+            'if (call.getName().equals("answer")) run(call);\n        String out = "";',
+        ),
+    ],
+)
+def test_ts_go_and_java_stop_checks(path: str, source: str, old: str, stop: str, work: str) -> None:
+    assert source.count(old) == 1
+    assert indirect(path, source.replace(old, stop)) == []
+    assert len(indirect(path, source.replace(old, work))) == 1
+
+
+def test_the_two_stop_check_dev_fixtures() -> None:
+    base = REPO / "bench/dev/python/indirect"
+    retry = (base / "answer_retry.py").read_text(encoding="utf-8")
+    registry = (base / "registry_loop.py").read_text(encoding="utf-8")
+    assert indirect("answer_retry.py", retry) == []
+    assert [f.line_start for f in indirect("registry_loop.py", registry)] == [45]

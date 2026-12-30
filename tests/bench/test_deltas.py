@@ -139,6 +139,33 @@ def test_main_refuses_a_violating_fix_and_appends_nothing(
     assert "dev/csharp: dF1 -0.2143" in capsys.readouterr().err
 
 
+def test_the_operator_override_is_for_f10b_only(
+    ledger: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """ADR-0042 A2: a one-off. Any other fix id is refused even with the flag."""
+    worse = _counts(dev={**BASE_DEV, "csharp": (6, 1, 0, 5)})
+    monkeypatch.setattr(deltas, "current_state", lambda: (worse, "static-v2", None))
+    assert set(deltas.OVERRIDES) == {"F10b"}
+    flag = ["--title", "t", "--append", "--operator-override"]
+    assert deltas.main(["--fix", "F11", *flag]) == 1
+    assert not ledger.exists()
+    assert deltas.main(["--fix", "F10b", "--title", "t", "--append"]) == 1  # no flag, no override
+    assert not ledger.exists()
+    assert deltas.main(["--fix", "F10b", *flag]) == 0
+    line = json.loads(ledger.read_text(encoding="utf-8"))
+    assert line["operator_override"] == {
+        "adr": "ADR-0042 A2",
+        "by": "operator",
+        "decided": "2026-12-30",
+        "refused": [
+            "dev/all: dF1 -0.0263",
+            "dev/csharp: dF1 -0.2143",
+            "pooled/jvm_dotnet: dF1 -0.0340",
+        ],
+    }
+    assert "operator override (ADR-0042 A2)" in capsys.readouterr().out
+
+
 def test_main_appends_one_canonical_line(ledger: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     better = _counts(dev2={**BASE_DEV2, "python": (20, 18, 0, 2)})
     monkeypatch.setattr(deltas, "current_state", lambda: (better, "static-v2", None))
@@ -179,7 +206,12 @@ def test_committed_ledger_chains_and_matches_a_fresh_run() -> None:
         before = deltas.before_of(line, expected)
         assert before == expected, line["fix"]
         after = deltas.after_of(line)
-        if not line["relabel"]:
+        if "operator_override" in line:  # ADR-0042 A2: the one recorded override
+            assert line["operator_override"] == {
+                **deltas.OVERRIDES[line["fix"]],
+                "refused": sorted(deltas.violations(before, after)),
+            }, line["fix"]
+        elif not line["relabel"]:
             assert deltas.violations(before, after) == [], line["fix"]
         assert line["dev2_per_repo_average"] == deltas.per_repo_row(
             before[deltas.REPOS], after[deltas.REPOS]

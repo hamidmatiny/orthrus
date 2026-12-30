@@ -7474,13 +7474,13 @@
 - id: E1223
   description: "Python: a compared name is not a use"
   file: src/orthrus/discover/static/python_front.py
-  find: "    if isinstance(parent, ast.Compare):\n        return True\n"
+  find: "    if isinstance(parent, ast.Compare):\n        return not _stop_check(parent, parents)\n"
   replace: "    if isinstance(parent, ast.Compare):\n        return False\n"
   tests: [tests/discover/test_indirect_loop.py]
 - id: E1224
   description: "Python: any parent of the name is a use, a message included"
   file: src/orthrus/discover/static/python_front.py
-  find: "    if isinstance(parent, ast.Compare):\n        return True\n"
+  find: "    if isinstance(parent, ast.Compare):\n        return not _stop_check(parent, parents)\n"
   replace: "    if True:\n        return True\n"
   tests: [tests/discover/test_indirect_loop.py]
 - id: E1225
@@ -7582,14 +7582,14 @@
 - id: E1241
   description: "tree-sitter: any binary expression is a use, concatenation included"
   file: src/orthrus/discover/static/ts_front.py
-  find: "            return op is not None and _text(op) in _COMPARE\n"
-  replace: "            return op is not None\n"
+  find: "            return op is not None and _text(op) in _COMPARE and not self.stop_check(parent)\n"
+  replace: "            return op is not None and not self.stop_check(parent)\n"
   tests: [tests/discover/test_indirect_loop.py]
 - id: E1242
   description: "tree-sitter: a name passed to a call is not a use"
   file: src/orthrus/discover/static/ts_front.py
-  find: "        if t in (\"arguments\", \"argument_list\"):\n            return True\n"
-  replace: "        if t in (\"arguments\", \"argument_list\"):\n            return False\n"
+  find: "            return True\n        if t in (\"subscript_expression\", \"index_expression\"):\n"
+  replace: "            return False\n        if t in (\"subscript_expression\", \"index_expression\"):\n"
   tests: [tests/discover/test_indirect_loop.py]
 - id: E1243
   description: "tree-sitter: indexing with the name is not a use"
@@ -7723,3 +7723,147 @@
   find: "        name = call.assigned or f\"{call.last}#{unnamed}\"\n"
   replace: "        name = call.assigned or call.last\n"
   tests: [tests/discover/test_indirect_loop.py]
+- id: E1265
+  description: "Python: the stop check never applies"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if len(cmp.ops) != 1 or not isinstance(cmp.ops[0], ast.Eq | ast.NotEq):\n        return False\n"
+  replace: "    return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1266
+  description: "Python: != is not a stop-check comparison"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if len(cmp.ops) != 1 or not isinstance(cmp.ops[0], ast.Eq | ast.NotEq):\n"
+  replace: "    if len(cmp.ops) != 1 or not isinstance(cmp.ops[0], ast.Eq):\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1267
+  description: "Python: a comparison with a value counts as a stop check"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        for side in (cmp.left, *cmp.comparators)\n    ):\n        return False\n"
+  replace: "        for side in (cmp.left, *cmp.comparators)\n    ):\n        pass\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1268
+  description: "Python: an or condition counts like an and"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(up, ast.BoolOp) and isinstance(up.op, ast.And):\n"
+  replace: "    if isinstance(up, ast.BoolOp):\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1269
+  description: "Python: an and condition is not unwrapped"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(up, ast.BoolOp) and isinstance(up.op, ast.And):\n"
+  replace: "    if False:\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1270
+  description: "Python: an else branch is allowed"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        and not up.orelse\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1271
+  description: "Python: a branch that does work is a stop check"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        and all(_ends_loop(b) for b in up.body)\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1272
+  description: "Python: return does not end the loop"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(stmt, ast.Break | ast.Continue | ast.Return):\n"
+  replace: "    if isinstance(stmt, ast.Break | ast.Continue):\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1273
+  description: "Python: setting a flag does not end the loop"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    return isinstance(stmt, ast.Assign | ast.AnnAssign) and isinstance(stmt.value, ast.Constant)\n"
+  replace: "    return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1274
+  description: "tree-sitter: the stop check never applies"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        comparison is the condition or one operand of an ``&&`` that forms it.\"\"\"\n"
+  replace: "        comparison is the condition or one operand of an ``&&`` that forms it.\"\"\"\n        return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1275
+  description: "tree-sitter: a comparison with a value counts as a stop check"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if not any(self.literal(x) for x in sides):\n                return False\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1276
+  description: "Java: an equals without a literal counts as a stop check"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            ):\n                return False\n        cond, up = _unparen(cmp)\n"
+  replace: "            ):\n                pass\n        cond, up = _unparen(cmp)\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1277
+  description: "tree-sitter: an && condition is not unwrapped"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if op is not None and _text(op) == \"&&\":\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1278
+  description: "tree-sitter: an else branch is allowed"
+  file: src/orthrus/discover/static/ts_front.py
+  find: " or up.child_by_field_name(\"alternative\"):\n"
+  replace: ":\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1279
+  description: "tree-sitter: a branch that does work is a stop check"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        return all(self.ends_loop(x) for x in stmts)\n"
+  replace: "        return True\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1280
+  description: "tree-sitter: return does not end the loop"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        if stmt.type in (\"break_statement\", \"continue_statement\", \"return_statement\"):\n"
+  replace: "        if stmt.type in (\"break_statement\", \"continue_statement\"):\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1281
+  description: "Go: setting a flag does not end the loop"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return len(values) == 1 and _is_literal(values[0], self.front.lang)\n"
+  replace: "            return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1282
+  description: "Go: statement lists are not flattened"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "stmts[0].type in (\"statement_block\", \"block\", \"statement_list\")"
+  replace: "stmts[0].type in (\"statement_block\", \"block\")"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1283
+  description: "Java: \"x\".equals(name) is never a stop check"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                return not self.stop_check(call)\n"
+  replace: "                return True\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1284
+  description: "Java: name.equals(\"x\") is never a stop check"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                and not self.stop_check(parent)\n            )\n"
+  replace: "            )\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1285
+  description: "any fix id may use the operator override"
+  file: bench/scorer/deltas.py
+  find: "    if bad and args.operator_override and args.fix in OVERRIDES:\n"
+  replace: "    if bad and args.operator_override:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E1286
+  description: "the override needs no flag"
+  file: bench/scorer/deltas.py
+  find: "    if bad and args.operator_override and args.fix in OVERRIDES:\n"
+  replace: "    if bad and args.fix in OVERRIDES:\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E1287
+  description: "the override line does not record what was refused"
+  file: bench/scorer/deltas.py
+  find: "        line[\"operator_override\"] = {**OVERRIDES[args.fix], \"refused\": sorted(bad)}\n"
+  replace: "        line[\"operator_override\"] = {**OVERRIDES[args.fix]}\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E1288
+  description: "the override list is open to every fix id"
+  file: bench/scorer/deltas.py
+  find: "OVERRIDES = {\"F10b\": {\"adr\": \"ADR-0042 A2\", \"decided\": \"2026-12-30\", \"by\": \"operator\"}}\n"
+  replace: "OVERRIDES = {\n    \"F10b\": {\"adr\": \"ADR-0042 A2\", \"decided\": \"2026-12-30\", \"by\": \"operator\"},\n    \"F11\": {\"adr\": \"ADR-0042 A2\", \"decided\": \"2026-12-30\", \"by\": \"operator\"},\n}\n"
+  tests: [tests/bench/test_deltas.py]

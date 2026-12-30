@@ -862,6 +862,24 @@ def _folded(name: str) -> str:
     return name.replace("_", "").lower()
 
 
+_LITERALS = frozenset(
+    {"true", "false", "null", "undefined", "nil", "number", "decimal_integer_literal"}
+    | {"null_literal", "int_literal", "float_literal", "decimal_floating_point_literal"}
+)
+
+
+def _is_literal(node: Node | None, lang: Lang) -> bool:
+    return node is not None and (node.type in _LITERALS or node.type in lang.strings)
+
+
+def _unparen(node: Node) -> tuple[Node, Node | None]:
+    """The node with any parentheses around it, and the parent outside them."""
+    up = node.parent
+    while up is not None and up.type == "parenthesized_expression":
+        node, up = up, up.parent
+    return node, up
+
+
 class _Dispatches:
     """ADR-0042 rule 3 for TypeScript/JavaScript, Go and Java: a loop over a collection whose
     body uses each element's name (compared, switched on, indexed with or passed to a call)."""
@@ -933,8 +951,57 @@ class _Dispatches:
             )
         return False
 
-    @staticmethod
-    def used(node: Node) -> bool:
+    def literal(self, node: Node | None) -> bool:
+        return node is not None and node.type in self.front.lang.strings
+
+    def ends_loop(self, stmt: Node) -> bool:
+        """``break``, ``continue``, ``return`` or ``flag = <literal>`` (ADR-0042 A1)."""
+        if stmt.type in ("break_statement", "continue_statement", "return_statement"):
+            return True
+        if stmt.type == "expression_statement" and stmt.named_children:
+            stmt = stmt.named_children[0]
+        if stmt.type == "assignment_expression":  # ts, java
+            return _is_literal(stmt.child_by_field_name("right"), self.front.lang)
+        if stmt.type == "assignment_statement":  # go
+            right = stmt.child_by_field_name("right")
+            values = right.named_children if right is not None else []
+            return len(values) == 1 and _is_literal(values[0], self.front.lang)
+        return False
+
+    def stop_check(self, cmp: Node) -> bool:
+        """ADR-0042 A1: ``if (<name> == "literal") { <only ends the loop> }``, no ``else``; the
+        comparison is the condition or one operand of an ``&&`` that forms it."""
+        if cmp.type == "binary_expression":
+            sides = (cmp.child_by_field_name("left"), cmp.child_by_field_name("right"))
+            if not any(self.literal(x) for x in sides):
+                return False
+        else:  # java "x".equals(name) / name.equals("x")
+            args = cmp.child_by_field_name("arguments")
+            values = args.named_children if args is not None else []
+            if not (
+                self.literal(cmp.child_by_field_name("object"))
+                or any(self.literal(v) for v in values)
+            ):
+                return False
+        cond, up = _unparen(cmp)
+        if up is not None and up.type == "binary_expression":
+            op = up.child_by_field_name("operator")
+            if op is not None and _text(op) == "&&":
+                cond, up = _unparen(up)
+        if up is None or up.type != "if_statement":
+            return False
+        test = up.child_by_field_name("condition")
+        if test is None or test.id != cond.id or up.child_by_field_name("alternative"):
+            return False
+        body = up.child_by_field_name("consequence")
+        if body is None:
+            return False
+        stmts = [body]
+        while len(stmts) == 1 and stmts[0].type in ("statement_block", "block", "statement_list"):
+            stmts = [c for c in stmts[0].named_children if "comment" not in c.type]
+        return all(self.ends_loop(x) for x in stmts)
+
+    def used(self, node: Node) -> bool:
         parent = node.parent
         if parent is not None and parent.type == "parenthesized_expression":
             node, parent = parent, parent.parent
@@ -943,8 +1010,12 @@ class _Dispatches:
         t = parent.type
         if t == "binary_expression":
             op = parent.child_by_field_name("operator")
-            return op is not None and _text(op) in _COMPARE
+            return op is not None and _text(op) in _COMPARE and not self.stop_check(parent)
         if t in ("arguments", "argument_list"):
+            call = parent.parent  # java: "run".equals(x.getName())
+            name = call.child_by_field_name("name") if call is not None else None
+            if call is not None and call.type == "method_invocation" and _text(name) in _EQUALS:
+                return not self.stop_check(call)
             return True
         if t in ("subscript_expression", "index_expression"):
             idx = parent.child_by_field_name("index")
@@ -962,6 +1033,7 @@ class _Dispatches:
                 and obj.id == node.id
                 and name is not None
                 and (_text(name) in _EQUALS)
+                and not self.stop_check(parent)
             )
         return False
 
