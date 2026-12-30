@@ -83,10 +83,11 @@ ADR-0026 O4 records why. This ADR records how `scripts/select_fresh.py` implemen
     - the labels schema and the loader's rules (`bench/labels.py`), including that `tools` lists are sorted;
     - the anchors, against the pinned tree.
   - **Reporting.** Claude reports only the folders that fail, with the errors written so they can go straight back to the labeller. `~/orthrus-labelling/status.md` holds one row per repository, plus the running stop-rule count.
-  - **Committing.** A file that passes goes into `bench/fresh/<owner>__<name>/labels.yaml` byte for byte (JSON is YAML). Labels go in `bench(labels): fresh …` commits, after the operator's "go" and before any scan.
+  - **Committing.** A file that passes goes into `bench/fresh/<owner>__<name>/labels.yaml` byte for byte (JSON is YAML), with only the O7 decisions applied, and the reply is kept beside it as `labeller_report.md`. Labels go in `bench(labels): fresh …` commits, after the operator's "go" and before any scan.
   - **Never run on these trees:** no detector, scanner or scorer. Claude reads them only as far as fetching, pinning and the anchor check need.
   - **No permission classes (operator, 2026-12-29).** The prompt tells the labeller never to include `permission_classes`. ADR-0029 O8's plan to label them on this set is withdrawn.
   - **Notes (operator, 2026-12-29).** The prompt requires a `note` on every negative and uncertain label, as the loader does, and its self-check tests for it.
+  - **`enabled` (operator, 2026-12-30).** The prompt said `enabled` was only for entries explicitly enabled or disabled, but ADR-0002 D4 and the loader require it on every `mcp_server_config` label. The prompt now says: "required on every mcp_server_config label: false if the entry is explicitly disabled, otherwise true."
 
 ### O6. Freezing the detectors before the capture (operator, 2026-12-29)
 - **(a) Freeze at a tag, and guard it with a test. Chosen.**
@@ -96,9 +97,28 @@ ADR-0026 O4 records why. This ADR records how `scripts/select_fresh.py` implemen
   - `tests/meta/test_detector_freeze.py` fails if `src/orthrus/discover/` or `policy/` differ from the tag while `bench/fresh/` exists (`bench/freeze.py`). If the tag is missing, the test fails rather than passes.
 - (b) Freeze by convention only. Rejected: nothing would catch an accidental change before the one scoring.
 
+### O7. Label corrections by the architect (operator, 2026-12-30; relabel R04)
+- **Context.**
+  - The labeller's answers for the first 15 folders were written before the ADR-0002 D2 clarification of 2026-12-29 on structured-output retry loops.
+  - Three answers also failed the check on `attributes.enabled`, because of the prompt gap in O5.
+  - The labeller was unavailable: its accounts were rate-limited, and five of its chats had been deleted.
+- **(a) The architect corrects the labels, each change listed with its reason. Chosen.**
+  - The project architect (Claude, in the chat that reviews labels) made the changes, on the operator's instruction. This was after the rule clarification and before any detector, scanner or scorer ran on any fresh-set repository, with the detectors and policy frozen (O6).
+  - **What was reviewed:** every positive label in the 15 answers, against the code at its pinned commit. Negative labels were not reviewed.
+  - **The decision file:** `bench/fresh/architect_relabel.md`. It lists every change with its folder, label, action, new note and reason:
+    - flips to negative: `polarity` negative, `rule` D2, no attributes, the given note;
+    - flips to uncertain: `polarity` uncertain, `rule` D3, no attributes, the given note;
+    - attribute additions: `"enabled": true`, on labels that stay positive.
+  - **Applying it.** `scripts/fresh_kit.py check` applies the file mechanically:
+    - It rewrites only the label objects the file names and keeps every other byte of the labeller's JSON block. It refuses if the result differs from the labeller's data in anything beyond the decisions.
+    - It refuses a decision that names a missing label, a label that is not positive, an attribute already set, or a folder with no answer.
+    - Each `answer.md` is unchanged, and is kept as `labeller_report.md`.
+  - **The delta ledger:** relabel line `R04` (ADR-0014 O7). Its dev-set counts do not change, because no dev label changed. The line records that labels changed while the detectors did not.
+- (b) Wait for the labeller, or relabel the 15 repositories in new chats. Rejected for now: the accounts were rate-limited, the deleted chats lost the labeller's context, and the corrections are listed and mechanical.
+
 ## Decision
 
-Adopt O1(b) and O2(a) (operator, 2026-12-29), and O3(a), O4(a), O5(a) and O6(a). `QUALIFIERS` in `scripts/select_fresh.py` is `stars:>=10 archived:false`.
+Adopt O1(b) and O2(a) (operator, 2026-12-29), O3(a), O4(a), O5(a) and O6(a), and O7(a) (operator, 2026-12-30). `QUALIFIERS` in `scripts/select_fresh.py` is `stars:>=10 archived:false`.
 
 ## Consequences
 
@@ -111,8 +131,8 @@ Adopt O1(b) and O2(a) (operator, 2026-12-29), and O3(a), O4(a), O5(a) and O6(a).
 
 - GitHub REST API, "Search": https://docs.github.com/en/rest/search/search ("up to 1,000 results for each search", 30 requests a minute when authenticated, `per_page` at most 100, `incomplete_results` on a timeout), accessed 2026-12-19.
 - GitHub Docs, "Searching for repositories": https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories (`topic:`, `stars:`, `archived:`, `created:` with date-time ranges; forks only with `fork:true` or `fork:only`), accessed 2026-12-19.
-- ADR-0003 Amendment A2; ADR-0012 (eligibility, O10 to O12); ADR-0026 O1(a) and O4.
+- ADR-0003 Amendment A2; ADR-0012 (eligibility, O10 to O12); ADR-0026 O1(a) and O4; ADR-0002 D2 (clarification of 2026-12-29) and D4; ADR-0014 O7 (relabel lines).
 
 ## Status
 
-Proposed 2026-12-19. Accepted 2026-12-29: the operator chose O1(b) and O2(a), and added O6 and the O5 kit (without permission classes).
+Proposed 2026-12-19. Accepted 2026-12-29: the operator chose O1(b) and O2(a), and added O6 and the O5 kit (without permission classes). Amended 2026-12-30: O7, the architect's corrections (R04).

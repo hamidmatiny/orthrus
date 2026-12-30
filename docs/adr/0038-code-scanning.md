@@ -47,6 +47,12 @@ Adopt O1(a), O2(a) and O3(a) (operator, 2026-12-29): CodeQL `security-extended` 
 - Each alert is either fixed in code or dismissed with a written reason, and the Phase 13 gate report lists every dismissal.
 - The pin test (`tests/meta/test_pins.py`) covers the new workflow, as it covers every workflow.
 
+## Dismissals
+
+- **Alert #1, `py/overly-permissive-file`, `src/orthrus/identity/keys.py`** (operator, 2026-12-29). Dismissed with reason "won't fix" and the comment "trust file holds public keys only; private key is written 0o600".
+  - The flagged mask is the `0o644` that `keygen` passes to `_write_exclusive` for the trust file, which holds public keys that verifiers are meant to read.
+  - The private key goes through the same function with `0o600`.
+
 ## Sources
 
 - GitHub Docs, "CodeQL query suites": https://docs.github.com/en/code-security/code-scanning/managing-your-code-scanning-configuration/codeql-query-suites (`default`, `security-extended`, `security-and-quality`), accessed 2026-12-19.
@@ -57,4 +63,4 @@ Adopt O1(a), O2(a) and O3(a) (operator, 2026-12-29): CodeQL `security-extended` 
 
 ## Status
 
-Proposed 2026-12-19. Accepted 2026-12-29 (operator: O2(a), O3(a)).
+Proposed 2026-12-19. Accepted 2026-12-29 (operator: O2(a), O3(a)). Amended 2026-12-29 (alert #1 dismissed).

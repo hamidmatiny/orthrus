@@ -45,6 +45,7 @@ You are an independent labeller for a research benchmark. Your job is to find **
 
 **Negative (rule `D2`):** record negatives **only where a detector could plausibly fire**, so precision is measured on hard cases:
 - a single LLM call with no tools, or with a tool schema used only to force structured output (the tool is never executed);
+- a loop that gives the model one or more "answer" tools and returns as soon as one call succeeds, feeding the tool result back only after a failed or invalid call, is structured output with retries: negative (D2, note starting "structured-output retry"). It is a positive only when the loop continues after successful tool calls, so the model takes further steps using their results.
 - a chat loop where a human supplies every turn and no tools run;
 - a framework agent with no tools and no built-in actions (a chat wrapper);
 - prompts, agent descriptions, comments, docstrings or string literals that merely mention agents;
@@ -98,7 +99,7 @@ Field rules:
   - `model_provider`: exactly one of `openai`, `anthropic`, `google`, `aws`, `azure`, `mistral`, `xai`, `groq`, `openrouter`, `ollama`, `unknown`. If the provider is chosen at runtime from several, use `unknown`.
   - `tools`: tool names exactly as the code declares them, **sorted alphabetically**.
   - `credential_refs`: environment variable or secret **names** only (e.g. `ANTHROPIC_API_KEY`), never values.
-  - `enabled`: only for MCP entries that are explicitly enabled or disabled.
+  - `enabled`: required on every mcp_server_config label: false if the entry is explicitly disabled, otherwise true.
   - **Never** include `permission_classes`.
 - `note`: one short sentence. **Required for `negative` and `uncertain` labels** (say why it is not an agent, or what is unclear); optional for `positive`.
 

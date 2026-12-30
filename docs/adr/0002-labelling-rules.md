@@ -75,6 +75,7 @@ Entries that are explicitly disabled in the file (`"disabled": true`, `enabled =
 Labellers record negatives where a plausible detector might fire, so precision is measured on hard cases, not only on empty files.
 
 - A single LLM call with no tools, or with a tool schema used only to force structured output (the tool is never executed).
+- *Clarification (operator, 2026-12-29, made before any fresh-set scoring and consistent with the existing labels MERIDIAN L0004, BOURSE L0001–L0002 and dev fixture L0030):* A loop that gives the model one or more "answer" tools and returns as soon as one call succeeds, feeding the tool result back only after a failed or invalid call, is structured output with retries: negative (D2, note starting "structured-output retry"). It is a positive only when the loop continues after successful tool calls, so the model takes further steps using their results.
 - A chat loop where a human supplies every turn and no tools are executed.
 - Prompts, agent descriptions or code in documentation: Markdown, reStructuredText, docstrings, comments, string literals.
 - Commented-out code or config.

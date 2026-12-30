@@ -295,3 +295,197 @@ def test_the_fix_message_lists_each_error() -> None:
     msg = kit.fix_message(kit.Result("01-a__b", "a/b", "fail", ("one", "two")))
     assert msg.startswith("Your labels for a/b failed the mechanical check.")
     assert msg.endswith("\n- one\n- two\n")
+
+
+# ------------------------------------------------------------------ architect decisions (O7)
+RELABEL_DOC = """# Relabel
+
+## Changes
+
+| Folder | Label | Action | New `note` | Reason |
+|---|---|---|---|---|
+| 01 | L0001 | to negative (D2) | structured-output retry: one `submit` tool | rule |
+| 02 | L0003 | to uncertain (D3) | cannot tell | why |
+
+## Attribute additions (labels that stay positive)
+
+| Folder | Label | Add |
+|---|---|---|
+| 01 | L0002 | `"enabled": true` |
+
+## Confirmed as labelled (stay positive)
+
+| Folder | Label | Action | New `note` | Reason |
+|---|---|---|---|---|
+| 09 | L0009 | to negative (D2) | ignored: not a decision table | x |
+"""
+
+
+def test_the_relabel_tables_are_parsed() -> None:
+    assert kit.parse_relabel(RELABEL_DOC) == [
+        kit.Change("01", "L0001", "negative", "structured-output retry: one `submit` tool"),
+        kit.Change("02", "L0003", "uncertain", "cannot tell"),
+        kit.Change("01", "L0002", "add", add=(("enabled", True),)),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("row", "message"),
+    [
+        ("| 01 | L0001 | to positive | n | r |", "unknown action or empty note"),
+        ("| 01 | L0001 | to negative (D2) |  | r |", "unknown action or empty note"),
+        ("| 1 | L0001 | to negative (D2) | n | r |", "bad folder or label"),
+        ("| 01 | L0001 | to negative (D2) | n |", "needs 5 cells"),
+    ],
+)
+def test_a_bad_relabel_row_is_refused(row: str, message: str) -> None:
+    doc = "## Changes\n\n| Folder | Label | Action | New `note` | Reason |\n|---|---|---|---|---|\n"
+    with pytest.raises(kit.KitError, match=message):
+        kit.parse_relabel(doc + row + "\n")
+
+
+def test_a_bad_attribute_addition_is_refused() -> None:
+    doc = "## Attribute additions (labels that stay positive)\n\n| 01 | L0001 | `enabled` |\n"
+    with pytest.raises(kit.KitError, match="bad attribute"):
+        kit.parse_relabel(doc)
+
+
+def test_a_label_named_twice_is_refused() -> None:
+    doc = RELABEL_DOC.replace("| 01 | L0002 | `", "| 01 | L0001 | `")
+    with pytest.raises(kit.KitError, match="01 L0001 is named more than once"):
+        kit.parse_relabel(doc)
+
+
+def _block(labels: list[dict[str, object]]) -> str:
+    return kit.extract_json(_answer(labels))
+
+
+def test_without_decisions_the_block_is_unchanged() -> None:
+    text = _block([_label()])
+    assert kit.apply_changes(text, []) is text
+
+
+def test_a_flip_rewrites_only_its_label_and_keeps_every_other_byte() -> None:
+    other = _label(id="L0002")
+    text = _block([_label(), other]).replace('[\n    "t"\n   ]', '["t"]')
+    flip = kit.Change("01", "L0001", "negative", "structured-output retry: x")
+    new = kit.apply_changes(text, [flip])
+    first, second = json.loads(new)["labels"]
+    assert (first["polarity"], first["rule"], first["note"]) == (
+        "negative",
+        "D2",
+        "structured-output retry: x",
+    )
+    assert "attributes" not in first and first["kind"] == "framework_agent"
+    assert second == other
+    tail = text[text.index('"id": "L0002"') :]
+    assert new.endswith(tail)
+    assert new.startswith(text[: text.index('"id": "L0001"')])
+
+
+def test_to_uncertain_sets_d3() -> None:
+    new = kit.apply_changes(_block([_label()]), [kit.Change("01", "L0001", "uncertain", "u")])
+    [lab] = json.loads(new)["labels"]
+    assert (lab["polarity"], lab["rule"], lab["note"]) == ("uncertain", "D3", "u")
+    assert "attributes" not in lab
+
+
+def test_an_addition_keeps_the_label_positive() -> None:
+    add = kit.Change("01", "L0001", "add", add=(("enabled", True),))
+    [lab] = json.loads(kit.apply_changes(_block([_label()]), [add]))["labels"]
+    assert lab["polarity"] == "positive"
+    assert lab["attributes"] == {"framework": "openai-agents", "tools": ["t"], "enabled": True}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (kit.Change("01", "L0009", "negative", "n"), "no such label"),
+        (kit.Change("01", "L0002", "negative", "n"), "the label is not positive"),
+        (kit.Change("01", "L0001", "add", add=(("tools", ["t"]),)), "tools is already set"),
+    ],
+)
+def test_a_decision_that_does_not_fit_the_answer_is_refused(change: object, message: str) -> None:
+    neg = _label(id="L0002", polarity="negative", rule="D2", note="n")
+    del neg["attributes"]
+    with pytest.raises(kit.KitError, match=message):
+        kit.apply_changes(_block([_label(), neg]), [change])
+
+
+def test_the_check_applies_the_decisions_and_counts_them(bench: Path, tmp_path: Path) -> None:
+    flip = kit.Change("01", "L0001", "negative", "structured-output retry: x")
+    r = kit.check_answer(
+        _entry(bench),
+        _answer([_label()]),
+        tmp_path / "s",
+        bench / "fresh" / "manifest.yaml",
+        [flip],
+    )
+    assert (r.status, r.positives, r.negatives, r.changes) == ("pass", 0, 1, 1)
+    assert json.loads(r.text)["labels"][0]["polarity"] == "negative"
+
+
+def test_decisions_for_a_malformed_answer_are_refused(bench: Path, tmp_path: Path) -> None:
+    flip = kit.Change("01", "L0001", "negative", "n")
+    answer = '```json\n{"corpus": "fresh", "repo": "acme/bot", "labels": [1]}\n```\n'
+    with pytest.raises(kit.KitError, match="malformed answer"):
+        kit.check_answer(
+            _entry(bench), answer, tmp_path / "s", bench / "fresh" / "manifest.yaml", [flip]
+        )
+
+
+def test_status_marks_a_relabelled_repository() -> None:
+    r = kit.Result("01-a__b", "a/b", "pass", (), 1, 2, 0, 3)
+    assert "| 01 | a/b | 1 | 2 | 0 | pass (3 architect changes) |" in kit.render_status([r], 60, 20)
+
+
+def test_run_check_writes_the_labels_file_and_the_report(bench: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    folder = out / "01-acme__bot"
+    folder.mkdir(parents=True)
+    answer = _answer([_label()])
+    (folder / "answer.md").write_text(answer, encoding="utf-8")
+    manifest = bench / "fresh" / "manifest.yaml"
+    flip = kit.Change("01", "L0001", "negative", "structured-output retry: x")
+    entries = load_manifest("fresh", bench)
+    [r] = kit.run_check(entries, out, tmp_path / "s", manifest, [flip], bench / "fresh")
+    repo_dir = bench / "fresh" / "acme__bot"
+    assert json.loads(r.text)["labels"][0]["polarity"] == "negative"
+    assert (repo_dir / "labels.yaml").read_text(encoding="utf-8") == r.text
+    assert (folder / "labels.json").read_text(encoding="utf-8") == r.text
+    assert (repo_dir / "labeller_report.md").read_text(encoding="utf-8") == answer
+    assert (folder / "answer.md").read_text(encoding="utf-8") == answer
+    (folder / "answer.md").write_text(_answer([_label(anchor="nope")]), encoding="utf-8")
+    [r] = kit.run_check(entries, out, tmp_path / "s", manifest, [], bench / "fresh")
+    assert r.status == "fail"
+    assert not (repo_dir / "labels.yaml").exists()
+    assert not (repo_dir / "labeller_report.md").exists()
+
+
+def test_a_decision_for_a_folder_without_an_answer_is_refused(bench: Path, tmp_path: Path) -> None:
+    (tmp_path / "out" / "01-acme__bot").mkdir(parents=True)
+    manifest = bench / "fresh" / "manifest.yaml"
+    entries = load_manifest("fresh", bench)
+    for folder in ("01", "02"):
+        flip = kit.Change(folder, "L0001", "negative", "n")
+        with pytest.raises(kit.KitError, match=f"folder {folder} has no answer"):
+            kit.run_check(entries, tmp_path / "out", tmp_path / "s", manifest, [flip])
+
+
+def test_the_committed_relabel_file_parses() -> None:
+    path = REPO / "bench" / "fresh" / "architect_relabel.md"
+    if not path.is_file():
+        pytest.skip("no relabel file yet")
+    changes = kit.parse_relabel(path.read_text(encoding="utf-8"))
+    assert {c.action for c in changes} == {"negative", "uncertain", "add"}
+
+
+def test_a_rewrite_that_changes_more_than_the_decisions_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    text = _block([_label(), _label(id="L0002")])
+    spans = kit._label_spans(text)
+    monkeypatch.setattr(kit, "_label_spans", lambda _t: [spans[0], spans[0]])
+    both = [kit.Change("01", i, "negative", "n") for i in ("L0001", "L0002")]
+    with pytest.raises(kit.KitError, match="changed more than the decisions"):
+        kit.apply_changes(text, both)

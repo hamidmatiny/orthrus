@@ -8,11 +8,15 @@
 the cache, no top-level folder) and ``prompt.md`` (the template with the repository and commit
 filled in). The trees must be fetched first (``scripts/fetch_corpus.py --set fresh``).
 
-``check`` reads every ``answer.md``, extracts its single JSON block and checks it, unchanged, with
-the labels schema, the loader (``bench.labels.load_label_file``) and the anchor check against the
-pinned tree. It writes ``check.txt`` in each checked folder, ``DIR/status.md`` and, for each
-passing folder, ``labels.json``, the JSON block byte for byte. It never edits a label, and it
-never runs a detector, scanner or scorer.
+``check`` reads every ``answer.md`` and extracts its single JSON block. If
+``bench/fresh/architect_relabel.md`` exists, it applies that file's decisions (ADR-0037 O7) and
+nothing else: only the label objects named there are rewritten, and every other byte of the
+block is kept. It checks the result with the labels schema, the loader
+(``bench.labels.load_label_file``) and the anchor check against the pinned tree. It writes
+``check.txt`` in each checked folder, ``DIR/status.md`` and, for each passing folder,
+``labels.json`` and ``bench/fresh/<owner>__<name>/labels.yaml`` (the checked block) with
+``labeller_report.md`` (a copy of ``answer.md``). It never changes ``answer.md``, and it never
+runs a detector, scanner or scorer.
 
 The default DIR is ``~/orthrus-labelling``.
 """
@@ -25,6 +29,7 @@ import re
 import shutil
 import sys
 import zipfile
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -39,6 +44,7 @@ TEMPLATE = (
 REPO_PLACEHOLDER = "<OWNER/REPO>"
 COMMIT_PLACEHOLDER = "<FULL 40-CHARACTER COMMIT SHA>"
 CORPUS = "fresh"
+RELABEL = "architect_relabel.md"
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 _JSON_BLOCK = re.compile(r"^```json[ \t]*\n(.*?)^```[ \t]*$", re.DOTALL | re.MULTILINE)
 
@@ -120,6 +126,119 @@ def extract_json(answer: str) -> str:
 
 
 @dataclass(frozen=True)
+class Change:
+    """One decision of the architect's relabel file (ADR-0037 O7)."""
+
+    folder: str  # the two-digit folder number, e.g. "04"
+    label: str
+    action: str  # "negative", "uncertain" or "add"
+    note: str = ""
+    add: tuple[tuple[str, object], ...] = ()
+
+
+_ACTIONS = {"to negative (D2)": "negative", "to uncertain (D3)": "uncertain"}
+_NEW_RULE = {"negative": "D2", "uncertain": "D3"}
+_SECTIONS = {"## Changes": 5, "## Attribute additions (labels that stay positive)": 3}
+
+
+def parse_relabel(text: str) -> list[Change]:
+    """The decisions in the tables of the "Changes" and "Attribute additions" sections."""
+    changes: list[Change] = []
+    section = ""
+    for line in text.splitlines():
+        if line.startswith("## "):
+            section = line.strip()
+            continue
+        if section not in _SECTIONS or not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[0] == "Folder" or set("".join(cells)) <= {"-"}:
+            continue
+        if len(cells) != _SECTIONS[section]:
+            raise KitError(f"{RELABEL}: a row of {section!r} needs {_SECTIONS[section]} cells")
+        folder, label = cells[0], cells[1]
+        if not re.fullmatch(r"[0-9]{2}", folder) or not re.fullmatch(r"L[0-9]{4}", label):
+            raise KitError(f"{RELABEL}: bad folder or label in row {line!r}")
+        if len(cells) == 5:
+            if cells[2] not in _ACTIONS or not cells[3]:
+                raise KitError(f"{RELABEL}: {folder} {label}: unknown action or empty note")
+            changes.append(Change(folder, label, _ACTIONS[cells[2]], cells[3]))
+            continue
+        try:
+            add = json.loads("{" + cells[2].strip("`") + "}")
+        except json.JSONDecodeError as exc:
+            raise KitError(f"{RELABEL}: {folder} {label}: bad attribute {cells[2]!r}") from exc
+        changes.append(Change(folder, label, "add", add=tuple(sorted(add.items()))))
+    seen: set[tuple[str, str]] = set()
+    for c in changes:
+        if (c.folder, c.label) in seen:
+            raise KitError(f"{RELABEL}: {c.folder} {c.label} is named more than once")
+        seen.add((c.folder, c.label))
+    return changes
+
+
+def _label_spans(text: str) -> list[tuple[int, int]]:
+    """Where each object of the top-level "labels" array starts and ends in ``text``."""
+    decoder = json.JSONDecoder()
+    found = re.search(r'"labels"\s*:\s*\[', text)
+    if found is None:
+        raise KitError('the JSON block has no "labels" array')
+    spans: list[tuple[int, int]] = []
+    pos = found.end()
+    while True:
+        pos = len(text) - len(text[pos:].lstrip())
+        if text[pos] == "]":
+            return spans
+        _, end = decoder.raw_decode(text, pos)
+        spans.append((pos, end))
+        pos = len(text) - len(text[end:].lstrip())
+        pos += 1 if text[pos] == "," else 0
+
+
+def apply_changes(text: str, changes: list[Change]) -> str:
+    """``text`` with only the named label objects rewritten; every other byte stays."""
+    if not changes:
+        return text
+    data = json.loads(text)
+    labels = data["labels"]
+    by_id = {lab["id"]: i for i, lab in enumerate(labels)}
+    touched = set()
+    for c in changes:
+        if c.label not in by_id:
+            raise KitError(f"{RELABEL}: {c.folder} {c.label}: no such label")
+        lab = labels[by_id[c.label]]
+        if lab["polarity"] != "positive":
+            raise KitError(f"{RELABEL}: {c.folder} {c.label}: the label is not positive")
+        if c.action == "add":
+            for key, value in c.add:
+                if key in lab.get("attributes", {}):
+                    raise KitError(f"{RELABEL}: {c.folder} {c.label}: {key} is already set")
+                lab.setdefault("attributes", {})[key] = value
+        else:
+            lab["polarity"], lab["rule"] = c.action, _NEW_RULE[c.action]
+            lab.pop("attributes", None)
+            lab["note"] = c.note
+        touched.add(by_id[c.label])
+    spans = _label_spans(text)
+    out, last = [], 0
+    for i, (start, end) in enumerate(spans):
+        if i not in touched:
+            continue
+        indent = start - (text.rfind("\n", 0, start) + 1)
+        body = json.dumps(labels[i], indent=2, ensure_ascii=False)
+        out += [text[last:start], body.replace("\n", "\n" + " " * indent)]
+        last = end
+    new = "".join(out) + text[last:]
+    try:
+        same = json.loads(new) == data
+    except json.JSONDecodeError:
+        same = False
+    if not same:
+        raise KitError(f"{RELABEL}: rewriting the labels changed more than the decisions")
+    return new
+
+
+@dataclass(frozen=True)
 class Result:
     folder: str
     repo: str
@@ -128,10 +247,16 @@ class Result:
     positives: int = 0
     negatives: int = 0
     uncertain: int = 0
+    changes: int = 0
+    text: str = ""  # the checked JSON block, decisions applied
 
 
-def check_answer(entry: Entry, answer: str, staging: Path, manifest: Path) -> Result:
-    """Check one answer with the schema, the loader and the anchors; never changes a label."""
+def check_answer(
+    entry: Entry, answer: str, staging: Path, manifest: Path, changes: Sequence[Change] = ()
+) -> Result:
+    """Check one answer, with the architect's decisions for it applied, with the schema, the
+    loader and the anchors. A decision that cannot be applied raises KitError: it is an error
+    in the decision file, not in the answer."""
     try:
         text = extract_json(answer)
     except KitError as exc:
@@ -148,6 +273,13 @@ def check_answer(entry: Entry, answer: str, staging: Path, manifest: Path) -> Re
             problems.append(f'"repo" must be "{entry.repo}", not {json.dumps(raw.get("repo"))}')
     if problems:
         return Result("", entry.repo, "fail", tuple(problems))
+    if changes:
+        well_formed = isinstance(raw.get("labels"), list) and all(
+            isinstance(lab, dict) and {"id", "polarity"} <= lab.keys() for lab in raw["labels"]
+        )
+        if not well_formed:
+            raise KitError(f"{RELABEL}: decisions name labels of a malformed answer ({entry.repo})")
+        text = apply_changes(text, list(changes))
     bench = staging / "bench"
     path = bench / CORPUS / entry.repo.replace("/", "__") / "labels.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -171,6 +303,8 @@ def check_answer(entry: Entry, answer: str, staging: Path, manifest: Path) -> Re
         counts["positive"],
         counts["negative"],
         counts["uncertain"],
+        len(changes),
+        text,
     )
 
 
@@ -201,8 +335,9 @@ def render_status(results: list[Result], min_positives: int, min_repos: int) -> 
         if r.status == "pending":
             rows.append(f"| {nn} | {r.repo} | | | | pending (no answer.md) |")
         elif r.status == "pass":
+            check = f"pass ({r.changes} architect changes)" if r.changes else "pass"
             rows.append(
-                f"| {nn} | {r.repo} | {r.positives} | {r.negatives} | {r.uncertain} | pass |"
+                f"| {nn} | {r.repo} | {r.positives} | {r.negatives} | {r.uncertain} | {check} |"
             )
         else:
             rows.append(f"| {nn} | {r.repo} | | | | fail ({len(r.problems)} errors) |")
@@ -230,7 +365,21 @@ def fix_message(r: Result) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run_check(entries: list[Entry], out: Path, staging: Path, manifest: Path) -> list[Result]:
+def run_check(
+    entries: list[Entry],
+    out: Path,
+    staging: Path,
+    manifest: Path,
+    changes: Sequence[Change] = (),
+    labels_out: Path | None = None,
+) -> list[Result]:
+    """Check every folder in walk order. With ``labels_out`` (``bench/fresh``), each passing
+    repository's checked block is written there as ``labels.yaml``, with ``labeller_report.md``
+    a copy of its ``answer.md``; a failing one has both removed."""
+    names = {folder_name(i, e.repo)[:2]: folder_name(i, e.repo) for i, e in enumerate(entries, 1)}
+    for c in changes:
+        if c.folder not in names or not (out / names[c.folder] / "answer.md").is_file():
+            raise KitError(f"{RELABEL}: {c.folder} {c.label}: folder {c.folder} has no answer")
     results = []
     for i, entry in enumerate(entries, start=1):
         name = folder_name(i, entry.repo)
@@ -241,17 +390,24 @@ def run_check(entries: list[Entry], out: Path, staging: Path, manifest: Path) ->
         if not answer.is_file():
             results.append(Result(name, entry.repo, "pending"))
             continue
-        r = check_answer(entry, answer.read_text(encoding="utf-8"), staging / name, manifest)
+        mine = [c for c in changes if c.folder == name[:2]]
+        r = check_answer(entry, answer.read_text(encoding="utf-8"), staging / name, manifest, mine)
         r = replace(r, folder=name)
         results.append(r)
+        repo_dir = labels_out / entry.repo.replace("/", "__") if labels_out else None
         if r.status == "pass":
             (folder / "check.txt").write_text("pass\n", encoding="utf-8")
-            (folder / "labels.json").write_text(
-                extract_json(answer.read_text(encoding="utf-8")), encoding="utf-8"
-            )
+            (folder / "labels.json").write_text(r.text, encoding="utf-8")
+            if repo_dir is not None:
+                repo_dir.mkdir(parents=True, exist_ok=True)
+                (repo_dir / "labels.yaml").write_text(r.text, encoding="utf-8")
+                shutil.copyfile(answer, repo_dir / "labeller_report.md")
         else:
             (folder / "check.txt").write_text(fix_message(r), encoding="utf-8")
             (folder / "labels.json").unlink(missing_ok=True)
+            if repo_dir is not None:
+                (repo_dir / "labels.yaml").unlink(missing_ok=True)
+                (repo_dir / "labeller_report.md").unlink(missing_ok=True)
     return results
 
 
@@ -272,7 +428,16 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"made {name}")
             return 0
         staging = cache_dir() / "fresh-check"
-        results = run_check(entries, args.out, staging, BENCH / CORPUS / "manifest.yaml")
+        relabel = BENCH / CORPUS / RELABEL
+        changes = parse_relabel(relabel.read_text(encoding="utf-8")) if relabel.is_file() else []
+        results = run_check(
+            entries,
+            args.out,
+            staging,
+            BENCH / CORPUS / "manifest.yaml",
+            changes,
+            BENCH / CORPUS,
+        )
         (args.out / "status.md").write_text(
             render_status(results, MIN_POSITIVES, MIN_POSITIVE_REPOS), encoding="utf-8"
         )
