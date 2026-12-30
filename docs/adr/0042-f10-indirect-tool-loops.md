@@ -73,6 +73,11 @@ Adopt (a) as fix F10 (ADR-0040 O1, O5).
 - Every other use counts as before: another comparison, a switch, an index, an argument, or a comparison whose branch does other work.
 - This applies in all four languages. If it removes the shuttleslide positive, that loss is reported and kept. It is the same step F10 (ledger id F10b), and it gets its own delta line.
 
+**Result and wording clarification (2026-12-30), recorded before F10b's code.**
+- F10 as committed reports `answer_retry.py` (line 26), so the tightening applies.
+- "The whole condition of an `if`" is read as: the condition, **or one operand of an `and` that forms the condition**. Without that reading, shuttleslide's `if call.name == "finish_slide" and result.ok:` would escape the rule on a technicality. The operator's instruction is that a single literal comparison that only ends the loop does not count, and that a shuttleslide loss is kept, not recovered.
+- "A comparison" means `==` or `!=` (`===` and `!==` in TypeScript), or Java's `.equals("...")` / `.equalsIgnoreCase("...")`, with a string literal on the other side.
+
 ## Sources
 
 - ADR-0002 D1, D2 and its clarification of 2026-12-29; ADR-0015 (raw-loop matcher); ADR-0027 O3 (draws); ADR-0040 (P1, O5).
