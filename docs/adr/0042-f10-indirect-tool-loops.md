@@ -78,6 +78,23 @@ Adopt (a) as fix F10 (ADR-0040 O1, O5).
 - "The whole condition of an `if`" is read as: the condition, **or one operand of an `and` that forms the condition**. Without that reading, shuttleslide's `if call.name == "finish_slide" and result.ok:` would escape the rule on a technicality. The operator's instruction is that a single literal comparison that only ends the loop does not count, and that a shuttleslide loss is kept, not recovered.
 - "A comparison" means `==` or `!=` (`===` and `!==` in TypeScript), or Java's `.equals("...")` / `.equalsIgnoreCase("...")`, with a string literal on the other side.
 
+## Amendment A2: F10b accepted as a one-off operator override of the 0.02 rule (operator, 2026-12-30)
+
+**What happened.**
+- F10b (the A1 stop-check tightening) was scored on 2026-12-30 and refused by the 0.02 rule (ADR-0013 O8): dev3/all dF1 −0.1288, dev3/other dF1 −0.8000. No line was appended.
+- Its other results: dev/all dF1 +0.0080 and dev/python dF1 +0.0267 (the retry fixture is no longer a false positive); dev-2 and author-dev unchanged.
+- Before F10b, line R05 recorded the two A1 fixture labels with F10 as committed (one more true positive and one more false positive on dev).
+
+**The decision.** The operator accepted F10b on 2026-12-30, after seeing the refused line, as a **one-off override, not a new rule**, because:
+- F10b only reverses F10's own gain on the same repository (shuttleslide), and that gain came through the stop check (`== "finish_slide"`) that Amendment A1 identified as not being dispatch;
+- against the state before F10, no stratum on any dev set is worse. dev-2, dev3 and author-dev are equal or better at 4 dp; dev's python stratum is better (0.9032 before F10, 0.9091 after F10b), though it has gained the two A1 fixture labels since.
+
+**How it is recorded.**
+- F10b's ledger line carries `operator_override`: the ADR, the decision date and the strata the 0.02 rule refused.
+- `bench/scorer/deltas.py` allows the override for fix id F10b only, named in the code. Any other refused fix is still refused.
+
+**F10's final gain, against the predicted upper bound:** dev-2 +1 (predicted +10), dev3 +0 (predicted +4). It remains marked single-repo evidence (A1): the dev-2 gain is one Go loop in one repository.
+
 ## Sources
 
 - ADR-0002 D1, D2 and its clarification of 2026-12-29; ADR-0015 (raw-loop matcher); ADR-0027 O3 (draws); ADR-0040 (P1, O5).
@@ -87,4 +104,4 @@ Adopt (a) as fix F10 (ADR-0040 O1, O5).
 
 ## Status
 
-Accepted 2026-12-30, as the rule written before F10's code. Amendment A1 accepted 2026-12-30 (operator): single-repo evidence, unproven until draw #2; the stop-check tightening is applied only if F10 reports the retry fixture.
+Accepted 2026-12-30, as the rule written before F10's code. Amendment A1 accepted 2026-12-30 (operator): single-repo evidence, unproven until draw #2; the stop-check tightening is applied only if F10 reports the retry fixture. Amendment A2 accepted 2026-12-30 (operator): F10b, a one-off override of the 0.02 rule; F10's final gain is dev-2 +1, dev3 +0.
