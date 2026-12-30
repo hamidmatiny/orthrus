@@ -2,8 +2,10 @@
 
 Every ``bench.scorer.run_dev.build`` on dev-2 or dev3 appends one line to
 ``<bench>/results/dev_scoring_runs.jsonl``: a sequence number, the corpus (dev2 or dev3), the
-git commit and whether the working tree had other changes, the detector and the totals. The lines
-are never rewritten.
+git commit and whether the working tree had other changes, the detector and the totals. When the
+tree has changes, the line also holds ``diff_sha256``, the SHA-256 of the bytes of
+``git diff HEAD --binary`` (the log itself excluded), so the run is tied to exact code. Untracked
+files are not in that diff. The lines are never rewritten.
 
 Runs of the test suite on the repository's own bench are not recorded: tests may not change
 ``bench/results/`` (the results guard). The only such test compares a fresh run with the committed
@@ -12,6 +14,7 @@ ledger and prints nothing else.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -30,6 +33,15 @@ def _git(repo: Path, *args: str) -> str:
         ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False
     )
     return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def _diff_sha256(repo: Path, exclude: str) -> str:
+    proc = subprocess.run(
+        ["git", "-C", str(repo), "diff", "HEAD", "--binary", "--", ".", exclude],
+        capture_output=True,
+        check=True,
+    )
+    return hashlib.sha256(proc.stdout).hexdigest()
 
 
 def record(bench: Path, report: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -52,6 +64,8 @@ def record(bench: Path, report: Mapping[str, Any]) -> dict[str, Any] | None:
         "detector": report["detector"],
         "totals": {k: report["micro"][k] for k in TOTALS},
     }
+    if line["dirty"]:
+        line["diff_sha256"] = _diff_sha256(repo, exclude)
     with log.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(line, sort_keys=True, separators=(",", ":")) + "\n")
     return line

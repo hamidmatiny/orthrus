@@ -7867,3 +7867,16 @@
   find: "OVERRIDES = {\"F10b\": {\"adr\": \"ADR-0042 A2\", \"decided\": \"2026-12-30\", \"by\": \"operator\"}}\n"
   replace: "OVERRIDES = {\n    \"F10b\": {\"adr\": \"ADR-0042 A2\", \"decided\": \"2026-12-30\", \"by\": \"operator\"},\n    \"F11\": {\"adr\": \"ADR-0042 A2\", \"decided\": \"2026-12-30\", \"by\": \"operator\"},\n}\n"
   tests: [tests/bench/test_deltas.py]
+# ---- the scoring-run record ties a dirty run to its diff (ADR-0040 O5, operator 2026-12-30)
+- id: E1289
+  description: "a dirty run does not record the SHA-256 of its diff"
+  file: bench/scoring_runs.py
+  find: "    if line[\"dirty\"]:\n        line[\"diff_sha256\"] = _diff_sha256(repo, exclude)\n"
+  replace: ""
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1290
+  description: "the recorded hash does not depend on the diff"
+  file: bench/scoring_runs.py
+  find: "    return hashlib.sha256(proc.stdout).hexdigest()\n"
+  replace: "    return hashlib.sha256(b\"\").hexdigest()\n"
+  tests: [tests/bench/test_scoring_runs.py]

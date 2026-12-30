@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -63,6 +64,23 @@ def test_the_log_itself_does_not_make_the_tree_dirty(tmp_path: Path) -> None:
     assert scoring_runs.record(bench, REPORT)["dirty"] is False  # type: ignore[index]
     (bench / "x.txt").write_text("changed\n", encoding="utf-8")
     assert scoring_runs.record(bench, REPORT)["dirty"] is True  # type: ignore[index]
+
+
+def test_a_dirty_run_records_the_sha256_of_its_diff(tmp_path: Path) -> None:
+    bench = _repo(tmp_path)
+    assert "diff_sha256" not in scoring_runs.record(bench, REPORT)  # type: ignore[operator]
+    (bench / "x.txt").write_text("changed\n", encoding="utf-8")
+    diff = subprocess.run(
+        ["git", "-C", str(tmp_path), "diff", "HEAD", "--binary", "--", "bench/x.txt"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    line = scoring_runs.record(bench, REPORT)
+    assert line["diff_sha256"] == hashlib.sha256(diff).hexdigest()  # type: ignore[index]
+    (bench / "x.txt").write_text("changed again\n", encoding="utf-8")
+    again = scoring_runs.record(bench, REPORT)
+    assert again["diff_sha256"] != line["diff_sha256"]  # type: ignore[index]
+    assert _lines(bench)[-1] == again
 
 
 @pytest.mark.parametrize("corpus_set", ["dev", "author_dev"])
