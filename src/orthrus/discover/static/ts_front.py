@@ -22,6 +22,7 @@ from orthrus.discover.static.ir import (
     NAME_READS,
     Alias,
     Call,
+    ClassDef,
     Dispatch,
     Draw,
     FileIR,
@@ -322,6 +323,8 @@ class _Front:
 
     def arg_nodes(self, node: Node) -> list[Node]:
         args = node.child_by_field_name("arguments")
+        if args is None and node.type == "constructor_initializer":  # C# : base(...)
+            args = next((c for c in node.named_children if c.type == "argument_list"), None)
         return [c for c in (args.named_children if args is not None else []) if c.type != "comment"]
 
     def callee_text(self, node: Node) -> str | None:
@@ -665,6 +668,72 @@ class _Front:
                 )
             )
 
+    # ------------------------------------------------------------------ ADR-0043 F11a
+    def bases(self, n: Node) -> list[str]:
+        """The class's base types as written, generic arguments dropped."""
+        found: list[Node] = []
+        for c in n.children:
+            if c.type == "class_heritage":  # TS/JS: extends_clause value
+                found += [
+                    v
+                    for e in c.children
+                    if e.type == "extends_clause"
+                    for v in [e.child_by_field_name("value")]
+                    if v is not None
+                ]
+            elif c.type in ("superclass", "base_list"):  # Java extends; C# : Base, IFace
+                found += c.named_children
+        return [t for t in (_text(b).split("<", 1)[0].strip() for b in found) if t]
+
+    def base_call_node(self, body: Node) -> Node | None:
+        """The first base-constructor call in the class body, not entering nested classes."""
+        stack = list(body.children)
+        while stack:
+            n = stack.pop(0)
+            if n.type in _CLASSES:
+                continue
+            fn = n.child_by_field_name("function") or n.child_by_field_name("constructor")
+            if n.type in ("call_expression", "explicit_constructor_invocation") and (
+                fn is not None and fn.type == "super"
+            ):
+                return n
+            if n.type == "constructor_initializer" and any(c.type == "base" for c in n.children):
+                return n
+            stack.extend(n.children)
+        return None
+
+    def classes(self, root: Node) -> None:
+        for n in _walk(root):
+            if n.type not in _CLASSES:
+                continue
+            name = _text(n.child_by_field_name("name"))
+            bases = self.bases(n)
+            if not name or not bases or name in self.ir.classes:
+                continue
+            body = n.child_by_field_name("body")
+            b = self.base_call_node(body) if body is not None else None
+            call = None
+            if b is not None:
+                named = [
+                    a
+                    for a in self.arg_nodes(b)
+                    if not (a.type == "argument" and a.child_by_field_name("name"))
+                ]
+                call = Call(
+                    callee="super",
+                    qualname="super",
+                    line_start=b.start_point[0] + 1,
+                    line_end=b.end_point[0] + 1,
+                    keys=self.keys_of(b),
+                    args=tuple(self.argument(a) for a in named),
+                )
+            self.ir.classes[name] = ClassDef(
+                name,
+                n.start_point[0] + 1,
+                tuple((t, resolve(t, self.ir.imports)) for t in bases),
+                call,
+            )
+
     # ------------------------------------------------------------------ ADR-0027 (TS/JS)
     def argument(self, node: Node) -> Value:
         v = self.value_of(node)
@@ -856,6 +925,9 @@ class _Front:
 _MEMBERS = ("member_expression", "selector_expression", "field_access")
 _COMPARE = frozenset({"==", "===", "!=", "!=="})
 _EQUALS = frozenset({"equals", "equalsIgnoreCase"})
+
+
+_CLASSES = frozenset({"class_declaration", "class"})  # ADR-0043: TS/JS, Java and C#
 
 
 def _folded(name: str) -> str:
@@ -1090,5 +1162,6 @@ def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
     front.imports(tree.root_node)
     front.calls(tree.root_node)
     front.facts(tree.root_node)
+    front.classes(tree.root_node)  # ADR-0043 F11a
     _Dispatches(front).record(tree.root_node)  # ADR-0042
     return ir

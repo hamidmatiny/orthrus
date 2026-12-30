@@ -11,6 +11,7 @@ from orthrus.discover.static.ir import (
     NAME_READS,
     Alias,
     Call,
+    ClassDef,
     Decorator,
     Dispatch,
     Draw,
@@ -207,6 +208,17 @@ class _Visitor(ast.NodeVisitor):
 
     visit_FunctionDef = visit_AsyncFunctionDef = _function
 
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        """ADR-0043 F11a: the class's bases and its ``super().__init__(...)`` call."""
+        bases = tuple(
+            (name, resolve(name, self.ir.imports))
+            for name in (dotted(b) for b in node.bases)
+            if name
+        )
+        if bases and node.name not in self.ir.classes:
+            self.ir.classes[node.name] = ClassDef(node.name, node.lineno, bases, _base_call(node))
+        self.generic_visit(node)
+
     def visit_Subscript(self, node: ast.Subscript) -> None:
         base = dotted(node.value)
         key = node.slice.value if isinstance(node.slice, ast.Constant) else None
@@ -242,6 +254,40 @@ class _Visitor(ast.NodeVisitor):
                 )
             )
         self.generic_visit(node)
+
+
+def _is_super_init(node: ast.Call) -> bool:
+    return (
+        isinstance(node.func, ast.Attribute)
+        and node.func.attr == "__init__"
+        and isinstance(node.func.value, ast.Call)
+        and isinstance(node.func.value.func, ast.Name)
+        and node.func.value.func.id == "super"
+    )
+
+
+def _class_own(cls: ast.ClassDef) -> Iterator[ast.AST]:
+    """Nodes of the class body, not descending into nested classes."""
+    stack: list[ast.AST] = [n for n in cls.body if not isinstance(n, ast.ClassDef)]
+    while stack:
+        node = stack.pop(0)
+        yield node
+        stack.extend(c for c in ast.iter_child_nodes(node) if not isinstance(c, ast.ClassDef))
+
+
+def _base_call(cls: ast.ClassDef) -> Call | None:
+    """The first ``super().__init__(...)`` in the class's own methods (ADR-0043 F11a)."""
+    for node in _class_own(cls):
+        if isinstance(node, ast.Call) and _is_super_init(node):
+            return Call(
+                callee="super",
+                qualname="super",
+                line_start=node.lineno,
+                line_end=node.end_lineno or node.lineno,
+                keys={kw.arg: _argument(kw.value) for kw in node.keywords if kw.arg},
+                args=tuple(_argument(a) for a in node.args),
+            )
+    return None
 
 
 # ---------------------------------------------------------------- ADR-0027 O3: tool execution

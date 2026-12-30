@@ -135,6 +135,18 @@ class Dispatch:
     base: str
 
 
+@dataclass(frozen=True)
+class ClassDef:
+    """A class declared in the file (ADR-0043 F11a): its base classes, each as written and
+    resolved through the file's imports, and the base-constructor call inside it, if any
+    (``super().__init__(...)``, ``super(...)``, ``base(...)``)."""
+
+    name: str
+    line: int
+    bases: tuple[tuple[str, str], ...]
+    base_call: Call | None = None
+
+
 # ADR-0042: the folded member and accessor names that read a tool call's name.
 NAME_READS = frozenset({"name", "toolname", "functionname", "getname", "gettoolname"})
 
@@ -163,6 +175,7 @@ class FileIR:
     aliases: list[Alias] = field(default_factory=list)
     draws: list[Draw] = field(default_factory=list)
     dispatches: list[Dispatch] = field(default_factory=list)  # ADR-0042
+    classes: dict[str, ClassDef] = field(default_factory=dict)  # ADR-0043: first of each name
 
     def bind(self, name: str, values: tuple[str, ...]) -> None:
         last = name.rsplit(".", 1)[-1]

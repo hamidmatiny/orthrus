@@ -7899,3 +7899,106 @@
   find: "\"status\", \"--porcelain\", \"--untracked-files=all\", \"--\", \".\"],"
   replace: "\"status\", \"--porcelain\", \"--untracked-files=no\", \"--\", \".\"],"
   tests: [tests/bench/test_run_dev.py]
+# ---- F11a: a same-file subclass of a listed agent class (ADR-0043)
+- id: E1294
+  description: "a subclass call is never matched to its base class"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    cls = ir.classes.get(call.callee)\n"
+  replace: "    cls = None\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1295
+  description: "any call in a file with a subclass is matched to that subclass"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    cls = ir.classes.get(call.callee)\n"
+  replace: "    cls = next(iter(ir.classes.values()), None)\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1296
+  description: "the base-constructor call is not read"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            sites = (call,) if base is None else (call, base)\n"
+  replace: "            sites = (call,)\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1297
+  description: "the subclass call's own arguments are not read"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            sites = (call,) if base is None else (call, base)\n"
+  replace: "            sites = (call,) if base is None else (base,)\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1298
+  description: "built-in actions do not count for a subclass"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            if not has_tools and not all(builtins_on(sig, c) for c in sites):\n"
+  replace: "            if not has_tools:\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1299
+  description: "the model is not read from the base-constructor call"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            model = next((m for c in sites if (m := _model_string(sig, c))), None)\n"
+  replace: "            model = _model_string(sig, call)\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1300
+  description: "a Python base class is taken as the framework's without resolving imports"
+  file: src/orthrus/discover/static/python_front.py
+  find: "            (name, resolve(name, self.ir.imports))\n            for name in (dotted(b) for b in node.bases)\n"
+  replace: "            (name, \"strands.\" + name)\n            for name in (dotted(b) for b in node.bases)\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1301
+  description: "a nested class's super call is taken as the outer class's"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    stack: list[ast.AST] = [n for n in cls.body if not isinstance(n, ast.ClassDef)]\n"
+  replace: "    stack: list[ast.AST] = list(cls.body)\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1302
+  description: "Python super().__init__ is not recognised"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        and node.func.attr == \"__init__\"\n"
+  replace: "        and node.func.attr == \"__new__\"\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1303
+  description: "Python classes are not recorded"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        if bases and node.name not in self.ir.classes:\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1304
+  description: "TS/JS extends clauses are not read"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if c.type == \"class_heritage\":  # TS/JS: extends_clause value\n"
+  replace: "            if c.type == \"class_heritage_x\":  # TS/JS: extends_clause value\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1305
+  description: "Java and C# base types are not read"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            elif c.type in (\"superclass\", \"base_list\"):  # Java extends; C# : Base, IFace\n"
+  replace: "            elif c.type in ():  # Java extends; C# : Base, IFace\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1306
+  description: "TS/JS super(...) and Java super(...) are not recognised"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                fn is not None and fn.type == \"super\"\n"
+  replace: "                fn is not None and fn.type == \"super_x\"\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1307
+  description: "C# : base(...) is not recognised"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if n.type == \"constructor_initializer\" and any(c.type == \"base\" for c in n.children):\n"
+  replace: "            if n.type == \"constructor_initializer\" and any(c.type == \"base_x\" for c in n.children):\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1308
+  description: "C# base(...) arguments are not read"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        if args is None and node.type == \"constructor_initializer\":  # C# : base(...)\n"
+  replace: "        if False:  # C# : base(...)\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1309
+  description: "tree-sitter classes are not recorded"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "    front.classes(tree.root_node)  # ADR-0043 F11a\n"
+  replace: ""
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1310
+  description: "Java explicit super(...) is not looked for"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if n.type in (\"call_expression\", \"explicit_constructor_invocation\") and (\n"
+  replace: "            if n.type in (\"call_expression\",) and (\n"
+  tests: [tests/discover/test_subclass_agents.py]

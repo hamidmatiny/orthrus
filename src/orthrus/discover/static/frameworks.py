@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRef, anchor_text
-from orthrus.discover.static.ir import Call, FileIR, Value
+from orthrus.discover.static.ir import Call, ClassDef, FileIR, Value
 from orthrus.discover.static.scope import Scope, ToolFactory
 from orthrus.policy.loader import PolicySet
 
@@ -97,6 +97,18 @@ def callee_matches(sig: Signature, call: Call, language: str) -> bool:
             continue
         return True
     return False
+
+
+def subclass_of(sig: Signature, call: Call, ir: FileIR) -> ClassDef | None:
+    """ADR-0043 F11a: the call constructs a class declared in this file whose base class,
+    resolved through the file's imports, is one of the signature's constructors."""
+    cls = ir.classes.get(call.callee)
+    if cls is None:
+        return None
+    for written, qualname in cls.bases:
+        if callee_matches(sig, replace(call, callee=written, qualname=qualname), ir.language):
+            return cls
+    return None
 
 
 def chain_matches(sig: Signature, call: Call) -> bool:
@@ -269,16 +281,26 @@ def detect_frameworks(
         for sig in signatures:
             if sig.language != ir.language or not ir.imports_any(sig.imports):
                 continue
+            base: Call | None = None  # ADR-0043 F11a: the subclass's base-constructor call
             if sig.kind == "chain":
                 if not chain_matches(sig, call):
                     continue
             elif not callee_matches(sig, call, ir.language):
+                cls = subclass_of(sig, call, ir)
+                if cls is None:
+                    continue
+                base = cls.base_call
+            sites = (call,) if base is None else (call, base)
+            if any(all(k not in c.keys for c in sites) for k in sig.required_keys):
                 continue
-            if any(k not in call.keys for k in sig.required_keys):
-                continue
-            has_tools, tools = bound_tools(sig, call, ir)
-            tools = resolve_tools(tools, call, ir, scope.tool_factories)
-            if not has_tools and not builtins_on(sig, call):
+            has_tools = False
+            tools: tuple[ToolRef, ...] = ()
+            for c in sites:
+                found, refs = bound_tools(sig, c, ir)
+                has_tools = has_tools or found
+                tools = (*tools, *resolve_tools(refs, c, ir, scope.tool_factories))
+            tools = tuple(sorted(set(tools), key=lambda t: (t.name, t.source)))
+            if not has_tools and not all(builtins_on(sig, c) for c in sites):
                 continue
             if not sig.implies_loop:
                 continue
@@ -286,7 +308,7 @@ def detect_frameworks(
             if span in claimed:
                 break
             claimed.add(span)
-            model = _model_string(sig, call)
+            model = next((m for c in sites if (m := _model_string(sig, c))), None)
             provider = (
                 host
                 or (scope.provider_for_model(model) if model else None)
