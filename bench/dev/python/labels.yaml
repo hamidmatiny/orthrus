@@ -385,3 +385,31 @@ labels:
   kind: framework_agent
   rule: D2
   note: "structured output in one function: the schema is the only bound tool; validation errors are sent back; no tool is ever run (ADR-0002 D2)"
+- id: L0031
+  file: indirect/answer_retry.py
+  line_start: 23
+  line_end: 32
+  anchor_line: 26
+  anchor: "out = self.backend.generate(history, tools=[VERDICT_TOOL])"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "one answer tool through an injected backend: the loop compares call.name with the answer tool's literal name and returns its arguments; no tool is ever run (ADR-0002 D2; ADR-0042 A1 stop-check fixture)"
+- id: L0032
+  file: indirect/registry_loop.py
+  line_start: 42
+  line_end: 58
+  anchor_line: 45
+  anchor: "out = self.backend.generate(history, tools=TOOLS)"
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: custom
+    model_provider: unknown
+    tools:
+    - escalate
+    - lookup_order
+    - refund
+    credential_refs: []
+  rule: D1.K1
+  note: "injected backend, three tools; each tool call is looked up by name in a registry, run, and its result sent back with tool_call_id until a text answer (ADR-0042 A1 multi-tool fixture)"
