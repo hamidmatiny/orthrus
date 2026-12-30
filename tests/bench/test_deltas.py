@@ -172,9 +172,10 @@ def test_committed_ledger_chains_and_matches_a_fresh_run() -> None:
     lines = deltas.read_ledger()
     expected = deltas.starting_counts()
     for line in lines:
-        if deltas.AUTHOR in line["strata"]:  # ADR-0026 O5: chained from its frozen start
-            expected = deltas.with_author_start(expected)
-            assert deltas.AUTHOR in expected, line["fix"]
+        for group in deltas.LATE_GROUPS:  # ADR-0026 O5, ADR-0040 O3: from a frozen start
+            if group in line["strata"] and group not in expected:
+                expected = deltas.with_author_start(expected, groups=[group])
+                assert group in expected, line["fix"]
         before = deltas.before_of(line, expected)
         assert before == expected, line["fix"]
         after = deltas.after_of(line)
@@ -187,7 +188,7 @@ def test_committed_ledger_chains_and_matches_a_fresh_run() -> None:
     now, _detector, rates = deltas.current_state()
     # Groups the last line carries match a fresh run; author-dev joins at its first line.
     assert {g: now[g] for g in expected} == expected
-    assert set(now) - set(expected) <= {deltas.AUTHOR}
+    assert set(now) - set(expected) <= set(deltas.LATE_GROUPS)
     # ADR-0021: the newest line that carries attribute rates matches a fresh run.
     rated = [x for x in lines if "attribute_rates" in x]
     if rated and rated[-1] is lines[-1]:
@@ -321,3 +322,33 @@ def test_previous_counts_add_the_frozen_author_start_once(tmp_path: Path) -> Non
     )
     assert deltas.previous_counts([plain, later], tmp_path)[deltas.AUTHOR]["all"]["tp"] == 2
     assert deltas.AUTHOR not in deltas.previous_counts([plain], tmp_path / "missing")
+
+
+# ---------------------------------------------------------------- ADR-0040 O3: the dev3 group
+def test_previous_counts_add_the_frozen_dev3_start(tmp_path: Path) -> None:
+    dev3 = {**AUTHOR_REPORT, "corpus_set": "dev3"}
+    (tmp_path / "dev3_v1.json").write_text(json.dumps(dev3), encoding="utf-8")
+    plain = deltas.make_line("R01", "t", _counts(), _counts(), "static-v2")
+    counts = deltas.previous_counts([plain], tmp_path)
+    assert counts[deltas.DEV3]["all"]["tp"] == 1
+    assert deltas.AUTHOR not in counts
+
+
+def test_dev3_group_gets_rows_and_the_002_rule() -> None:
+    def with_dev3(tp: int, fp: int = 0) -> deltas.Counts:
+        out = _counts()
+        out[deltas.DEV3] = deltas.author_counts(
+            {
+                "by_stratum": {"python": _totals(3, tp, fp, 3 - tp)},
+                "micro": _totals(3, tp, fp, 3 - tp),
+            }
+        )
+        return out
+
+    line = deltas.make_line("F10", "t", with_dev3(1), with_dev3(3), "static-v2")
+    assert deltas.groups_of(line["strata"])[-1] == "dev3"
+    assert line["strata"]["dev3"]["all"]["corpus"] == "dev3"
+    assert deltas.violations(with_dev3(1), with_dev3(1, fp=2)) == [
+        "dev3/all: dF1 -0.1667",
+        "dev3/python: dF1 -0.1667",
+    ]

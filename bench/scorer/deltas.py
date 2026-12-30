@@ -20,7 +20,7 @@ import argparse
 import json
 import re
 import sys
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -62,6 +62,9 @@ POOL = {
 GROUPS = ("dev", "dev2", "pooled")
 AUTHOR = "author_dev"  # ADR-0026 O5: present from the line where it first appears
 AUTHOR_START = RESULTS / "author_dev_v1.json"
+DEV3 = "dev3"  # ADR-0040 O3: likewise, from its frozen starting point
+DEV3_START = RESULTS / "dev3_v1.json"
+LATE_GROUPS = {AUTHOR: AUTHOR_START, DEV3: DEV3_START}
 
 
 class DeltaError(Exception):
@@ -126,7 +129,7 @@ def author_counts(report: Mapping[str, Any]) -> dict[str, dict[str, int]]:
 
 
 def groups_of(counts: Mapping[str, Any]) -> tuple[str, ...]:
-    return GROUPS + ((AUTHOR,) if AUTHOR in counts else ())
+    return GROUPS + tuple(g for g in LATE_GROUPS if g in counts)
 
 
 def _metrics(c: Mapping[str, int]) -> tuple[Fraction | None, Fraction | None, Fraction | None]:
@@ -163,7 +166,7 @@ def delta_rows(before: Counts, after: Counts) -> dict[str, Any]:
             }
             if group == "dev" and name != "all":
                 row["corpus"] = f"dev/{name}"
-            elif group in ("dev2", AUTHOR):
+            elif group == "dev2" or group in LATE_GROUPS:
                 row["corpus"] = group
             rows[group][name] = row
     return rows
@@ -258,11 +261,15 @@ def before_of(line: Mapping[str, Any], previous: Counts) -> Counts:
     return out
 
 
-def with_author_start(counts: Counts, results: Path = RESULTS) -> Counts:
-    """Add the frozen author-dev starting point when no earlier line carries the group."""
-    start = results / AUTHOR_START.name
-    if AUTHOR not in counts and start.exists():
-        counts[AUTHOR] = author_counts(_load(start))
+def with_author_start(
+    counts: Counts, results: Path = RESULTS, groups: Sequence[str] = tuple(LATE_GROUPS)
+) -> Counts:
+    """Add the frozen starting point of each late group in ``groups`` (author-dev, dev3) that no
+    earlier line carries."""
+    for group in groups:
+        start = results / LATE_GROUPS[group].name
+        if group not in counts and start.exists():
+            counts[group] = author_counts(_load(start))
     return counts
 
 
@@ -277,8 +284,9 @@ def current_state(bench: Path = BENCH) -> tuple[Counts, str, dict[str, Any]]:
     dev2 = run_dev.build(bench, corpus_set="dev2")
     counts = strata_counts(dev, dev2)
     counts[REPOS] = repo_counts(dev2)
-    if (bench / AUTHOR / "manifest.yaml").exists():
-        counts[AUTHOR] = author_counts(run_dev.build(bench, corpus_set=AUTHOR))
+    for group in LATE_GROUPS:
+        if (bench / group / "manifest.yaml").exists():
+            counts[group] = author_counts(run_dev.build(bench, corpus_set=group))
     rates = {"dev": run_dev.attribute_rates(dev), "dev2": run_dev.attribute_rates(dev2)}
     return counts, str(dev["detector"]), rates
 

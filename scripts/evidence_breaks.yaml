@@ -2653,7 +2653,7 @@
 - id: E430
   description: dev-2 rows do not name their corpus, so the history check cannot see them
   file: bench/scorer/deltas.py
-  find: "            elif group in (\"dev2\", AUTHOR):\n                row[\"corpus\"] = group\n"
+  find: "            elif group == \"dev2\" or group in LATE_GROUPS:\n                row[\"corpus\"] = group\n"
   replace: ""
   tests: [tests/bench/test_deltas.py]
 - id: E431
@@ -4371,7 +4371,7 @@
 - id: E709
   description: lines never carry the author-dev group
   file: bench/scorer/deltas.py
-  find: "    return GROUPS + ((AUTHOR,) if AUTHOR in counts else ())\n"
+  find: "    return GROUPS + tuple(g for g in LATE_GROUPS if g in counts)\n"
   replace: "    return GROUPS\n"
   tests: [tests/bench/test_deltas.py]
 - id: E710
@@ -4383,14 +4383,14 @@
 - id: E711
   description: the frozen author-dev start is never used
   file: bench/scorer/deltas.py
-  find: "    if AUTHOR not in counts and start.exists():\n"
-  replace: "    if False:\n"
+  find: "        if group not in counts and start.exists():\n"
+  replace: "        if False:\n"
   tests: [tests/bench/test_deltas.py]
 - id: E712
   description: author-dev rows carry no corpus
   file: bench/scorer/deltas.py
-  find: "            elif group in (\"dev2\", AUTHOR):\n"
-  replace: "            elif group == \"dev2\":\n"
+  find: "            elif group == \"dev2\" or group in LATE_GROUPS:\n"
+  replace: "            elif group == \"dev2\" or group == DEV3:\n"
   tests: [tests/bench/test_deltas.py]
 - id: E713
   description: the frozen author-dev starting point is edited
@@ -7362,3 +7362,106 @@
   find: "    assert {c.action for c in changes} == {\"negative\", \"uncertain\", \"add\"}\n"
   replace: "    assert {c.action for c in changes} == {\"negative\", \"uncertain\"}\n"
   tests: [tests/bench/test_fresh_kit.py]
+# ---- the recall round: the dev3 group and the scoring-run record (ADR-0040 O3, O5)
+- id: E1205
+  description: "a dev3 run is not recorded"
+  file: bench/scoring_runs.py
+  find: "COUNTED_SETS = (\"dev2\", \"dev3\")"
+  replace: "COUNTED_SETS = (\"dev2\",)"
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1206
+  description: "other sets are recorded too"
+  file: bench/scoring_runs.py
+  find: "    if corpus_set not in COUNTED_SETS:\n        return None\n"
+  replace: ""
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1207
+  description: "test runs on the repository bench are recorded"
+  file: bench/scoring_runs.py
+  find: "    if \"PYTEST_CURRENT_TEST\" in os.environ and bench.resolve() == REPO_BENCH:\n        return None\n"
+  replace: ""
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1208
+  description: "runs are not numbered in sequence"
+  file: bench/scoring_runs.py
+  find: "        \"run\": len([x for x in lines if x.strip()]) + 1,\n"
+  replace: "        \"run\": 1,\n"
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1209
+  description: "the commit is not recorded"
+  file: bench/scoring_runs.py
+  find: "        \"commit\": _git(repo, \"rev-parse\", \"HEAD\"),\n"
+  replace: "        \"commit\": \"\",\n"
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1210
+  description: "the log itself makes the tree dirty"
+  file: bench/scoring_runs.py
+  find: "        \"dirty\": bool(_git(repo, \"status\", \"--porcelain\", \"--\", \".\", exclude)),\n"
+  replace: "        \"dirty\": bool(_git(repo, \"status\", \"--porcelain\", \"--\", \".\")),\n"
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1211
+  description: "a changed tree is not dirty"
+  file: bench/scoring_runs.py
+  find: "        \"dirty\": bool(_git(repo, \"status\", \"--porcelain\", \"--\", \".\", exclude)),\n"
+  replace: "        \"dirty\": False,\n"
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1212
+  description: "the totals are not recorded"
+  file: bench/scoring_runs.py
+  find: "        \"totals\": {k: report[\"micro\"][k] for k in TOTALS},\n"
+  replace: "        \"totals\": {},\n"
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1213
+  description: "the log is rewritten, not appended"
+  file: bench/scoring_runs.py
+  find: "    with log.open(\"a\", encoding=\"utf-8\") as fh:\n"
+  replace: "    with log.open(\"w\", encoding=\"utf-8\") as fh:\n"
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1214
+  description: "counts ignore the set"
+  file: bench/scoring_runs.py
+  find: "                out[json.loads(x)[\"corpus\"]] += 1\n"
+  replace: "                out[\"dev3\"] += 1\n"
+  tests: [tests/bench/test_scoring_runs.py]
+- id: E1215
+  description: "the dev runner records no scoring run"
+  file: bench/scorer/run_dev.py
+  find: "    scoring_runs.record(bench, out)  # ADR-0040 O5: every dev-2 and dev3 run is counted\n"
+  replace: ""
+  tests: [tests/bench/test_run_dev.py]
+- id: E1216
+  description: "the frozen dev3 starting point is edited"
+  file: bench/results/dev3_v1.json
+  find: "\"corpus_set\":\"dev3\""
+  replace: "\"corpus_set\":\"dev3\" "
+  tests: [tests/bench/test_run_dev.py]
+- id: E1217
+  description: "dev3 is not a late group"
+  file: bench/scorer/deltas.py
+  find: "LATE_GROUPS = {AUTHOR: AUTHOR_START, DEV3: DEV3_START}\n"
+  replace: "LATE_GROUPS = {AUTHOR: AUTHOR_START}\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E1218
+  description: "late-group rows do not name their corpus"
+  file: bench/scorer/deltas.py
+  find: "            elif group == \"dev2\" or group in LATE_GROUPS:\n"
+  replace: "            elif group in (\"dev2\", AUTHOR):\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E1219
+  description: "late groups are not in the group order"
+  file: bench/scorer/deltas.py
+  find: "    return GROUPS + tuple(g for g in LATE_GROUPS if g in counts)\n"
+  replace: "    return GROUPS + ((AUTHOR,) if AUTHOR in counts else ())\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E1220
+  description: "a start is added for a group that was not asked for"
+  file: bench/scorer/deltas.py
+  find: "    for group in groups:\n        start = results / LATE_GROUPS[group].name\n"
+  replace: "    for group in LATE_GROUPS:\n        start = results / LATE_GROUPS[group].name\n"
+  tests: [tests/bench/test_deltas.py]
+- id: E1221
+  description: "the current state leaves out dev3"
+  file: bench/scorer/deltas.py
+  find: "    for group in LATE_GROUPS:\n        if (bench / group / \"manifest.yaml\").exists():\n"
+  replace: "    for group in (AUTHOR,):\n        if (bench / group / \"manifest.yaml\").exists():\n"
+  tests: [tests/bench/test_deltas.py]

@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from bench import scoring_runs
 from bench.corpora import MARKER, load_manifest
 from bench.labels import BENCH, LabelFile, load_label_file
 from bench.scorer.score import (
@@ -149,6 +150,7 @@ def build(
     }
     if corpus_set in REMOTE_DEV_SETS:
         out["by_stratum"] = by_stratum(reports, [s for _, s in files])
+    scoring_runs.record(bench, out)  # ADR-0040 O5: every dev-2 and dev3 run is counted
     return out
 
 

@@ -129,6 +129,32 @@ AUTHOR_START = (
 )
 
 
+# ADR-0040 O3: dev3's starting point, frozen at static-v2 before F10.
+DEV3_START = (
+    "dev3_v1.json",
+    "56f5d125eb778656e8cd454ad134a7bf6063ce2cc943ce80de83c17c674ddc56",
+)
+
+
+def test_dev3_starting_point_is_frozen() -> None:
+    name, digest = DEV3_START
+    data = (REPO / "bench" / "results" / name).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == digest
+    doc = json.loads(data)
+    assert (doc["detector"], doc["corpus_set"]) == ("static-v2", "dev3")
+    assert (doc["micro"]["tp"], doc["micro"]["labels_positive"]) == (5, 17)
+
+
+def test_a_dev3_build_is_recorded_in_the_scoring_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bench = _dev2_bench(tmp_path, monkeypatch, "dev3")
+    run_dev.build(bench, REPO / "policy", "dev3")
+    log = bench / "results" / "dev_scoring_runs.jsonl"
+    [line] = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
+    assert (line["corpus"], line["totals"]["tp"]) == ("dev3", 1)
+
+
 def test_author_dev_starting_point_is_frozen() -> None:
     name, digest = AUTHOR_START
     data = (REPO / "bench" / "results" / name).read_bytes()
