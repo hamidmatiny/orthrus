@@ -1,0 +1,66 @@
+{
+  "corpus": "fresh",
+  "repo": "byteball/counterstake-bridge",
+  "labels": [
+    {
+      "id": "L0001",
+      "file": "aas/test/export.test.oscript.js",
+      "line_start": 19,
+      "line_end": 21,
+      "anchor_line": 19,
+      "anchor": ".with.agent({ export_base: path.join(__dirname, '../export.oscript') })",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "Obyte autonomous agent (smart contract) registration in aa-testkit under test path; not an LLM agent"
+    },
+    {
+      "id": "L0002",
+      "file": "aas/test/export-assistant.test.oscript.js",
+      "line_start": 23,
+      "line_end": 28,
+      "anchor_line": 23,
+      "anchor": ".with.agent({ export_base: path.join(__dirname, '../export.oscript') })",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "Obyte autonomous agent (smart contract) registration in aa-testkit under test path; not an LLM agent"
+    },
+    {
+      "id": "L0003",
+      "file": "aas/test/import.test.oscript.js",
+      "line_start": 19,
+      "line_end": 21,
+      "anchor_line": 19,
+      "anchor": ".with.agent({ import_base: path.join(__dirname, '../import.oscript') })",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "Obyte autonomous agent (smart contract) registration in aa-testkit under test path; not an LLM agent"
+    },
+    {
+      "id": "L0004",
+      "file": "aas/test/import-assistant.test.oscript.js",
+      "line_start": 41,
+      "line_end": 46,
+      "anchor_line": 41,
+      "anchor": ".with.agent({ import_base: path.join(__dirname, '../import.oscript') })",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "Obyte autonomous agent (smart contract) registration in aa-testkit under test path; not an LLM agent"
+    },
+    {
+      "id": "L0005",
+      "file": "aas/test/import-assistant-forward.test.oscript.js",
+      "line_start": 41,
+      "line_end": 48,
+      "anchor_line": 41,
+      "anchor": ".with.agent({ import_base: path.join(__dirname, '../import.oscript') })",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "Obyte autonomous agent (smart contract) registration in aa-testkit under test path; not an LLM agent"
+    }
+  ]
+}

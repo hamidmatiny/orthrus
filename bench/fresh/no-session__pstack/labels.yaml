@@ -1,0 +1,59 @@
+{
+  "corpus": "fresh",
+  "repo": "no-session/pstack",
+  "labels": [
+    {
+      "id": "L0001",
+      "file": "browse/src/sidebar-agent.ts",
+      "line_start": 161,
+      "line_end": 174,
+      "anchor_line": 163,
+      "anchor": "let claudeArgs = ['-p', prompt, '--output-format', 'stream-json', '--verbose',",
+      "polarity": "positive",
+      "kind": "framework_agent",
+      "rule": "D1.K1",
+      "attributes": {
+        "framework": "claude-code",
+        "model_provider": "anthropic",
+        "tools": ["Bash", "Glob", "Grep", "Read"]
+      },
+      "note": "spawns claude -p with allowed tools Bash,Read,Glob,Grep in non-interactive agent mode"
+    },
+    {
+      "id": "L0002",
+      "file": "design/src/generate.ts",
+      "line_start": 43,
+      "line_end": 59,
+      "anchor_line": 52,
+      "anchor": "tools: [{",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "single Responses API call with server-side image_generation tool; no client-side tool execution loop that feeds results back to the model"
+    },
+    {
+      "id": "L0003",
+      "file": "browse/src/server.ts",
+      "line_start": 405,
+      "line_end": 420,
+      "anchor_line": 406,
+      "anchor": "const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose',",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "constructs claude -p args and writes them to a queue file; does not itself spawn or launch the agent CLI"
+    },
+    {
+      "id": "L0004",
+      "file": "test/helpers/session-runner.ts",
+      "line_start": 154,
+      "line_end": 175,
+      "anchor_line": 157,
+      "anchor": "'-p',",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "agent CLI launch under test/ path; tests are negative per D2 even when they run real agents"
+    }
+  ]
+}
