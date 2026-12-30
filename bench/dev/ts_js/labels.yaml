@@ -168,3 +168,13 @@ labels:
     credential_refs: []
   rule: D1.K1
   note: no tools, but handoffs are built-in actions (D1.K1, constructed without tools)
+- id: L0014
+  file: src/pi/summarizer.ts
+  line_start: 5
+  line_end: 10
+  anchor_line: 5
+  anchor: return new Agent({
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: 'a pi-agent-core agent with no tools and no built-in actions: a chat wrapper (ADR-0043 F11b nearest negative)'

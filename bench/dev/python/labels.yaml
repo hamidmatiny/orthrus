@@ -413,3 +413,29 @@ labels:
     credential_refs: []
   rule: D1.K1
   note: "injected backend, three tools; each tool call is looked up by name in a registry, run, and its result sent back with tool_call_id until a text answer (ADR-0042 A1 multi-tool fixture)"
+- id: L0033
+  file: subclass/doc_tools.py
+  line_start: 26
+  line_end: 26
+  anchor_line: 26
+  anchor: return DocTools(index)
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "a subclass of a framework's tool-collection class, constructed with tools in its base-constructor call: a tool provider, not an agent; nothing runs a model (ADR-0043 F11a nearest negative)"
+- id: L0034
+  file: subclass/support_agent.py
+  line_start: 30
+  line_end: 30
+  anchor_line: 30
+  anchor: return SupportAgent(callback_handler=None)
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: strands
+    tools:
+    - lookup_order
+    - refund
+    credential_refs: []
+  rule: D1.K1
+  note: "a subclass of strands Agent whose base-constructor call binds two tools; constructed in the same file (ADR-0043 F11a positive)"
