@@ -55,6 +55,24 @@ Adopt (a) as fix F10 (ADR-0040 O1, O5).
 - **Expected catches:** fewer than the upper bound. On the misses as measured, the rule can reach the two dev3 shuttleslide loops and one dev-2 Go loop. The delta line reports what it does.
 - Findings get `framework: custom`, `signature: indirect-tool-loop`. The provider comes from the file's host or a model id, as for raw loops.
 
+## Amendment A1: rule 3's fragile part, single-repo evidence, and a stop-check test (operator, 2026-12-30)
+
+**Single-repo evidence.** F10's gains each rest on one repository: on dev3, the two loops of shuttleslide; on dev-2, one Go loop (radar). Under ADR-0040 O5, F10 is marked **single-repo evidence** and is reported as **unproven until draw #2**.
+
+**The fragile part of rule 3, stated plainly.**
+- The shuttleslide positive (`slide_builder.py`) passes rule 3 only through one literal name comparison used as a stop check: `if call.name == "finish_slide" and result.ok`. Each tool call is run by `tools.dispatch(call, ...)`, which takes the whole call and not its name. So the comparison is not the dispatch.
+- Its nearest negative (`image_acquirer.py`) has the same loop: the same wrapper call, the same `for call in response.tool_calls`, `tools.dispatch(call, ...)` and tool results sent back. It differs only in that it uses `call.name` in a log message (an f-string) and nowhere else.
+- So on dev3, rule 3 separates a positive from a negative by a detail that does not describe dispatch. That separation is not expected to transfer.
+
+**Two hand-written dev fixtures test it** (`bench/dev/python/indirect/`). They are labelled before any detector runs on them, and are not shaped like any dev3 repository:
+- `answer_retry.py`, which must stay **negative**: one answer tool; a loop that compares `call.name` with that tool's literal name and returns its arguments on success, else retries;
+- `registry_loop.py`, which must be **positive**: several tools, each tool call looked up by name in a registry and run, its result sent back.
+
+**Rule 3 tightened, written before its code. It applies only if F10 reports `answer_retry.py`:**
+- A use of the element's name does **not** count as dispatch when it is a comparison with a string literal that is the whole condition of an `if` with no `else`, and that `if`'s body only ends the loop: it holds only `break`, `continue`, `return` (with or without a value) and assignments of literal values (a flag).
+- Every other use counts as before: another comparison, a switch, an index, an argument, or a comparison whose branch does other work.
+- This applies in all four languages. If it removes the shuttleslide positive, that loss is reported and kept. It is the same step F10 (ledger id F10b), and it gets its own delta line.
+
 ## Sources
 
 - ADR-0002 D1, D2 and its clarification of 2026-12-29; ADR-0015 (raw-loop matcher); ADR-0027 O3 (draws); ADR-0040 (P1, O5).
@@ -64,4 +82,4 @@ Adopt (a) as fix F10 (ADR-0040 O1, O5).
 
 ## Status
 
-Accepted 2026-12-30, as the rule written before F10's code.
+Accepted 2026-12-30, as the rule written before F10's code. Amendment A1 accepted 2026-12-30 (operator): single-repo evidence, unproven until draw #2; the stop-check tightening is applied only if F10 reports the retry fixture.

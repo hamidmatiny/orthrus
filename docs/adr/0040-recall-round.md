@@ -127,11 +127,13 @@ author-dev has no misses.
 - **The report after the round.** dev-2, dev3 and the single OSS-holdout scoring (`phase-13-recall`) are reported side by side. The gap between dev recall and OSS-holdout recall is stated plainly as the transfer measure.
 - **Every scoring run on dev-2 and dev3 during the round is counted and recorded.**
   - `bench/scorer/run_dev.py` appends one line to `bench/results/dev_scoring_runs.jsonl` for each run on dev-2 or dev3. The line holds:
-    - the set;
+    - the corpus (`dev2` or `dev3`);
     - a sequence number;
     - the git commit and whether the working tree had changes;
     - the detector and the totals.
   - The round's report gives the counts.
+  - Test-suite runs on the repository's own bench are not recorded, because tests may not change `bench/results/`. Two lines that early test runs wrote were removed before the log was first committed.
+- **Single-repo evidence (operator, 2026-12-30).** A fix whose only evidence on a pattern comes from one repository is marked "single-repo evidence" in its ADR. It is reported as unproven until draw #2 is scored, whatever its delta line shows.
 
 ## Decision
 
@@ -151,3 +153,4 @@ Adopt O1(a), O2(a), O3(a), O4(a) and O5 (operator, 2026-12-30).
 ## Status
 
 Accepted 2026-12-30 (operator): O1(a) to O4(a), and the O5 rules. Each fix's rule is recorded before its code.
+The single-repo-evidence rule was added to O5 on 2026-12-30 (operator).
