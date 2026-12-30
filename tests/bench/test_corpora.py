@@ -287,7 +287,7 @@ def test_manifest_entry_without_a_valid_tree_hash_is_refused(tmp_path: Path, tre
 
 
 def test_present_sets_leave_out_fresh_until_it_is_walked(tmp_path: Path) -> None:
-    others = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout")
+    others = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout", "dev3")
     assert corpora.present_sets(tmp_path) == others
     (tmp_path / "fresh").mkdir()
     assert corpora.present_sets(tmp_path) == others

@@ -29,8 +29,8 @@ from orthrus.safety.archives import safe_extract
 from orthrus.safety.limits import BOOTSTRAP, Limits, load_yaml
 
 BENCH = Path(__file__).resolve().parent
-# dev2: ADR-0013; author_dev, author_holdout: ADR-0026; fresh: ADR-0037 O5
-REMOTE_SETS = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout", "fresh")
+# dev2: ADR-0013; author_dev, author_holdout: ADR-0026; dev3: ADR-0039; fresh: ADR-0037 O5
+REMOTE_SETS = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout", "dev3", "fresh")
 MARKER = ".orthrus-complete"
 _CHUNK = 1 << 20
 ALLOWED_URL_PREFIX = "https://codeload.github.com/"

@@ -102,8 +102,8 @@ def _schema_validator() -> Draft202012Validator:
     return Draft202012Validator(schema)
 
 
-# dev2: ADR-0013; author_dev, author_holdout: ADR-0026; fresh: ADR-0037 O5
-REMOTE_SETS = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout", "fresh")
+# dev2: ADR-0013; author_dev, author_holdout: ADR-0026; dev3: ADR-0039; fresh: ADR-0037 O5
+REMOTE_SETS = ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout", "dev3", "fresh")
 
 
 def corpus_root(labels_path: Path, corpus: str, repo: str | None = None) -> Path:

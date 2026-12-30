@@ -132,6 +132,7 @@ def test_other_sets_are_read_from_every_manifest() -> None:
     repos = fresh.other_set_repos(REPO / "bench")
     assert "hamidmatiny/bourse" in repos  # author_holdout
     assert "hamidmatiny/meridian" in repos  # author_dev
+    assert "kongxiaoan/kdev" in repos  # dev3 (ADR-0039): fresh draw #1
     assert len(repos) >= 70
 
 

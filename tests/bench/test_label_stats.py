@@ -74,7 +74,7 @@ def test_missing_and_left_over_label_files_are_reported() -> None:
 def test_label_stats_runs_before_the_fresh_set_is_walked(tmp_path: Path) -> None:
     from bench.label_stats import main
 
-    for name in ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout"):
+    for name in ("oss_holdout", "clean", "dev2", "author_dev", "author_holdout", "dev3"):
         (tmp_path / name).mkdir()
         (tmp_path / name / "manifest.yaml").write_text("repos: []\n", encoding="utf-8")
     assert main([], bench=tmp_path) == 0

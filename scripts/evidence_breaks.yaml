@@ -2414,8 +2414,8 @@
 - id: E389
   description: history treats dev2 as a single-file corpus
   file: bench/history.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
   tests: [tests/bench/test_history.py, tests/bench/test_remote_labels.py]
 - id: E390
   description: results whose corpus has no labels are not reported
@@ -2426,14 +2426,14 @@
 - id: E391
   description: label loading treats dev2 as a local corpus
   file: bench/labels.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E392
   description: corpus fetching does not know dev2
   file: bench/corpora.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E393
   description: the label schema refuses corpus dev2
@@ -4277,20 +4277,20 @@
 - id: E694
   description: history treats the author sets as single-file corpora
   file: bench/history.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"fresh\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"dev3\", \"fresh\")\n"
   tests: [tests/bench/test_history.py, tests/bench/test_remote_labels.py]
 - id: E695
   description: label loading treats the author sets as local corpora
   file: bench/labels.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"fresh\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"dev3\", \"fresh\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E696
   description: corpus fetching does not know the author sets
   file: bench/corpora.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"fresh\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"dev3\", \"fresh\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E697
   description: the label schema refuses the author sets
@@ -4359,8 +4359,8 @@
 - id: E707
   description: author-dev reports do not name their repositories or strata
   file: bench/scorer/run_dev.py
-  find: "REMOTE_DEV_SETS = (\"dev2\", \"author_dev\")\n"
-  replace: "REMOTE_DEV_SETS = (\"dev2\",)\n"
+  find: "REMOTE_DEV_SETS = (\"dev2\", \"author_dev\", \"dev3\")\n"
+  replace: "REMOTE_DEV_SETS = (\"dev2\", \"dev3\")\n"
   tests: [tests/bench/test_run_dev.py]
 - id: E708
   description: the author-dev group has no all row
@@ -6793,8 +6793,8 @@
 - id: E1111
   description: "the author holdout is left out of the exclusions"
   file: scripts/select_fresh.py
-  find: "\"author_dev\", \"author_holdout\")"
-  replace: "\"author_dev\")"
+  find: "\"author_dev\", \"author_holdout\", \"dev3\")"
+  replace: "\"author_dev\", \"dev3\")"
   tests: [tests/bench/test_select_fresh.py]
 - id: E1112
   description: "the walk takes one repository more than asked"
@@ -6831,26 +6831,26 @@
 - id: E1117
   description: "label loading treats the fresh set as a local corpus"
   file: bench/labels.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E1118
   description: "corpus fetching does not know the fresh set"
   file: bench/corpora.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E1119
   description: "history treats the fresh set as a single-file corpus"
   file: bench/history.py
-  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"fresh\")\n"
-  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\")\n"
+  find: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "REMOTE_SETS = (\"oss_holdout\", \"clean\", \"dev2\", \"author_dev\", \"author_holdout\", \"dev3\")\n"
   tests: [tests/bench/test_remote_labels.py]
 - id: E1120
   description: "the label schema refuses corpus fresh"
   file: bench/scorer/labels.schema.json
-  find: "|author_holdout|fresh|"
-  replace: "|author_holdout|"
+  find: "|author_holdout|dev3|fresh|"
+  replace: "|author_holdout|dev3|"
   tests: [tests/bench/test_remote_labels.py]
 - id: E1121
   description: "the freeze is checked before the fresh set exists"
@@ -7312,4 +7312,53 @@
   file: scripts/fresh_kit.py
   find: "        if c.folder not in names or not (out / names[c.folder] / \"answer.md\").is_file():\n"
   replace: "        if not (out / names[c.folder] / \"answer.md\").is_file():\n"
+  tests: [tests/bench/test_fresh_kit.py]
+# ---- fresh draw #1 re-registered as dev set dev3 (ADR-0039)
+- id: E1197
+  description: "label loading treats dev3 as a local corpus"
+  file: bench/labels.py
+  find: "\"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "\"author_holdout\", \"fresh\")\n"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E1198
+  description: "corpus fetching does not know dev3"
+  file: bench/corpora.py
+  find: "\"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "\"author_holdout\", \"fresh\")\n"
+  tests: [tests/bench/test_remote_labels.py, tests/bench/test_select_fresh.py]
+- id: E1199
+  description: "history treats dev3 as a single-file corpus"
+  file: bench/history.py
+  find: "\"author_holdout\", \"dev3\", \"fresh\")\n"
+  replace: "\"author_holdout\", \"fresh\")\n"
+  tests: [tests/bench/test_labels.py]
+- id: E1200
+  description: "the label schema refuses corpus dev3"
+  file: bench/scorer/labels.schema.json
+  find: "|author_holdout|dev3|fresh|"
+  replace: "|author_holdout|fresh|"
+  tests: [tests/bench/test_remote_labels.py]
+- id: E1201
+  description: "dev3 is not a dev set of the dev runner"
+  file: bench/scorer/run_dev.py
+  find: "DEV_SETS = (\"dev\", \"dev2\", \"author_dev\", \"dev3\")"
+  replace: "DEV_SETS = (\"dev\", \"dev2\", \"author_dev\")"
+  tests: [tests/bench/test_run_dev.py]
+- id: E1202
+  description: "dev3 reports do not name their repositories or strata"
+  file: bench/scorer/run_dev.py
+  find: "REMOTE_DEV_SETS = (\"dev2\", \"author_dev\", \"dev3\")\n"
+  replace: "REMOTE_DEV_SETS = (\"dev2\", \"author_dev\")\n"
+  tests: [tests/bench/test_run_dev.py]
+- id: E1203
+  description: "draw #2 may take a dev3 repository again"
+  file: scripts/select_fresh.py
+  find: "\"author_holdout\", \"dev3\")"
+  replace: "\"author_holdout\")"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1204
+  description: "the committed relabel file is looked for in the old fresh directory"
+  file: tests/bench/test_fresh_kit.py
+  find: "    assert {c.action for c in changes} == {\"negative\", \"uncertain\", \"add\"}\n"
+  replace: "    assert {c.action for c in changes} == {\"negative\", \"uncertain\"}\n"
   tests: [tests/bench/test_fresh_kit.py]

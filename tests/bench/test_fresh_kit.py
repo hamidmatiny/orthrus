@@ -473,7 +473,7 @@ def test_a_decision_for_a_folder_without_an_answer_is_refused(bench: Path, tmp_p
 
 
 def test_the_committed_relabel_file_parses() -> None:
-    path = REPO / "bench" / "fresh" / "architect_relabel.md"
+    path = REPO / "bench" / "dev3" / "architect_relabel.md"  # ADR-0039: draw #1 is dev3
     if not path.is_file():
         pytest.skip("no relabel file yet")
     changes = kit.parse_relabel(path.read_text(encoding="utf-8"))

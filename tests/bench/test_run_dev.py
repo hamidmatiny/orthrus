@@ -262,3 +262,14 @@ def test_author_dev_is_scored_like_dev2_with_named_repositories(
     (bench / "author_dev" / "zeta__cfg" / "labels.yaml").unlink()
     with pytest.raises(SystemExit, match="author_dev repository zeta/cfg has no labels file"):
         run_dev.build(bench, REPO / "policy", "author_dev")
+
+
+def test_dev3_is_scored_like_dev2_with_named_repositories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-0039: fresh draw #1 is the remote dev set dev3, scored per repository and stratum."""
+    bench = _dev2_bench(tmp_path, monkeypatch, "dev3")
+    report = run_dev.build(bench, REPO / "policy", "dev3")
+    assert report["corpus_set"] == "dev3"
+    assert [r["repo"] for r in report["reports"]] == ["acme/bot", "zeta/cfg"]
+    assert sorted(report["by_stratum"]) == ["config_only", "python"]

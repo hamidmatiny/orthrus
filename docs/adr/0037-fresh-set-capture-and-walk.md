@@ -116,6 +116,12 @@ ADR-0026 O4 records why. This ADR records how `scripts/select_fresh.py` implemen
   - **The delta ledger:** relabel line `R04` (ADR-0014 O7). Its dev-set counts do not change, because no dev label changed. The line records that labels changed while the detectors did not.
 - (b) Wait for the labeller, or relabel the 15 repositories in new chats. Rejected for now: the accounts were rate-limited, the deleted chats lost the labeller's context, and the corrections are listed and mechanical.
 
+### Draw #1 withdrawn (operator, 2026-12-30)
+- Draw #1 (the capture of 2026-12-29 and its first 15 pinned, labelled repositories) is withdrawn before any scoring and becomes dev set `dev3` (ADR-0039).
+- **The operator's reason:** the detector must improve recall before the final evaluation.
+- **Nothing on draw #1 was ever scanned or scored.**
+- The ADR-0003 A2 fresh-set conditions are left to draw #2, with a new salt, a capture after the recall round (ADR-0040) and a new freeze tag (ADR-0041).
+
 ## Decision
 
 Adopt O1(b) and O2(a) (operator, 2026-12-29), O3(a), O4(a), O5(a) and O6(a), and O7(a) (operator, 2026-12-30). `QUALIFIERS` in `scripts/select_fresh.py` is `stars:>=10 archived:false`.
@@ -135,4 +141,4 @@ Adopt O1(b) and O2(a) (operator, 2026-12-29), O3(a), O4(a), O5(a) and O6(a), and
 
 ## Status
 
-Proposed 2026-12-19. Accepted 2026-12-29: the operator chose O1(b) and O2(a), and added O6 and the O5 kit (without permission classes). Amended 2026-12-30: O7, the architect's corrections (R04).
+Proposed 2026-12-19. Accepted 2026-12-29: the operator chose O1(b) and O2(a), and added O6 and the O5 kit (without permission classes). Amended 2026-12-30: O7, the architect's corrections (R04). Amended 2026-12-30: draw #1 withdrawn and re-registered as dev3 (ADR-0039).

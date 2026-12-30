@@ -50,7 +50,7 @@ SALT = "orthrus-adr-0003-a2-fresh-set"
 MIN_POSITIVES = 60
 MIN_POSITIVE_REPOS = 20
 CAP = 80
-OTHER_SETS = ("dev2", "oss_holdout", "clean", "author_dev", "author_holdout")
+OTHER_SETS = ("dev2", "oss_holdout", "clean", "author_dev", "author_holdout", "dev3")
 # ---- ADR-0037 ----------------------------------------------------------------------------
 SEARCH_CAP = 1000  # GitHub search returns at most 1,000 results per query
 PAGES = 10  # ... in pages of 100

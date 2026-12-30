@@ -77,7 +77,7 @@ def _write(bench: Path, set_name: str, dirname: str, doc: dict[str, object]) -> 
 
 
 @pytest.mark.parametrize(
-    "set_name", ["oss_holdout", "dev2", "author_dev", "author_holdout", "fresh"]
+    "set_name", ["oss_holdout", "dev2", "author_dev", "author_holdout", "dev3", "fresh"]
 )
 def test_remote_labels_read_the_fetched_tree(bench: Path, set_name: str) -> None:
     path = _write(
@@ -196,6 +196,7 @@ def test_every_module_agrees_on_the_remote_sets() -> None:
         "dev2",
         "author_dev",
         "author_holdout",
+        "dev3",
         "fresh",
     )
 
@@ -204,10 +205,11 @@ def test_dev2_corpus_name_is_in_the_schema() -> None:
     schema = json.loads((REPO / "bench" / "scorer" / "labels.schema.json").read_text("utf-8"))
     pattern = re.compile(schema["properties"]["corpus"]["pattern"])
     assert pattern.match("dev2")
-    assert not pattern.match("dev3")
+    assert pattern.match("dev3")
+    assert not pattern.match("dev4")
 
 
-@pytest.mark.parametrize("name", ["author_dev", "author_holdout", "fresh"])
+@pytest.mark.parametrize("name", ["author_dev", "author_holdout", "dev3", "fresh"])
 def test_author_set_corpus_names_are_in_the_schema(name: str) -> None:
     schema = json.loads((REPO / "bench" / "scorer" / "labels.schema.json").read_text("utf-8"))
     pattern = re.compile(schema["properties"]["corpus"]["pattern"])

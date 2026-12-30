@@ -34,8 +34,8 @@ from orthrus.report.canonical_json import canonicalize
 from orthrus.resources import default_policy_dir
 
 DETECTOR = "static-v2"  # ADR-0014 O6: static-v1 until the first Phase 5 fix (ADR-0015)
-DEV_SETS = ("dev", "dev2", "author_dev")  # author_dev: ADR-0026 O2
-REMOTE_DEV_SETS = ("dev2", "author_dev")
+DEV_SETS = ("dev", "dev2", "author_dev", "dev3")  # author_dev: ADR-0026 O2; dev3: ADR-0039
+REMOTE_DEV_SETS = ("dev2", "author_dev", "dev3")
 # The labels schema's model_provider enum; anything else is reported as unassessable, not wrong.
 PROVIDERS = frozenset(
     {

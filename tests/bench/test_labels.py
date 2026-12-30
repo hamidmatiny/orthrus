@@ -37,7 +37,7 @@ FILES = label_files()
 def test_label_files_discovered() -> None:
     names = [p.relative_to(REPO / "bench").as_posix() for p in FILES]
     remote = re.compile(
-        r"(oss_holdout|clean|dev2|author_dev|author_holdout|fresh)/[^/]+__[^/]+/labels\.yaml"
+        r"(oss_holdout|clean|dev2|author_dev|author_holdout|dev3|fresh)/[^/]+__[^/]+/labels\.yaml"
     )
     local = [n for n in names if not remote.fullmatch(n)]
     # ADR-0032: every runtime labels file on disk is listed, after the local sets.
