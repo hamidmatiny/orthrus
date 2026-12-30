@@ -8,9 +8,11 @@ from collections.abc import Iterator
 from dataclasses import replace
 
 from orthrus.discover.static.ir import (
+    NAME_READS,
     Alias,
     Call,
     Decorator,
+    Dispatch,
     Draw,
     FileIR,
     FuncDef,
@@ -332,6 +334,61 @@ def _calls_on(body: list[ast.stmt], var: str) -> bool:
     return False
 
 
+def _reads_name(node: ast.AST, var: str) -> bool:
+    """``var.name``, ``var.function.name``, ``var["function"]["name"]`` (ADR-0042)."""
+    last: str | None = None
+    if isinstance(node, ast.Attribute):
+        last = node.attr
+    elif isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant):
+        last = node.slice.value if isinstance(node.slice.value, str) else None
+    if last is None or last.replace("_", "").lower() not in NAME_READS:
+        return False
+    root: ast.AST = node
+    while isinstance(root, ast.Attribute | ast.Subscript):
+        root = root.value
+    return isinstance(root, ast.Name) and root.id == var
+
+
+def _used(node: ast.AST, parent: ast.AST | None) -> bool:
+    """Compared, indexed with, matched on or passed to a call: not only shown in a message."""
+    if isinstance(parent, ast.Compare):
+        return True
+    if isinstance(parent, ast.Call):
+        return node is not parent.func
+    if isinstance(parent, ast.keyword):
+        return True
+    if isinstance(parent, ast.Subscript):
+        return node is parent.slice
+    return isinstance(parent, ast.Match) and node is parent.subject
+
+
+def _dispatches(body: list[ast.stmt], var: str) -> bool:
+    """ADR-0042 rule 3: the loop body uses each element's name, directly or through one local."""
+    parents: dict[int, ast.AST] = {}
+    nodes: list[ast.AST] = []
+    for stmt in body:
+        for n in ast.walk(stmt):
+            nodes.append(n)
+            for c in ast.iter_child_nodes(n):
+                parents[id(c)] = n
+    locals_: set[str] = set()
+    for n in nodes:
+        if (
+            isinstance(n, ast.Assign)
+            and len(n.targets) == 1
+            and isinstance(n.targets[0], ast.Name)
+            and _reads_name(n.value, var)
+        ):
+            locals_.add(n.targets[0].id)
+    for n in nodes:
+        named = _reads_name(n, var) or (
+            isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in locals_
+        )
+        if named and _used(n, parents.get(id(n))):
+            return True
+    return False
+
+
 def _facts(node: ast.AST, ir: FileIR, scope: int, func: str) -> None:
     """Name maps, aliases and draws in one function body (or the module)."""
     own = list(_own(node))
@@ -367,6 +424,14 @@ def _facts(node: ast.AST, ir: FileIR, scope: int, func: str) -> None:
             if base and searched and (base, "name") not in seen:
                 seen.add((base, "name"))
                 ir.draws.append(Draw(scope, func, base, "name"))
+            it = n.iter  # ADR-0042: a call without arguments counts as its callee
+            coll = base or (
+                dotted(it.func)
+                if isinstance(it, ast.Call) and not (it.args or it.keywords)
+                else None
+            )
+            if coll and _dispatches(n.body, var):
+                ir.dispatches.append(Dispatch(scope, func, coll))
 
 
 def parse_python(source: str, path: str) -> FileIR:

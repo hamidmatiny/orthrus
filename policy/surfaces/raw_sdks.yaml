@@ -5,6 +5,8 @@
 #   on the tail of the call path as written, a fluent chain's links included).
 # type tool_key: a request key or object/struct field that carries tool definitions.
 # type tool_method: a request-builder method that adds tool definitions.
+# type tool_list_name (ADR-0042): a name vendor documentation gives to a request's tool list. A
+#   positional argument written as this plain name (folded) carries tools, like a tool_key.
 # type feedback: field or type names a client reads to find the tools the model chose, or writes
 #   to send their results back. Matched after folding case and dropping underscores, so a
 #   documented `tool_calls` also matches `toolCalls`, `ToolCalls` and `TOOL_CALLS` (ADR-0015 O3).
@@ -12,7 +14,7 @@
 #   model, under one of the imports. The variable it is assigned to is a tool-bound handle.
 # type graph (ADR-0027 O2(b)): a graph builder's constructor and its node, edge and conditional-
 #   edge methods. Literal node names form a directed graph; a node on a cycle counts as looped.
-policy_version: "2026.12.14-2"
+policy_version: "2026.12.30-1"
 entries:
   # ---------------------------------------------------------------- model API calls
   - id: py-openai
@@ -164,6 +166,8 @@ entries:
   - {id: key-tool-config, type: tool_key, name: toolConfig, source: {url: "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html", accessed: "2026-12-11"}}
   - {id: method-add-tool, type: tool_method, name: addTool, source: {url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", accessed: "2026-12-11"}}
   - {id: method-tools, type: tool_method, name: tools, source: {url: "https://aistudio.google.com/docs/function-calling", accessed: "2026-12-11"}}
+  - {id: list-tools, type: tool_list_name, name: tools, source: {url: "https://developers.openai.com/api/docs/guides/function-calling", accessed: "2026-12-11"}}
+  - {id: list-function-declarations, type: tool_list_name, name: function_declarations, source: {url: "https://aistudio.google.com/docs/function-calling", accessed: "2026-12-11"}}
   # ---------------------------------------------------------------- reading tool calls, sending results
   - id: fb-chat-completions
     type: feedback

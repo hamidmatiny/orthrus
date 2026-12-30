@@ -113,7 +113,8 @@
        "type": {
         "enum": [
          "tool_key",
-         "tool_method"
+         "tool_method",
+         "tool_list_name"
         ]
        },
        "name": {

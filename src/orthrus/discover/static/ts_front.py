@@ -18,7 +18,18 @@ import tree_sitter_java
 import tree_sitter_javascript
 import tree_sitter_typescript
 
-from orthrus.discover.static.ir import Alias, Call, Draw, FileIR, FuncDef, NameMap, Value, resolve
+from orthrus.discover.static.ir import (
+    NAME_READS,
+    Alias,
+    Call,
+    Dispatch,
+    Draw,
+    FileIR,
+    FuncDef,
+    NameMap,
+    Value,
+    resolve,
+)
 
 Node = ts.Node
 
@@ -842,6 +853,159 @@ class _Front:
                         self.ir.draws.append(Draw(scope, func, base, "name"))
 
 
+_MEMBERS = ("member_expression", "selector_expression", "field_access")
+_COMPARE = frozenset({"==", "===", "!=", "!=="})
+_EQUALS = frozenset({"equals", "equalsIgnoreCase"})
+
+
+def _folded(name: str) -> str:
+    return name.replace("_", "").lower()
+
+
+class _Dispatches:
+    """ADR-0042 rule 3 for TypeScript/JavaScript, Go and Java: a loop over a collection whose
+    body uses each element's name (compared, switched on, indexed with or passed to a call)."""
+
+    def __init__(self, front: _Front) -> None:
+        self.front = front
+
+    def base(self, node: Node | None) -> str | None:
+        """The collection as a dotted name; a call without arguments counts as its callee."""
+        if node is None:
+            return None
+        d = self.front.dotted(node)
+        if d:
+            return d
+        if node.type == "method_invocation":  # java: resp.toolCalls()
+            obj, name = node.child_by_field_name("object"), node.child_by_field_name("name")
+            args = node.child_by_field_name("arguments")
+            base = self.front.dotted(obj) if obj is not None else None
+            if base and name is not None and args is not None and not args.named_children:
+                return f"{base}.{_text(name)}"
+        if node.type == "call_expression":  # ts/go: resp.toolCalls()
+            fn, args = node.child_by_field_name("function"), node.child_by_field_name("arguments")
+            if fn is not None and args is not None and not args.named_children:
+                return self.front.dotted(fn)
+        return None
+
+    def loop_var(self, n: Node) -> tuple[str, Node | None, Node | None] | None:
+        if n.type == "for_in_statement":  # ts: for (const x of xs)
+            left, op = n.child_by_field_name("left"), n.child_by_field_name("operator")
+            if left is None or left.type != "identifier" or op is None or _text(op) != "of":
+                return None
+            return _text(left), n.child_by_field_name("right"), n.child_by_field_name("body")
+        if n.type == "enhanced_for_statement":  # java: for (T x : xs)
+            name = n.child_by_field_name("name")
+            if name is None:
+                return None
+            return _text(name), n.child_by_field_name("value"), n.child_by_field_name("body")
+        if n.type == "for_statement" and self.front.lang is GO:  # go: for _, x := range xs
+            clause = next((c for c in n.named_children if c.type == "range_clause"), None)
+            left = clause.child_by_field_name("left") if clause is not None else None
+            if clause is None or left is None:
+                return None
+            names = [c for c in left.named_children if c.type == "identifier"]
+            if len(names) != 2 or len(left.named_children) != 2:
+                return None
+            return (
+                _text(names[1]),
+                clause.child_by_field_name("right"),
+                n.child_by_field_name("body"),
+            )
+        return None
+
+    def reads_name(self, node: Node, var: str) -> bool:
+        """``x.name``, ``x.Function.Name``, java ``x.name()`` / ``x.getName()``."""
+        if node.type in _MEMBERS:
+            d = self.front.dotted(node) or ""
+            parts = d.split(".")
+            return len(parts) > 1 and parts[0] == var and _folded(parts[-1]) in NAME_READS
+        if node.type == "method_invocation":
+            obj, name = node.child_by_field_name("object"), node.child_by_field_name("name")
+            args = node.child_by_field_name("arguments")
+            root = (self.front.dotted(obj) or "").split(".")[0] if obj is not None else ""
+            return (
+                root == var
+                and name is not None
+                and _folded(_text(name)) in NAME_READS
+                and args is not None
+                and not args.named_children
+            )
+        return False
+
+    @staticmethod
+    def used(node: Node) -> bool:
+        parent = node.parent
+        if parent is not None and parent.type == "parenthesized_expression":
+            node, parent = parent, parent.parent
+        if parent is None:
+            return False
+        t = parent.type
+        if t == "binary_expression":
+            op = parent.child_by_field_name("operator")
+            return op is not None and _text(op) in _COMPARE
+        if t in ("arguments", "argument_list"):
+            return True
+        if t in ("subscript_expression", "index_expression"):
+            idx = parent.child_by_field_name("index")
+            return idx is not None and idx.id == node.id
+        if t in ("switch_statement", "expression_switch_statement"):
+            value = parent.child_by_field_name("value")
+            return value is not None and value.id == node.id
+        if t == "switch_expression":
+            cond = parent.child_by_field_name("condition")
+            return cond is not None and cond.id == node.id
+        if t == "method_invocation":  # java: x.getName().equals("run")
+            obj, name = parent.child_by_field_name("object"), parent.child_by_field_name("name")
+            return (
+                obj is not None
+                and obj.id == node.id
+                and name is not None
+                and (_text(name) in _EQUALS)
+            )
+        return False
+
+    def body_dispatches(self, body: Node, var: str) -> bool:
+        nodes = list(_walk(body))
+        locals_: set[str] = set()
+        for n in nodes:
+            target = value = None
+            if n.type == "variable_declarator":
+                target, value = n.child_by_field_name("name"), n.child_by_field_name("value")
+            elif n.type == "short_var_declaration":
+                left, right = n.child_by_field_name("left"), n.child_by_field_name("right")
+                lhs = left.named_children if left is not None else []
+                rhs = right.named_children if right is not None else []
+                if len(lhs) == 1 and len(rhs) == 1:
+                    target, value = lhs[0], rhs[0]
+            if (
+                target is not None
+                and value is not None
+                and target.type == "identifier"
+                and self.reads_name(value, var)
+            ):
+                locals_.add(_text(target))
+        return any(
+            (self.reads_name(n, var) or (n.type == "identifier" and _text(n) in locals_))
+            and self.used(n)
+            for n in nodes
+        )
+
+    def record(self, root: Node) -> None:
+        if self.front.lang not in (TS, GO, JAVA):
+            return
+        for n in _walk(root):
+            loop = self.loop_var(n)
+            if loop is None:
+                continue
+            var, coll, body = loop
+            base = self.base(coll)
+            if base and body is not None and self.body_dispatches(body, var):
+                scope = self.front.scope_of.get(n.id, 0)
+                func = self.front.func_of.get(n.id, "")
+                self.front.ir.dispatches.append(Dispatch(scope, func, base))
+
+
 def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
     grammar = grammar_for(path)
     if grammar is None:
@@ -854,4 +1018,5 @@ def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
     front.imports(tree.root_node)
     front.calls(tree.root_node)
     front.facts(tree.root_node)
+    _Dispatches(front).record(tree.root_node)  # ADR-0042
     return ir

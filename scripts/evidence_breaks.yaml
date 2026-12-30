@@ -7465,3 +7465,261 @@
   find: "    for group in LATE_GROUPS:\n        if (bench / group / \"manifest.yaml\").exists():\n"
   replace: "    for group in (AUTHOR,):\n        if (bench / group / \"manifest.yaml\").exists():\n"
   tests: [tests/bench/test_deltas.py]
+- id: E1222
+  description: "Python loops never record a dispatch"
+  file: src/orthrus/discover/static/python_front.py
+  find: "            if coll and _dispatches(n.body, var):\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1223
+  description: "Python: a compared name is not a use"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(parent, ast.Compare):\n        return True\n"
+  replace: "    if isinstance(parent, ast.Compare):\n        return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1224
+  description: "Python: any parent of the name is a use, a message included"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(parent, ast.Compare):\n        return True\n"
+  replace: "    if True:\n        return True\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1225
+  description: "Python: a name passed to a call is not a use"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        return node is not parent.func\n"
+  replace: "        return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1226
+  description: "Python: a name passed as a keyword is not a use"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    if isinstance(parent, ast.keyword):\n        return True\n"
+  replace: "    if isinstance(parent, ast.keyword):\n        return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1227
+  description: "Python: indexing with the name is not a use"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        return node is parent.slice\n"
+  replace: "        return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1228
+  description: "Python: matching on the name is not a use"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    return isinstance(parent, ast.Match) and node is parent.subject\n"
+  replace: "    return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1229
+  description: "Python: a local holding the name is ignored"
+  file: src/orthrus/discover/static/python_front.py
+  find: "            locals_.add(n.targets[0].id)\n"
+  replace: "            pass\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1230
+  description: "Python: a dict-style name read is ignored"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        last = node.slice.value if isinstance(node.slice.value, str) else None\n"
+  replace: "        last = None\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1231
+  description: "Python: a name read not rooted at the loop variable counts"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    return isinstance(root, ast.Name) and root.id == var\n"
+  replace: "    return isinstance(root, ast.Name)\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1232
+  description: "Python: a collection read by a call is ignored"
+  file: src/orthrus/discover/static/python_front.py
+  find: "                if isinstance(it, ast.Call) and not (it.args or it.keywords)\n"
+  replace: "                if False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1233
+  description: "tree-sitter loops never record a dispatch"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "    _Dispatches(front).record(tree.root_node)  # ADR-0042\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1234
+  description: "TS: for...in over keys counts as a loop over tool calls"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if left is None or left.type != \"identifier\" or op is None or _text(op) != \"of\":\n"
+  replace: "            if left is None or left.type != \"identifier\" or op is None:\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1235
+  description: "Go: a range with one variable (the index) counts"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if len(names) != 2 or len(left.named_children) != 2:\n                return None\n            return (\n                _text(names[1]),\n"
+  replace: "            if not names:\n                return None\n            return (\n                _text(names[-1]),\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1236
+  description: "Java: enhanced for loops are not read"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        if n.type == \"enhanced_for_statement\":  # java: for (T x : xs)\n"
+  replace: "        if n.type == \"enhanced_for_statement_x\":\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1237
+  description: "Java: a collection read by a method call is ignored"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if base and name is not None and args is not None and not args.named_children:\n                return f\"{base}.{_text(name)}\"\n"
+  replace: "            pass\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1238
+  description: "TS/Go: a collection read by a call is ignored"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            if fn is not None and args is not None and not args.named_children:\n                return self.front.dotted(fn)\n"
+  replace: "            pass\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1239
+  description: "tree-sitter: member name reads are ignored"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return len(parts) > 1 and parts[0] == var and _folded(parts[-1]) in NAME_READS\n"
+  replace: "            return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1240
+  description: "Java: getter name reads are ignored"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return (\n                root == var\n                and name is not None\n                and _folded(_text(name)) in NAME_READS\n"
+  replace: "            return (\n                False\n                and name is not None\n                and _folded(_text(name)) in NAME_READS\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1241
+  description: "tree-sitter: any binary expression is a use, concatenation included"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return op is not None and _text(op) in _COMPARE\n"
+  replace: "            return op is not None\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1242
+  description: "tree-sitter: a name passed to a call is not a use"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        if t in (\"arguments\", \"argument_list\"):\n            return True\n"
+  replace: "        if t in (\"arguments\", \"argument_list\"):\n            return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1243
+  description: "tree-sitter: indexing with the name is not a use"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return idx is not None and idx.id == node.id\n"
+  replace: "            return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1244
+  description: "TS/Go: a switch on the name is not a use"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            value = parent.child_by_field_name(\"value\")\n            return value is not None and value.id == node.id\n"
+  replace: "            return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1245
+  description: "Java: a switch on the name is not a use"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            cond = parent.child_by_field_name(\"condition\")\n            return cond is not None and cond.id == node.id\n"
+  replace: "            return False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1246
+  description: "Java: name.equals(...) is not a use"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                and (_text(name) in _EQUALS)\n"
+  replace: "                and False\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1247
+  description: "Go: a local holding the name is ignored"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                if len(lhs) == 1 and len(rhs) == 1:\n"
+  replace: "                if False:\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1248
+  description: "tree-sitter: locals holding the name are not used"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            (self.reads_name(n, var) or (n.type == \"identifier\" and _text(n) in locals_))\n"
+  replace: "            self.reads_name(n, var)\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1249
+  description: "the scan never runs the indirect matcher"
+  file: src/orthrus/discover/static/scan.py
+  find: "                    built += detect_indirect_loops(ir, lines, raw, scope, _spans(built))\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1250
+  description: "a call needs no tool list"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if not (\n            carries_tools(call, rules)\n"
+  replace: "        if not (\n            True\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1251
+  description: "a literal argument with a tool key carries no tools"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if any(fold(k) in rules.tool_keys for k in a.keys):\n            return True\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1252
+  description: "a documented tool-list name as an argument carries no tools"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if not a.strings and len(a.identifiers) == 1 and fold(a.identifiers[0]) in rules.tool_lists:\n            return True\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1253
+  description: "any single-name argument carries tools"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if not a.strings and len(a.identifiers) == 1 and fold(a.identifiers[0]) in rules.tool_lists:\n"
+  replace: "        if not a.strings and len(a.identifiers) == 1:\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1254
+  description: "feedback names are not needed"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "            and has_feedback(call, ir, rules)\n            and dispatches(call, ir, rules)\n"
+  replace: "            and dispatches(call, ir, rules)\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1255
+  description: "a dispatch is not needed"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "            and has_feedback(call, ir, rules)\n            and dispatches(call, ir, rules)\n"
+  replace: "            and has_feedback(call, ir, rules)\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1256
+  description: "a dispatch over any collection counts"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        and fold(d.base.rsplit(\".\", 1)[-1]) in rules.feedback\n"
+  replace: "        and True\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1257
+  description: "a call outside a loop counts"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if not call.in_loop or (call.scope, call.func) in done:\n"
+  replace: "        if (call.scope, call.func) in done:\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1258
+  description: "more than one finding per function"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        done.add((call.scope, call.func))\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1259
+  description: "a function holding a K1 finding gets a second one"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "    done = {(c.scope, c.func) for c in ir.calls if (c.line_start, c.line_end) in spans}\n"
+  replace: "    done: set[tuple[int, str]] = set()\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1260
+  description: "a claimed call gets a finding"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        if any(call.line_start in span for span in in_claimed):\n            continue\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1261
+  description: "the tool-list names are not loaded"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        tool_lists=frozenset(fold(e[\"name\"]) for e in entries if e[\"type\"] == \"tool_list_name\"),\n"
+  replace: ""
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1262
+  description: "an undocumented tool-list name is in the policy"
+  file: policy/surfaces/raw_sdks.yaml
+  find: "  - {id: list-function-declarations, type: tool_list_name, name: function_declarations,"
+  replace: "  - {id: list-tool-schemas, type: tool_list_name, name: toolSchemas, source: {url: \"https://developers.openai.com/api/docs/guides/function-calling\", accessed: \"2026-12-11\"}}\n  - {id: list-function-declarations, type: tool_list_name, name: function_declarations,"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1263
+  description: "the indirect anchor runs past the call token"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "                anchor=anchor_text(lines, call.line_start, token),\n"
+  replace: "                anchor=lines[call.line_start - 1].strip(),\n"
+  tests: [tests/discover/test_indirect_loop.py]
+- id: E1264
+  description: "unassigned indirect calls are not numbered"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "        name = call.assigned or f\"{call.last}#{unnamed}\"\n"
+  replace: "        name = call.assigned or call.last\n"
+  tests: [tests/discover/test_indirect_loop.py]

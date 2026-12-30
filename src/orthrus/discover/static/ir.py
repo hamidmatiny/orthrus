@@ -125,6 +125,20 @@ class Draw:
     how: str
 
 
+@dataclass(frozen=True)
+class Dispatch:
+    """A loop over ``base`` whose body uses each element's name (ADR-0042 rule 3): compares it,
+    switches on it, indexes with it or passes it to a call, directly or through one local."""
+
+    scope: int
+    func: str
+    base: str
+
+
+# ADR-0042: the folded member and accessor names that read a tool call's name.
+NAME_READS = frozenset({"name", "toolname", "functionname", "getname", "gettoolname"})
+
+
 @dataclass
 class FileIR:
     language: str
@@ -148,6 +162,7 @@ class FileIR:
     name_maps: list[NameMap] = field(default_factory=list)
     aliases: list[Alias] = field(default_factory=list)
     draws: list[Draw] = field(default_factory=list)
+    dispatches: list[Dispatch] = field(default_factory=list)  # ADR-0042
 
     def bind(self, name: str, values: tuple[str, ...]) -> None:
         last = name.rsplit(".", 1)[-1]

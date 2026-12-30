@@ -8,6 +8,12 @@ A finding needs, in one scope (the outermost function or method around the call)
 - feedback: the scope reads the tools the model chose or sends their results back (type
   ``feedback`` names, folded for case and underscores).
 
+ADR-0042 (fix F10): an indirect tool loop, whose model call goes through a wrapper or an
+injected client, so no SDK call is visible. In one function: a call inside a loop that carries a
+tool list itself (a tool key, a literal with one, or an argument written as a ``tool_list_name``);
+feedback names; and a loop over the model's tool calls (a collection named by a feedback name)
+that uses each call's name. Taking a tool call by index is not dispatch.
+
 Per-SDK knowledge is data; this module names no SDK.
 """
 
@@ -46,6 +52,7 @@ class RawRules:
     tool_keys: frozenset[str]  # folded
     tool_methods: frozenset[str]  # folded
     feedback: frozenset[str]  # folded
+    tool_lists: frozenset[str] = frozenset()  # folded tool_list_name entries (ADR-0042)
 
 
 def load_raw(policy: PolicySet) -> RawRules:
@@ -67,6 +74,7 @@ def load_raw(policy: PolicySet) -> RawRules:
         tool_keys=frozenset(fold(e["name"]) for e in entries if e["type"] == "tool_key"),
         tool_methods=frozenset(fold(e["name"]) for e in entries if e["type"] == "tool_method"),
         feedback=frozenset(fold(n) for e in entries if e["type"] == "feedback" for n in e["names"]),
+        tool_lists=frozenset(fold(e["name"]) for e in entries if e["type"] == "tool_list_name"),
     )
 
 
@@ -148,6 +156,84 @@ def detect_raw_loops(
                 tools=tools,
                 credentials=creds,
                 signature=sdk.id,
+            )
+        )
+    return out
+
+
+INDIRECT = "indirect-tool-loop"
+
+
+def carries_tools(call: Call, rules: RawRules) -> bool:
+    """ADR-0042 rule 1: the call itself carries a tool list."""
+    if _call_tool_keys(call, rules):
+        return True
+    for a in call.args:
+        if any(fold(k) in rules.tool_keys for k in a.keys):
+            return True
+        if not a.strings and len(a.identifiers) == 1 and fold(a.identifiers[0]) in rules.tool_lists:
+            return True
+    return False
+
+
+def dispatches(call: Call, ir: FileIR, rules: RawRules) -> bool:
+    """ADR-0042 rule 3: in the call's function, a loop over the model's tool calls uses each
+    call's name."""
+    return any(
+        d.scope == call.scope
+        and d.func == call.func
+        and fold(d.base.rsplit(".", 1)[-1]) in rules.feedback
+        for d in ir.dispatches
+    )
+
+
+def detect_indirect_loops(
+    ir: FileIR,
+    lines: list[str],
+    rules: RawRules,
+    scope: Scope,
+    claimed: Sequence[tuple[int, int]] = (),
+) -> list[StaticFinding]:
+    """ADR-0042 indirect tool-loop findings: at most one per function, at its first such call."""
+    out: list[StaticFinding] = []
+    creds = tuple(CredentialRef(n, "env") for n in sorted(ir.env_reads) if scope.is_credential(n))
+    host = scope.host_provider(ir.modules, callee_names(ir))
+    in_claimed = [range(a, b + 1) for a, b in claimed]
+    spans = set(claimed)  # a function that already holds a K1 finding gets no second one
+    done = {(c.scope, c.func) for c in ir.calls if (c.line_start, c.line_end) in spans}
+    unnamed = 0
+    for call in ir.calls:
+        if not call.in_loop or (call.scope, call.func) in done:
+            continue
+        if any(call.line_start in span for span in in_claimed):
+            continue
+        if not (
+            carries_tools(call, rules)
+            and has_feedback(call, ir, rules)
+            and dispatches(call, ir, rules)
+        ):
+            continue
+        done.add((call.scope, call.func))
+        v = call.keys.get("model") or call.keys.get("Model")
+        model = v.strings[0] if v is not None and v.strings else None
+        if not call.assigned:
+            unnamed += 1
+        name = call.assigned or f"{call.last}#{unnamed}"
+        token = call.anchor_token()
+        out.append(
+            StaticFinding(
+                kind="framework_agent",
+                file=ir.path,
+                line_start=call.line_start,
+                line_end=call.line_end,
+                anchor=anchor_text(lines, call.line_start, token),
+                declared_name=name,
+                framework="custom",
+                provider=host or (scope.provider_for_model(model) if model else None) or "unknown",
+                model_id=model or "unknown",
+                tools=tools_bound(call, ir, rules)[1],
+                credentials=creds,
+                signature=INDIRECT,
             )
         )
     return out

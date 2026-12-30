@@ -22,7 +22,7 @@ from orthrus.discover.static.iac import detect_iac, load_iac
 from orthrus.discover.static.k8s import detect_k8s, load_k8s
 from orthrus.discover.static.mcp import detect_mcp, load_clients
 from orthrus.discover.static.python_front import parse_python
-from orthrus.discover.static.raw_sdk import detect_raw_loops, load_raw
+from orthrus.discover.static.raw_sdk import detect_indirect_loops, detect_raw_loops, load_raw
 from orthrus.discover.static.scope import Scope
 from orthrus.discover.static.ts_front import grammar_for, parse_tree_sitter
 from orthrus.errors import LimitExceeded, OrthrusError, ParseError
@@ -154,6 +154,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                     built = detect_frameworks(ir, lines, sigs, scope)
                     built += detect_raw_loops(ir, lines, raw, scope, _spans(built))
                     built += detect_bound_loops(ir, lines, bound, scope, _spans(built))
+                    built += detect_indirect_loops(ir, lines, raw, scope, _spans(built))
                     built += detect_code(ir, lines, clis, _spans(built))
                     built = [classify(f, taxonomy, ir) for f in digested(built, data, scope)]
                     from_code.update(id(f) for f in built)

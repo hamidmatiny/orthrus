@@ -10,7 +10,7 @@ from orthrus.discover.static.finding import StaticFinding
 from orthrus.discover.static.frameworks import detect_frameworks, load_signatures
 from orthrus.discover.static.ir import FileIR
 from orthrus.discover.static.python_front import parse_python
-from orthrus.discover.static.raw_sdk import detect_raw_loops, load_raw
+from orthrus.discover.static.raw_sdk import detect_indirect_loops, detect_raw_loops, load_raw
 from orthrus.discover.static.scope import Scope
 from orthrus.discover.static.ts_front import parse_tree_sitter
 from orthrus.policy.loader import PolicySet, load_policy
@@ -48,6 +48,19 @@ def bound(path: str, source: str) -> list[StaticFinding]:
     """Run the bound-model tool-loop matcher (ADR-0027) on one in-memory file."""
     return detect_bound_loops(
         parse(path, source), source.split("\n"), load_bound(policy()), Scope.from_policy(policy())
+    )
+
+
+def indirect(
+    path: str, source: str, claimed: tuple[tuple[int, int], ...] = ()
+) -> list[StaticFinding]:
+    """Run the indirect tool-loop matcher (ADR-0042, F10) on one in-memory file."""
+    return detect_indirect_loops(
+        parse(path, source),
+        source.split("\n"),
+        load_raw(policy()),
+        Scope.from_policy(policy()),
+        claimed,
     )
 
 
