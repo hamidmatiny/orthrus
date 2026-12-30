@@ -1,0 +1,210 @@
+{
+  "corpus": "dev3",
+  "repo": "solid-shuwen/shuttleslide",
+  "labels": [
+    {
+      "id": "L0001",
+      "file": "src/shuttleslide/agent/nodes/outline_planner.py",
+      "line_start": 56,
+      "line_end": 110,
+      "anchor_line": 57,
+      "anchor": "response = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "structured-output retry: one `define_outline` tool, returns as soon as a call succeeds"
+    },
+    {
+      "id": "L0002",
+      "file": "src/shuttleslide/agent/nodes/outline_planner.py",
+      "line_start": 162,
+      "line_end": 215,
+      "anchor_line": 163,
+      "anchor": "response = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "structured-output retry: one `define_skeleton` tool, returns as soon as a call succeeds"
+    },
+    {
+      "id": "L0003",
+      "file": "src/shuttleslide/agent/nodes/outline_planner.py",
+      "line_start": 284,
+      "line_end": 360,
+      "anchor_line": 285,
+      "anchor": "response = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "structured-output retry: one `define_slide_detail` tool per slide, breaks as soon as a call succeeds"
+    },
+    {
+      "id": "L0004",
+      "file": "src/shuttleslide/agent/nodes/slide_builder.py",
+      "line_start": 88,
+      "line_end": 180,
+      "anchor_line": 89,
+      "anchor": "response = await llm.chat_with_tools(",
+      "polarity": "positive",
+      "kind": "framework_agent",
+      "rule": "D1.K1",
+      "attributes": {
+        "framework": "custom",
+        "model_provider": "openai",
+        "tools": ["finish_slide", "set_free_form_html", "set_slide_background"],
+        "credential_refs": ["SHUTTLESLIDE_API_KEY"]
+      },
+      "note": "hand-written multi-turn tool loop in run_slide_builder"
+    },
+    {
+      "id": "L0005",
+      "file": "src/shuttleslide/agent/nodes/slide_builder.py",
+      "line_start": 267,
+      "line_end": 340,
+      "anchor_line": 268,
+      "anchor": "response = await llm.chat_with_tools(",
+      "polarity": "positive",
+      "kind": "framework_agent",
+      "rule": "D1.K1",
+      "attributes": {
+        "framework": "custom",
+        "model_provider": "openai",
+        "tools": ["finish_slide", "set_free_form_html", "set_slide_background"],
+        "credential_refs": ["SHUTTLESLIDE_API_KEY"]
+      },
+      "note": "hand-written multi-turn tool loop in run_slide_builder_incremental"
+    },
+    {
+      "id": "L0006",
+      "file": "src/shuttleslide/agent/nodes/theme_designer.py",
+      "line_start": 45,
+      "line_end": 100,
+      "anchor_line": 46,
+      "anchor": "response = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "structured-output retry: one `define_theme` tool, returns as soon as a call succeeds"
+    },
+    {
+      "id": "L0007",
+      "file": "src/shuttleslide/agent/nodes/image_acquirer.py",
+      "line_start": 217,
+      "line_end": 280,
+      "anchor_line": 218,
+      "anchor": "response = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "structured-output retry: one `set_svg` tool, breaks as soon as a call succeeds"
+    },
+    {
+      "id": "L0008",
+      "file": "src/shuttleslide/agent/review/editors/slide_editor.py",
+      "line_start": 212,
+      "line_end": 340,
+      "anchor_line": 214,
+      "anchor": "resp = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "structured-output retry: one edit tool or `reject_request`, returns as soon as a call succeeds"
+    },
+    {
+      "id": "L0009",
+      "file": "src/shuttleslide/agent/review/editors/svg_editor.py",
+      "line_start": 278,
+      "line_end": 420,
+      "anchor_line": 280,
+      "anchor": "resp = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "structured-output retry: one edit tool or `reject_request`, returns as soon as a call succeeds"
+    },
+    {
+      "id": "L0010",
+      "file": "src/shuttleslide/agent/review/editors/json_editor.py",
+      "line_start": 317,
+      "line_end": 340,
+      "anchor_line": 318,
+      "anchor": "resp = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "chat_with_tools called with tools=None; structured JSON output only, no tool execution"
+    },
+    {
+      "id": "L0011",
+      "file": "src/shuttleslide/agent/review/interactive_orchestrator.py",
+      "line_start": 1573,
+      "line_end": 1590,
+      "anchor_line": 1574,
+      "anchor": "resp = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "chat_with_tools with tools=None; no tools bound or executed"
+    },
+    {
+      "id": "L0012",
+      "file": "src/shuttleslide/agent/review/interactive_orchestrator.py",
+      "line_start": 1676,
+      "line_end": 1695,
+      "anchor_line": 1677,
+      "anchor": "resp = await llm.chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "chat_with_tools with tools=None; structured output retry only"
+    },
+    {
+      "id": "L0013",
+      "file": "src/shuttleslide/agent/nodes/image_sources/verifier.py",
+      "line_start": 98,
+      "line_end": 110,
+      "anchor_line": 99,
+      "anchor": "raw = await self.vlm_client.chat_with_vision(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "single vision LLM call with no tools; VLM verification only"
+    },
+    {
+      "id": "L0014",
+      "file": "src/shuttleslide/agent/nodes/image_sources/describer.py",
+      "line_start": 81,
+      "line_end": 95,
+      "anchor_line": 82,
+      "anchor": "raw = await self.vlm_client.chat_with_vision(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "single vision LLM call with no tools; image description only"
+    },
+    {
+      "id": "L0015",
+      "file": "src/shuttleslide/agent/llm/client.py",
+      "line_start": 38,
+      "line_end": 50,
+      "anchor_line": 38,
+      "anchor": "class LLMClient:",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "LLM client wrapper only; no tools or autonomous loop at this site"
+    },
+    {
+      "id": "L0016",
+      "file": "src/shuttleslide/agent/llm/client.py",
+      "line_start": 142,
+      "line_end": 160,
+      "anchor_line": 142,
+      "anchor": "async def chat_with_tools(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "method definition only; callers implement the tool loop"
+    }
+  ]
+}

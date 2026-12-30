@@ -1,0 +1,94 @@
+{
+  "corpus": "dev3",
+  "repo": "JosephElvisMaman1/ResearchPilot-Skills",
+  "labels": [
+    {
+      "id": "L0001",
+      "file": ".mcp.json",
+      "line_start": 3,
+      "line_end": 6,
+      "anchor_line": 3,
+      "anchor": "\"researchpilot\": {",
+      "polarity": "positive",
+      "kind": "mcp_server_config",
+      "rule": "D1.K2",
+      "attributes": {
+        "framework": "claude-code",
+        "enabled": true
+      },
+      "note": "Claude Code / Claude Desktop MCP client config entry"
+    },
+    {
+      "id": "L0002",
+      "file": ".cursor/mcp.json",
+      "line_start": 3,
+      "line_end": 6,
+      "anchor_line": 3,
+      "anchor": "\"researchpilot\": {",
+      "polarity": "positive",
+      "kind": "mcp_server_config",
+      "rule": "D1.K2",
+      "attributes": {
+        "framework": "cursor",
+        "enabled": true
+      },
+      "note": "Cursor MCP client config entry"
+    },
+    {
+      "id": "L0003",
+      "file": ".vscode/mcp.json",
+      "line_start": 3,
+      "line_end": 7,
+      "anchor_line": 3,
+      "anchor": "\"researchpilot\": {",
+      "polarity": "positive",
+      "kind": "mcp_server_config",
+      "rule": "D1.K2",
+      "attributes": {
+        "framework": "vscode",
+        "enabled": true
+      },
+      "note": "VS Code MCP client config entry under servers key"
+    },
+    {
+      "id": "L0004",
+      "file": ".gemini/settings.json",
+      "line_start": 3,
+      "line_end": 6,
+      "anchor_line": 3,
+      "anchor": "\"researchpilot\": {",
+      "polarity": "positive",
+      "kind": "mcp_server_config",
+      "rule": "D1.K2",
+      "attributes": {
+        "framework": "gemini-cli",
+        "enabled": true
+      },
+      "note": "Gemini CLI MCP client config entry"
+    },
+    {
+      "id": "L0005",
+      "file": ".agent/mcp_config.json",
+      "line_start": 3,
+      "line_end": 6,
+      "anchor_line": 3,
+      "anchor": "\"researchpilot\": {",
+      "polarity": "negative",
+      "kind": "mcp_server_config",
+      "rule": "D2",
+      "note": "MCP config copy at `.agent/mcp_config.json`, a path no client reads; Antigravity's documented workspace path is `.agents/mcp_config.json`"
+    },
+    {
+      "id": "L0006",
+      "file": "researchpilot/mcp_server.py",
+      "line_start": 28,
+      "line_end": 35,
+      "anchor_line": 28,
+      "anchor": "TOOLS: list[dict[str, Any]] = [",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "tool_provider: MCP server implementation that exposes tools; not an agent that calls a model with tools in a loop"
+    }
+  ]
+}

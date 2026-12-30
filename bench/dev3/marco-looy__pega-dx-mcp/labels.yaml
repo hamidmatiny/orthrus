@@ -1,0 +1,54 @@
+{
+  "corpus": "dev3",
+  "repo": "marco-looy/pega-dx-mcp",
+  "labels": [
+    {
+      "id": "L0001",
+      "file": "src/index.js",
+      "line_start": 16,
+      "line_end": 26,
+      "anchor_line": 16,
+      "anchor": "this.server = new Server(",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "tool_provider; MCP server implementation that exposes tools to clients, not an agent that calls an LLM"
+    },
+    {
+      "id": "L0002",
+      "file": "README.md",
+      "line_start": 70,
+      "line_end": 82,
+      "anchor_line": 71,
+      "anchor": "\"pega-dx-mcp\": {",
+      "polarity": "negative",
+      "kind": "mcp_server_config",
+      "rule": "D2",
+      "note": "documentation example of MCP client config in README, not a config file a client actually reads"
+    },
+    {
+      "id": "L0003",
+      "file": "README.md",
+      "line_start": 88,
+      "line_end": 100,
+      "anchor_line": 89,
+      "anchor": "\"pega-dx-mcp\": {",
+      "polarity": "negative",
+      "kind": "mcp_server_config",
+      "rule": "D2",
+      "note": "documentation example of local MCP client config in README, not a config file a client actually reads"
+    },
+    {
+      "id": "L0004",
+      "file": "README.md",
+      "line_start": 129,
+      "line_end": 150,
+      "anchor_line": 130,
+      "anchor": "\"pega-dx-mcp\": {",
+      "polarity": "negative",
+      "kind": "mcp_server_config",
+      "rule": "D2",
+      "note": "documentation example of MCP client config with tool category toggles in README, not a real client config"
+    }
+  ]
+}

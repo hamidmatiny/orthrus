@@ -1,0 +1,151 @@
+{
+  "corpus": "dev3",
+  "repo": "Derek-yyang/mathmover",
+  "labels": [
+    {
+      "id": "L0001",
+      "file": "packages/agent-runtime/src/defs.ts",
+      "line_start": 491,
+      "line_end": 520,
+      "anchor_line": 497,
+      "anchor": "'-p',",
+      "polarity": "positive",
+      "kind": "framework_agent",
+      "rule": "D1.K1",
+      "attributes": {
+        "framework": "claude-code",
+        "model_provider": "anthropic"
+      },
+      "note": "Agent CLI launch: claude -p non-interactive with MCP tools"
+    },
+    {
+      "id": "L0002",
+      "file": "packages/agent-runtime/src/defs.ts",
+      "line_start": 821,
+      "line_end": 843,
+      "anchor_line": 825,
+      "anchor": "const head = resumeSessionId ? ['exec', 'resume', resumeSessionId] : ['exec'];",
+      "polarity": "positive",
+      "kind": "framework_agent",
+      "rule": "D1.K1",
+      "attributes": {
+        "framework": "codex",
+        "model_provider": "openai"
+      },
+      "note": "Agent CLI launch: codex exec with MCP servers"
+    },
+    {
+      "id": "L0003",
+      "file": "packages/agent-runtime/src/defs.ts",
+      "line_start": 1020,
+      "line_end": 1023,
+      "anchor_line": 1023,
+      "anchor": "'--patch', patchPath, '--profile', DSH_PROFILE, '--stdio'",
+      "polarity": "uncertain",
+      "kind": "framework_agent",
+      "rule": "D3",
+      "note": "Launch of `dsh --stdio` with an MCP patch; dsh is not a documented agent CLI that could be checked, and the code describes it as headless one-shot"
+    },
+    {
+      "id": "L0004",
+      "file": "scripts/e2e-agent-controlled.mjs",
+      "line_start": 30,
+      "line_end": 42,
+      "anchor_line": 32,
+      "anchor": "'-p', prompt,",
+      "polarity": "positive",
+      "kind": "framework_agent",
+      "rule": "D1.K1",
+      "attributes": {
+        "framework": "claude-code",
+        "model_provider": "anthropic"
+      },
+      "note": "E2E script launches claude -p with MCP config"
+    },
+    {
+      "id": "L0005",
+      "file": "math-mover-next/lib/server/pi-agent.ts",
+      "line_start": 74,
+      "line_end": 80,
+      "anchor_line": 74,
+      "anchor": "const agent = new Agent({",
+      "polarity": "positive",
+      "kind": "framework_agent",
+      "rule": "D1.K1",
+      "attributes": {
+        "framework": "custom",
+        "model_provider": "unknown",
+        "tools": [
+          "edit",
+          "mathmover_get_expert_prompt",
+          "mathmover_get_sop_cards",
+          "mathmover_ggb_apply",
+          "mathmover_ggb_get_state",
+          "mathmover_ggb_reset",
+          "read",
+          "write"
+        ]
+      },
+      "note": "pi-agent-core Agent with embedded MCP tools and autonomous tool loop"
+    },
+    {
+      "id": "L0006",
+      "file": "mobile/src/agent.ts",
+      "line_start": 70,
+      "line_end": 164,
+      "anchor_line": 70,
+      "anchor": "return new ToolLoopAgent({",
+      "polarity": "positive",
+      "kind": "framework_agent",
+      "rule": "D1.K1",
+      "attributes": {
+        "framework": "vercel-ai",
+        "model_provider": "unknown",
+        "tools": [
+          "get_expert_prompt",
+          "get_sop_cards",
+          "ggb_apply",
+          "ggb_get_state",
+          "ggb_reset"
+        ]
+      },
+      "note": "Vercel AI ToolLoopAgent with GeoGebra tools"
+    },
+    {
+      "id": "L0007",
+      "file": "mobile/src/agent.ts",
+      "line_start": 199,
+      "line_end": 207,
+      "anchor_line": 201,
+      "anchor": "const result = streamText({",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "Single streamText ping with no tools; connectivity check only"
+    },
+    {
+      "id": "L0008",
+      "file": "packages/daemon/src/mcp-server.ts",
+      "line_start": 133,
+      "line_end": 140,
+      "anchor_line": 133,
+      "anchor": "server.registerTool('ggb_get_state', {",
+      "polarity": "negative",
+      "kind": "framework_agent",
+      "rule": "D2",
+      "note": "tool_provider: MCP server implementation, not an agent client"
+    },
+    {
+      "id": "L0009",
+      "file": "packages/daemon/mcp/claude-mcp.json",
+      "line_start": 1,
+      "line_end": 11,
+      "anchor_line": 2,
+      "anchor": "\"mcpServers\": {",
+      "polarity": "negative",
+      "kind": "mcp_server_config",
+      "rule": "D2",
+      "note": "Template under packages/daemon/mcp; runtime writes runtime-mcp.json instead of reading this file"
+    }
+  ]
+}
