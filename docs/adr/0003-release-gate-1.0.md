@@ -84,6 +84,44 @@ Added after the OSS holdout was scored twice (ledger lines `phase-4` and `phase-
 - **Known weakness.** ADR-0003 option (b) rejected absolute thresholds, because the right level cannot be known before the corpus exists. F2 and F3 reduce that risk by reusing bars set before any result, rather than choosing new ones.
 - **The gate script** (Phase 13) prints F1 to F7 next to the existing conditions, each with pass or fail.
 
+### Amendment A3: per-surface floors on the fresh set, and draw #2 (operator decision, 2026-12-30)
+
+Added after fresh draw #1 was withdrawn unscored (ADR-0039), and before draw #2 is captured. **It only adds conditions.** No A2 condition is changed. Drafted in ADR-0041 O2 and its appendix, reviewed by the operator, and adopted without the draft's F13 (A2's F4 already covers precision).
+
+**Why.** The ADR-0003 recall formula measures progress, not adequacy: it gave 0.6380 from a baseline of 0.3190. A3 adds absolute floors per surface on the fresh set.
+
+**Draw #2.** A2's procedure, conditions and stop rule apply to draw #2 (ADR-0041 O1(a)). The salt is `orthrus-adr-0041-fresh-draw-2`. The candidate list is captured once, after the commit that adopts A3 and after the recall round of ADR-0040. A2's salt and capture record draw #1, which is dev set dev3 and is never scored as the fresh set. Labels stay "validated and never edited by Claude": the architect's review produces questions only, which the labeller answers (ADR-0041 O3(a)).
+
+**Surfaces.** Each positive fresh-set label has exactly one surface, assigned mechanically by the gate script from its `kind`, its anchor and its `framework` attribute:
+
+| Surface | Labels |
+|---|---|
+| S1 MCP config at a documented location | `mcp_server_config` in a file at a location listed in ADR-0001 Appendix A.1 |
+| S1b MCP config by reference | any other `mcp_server_config` |
+| S2 known CI agent action | `ci_agent` whose anchor is a `uses:` line naming an action in `policy/surfaces/ci.yaml` |
+| S2b other CI agent step | any other `ci_agent` |
+| S3 documented framework constructor | `framework_agent` whose `framework` is a framework value other than `custom`, `openai-sdk`, `anthropic-sdk` and the agent-CLI values |
+| S4 agent-CLI launch | `framework_agent` whose `framework` names an agent CLI |
+| S5 hand-written tool loop | `framework_agent` whose `framework` is `custom`, `openai-sdk` or `anthropic-sdk` |
+| S6 other | `k8s_workload`, `managed_cloud_agent` |
+
+**Conditions.** A release is `1.0.0` only if, in addition to every existing condition:
+
+| | Condition | Threshold | Minimum positives to judge |
+|---|---|---|---|
+| F8 | S1 recall | ≥ 0.95 | 20 |
+| F9 | S2 recall | ≥ 0.95 | 20 |
+| F10 | S3 recall | ≥ 0.95 | 20 |
+| F11 | S4 recall | ≥ 0.90 | 10 |
+| F12 | S5 recall, printed in its own section of the gate report | ≥ 0.70 | 10 |
+
+- **Judged or reported only.** The gate report lists every surface either as judged, with pass or fail, or as "reported only (n < minimum)". A surface that was not judged never counts as passed. S1b, S2b and S6 are always reported only.
+- **Why these minimums:** each is the smallest count at which the floor tolerates at least one miss: 1 / (1 − 0.95) = 20 and 1 / (1 − 0.90) = 10. For S5 the formula gives 4, raised to 10 so that one repository cannot decide it.
+- **Labelling.**
+  - The prompt tells the labeller to use an agent-CLI `framework` value for every agent-CLI launch, and `custom` only for hand-written loops.
+  - The labels schema gains values for agent CLIs it does not list yet, before draw #2 is labelled.
+- **Fix ids.** These condition ids are not the ledger's fix ids (F10 to F16 in ADR-0040).
+
 ### Terms (interpretation only; the conditions above are unchanged)
 
 - "Holdout" is the real-OSS holdout (`bench/oss_holdout/`), scored micro-averaged over positive labels per ADR-0002 D5 and, since Amendment A1, also as a per-repository average.
@@ -97,7 +135,7 @@ Added after the OSS holdout was scored twice (ledger lines `phase-4` and `phase-
 
 - The gate can fail. If it does, ORTHRUS ships as `0.x` and the README says which condition failed.
 - Because the recall bar is relative, a low baseline makes the bar easier to reach in absolute terms; the precision floor, transfer floor and clean-corpus condition stop that from rewarding a weak detector set.
-- This ADR's Decision section must not be edited after any result exists. Only the Baseline appendix below may be filled in. Amendment A1 was made before any holdout result existed and only adds conditions. Amendment A2 was made after the OSS holdout had been scored twice, but before anything was drawn for the fresh set it governs, and it only adds conditions.
+- This ADR's Decision section must not be edited after any result exists. Only the Baseline appendix below may be filled in. Amendment A1 was made before any holdout result existed and only adds conditions. Amendment A2 was made after the OSS holdout had been scored twice, but before anything was drawn for the fresh set it governs, and it only adds conditions. Amendment A3 was made after fresh draw #1 was withdrawn unscored and before draw #2 is captured, and it only adds conditions.
 - With A1, a detector set that does well on one dominant repository and poorly on the rest fails the gate, even if its micro totals pass.
 
 ## Sources
@@ -106,10 +144,11 @@ Added after the OSS holdout was scored twice (ledger lines `phase-4` and `phase-
 - JANUS outcome figures as stated by the operator in the build spec §0.11.
 - Amendment A1: operator instruction at the Phase 4 label-commit stop, 2026-12-10, after reviewing the per-repository label counts (`bench/oss_holdout/*/labels.yaml`, uncommitted at the time).
 - Amendment A2: ADR-0026 (O3, O4 and its appendix), drafted 2026-12-13 and approved by the operator after review the same day, before any candidate for the fresh set was captured. ADR-0014, Results, for the Phase 5 figures in F5.
+- Amendment A3: ADR-0041 (O2 and its appendix), drafted 2026-12-30 and adopted by the operator the same day without its F13. ADR-0040 for the per-surface recall on the dev sets.
 
 ## Status
 
-Accepted (gate text approved by the operator before Phase 0; recorded 2026-12-06). Amended by A1 on 2026-12-10, before any holdout scoring. Amended by A2 on 2026-12-13, before the fresh set was drawn; A2 only adds conditions.
+Accepted (gate text approved by the operator before Phase 0; recorded 2026-12-06). Amended by A1 on 2026-12-10, before any holdout scoring. Amended by A2 on 2026-12-13, before the fresh set was drawn; A2 only adds conditions. Amended by A3 on 2026-12-30, before draw #2 is captured; A3 only adds conditions.
 
 ## Appendix: Baseline
 

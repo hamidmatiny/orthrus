@@ -1,4 +1,4 @@
-# ADR-0041: Fresh draw #2, and an option to automate labelling (draft)
+# ADR-0041: Fresh draw #2, Amendment A3, and automated labelling
 
 ## Context
 
@@ -8,82 +8,150 @@
   - The labeller (Grok, in chat) was rate-limited, and five of its chats were deleted.
   - Each answer was copied by hand.
   - Three answers failed the check on a prompt gap.
-- **The operator asked for a draft only (2026-12-30).** Nothing here is decided.
+- **The ADR-0003 formula measures progress, not adequacy (operator, 2026-12-30).** Its recall bar is relative to the sealed baseline: it gave 0.6380 from a baseline of 0.3190. A detector can pass it while missing a third of the agents on a surface an operator relies on.
 
 ## Options considered
 
 ### O1. Draw #2 procedure
 - **(a) The A2 procedure again, with a new salt, a capture after the recall round, and a new freeze. Recommended.** In order:
-  1. The recall round ends (ADR-0040): its last fix line is in the ledger.
-  2. The commit that records this ADR's decisions is tagged `detector-frozen-draw2`, and `FREEZE_TAG` in `bench/freeze.py` names that tag. The guard then applies again as soon as `bench/fresh/` exists.
-  3. **New salt:** `orthrus-adr-0041-fresh-draw-2`, committed before the capture. A salt fixed after the recall round cannot have been chosen to favour the fixed detector, because the candidates are not yet known.
-  4. **Capture once**, after the freeze tag, with A2's seven topics and the O1(b) qualifiers of ADR-0037. `collect` refuses to run again.
-  5. **Walk** in salted order, under the same eligibility rules. Exclude every repository already in a set, now including dev3's 15 (`OTHER_SETS`).
-  6. **Kit, labels and check** as ADR-0037 O5 and O7. `bench(labels): fresh …` commits come after the operator's "go" and **before any scan**.
-  7. **Score once,** totals only, under a new unseal id.
-- **Effect on the gate:** A2 names a salt and one capture. Draw #2 needs **Amendment A3** to ADR-0003, which adds no condition and changes none. A3 would only say:
-  - draw #1 was withdrawn unscored;
-  - A2's conditions apply to draw #2 with the new salt;
-  - the A2 salt and capture record draw #1.
-  - **For the operator.**
-- (b) Continue draw #1's walk past its first 15 repositories. Rejected: the list was captured before the recall round, and its first repositories are now seen. Draw #2's value is that nothing in it has been seen.
+  1. The recall round ends (ADR-0040): its last fix line is in the ledger, and the OSS holdout has been scored under `phase-13-recall`.
+  2. **Amendment A3 is adopted** (O2 below), before anything is captured.
+  3. The commit that records this ADR's decisions is tagged `detector-frozen-draw2`, and `FREEZE_TAG` in `bench/freeze.py` names that tag. The guard then applies again as soon as `bench/fresh/` exists.
+  4. **New salt:** `orthrus-adr-0041-fresh-draw-2`, committed before the capture. A salt fixed after the recall round cannot have been chosen to favour the fixed detector, because the candidates are not yet known.
+  5. **Capture once**, after the freeze tag, with A2's seven topics and ADR-0037 O1(b)'s qualifiers. `collect` refuses to run again.
+  6. **Walk** in salted order, under the same eligibility rules. Exclude every repository already in a set, now including dev3's 15 (`OTHER_SETS`).
+  7. **Labels:**
+     - the kit, then `bench/label_bot.py` (O3);
+     - the mechanical check;
+     - the review (O3(a));
+     - `bench(labels): fresh …` commits, after the operator's "go" and **before any scan**.
+  8. **Score once,** totals only, under `ORTHRUS_FRESH_UNSEAL=phase-13`.
+- (b) Continue draw #1's walk past its first 15 repositories. Rejected: the list was captured before the recall round, and its first repositories are now seen.
 
-### O2. Labelling automation (an option, for the operator)
-- **(a) A script under `bench/` that sends each kit folder to a free-tier, non-Claude model API and runs the checker. Recommended if the operator accepts the vendor terms below.**
-  - **Where:** `bench/label_bot.py`, never `src/`. It is benchmark tooling, outside the product and its deny-by-default network rule (§0.10).
-  - **What it sends, per folder:** `prompt.md`, plus every text file of the pinned tree with line numbers (`<n>: <line>`), read from the verified cache. That is the tree the anchor check uses.
-  - **What it saves:** the model's reply as `answer.md`. Then it runs `scripts/fresh_kit.py check` and writes `check.txt` and `status.md`.
-  - **Retry:** if the check fails, it may send the fix message once, in the same conversation, and save the reply as the new `answer.md`. The first reply is kept as `answer-1.md`.
-  - **Network:** nothing is sent without `--send`. A dry run prints the request size, the estimated tokens and the folder list.
-  - **The API key:** read only from an environment variable (`GEMINI_API_KEY`). It is never written to disk, in a log, in `answer.md` or in the repository. A test fails if any tracked file contains a string shaped like a Google API key.
+### O2. Amendment A3 to ADR-0003 (draft, for the operator; not adopted)
+- **(a) Per-surface recall floors on the fresh set, plus the draw #2 substitution. Adopted (operator, 2026-12-30), without the draft's F13.** The text is in ADR-0003, Amendment A3. In short:
+  - **Stricter only.** A3 adds conditions F8 to F13 and changes none of A2's.
+  - Its one non-threshold change is procedural: A2's conditions apply to draw #2, with the new salt and capture, because draw #1 was withdrawn unscored.
+  - **F13 is dropped (operator, 2026-12-30):** A2's F4 already covers precision.
+  - **Judged or reported only (operator, 2026-12-30).** The gate report lists every surface either as judged, with pass or fail, or as "reported only (n < minimum)". A surface that was not judged never counts as passed.
+  - **A minimum positive count per surface,** so a floor is never judged on a handful of examples. Below the minimum, the surface is reported only, with no pass or fail.
+- (b) Keep A2 alone. Rejected by the operator: A2's bars are relative, and a relative bar does not show that the detector is adequate on any surface.
+
+### O3. Labelling: automation through the Gemini API free tier (operator, 2026-12-30)
+- **(a) `bench/label_bot.py`, sending each kit folder to Gemini. Chosen by the operator.** The operator's conditions:
+  - **The key:** read only from `GEMINI_API_KEY`. It is never written to the repository, to any log, to `answer.md`, or to any file the script writes. A test fails if any tracked file contains a string shaped like a Google API key.
+  - **One request per repository,** with the same prompt template (`docs/fresh-set-labelling-prompt-template.md`, filled as `prompt.md`).
+    - The request is `prompt.md` plus every text file of the pinned tree with line numbers (`<n>: <line>`), read from the verified cache: the tree the anchor check uses.
+    - The reply is saved as `answer.md` in the folder.
+    - `scripts/fresh_kit.py check` runs after each reply.
+    - A failed check is reported, never retried automatically. A follow-up for a folder (the checker's errors, or the architect's questions) is sent only when the operator runs the script for it, and is recorded in `labeller.json`.
+  - **The labeller is recorded per repository** in `labeller.json`, copied into `bench/fresh/<owner>__<name>/` with the labels. It holds:
+    - the model requested (`gemini-3.8-flash`) and the `modelVersion` the API returns;
+    - the request time (UTC) and the number of requests made for the folder;
+    - the SHA-256 of `prompt.md` and the tree's `tree_sha256`.
+  - **The architect's review, before any label commit:**
+    - every positive label;
+    - plus a seeded random 20% of the repositories that have no positive (rounded up, at least one). The seed is the SHA-256 of the committed `bench/fresh/manifest.yaml`.
+    - The review is listed in a review file like `positives-for-review.md`.
+    - **Corrections (operator, 2026-12-30):**
+      - The architect's review produces **questions only**.
+      - `label_bot.py` sends them back to the same model, as a follow-up in the same conversation, and the model makes the changes.
+      - Both answers are kept in `answer.md`, the first and then the follow-up. The checker reads the last JSON block.
+      - **No label is edited by Claude**, so A2's rule that labels are "validated and never edited by Claude" stands unchanged.
+  - **Nothing is sent without `--send`, and the operator runs the `--send` step.** Without `--send`, the script prints each folder's request size and estimated tokens, and sends nothing.
   - **Pacing:**
     - one request at a time;
-    - on HTTP 429 the script waits for the server's `RetryInfo` delay, and otherwise stops;
-    - it stops for the day when the daily quota is reached;
-    - it records each request's time and size in `bench_label_bot.log`, under `~/.cache/orthrus/` (never in the repository).
+    - on HTTP 429 it waits for the server's `RetryInfo` delay, and otherwise stops;
+    - it stops for the day at the daily quota;
+    - each request's time, folder and size go in a log under `~/.cache/orthrus/`, never the key.
+  - **No detector, scanner or scorer runs on the trees.** The script reads files, sends them, saves replies and runs the mechanical check, as ADR-0037 O5 allows.
   - **Independence:**
-    - The labeller must not be Claude, the model family that builds the detector (ADR-0026 O1).
-    - One labeller labels the whole draw. If the vendor changes mid-draw, the operator decides whether to restart.
-  - **No detector runs on the trees.** The script only reads files, sends them, saves replies and runs the mechanical check, as ADR-0037 O5 allows.
-- (b) Keep labelling by hand in a chat. Free and already working, but slow, and exposed to chat deletion and rate limits.
-- (c) A paid API. Out of scope for this draft: the operator asked for free tiers.
+    - Gemini is a different AI family from Claude, which builds the detector (ADR-0026 O1).
+    - One labeller labels the whole draw. If the model version changes mid-draw, `labeller.json` shows it, and the operator decides whether to restart.
+- (b) Labelling by hand in a chat. The fallback if the free tier stops part-way.
 
-### O3. Which free tier (vendor documentation, read 2026-12-30)
-- **(a) Google Gemini API, free tier, model `gemini-3.8-flash`. Recommended, with the terms below.**
-  - **Context:** 1,048,576 input tokens and 65,536 output tokens. That fits every repository the walk accepts, since the walk already skips repositories with too many files. The script refuses a request over the limit and leaves that folder for hand labelling.
+### O4. Which free tier (vendor documentation, read 2026-12-30)
+- **(a) Google Gemini API, free tier, model `gemini-3.8-flash`. Chosen by the operator.**
+  - **Context:** 1,048,576 input tokens and 65,536 output tokens. The script refuses a request over the input limit and leaves that folder for hand labelling.
   - **Price:** its free-tier input and output are "Free of charge".
   - **Rate limits:**
     - Google's documentation does not publish free-tier RPM, TPM or RPD for text models. It says limits "can be viewed in Google AI Studio".
     - "Rate limits are applied per project, not per API key."
     - "Requests per day (RPD) quotas reset at midnight Pacific time."
     - "Specified rate limits are not guaranteed and actual capacity may vary."
-    - The script therefore paces by the server's replies, not by fixed numbers.
   - **Terms of unpaid services**, Gemini API Additional Terms, effective 23 March 2026:
-    - Google "uses the content you submit to the Services and any generated responses to provide, improve, and develop Google products and services and machine learning technologies".
-    - "human reviewers may read, annotate, and process your API input and output".
-    - "Do not submit sensitive, confidential, or personal information to the Unpaid Services."
-    - "You may use only Paid Services when making API Clients available to users in the European Economic Area, Switzerland, or the United Kingdom."
+    - Google "uses the content you submit to the Services and any generated responses to provide, improve, and develop Google products and services and machine learning technologies";
+    - "human reviewers may read, annotate, and process your API input and output";
+    - "Do not submit sensitive, confidential, or personal information to the Unpaid Services";
+    - "You may use only Paid Services when making API Clients available to users in the European Economic Area, Switzerland, or the United Kingdom";
     - "You must be 18 years of age or older to use the APIs."
-  - **What that means here:** everything sent is public, permissively licensed source at a pinned commit, plus this repository's own public prompt. No secret or personal data is sent. A repository's files can still contain committed secrets or personal data (an author's name and email, a leaked key). The script cannot filter them: running ORTHRUS's secret patterns on the trees before labelling would be a scan. So the operator should accept that residual risk before choosing this.
+  - **Privacy (operator's reasoning, 2026-12-30):** every fresh-set repository is public open-source code under a permissive licence, at a public pinned commit. The prompt is this repository's own public template. Sending them to the free tier therefore exposes nothing that is not already public. No secret of this project, no key and no private data of the operator is sent.
 - (b) Groq, free plan. Rejected:
   - the only published table is the "base limits for the Developer plan";
-  - in it, the large text models allow 8K tokens a minute, too small to send a repository in one request;
-  - the "Free Plan Limits" figures were not in the fetched page.
-  - (Groq's Services Agreement says Groq "is not permitted to use Inputs or Outputs for training", which is better for data use.)
-- (c) Mistral, free mode. Rejected: its documentation says free mode includes "no API usage". Model requests fail with HTTP 402.
-- (d) xAI (Grok, the draw #1 labeller) through its API. No free tier is documented on its models page, and its rate-limit page returned 404. For the operator: paid use would keep the same labeller as draw #1.
+  - in it, the large text models allow 8K tokens a minute, too small to send a repository in one request.
+- (c) Mistral, free mode. Rejected: its documentation says free mode includes "no API usage".
+- (d) xAI (Grok, the draw #1 labeller) through its API. No free tier is documented on its models page.
 
 ## Decision
 
-None yet: a draft for the operator. Recommended: O1(a), with Amendment A3. O2(a) and O3(a) only if the operator accepts the Gemini unpaid-services terms; otherwise O2(b).
+Adopt O1(a), O2(a) (Amendment A3, without F13), O3(a) and O4(a) (operator, 2026-12-30).
 
 ## Consequences
 
-- Under O1(a), draw #2 cannot start until the recall round ends and the new freeze tag exists.
-- Under O2(a):
-  - Labelling no longer needs copy and paste, and the check runs at once.
-  - The model sees only the repository and the prompt, with no human in the loop. The operator's 20-label sample review (§0.11) is therefore the main independent check, and should stay.
-  - A vendor change to free-tier limits or terms can stop the script part-way. The draw then continues by hand (O2(b)).
+- Draw #2 cannot start until the recall round ends, A3 is adopted and the new freeze tag exists.
+- Labelling no longer needs copy and paste, and the check runs at once. The model sees only the repository and the prompt. The architect's review and the operator's 20-label sample (§0.11) are therefore the independent checks, and both stay.
+- A vendor change to free-tier limits or terms can stop the script part-way. The draw then continues by hand (O3(b)), with the labeller recorded per repository.
+
+## Appendix: Amendment A3 as drafted (superseded by the adopted text in ADR-0003)
+
+> **Amendment A3: per-surface floors on the fresh set, and draw #2** (draft, 2026-12-30)
+>
+> Added after fresh draw #1 was withdrawn unscored (ADR-0039), and before draw #2 is captured. **It only adds conditions.** No A2 condition is changed.
+>
+> **Draw #2.** A2's procedure, conditions and stop rule apply to draw #2 (ADR-0041 O1(a)). The salt is `orthrus-adr-0041-fresh-draw-2`. The candidate list is captured once, after the commit that adopts A3. A2's salt and capture record draw #1, which is dev set dev3 and is never scored as the fresh set.
+>
+> **Surfaces.** Each positive fresh-set label has exactly one surface, assigned mechanically by the gate script from its `kind`, its anchor and its `framework` attribute:
+>
+> | Surface | Labels |
+> |---|---|
+> | S1 MCP config at a documented location | `mcp_server_config` in a file at a location listed in ADR-0001 Appendix A.1 |
+> | S1b MCP config by reference | any other `mcp_server_config` (a file named by `--mcp-config` or by a plugin manifest) |
+> | S2 known CI agent action | `ci_agent` whose anchor is a `uses:` line naming an action in `policy/surfaces/ci.yaml` |
+> | S2b other CI agent step | any other `ci_agent` |
+> | S3 documented framework constructor | `framework_agent` whose `framework` is a framework value other than `custom`, `openai-sdk`, `anthropic-sdk` and the agent-CLI values |
+> | S4 agent-CLI launch | `framework_agent` whose `framework` names an agent CLI |
+> | S5 hand-written tool loop | `framework_agent` whose `framework` is `custom`, `openai-sdk` or `anthropic-sdk` |
+> | S6 other | `k8s_workload`, `managed_cloud_agent` |
+>
+> **Conditions.** A release is `1.0.0` only if, in addition to every existing condition:
+>
+> | | Condition | Threshold | Minimum positives to judge |
+> |---|---|---|---|
+> | F8 | S1 recall | ≥ 0.95 | 20 |
+> | F9 | S2 recall | ≥ 0.95 | 20 |
+> | F10 | S3 recall | ≥ 0.95 | 20 |
+> | F11 | S4 recall | ≥ 0.90 | 10 |
+> | F12 | S5 recall, printed in its own section of the gate report | ≥ 0.70 | 10 |
+>
+> - **Below the minimum,** a surface's recall is printed with "reported only" and no pass or fail. S1b, S2b and S6 are always reported only.
+> - **Why these minimums:** the minimum is the smallest count at which the floor tolerates at least one miss: 1 / (1 − 0.95) = 20 and 1 / (1 − 0.90) = 10. For S5 the formula gives 4, raised to 10 so that one repository cannot decide it.
+>
+> **Labelling for A3.** The prompt tells the labeller:
+> - to use an agent-CLI `framework` value for every agent-CLI launch;
+> - to use `custom` only for hand-written loops.
+>
+> The schema gains values for agent CLIs it does not list yet (for example `qwen-code`, `kimi-cli`), before draw #2 is labelled. In dev3, a Qwen Code launch had to be labelled `custom`.
+
+**Notes for the operator on the draft (not part of A3), with the operator's answers of 2026-12-30:**
+- **Will the floors be judged?** At draw #1's mix (S1 5, S3 1, S4 5, S5 6 of 17 positives), a draw of about 60 positives would hold about 18 S1, 4 S3, 18 S4 and 21 S5 positives, and probably no S2. So F11 and F12 would likely be judged; F8 is borderline; F9 and F10 would likely be "reported only". If F9 and F10 must be judged, the stop rule would need per-surface minimums, which makes the draw larger and may reach the cap of 80. That is a choice for the operator.
+- **F13 and A2's F4.** F4 already requires micro and per-repository precision ≥ 0.80. As drafted, F13 adds nothing unless "overall" means something F4 does not cover, such as pooled over every surface including S6.
+- **A2 says labels are "validated and never edited by Claude".** The architect's corrections to draw #1 (R04) were made by Claude, which A2 allowed for draw #1 only because that draw was later withdrawn. For draw #2, the architect's review should end in one of two ways:
+  - questions sent back to the labeller, which then re-answers;
+  - or corrections the operator makes or approves one by one, recorded with their reasons.
+
+  It should not end in edits by Claude. Otherwise A3 must say explicitly that it relaxes A2 here, and then it is no longer stricter only.
+  - **Answered:** questions only, re-answered by the same model (O3(a)).
+- **Answered on F13:** dropped. **Answered on the floors:** kept as drafted. A surface that is not judged is reported as such and never counts as passed.
 
 ## Sources
 
@@ -92,11 +160,11 @@ None yet: a draft for the operator. Recommended: O1(a), with Amendment A3. O2(a)
 - Google, model page "Gemini 3.8 Flash": https://aistudio.google.com/docs/models/gemini-3.8-flash (token limits, free-tier pricing), accessed 2026-12-30.
 - Google, "Billing": https://aistudio.google.com/docs/billing ("New accounts begin on the Free Tier"), accessed 2026-12-30.
 - Groq, "Rate Limits": https://console.groq.com/docs/rate-limits, accessed 2026-12-30.
-- Groq, "Services Agreement": https://console.groq.com/docs/legal/services-agreement (last modified 22 June 2026, section 4.2), accessed 2026-12-30.
+- Groq, "Services Agreement": https://console.groq.com/docs/legal/services-agreement (last modified 22 June 2026), accessed 2026-12-30.
 - Mistral, "Usage and rate limits": https://docs.mistral.ai/admin/user-management-finops/tier, and "Error glossary": https://docs.mistral.ai/resources/error-glossary, accessed 2026-12-30.
 - xAI, "Models": https://docs.x.ai/docs/models (redirects to docs.grok.com), accessed 2026-12-30.
-- ADR-0003 A2; ADR-0026 O1; ADR-0037 O1, O5 to O7; ADR-0039; ADR-0040.
+- ADR-0001 Appendix A.1; ADR-0003 A2; ADR-0026 O1; ADR-0037 O1, O5 to O7; ADR-0039; ADR-0040.
 
 ## Status
 
-Proposed 2026-12-30 (draft; the operator decides).
+Accepted 2026-12-30 (operator): O1(a), O2(a) without F13, O3(a) with corrections as questions only, and O4(a).
