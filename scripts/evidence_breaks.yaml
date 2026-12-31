@@ -1272,7 +1272,7 @@
 - id: E202
   description: required keys ignored
   file: src/orthrus/discover/static/frameworks.py
-  find: "if any(k not in call.keys for k in sig.required_keys):"
+  find: "if any(all(k not in c.keys for c in sites) for k in sig.required_keys):"
   replace: "if False:"
   tests: [tests/discover/test_frameworks.py]
 - id: E203
@@ -8001,4 +8001,10 @@
   file: src/orthrus/discover/static/ts_front.py
   find: "            if n.type in (\"call_expression\", \"explicit_constructor_invocation\") and (\n"
   replace: "            if n.type in (\"call_expression\",) and (\n"
+  tests: [tests/discover/test_subclass_agents.py]
+- id: E1311
+  description: "any base class of a constructed subclass is taken as an agent class"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "        if callee_matches(sig, replace(call, callee=written, qualname=qualname), ir.language):\n"
+  replace: "        if True:\n"
   tests: [tests/discover/test_subclass_agents.py]
