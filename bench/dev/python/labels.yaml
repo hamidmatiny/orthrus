@@ -439,3 +439,50 @@ labels:
     credential_refs: []
   rule: D1.K1
   note: "a subclass of strands Agent whose base-constructor call binds two tools; constructed in the same file (ADR-0043 F11a positive)"
+- id: L0035
+  file: toolloop/backend_loop.py
+  line_start: 25
+  line_end: 32
+  anchor_line: 26
+  anchor: "reply = self.backend.complete(convo, catalog=SPECS)"
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: custom
+    model_provider: unknown
+    tools:
+    - find_product
+    - order_status
+    credential_refs: []
+  rule: D1.K1
+  note: "injected backend, tool list under an unlisted name; the reply's name field picks a helper by dict lookup, the helper runs, and its output goes back as a role:tool message until a text answer (ADR-0044 F17 positive, lookup)"
+- id: L0036
+  file: toolloop/parse_retry.py
+  line_start: 21
+  line_end: 28
+  anchor_line: 22
+  anchor: "response = client.chat.completions.create(model=\"gpt-4o-mini\", messages=messages)"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "structured-output retry: the parsed answer is returned on success; only the validation error goes back; no tool is run (ADR-0002 D2; ADR-0044 F17 negative)"
+- id: L0037
+  file: toolloop/tidy_chat.py
+  line_start: 18
+  line_end: 23
+  anchor_line: 20
+  anchor: "response = client.chat.completions.create(model=model, messages=history)"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "chat loop with clean-up: each reply is tidied and appended to the history; the next turn is the caller's question; the reply chooses no code (ADR-0002 D2; ADR-0044 F17 negative, rule 5)"
+- id: L0038
+  file: toolloop/critique_loop.py
+  line_start: 12
+  line_end: 22
+  anchor_line: 13
+  anchor: "msg = client.messages.create(model=MODEL, max_tokens=1024, messages=messages)"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "self-critique loop: a second model call reviews the draft and the critique goes back; no tool is chosen or run (ADR-0002 D2; ADR-0044 F17 negative, rule 5)"

@@ -178,3 +178,40 @@ labels:
   kind: framework_agent
   rule: D2
   note: 'a pi-agent-core agent with no tools and no built-in actions: a chat wrapper (ADR-0043 F11b nearest negative)'
+- id: L0015
+  file: src/toolloop/planner.ts
+  line_start: 16
+  line_end: 32
+  anchor_line: 17
+  anchor: "const text = await llm.complete(messages);"
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: custom
+    model_provider: unknown
+    tools:
+    - hold_seat
+    - search_flights
+    credential_refs: []
+  rule: D1.K1
+  note: "prompt protocol: the reply is parsed as a JSON step, a switch on its action runs the named function, and an Observation message goes back until done (ADR-0002 D1 condition B clarification; ADR-0044 F17 positive, branch)"
+- id: L0016
+  file: src/toolloop/one_shot.ts
+  line_start: 8
+  line_end: 16
+  anchor_line: 8
+  anchor: "const response = await client.chat.completions.create({"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "a single tool call with no loop: the chosen tool runs once and its result is returned to the caller, with no further model call on it (ADR-0002 D1 condition C clarification; ADR-0044 F17 negative)"
+- id: L0017
+  file: src/toolloop/crawler.ts
+  line_start: 13
+  line_end: 21
+  anchor_line: 17
+  anchor: "const { contentType, body } = await fetchPage(url);"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "a crawler: a page fetch, a parser looked up by content type, and the links queued for the next fetch; no model call anywhere (ADR-0044 F17 negative, rule 1)"

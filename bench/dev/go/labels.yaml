@@ -75,3 +75,28 @@ labels:
     model_provider: openai
     credential_refs: []
   rule: D1.K1
+- id: L0007
+  file: internal/toolloop/runner.go
+  line_start: 33
+  line_end: 54
+  anchor_line: 34
+  anchor: "msg, err := r.Client.Messages.New(ctx, r.request(history))"
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: anthropic-sdk
+    model_provider: anthropic
+    tools: []
+    credential_refs: []
+  rule: D1.K1
+  note: "raw anthropic SDK; the tool list is built in a helper from an injected registry (names not in the code); each tool_use block is run by name through the registry and its result goes back as a tool_result block (ADR-0044 F17 positive, dispatch by name)"
+- id: L0008
+  file: internal/toolloop/retry.go
+  line_start: 18
+  line_end: 29
+  anchor_line: 19
+  anchor: "resp, err := client.Chat.Completions.New(ctx, params)"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "plain retry on rate limits: the same request is repeated after an error; nothing is run and nothing new goes back (ADR-0002 D2; ADR-0044 F17 negative)"
