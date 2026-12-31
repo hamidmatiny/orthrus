@@ -91,6 +91,17 @@ The policy lists the subcommands from the same commit: `commands/register-top-le
 - **L0045** (`python/scripts/qwen_session.sh`), a new negative: `qwen "$PROMPT" --prompt-interactive --approval-mode yolo`. A positional prompt with the interactive flag given without a value stays interactive (line 420).
 - In code, each case is a test with a break that makes it fail: dropping the `-i` check, dropping the subcommand list, and accepting a flag as the first word.
 
+**F12d's result (2026-12-31, scored on committed code `bcf95d6`, scoring runs 29 and 30):**
+
+| | Predicted (upper bound) | Actual |
+|---|---|---|
+| dev-2 | +0 | +0 (110/146) |
+| dev3 | +1 | +1 (9 to 10/17 = 0.5882): dpolens L0002 |
+| dev | the relabelled L0044; L0045 stays negative | +1 (63 to 64 of 70), no new false positive; L0045 stays negative |
+
+- No stratum on any dev set lost F1, so the 0.02 rule is met. dev3's S4 rises from 3/5 to 4/5, reported only.
+- Single-repo evidence, not transfer evidence; judged on draw #2.
+
 ## Why the rule is not fitted to the repositories that motivated it
 
 - It names no CLI. The CLIs stay in policy, and F12c adds one entry with a vendor source.
