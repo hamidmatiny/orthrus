@@ -39,3 +39,9 @@ def test_an_agent_class_from_another_package_is_not_a_pi_agent() -> None:
     """A package whose name only starts with the listed one is another package."""
     src = PI.replace("@earendil-works/pi-agent-core", "@earendil-works/pi-agent-core-legacy")
     assert k1("src/agent.ts", src) == []
+
+
+def test_a_local_class_named_agent_is_not_a_pi_agent() -> None:
+    """A relative import is the project's own module, inside no listed package."""
+    src = PI.replace("@earendil-works/pi-agent-core", "./local-agent")
+    assert k1("src/agent.ts", src) == []

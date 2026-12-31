@@ -43,6 +43,8 @@ The finding is reported at the subclass call, with the base signature's framewor
 
 *Reading of "the member path `initialState.tools`" (recorded 2026-12-30, before F11b's results were seen):* a JavaScript shorthand property `{ tools }` is the member `tools: tools`. The tree-sitter front-end records it as a member, as it already did for a key. Both pi-agent-core misses in the table use that form. No other TS/JS signature has `tool_paths`.
 
+*The `./local-agent` test (operator, 2026-12-30).* A class named `Agent` imported from the project's own `./local-agent` is not a pi-agent-core agent. Two checks reject it: the file's imports must include the package, and the bare constructor name must resolve into it. Since `a8e3978` both go through one function, `ir.under()`. The evidence harness applies one find/replace per break, so a single break in `under()` changes both checks. Break E1317 (a relative import counts as inside every listed package) makes the test fail. The test is kept.
+
 **Not covered, and reported as missed:**
 - eve's `defineAgent` and cogito's `ExecuteTools`: frameworks seen once (ADR-0040 O2(b)).
 - deepagents sub-agent specs written as object literals that a function returns. They are not constructor calls, and nothing in the file shows they become agents.

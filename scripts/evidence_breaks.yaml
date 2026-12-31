@@ -8040,3 +8040,10 @@
   find: "    return set(git_lines(\"diff\", \"--name-only\", base, repo=repo)) | set(\n"
   replace: "    return set(git_lines(\"diff\", \"--name-only\", \"HEAD\", repo=repo)) | set(\n"
   tests: [tests/meta/test_parallel_harness.py]
+# ---- ADR-0043: the ./local-agent case back, one break through the shared prefix check (operator, 2026-12-30)
+- id: E1317
+  description: "a relative import counts as inside every listed package (both the import check and the bare-constructor resolution go through under())"
+  file: src/orthrus/discover/static/ir.py
+  find: "    return name.startswith(prefix + \".\") or name.startswith(prefix + \"/\")\n"
+  replace: "    return name.startswith(\".\") or name.startswith(prefix + \".\") or name.startswith(prefix + \"/\")\n"
+  tests: [tests/discover/test_pi_agent_core.py]
