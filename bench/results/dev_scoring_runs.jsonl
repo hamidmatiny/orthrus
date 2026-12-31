@@ -16,3 +16,5 @@
 {"commit":"a8e397858b19a08e3cf208afde4c0479e22bd192","corpus":"dev3","detector":"static-v2","dirty":false,"run":16,"totals":{"fn":11,"fp":0,"labels_positive":17,"tp":6}}
 {"commit":"7ad450d6d19ecb59ecdca70338d0c3e82b9e32db","corpus":"dev2","detector":"static-v2","dirty":false,"run":17,"totals":{"fn":36,"fp":0,"labels_positive":146,"tp":110}}
 {"commit":"7ad450d6d19ecb59ecdca70338d0c3e82b9e32db","corpus":"dev3","detector":"static-v2","dirty":false,"run":18,"totals":{"fn":11,"fp":0,"labels_positive":17,"tp":6}}
+{"commit":"9fe6adb5426471d370a4a98a7ab734891e64e9ee","corpus":"dev2","detector":"static-v2","dirty":false,"run":19,"totals":{"fn":36,"fp":0,"labels_positive":146,"tp":110}}
+{"commit":"9fe6adb5426471d370a4a98a7ab734891e64e9ee","corpus":"dev3","detector":"static-v2","dirty":false,"run":20,"totals":{"fn":11,"fp":0,"labels_positive":17,"tp":6}}
