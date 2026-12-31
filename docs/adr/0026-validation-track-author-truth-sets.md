@@ -140,6 +140,7 @@ So every **real** repository that contains agents was found by searching for pat
     5. reports totals only.
   - **No access during development.** Claude had no access to the blind set while building ORTHRUS: its names, commits and labels were never in this repository or in any conversation before Phase 13. That rests on the operator's custody of the files and on the rule above, and the fingerprints show that the files scored are the files committed to before the fixes.
   - **Reported next to the release gate and outside it** (operator, 2026-12-14). The labels fingerprint comes before Phase 13.
+- **Dropped (operator decision; recorded 2026-12-31).** The blind set was dropped before it was labelled. Its manifest fingerprint stays committed in `bench/blind/fingerprints.yaml` (commit `75c02a0`) as the record of what was pinned. No labels fingerprint was given, no labels exist, and the set is never scored: `bench/results/blind_ledger.jsonl` gets no line. The independent check is the fresh set (ADR-0041). The date of the decision itself is not in the repository; the operator confirmed it on 2026-12-31.
 - (b) Give Claude the blind set now and keep it sealed like the author holdout. Rejected: a sealed set Claude can name is still one Claude could look at. A set Claude cannot name is the only one whose independence does not rest on Claude's discipline.
 
 ## Decision
@@ -152,7 +153,7 @@ Adopt O1(a), O2(a), O3, O4(a), O5(a) and O6(a).
 3. Score the author holdout baseline once (totals only), and freeze `author_dev_v1.json`.
 4. Record the Phase 13 change (todo, and ADR-0003 A2; both done 2026-12-13).
 5. ADR-0027, then F09 with its delta line.
-6. Blind set: the manifest fingerprint now, the labels fingerprint when the operator gives it, and the single scoring at Phase 13 (O6).
+6. Blind set: the manifest fingerprint now, the labels fingerprint when the operator gives it, and the single scoring at Phase 13 (O6). *Superseded: the set was dropped before labelling (O6, recorded 2026-12-31); only the manifest fingerprint remains.*
 
 **Operator answers (2026-12-13):**
 - **Label format:** JSON from an independent labeller, validated and never edited (O1(a)).
