@@ -72,6 +72,18 @@ The finding is reported at the subclass call, with the base signature's framewor
 
 ADR-0040 O5's upper bound for P2 was dev-2 +5, dev3 +1. The three dev-2 misses that are left out (eve, cogito, deepagents specs) account for the difference.
 
+## Result (2026-12-30, scored on committed code)
+
+| Step | Commit | dev-2 | dev3 | dev |
+|---|---|---|---|---|
+| F11a | 48027f9 | +1 (109/146, 0.7466) | +0 | the strands fixture positive found; neither negative flagged |
+| F11b | c68f721 | +1 (110/146, 0.7534) | +1 (6/17, 0.3529) | the pi-agent-core fixture without tools stays negative |
+| F11 total | | +2, as predicted | +1, as predicted | |
+
+- Each step was within the 0.02 rule. Scoring runs 12 to 15 were made on a clean tree.
+- F11a stays "single-repo evidence", unproven until draw #2. Its dev-2 gain is the one smolagents repository.
+- **Java:** no Java signature in `frameworks.yaml` is of kind `constructor`; all four are `chain`. So F11a records Java classes but cannot report a Java subclass under the current policy.
+
 ## Options considered
 
 - **(a) F11a and F11b as above. Chosen.**

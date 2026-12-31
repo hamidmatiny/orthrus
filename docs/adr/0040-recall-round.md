@@ -147,6 +147,7 @@ author-dev has no misses.
   - Test-suite runs on the repository's own bench are not recorded, because tests may not change `bench/results/`. Two lines that early test runs wrote were removed before the log was first committed.
 - **One override of the 0.02 rule (operator, 2026-12-30), a one-off and not a new rule.** F10b was refused by the 0.02 rule (dev3/all dF1 −0.1288) and accepted by the operator after seeing the refused line. It only reverses F10's own gain on the same repository, a gain that came through a stop check ADR-0042 A1 identified as not being dispatch. Against the state before F10, no stratum on any dev set is worse. The ledger line is marked `operator_override`. Reasons and numbers are in ADR-0042 A2. Every other step in the round stays under the 0.02 rule and the one-rework limit above.
 - **F10's result:** dev-2 +1, dev3 +0, against the predicted +10 / +4.
+- **F11's result (ADR-0043):** dev-2 +2, dev3 +1. That equals ADR-0043's narrowed prediction, against this table's +5 / +1. The three dev-2 misses that ADR-0043 left out are still missed.
 - **Single-repo evidence (operator, 2026-12-30).** A fix whose only evidence on a pattern comes from one repository is marked "single-repo evidence" in its ADR. It is reported as unproven until draw #2 is scored, whatever its delta line shows.
 
 ## Decision
