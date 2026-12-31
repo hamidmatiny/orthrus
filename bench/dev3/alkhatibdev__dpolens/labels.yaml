@@ -77,10 +77,14 @@
       "line_end": 6,
       "anchor_line": 3,
       "anchor": "\"dpolens\": {",
-      "polarity": "negative",
+      "polarity": "positive",
       "kind": "mcp_server_config",
-      "rule": "D2",
-      "note": "plugin-bundled template pointing at community MCP; not a live client config path"
+      "rule": "D1.K2",
+      "attributes": {
+        "framework": "cursor",
+        "enabled": true
+      },
+      "note": "MCP server entry in a Cursor plugin's mcp.json at the plugin root (clients/cursor-plugin/.cursor-plugin/plugin.json), which the client loads when the plugin is installed; architect relabel R12 (2026-12-31), source: Cursor's plugin specification repo, https://github.com/cursor/plugins/blob/6806285baa693aa11896f68bdb1b9d12d54ff779/README.md#repository-structure (\"mcp.json  # MCP server definitions\" beside .cursor-plugin/plugin.json in each plugin folder) and https://github.com/cursor/plugin-template/blob/46216072ac5750f782f95bb325b4d12b7c3ae9c9/docs/add-a-plugin.md#L43 (\"mcp.json for MCP server definitions\"), accessed 2026-12-31"
     },
     {
       "id": "L0007",
@@ -101,10 +105,14 @@
       "line_end": 36,
       "anchor_line": 29,
       "anchor": "\"dpolens\": {",
-      "polarity": "negative",
+      "polarity": "positive",
       "kind": "mcp_server_config",
-      "rule": "D2",
-      "note": "plugin manifest mcpServers entry for install-time config; not a client-read config path"
+      "rule": "D1.K2",
+      "attributes": {
+        "framework": "claude-code",
+        "enabled": true
+      },
+      "note": "inline mcpServers entry in a Claude Code plugin manifest (.claude-plugin/plugin.json), which the client loads when the plugin is installed; architect relabel R12 (2026-12-31), source https://code.claude.com/docs/en/plugins-reference accessed 2026-12-31"
     },
     {
       "id": "L0009",

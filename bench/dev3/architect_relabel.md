@@ -46,3 +46,20 @@ These fix the check failure "mcp_server_config needs attributes.enabled". None o
 
 - Positives: 29 before, 17 after, in 8 repositories.
 - Changed to negative: 10. Changed to uncertain: 2.
+
+# R12: plugin MCP configs at vendor-documented plugin locations (dpolens)
+
+- Date: 2026-12-31
+- By: the project architect, on the operator's decision of 2026-12-31: a plugin's MCP config at the plugin location the vendor documents is K2 positive, because the client loads it when the plugin is installed. A template that users copy and edit stays D2, as with LarAgent in R04 (folder 06 L0003, L0004).
+- When: after F13's delta line (`bench/results/dev_deltas.jsonl`, fix F13), so F13 was scored on the labels it was predicted against. Both labels were misses before this relabel and stay misses after it: they are new misses, not gains.
+- Each location was checked against the vendor's documentation first. A location the vendor does not document would have stayed negative.
+
+| Repository | Label | Action | Location | Vendor source |
+|---|---|---|---|---|
+| alkhatibdev/dpolens | L0006 | to positive (D1.K2), `framework: cursor`, `enabled: true` | `clients/cursor-plugin/mcp.json`, at the root of the plugin whose manifest is `clients/cursor-plugin/.cursor-plugin/plugin.json` | Cursor's own plugin specification repo (accessed 2026-12-31): https://github.com/cursor/plugins/blob/6806285baa693aa11896f68bdb1b9d12d54ff779/README.md#repository-structure shows each plugin folder holding `.cursor-plugin/plugin.json` and `mcp.json  # MCP server definitions`; https://github.com/cursor/plugin-template/blob/46216072ac5750f782f95bb325b4d12b7c3ae9c9/docs/add-a-plugin.md#L43 lists "`mcp.json` for MCP server definitions" and, as a common mistake, "Using a filename other than `mcp.json` for MCP server definitions" (L75). (`cursor.com/docs/reference/plugins` 308-redirects to docs.grok.com since the Cursor product became Grok Build, ADR-0001; the operator asked for Cursor's own source.) |
+| alkhatibdev/dpolens | L0008 | to positive (D1.K2), `framework: claude-code`, `enabled: true` | inline `mcpServers` in `clients/claude-code/.claude-plugin/plugin.json` | Claude Code plugins reference, https://code.claude.com/docs/en/plugins-reference (accessed 2026-12-31): `mcpServers` is a "Path, object, or array of either", including "inline server configs keyed by name". |
+
+How the action is applied: `polarity` to `positive`, `rule` to `D1.K2`, `attributes` with `framework` and `enabled: true` (neither entry is disabled in its file), and `note` naming the location, R12 and the source. The anchors were already on the server key lines and are unchanged.
+
+Not changed: dpolens L0004, L0005 and L0007 stay negative. They are templates for users to copy into `.cursor/mcp.json`, `.vscode/mcp.json` and `~/.codex/config.toml`, not plugin locations.
+
