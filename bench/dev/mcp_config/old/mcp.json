@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "old": {
+      "command": "node",
+      "args": ["old-server.js"]
+    }
+  }
+}

@@ -321,3 +321,135 @@ labels:
   kind: mcp_server_config
   rule: D2
   note: commented-out entry
+- id: L0025
+  file: pipelines/nightly/run.sh
+  line_start: 8
+  line_end: 10
+  anchor_line: 8
+  anchor: 'claude -p "$PROMPT" \'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: claude-code
+    model_provider: anthropic
+    credential_refs: []
+  rule: D1.K1
+  note: "agent CLI launch: claude -p with its tools on (ADR-0002 agent-CLI rule); it also names the MCP config of L0026"
+- id: L0026
+  file: pipelines/nightly/servers.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"issues": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: claude-code
+    tools:
+    - issues
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+  note: "read by claude --mcp-config \"$HERE/servers.json\" in pipelines/nightly/run.sh, where HERE is the script's own directory; a location the vendor documents through the flag (ADR-0046 F13a positive; https://code.claude.com/docs/en/cli-reference accessed 2026-12-31)"
+- id: L0027
+  file: scripts/copilot_review.sh
+  line_start: 5
+  line_end: 7
+  anchor_line: 5
+  anchor: 'copilot -p "${PROMPT:?}" \'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: copilot-cli
+    model_provider: unknown
+    credential_refs: []
+  rule: D1.K1
+  note: "agent CLI launch: copilot -p with every tool allowed (ADR-0002 agent-CLI rule); it also names the MCP config of L0028"
+- id: L0028
+  file: config/review-mcp.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"reviewdb": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: copilot-cli
+    tools:
+    - reviewdb
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+  note: "read by copilot --additional-mcp-config @config/review-mcp.json in scripts/copilot_review.sh (ADR-0046 F13a positive; https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference accessed 2026-12-31)"
+- id: L0029
+  file: plugins/linter/servers/lint.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"lint": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: cursor
+    tools:
+    - lint
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+  note: "named by \"mcpServers\": \"./servers/lint.json\" in the Cursor plugin manifest plugins/linter/.cursor-plugin/plugin.json (ADR-0046 F13b positive; https://docs.grok.com/build/agents-window/reference/plugins accessed 2026-12-31)"
+- id: L0030
+  file: plugins/notes/mcp/notes.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"notes": {'
+  polarity: positive
+  kind: mcp_server_config
+  attributes:
+    framework: claude-code
+    tools:
+    - notes
+    credential_refs: []
+    enabled: true
+  rule: D1.K2
+  note: "named by \"mcpServers\": [\"./mcp/notes.json\"] in the Claude Code plugin manifest plugins/notes/.claude-plugin/plugin.json (ADR-0046 F13b positive; https://code.claude.com/docs/en/plugins-reference accessed 2026-12-31)"
+- id: L0031
+  file: docs/examples/agent-mcp.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"search": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: "named only in documentation (docs/agents.md), which no client runs (ADR-0002 D2; ADR-0046 F13 negative)"
+- id: L0032
+  file: proxy/servers.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"upstream": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: "read by mcp-proxy, which is not an MCP client of an agent harness (ADR-0046 F13 negative)"
+- id: L0033
+  file: extensions/legacy/legacy-mcp.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"legacy": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: "named by a plugin.json outside .claude-plugin/ and .cursor-plugin/, which no documented client reads (ADR-0046 F13 negative)"
+- id: L0034
+  file: old/mcp.json
+  line_start: 3
+  line_end: 3
+  anchor_line: 3
+  anchor: '"old": {'
+  polarity: negative
+  kind: mcp_server_config
+  rule: D2
+  note: "named only by a commented-out launch in scripts/old_run.sh (ADR-0002 D2; ADR-0046 F13 negative)"

@@ -1,0 +1,5 @@
+{
+  "name": "linter",
+  "description": "Lint rules and a lint MCP server.",
+  "mcpServers": "./servers/lint.json"
+}
