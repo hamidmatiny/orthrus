@@ -486,3 +486,51 @@ labels:
   kind: framework_agent
   rule: D2
   note: "self-critique loop: a second model call reviews the draft and the critique goes back; no tool is chosen or run (ADR-0002 D2; ADR-0044 F17 negative, rule 5)"
+- id: L0039
+  file: clirun/codex_task.py
+  line_start: 7
+  line_end: 10
+  anchor_line: 7
+  anchor: 'argv = ["exec", "--json", "--sandbox", "workspace-write", task]'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: codex
+    model_provider: openai
+    credential_refs: []
+  rule: D1.K1
+  note: "agent CLI launch: codex exec, its subcommand in a list spread into subprocess.run (ADR-0002 agent-CLI rule; ADR-0045 F12 positive)"
+- id: L0040
+  file: clirun/proxy.py
+  line_start: 7
+  line_end: 8
+  anchor_line: 8
+  anchor: 'return subprocess.Popen(["claude-proxy", *argv])'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "a different program, claude-proxy, whose -p is a port; no agent CLI is launched (ADR-0045 F12 negative)"
+- id: L0041
+  file: scripts/run_gemini.sh
+  line_start: 5
+  line_end: 13
+  anchor_line: 6
+  anchor: '--prompt "${TASK:?}"'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: gemini-cli
+    model_provider: google
+    credential_refs: []
+  rule: D1.K1
+  note: "agent CLI launch: gemini --prompt with --yolo, the flags in a shell array expanded as \"${flags[@]}\" (ADR-0002 agent-CLI rule; ADR-0045 F12 positive)"
+- id: L0042
+  file: scripts/structured_claude.sh
+  line_start: 5
+  line_end: 11
+  anchor_line: 6
+  anchor: '-p "${PROMPT:?}"'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "claude -p with --tools \"\" in the shell array: every tool turned off, a single structured call (ADR-0002 agent-CLI rule, tools-off negative; ADR-0045 F12 negative)"

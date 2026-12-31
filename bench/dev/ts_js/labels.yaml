@@ -215,3 +215,27 @@ labels:
   kind: framework_agent
   rule: D2
   note: "a crawler: a page fetch, a parser looked up by content type, and the links queued for the next fetch; no model call anywhere (ADR-0044 F17 negative, rule 1)"
+- id: L0018
+  file: src/clirun/review.ts
+  line_start: 5
+  line_end: 8
+  anchor_line: 5
+  anchor: 'const args = ["-p", prompt, "--output-format", "stream-json", "--verbose"];'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: claude-code
+    model_provider: anthropic
+    credential_refs: []
+  rule: D1.K1
+  note: "agent CLI launch: claude -p with its flags in an array built in the same function, then spawn('claude', args) (ADR-0002 agent-CLI rule; ADR-0045 F12 positive)"
+- id: L0019
+  file: src/clirun/version_probe.ts
+  line_start: 10
+  line_end: 11
+  anchor_line: 11
+  anchor: 'const result = spawnSync("claude", args, { encoding: "utf-8" });'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "claude --version: the headless arguments are built in another function and never launched here (ADR-0045 F12 negative)"
