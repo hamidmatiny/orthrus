@@ -92,13 +92,26 @@
 - (c) Mistral, free mode. Rejected: its documentation says free mode includes "no API usage".
 - (d) xAI (Grok, the draw #1 labeller) through its API. No free tier is documented on its models page.
 
+### O5. Stopping rule (operator, 2026-12-31, recorded before the draw #2 freeze)
+
+- (a) **The rule. Adopted.**
+  1. Draw #2 is scored once. If it passes Amendment A3, the release uses its numbers.
+  2. If it fails, one more recall round is allowed. That round's fixes may be written from draw #2's per-surface results. They are judged on a brand-new draw #3, with its own freeze tag and its own salt, scored once.
+  3. Whatever draw #3 shows, the release then goes out with honest per-surface numbers and the known limits listed in the README Limitations. No further rounds.
+  4. No floor is lowered at any point.
+  5. Every release note says "aligned with", under the framing rule of BUILD_PROMPT §0.12, and makes none of the claims that rule forbids.
+- (b) Keep running recall rounds until A3 passes. Rejected by the operator: each round fitted to a scored draw spends that draw's independence, and the rounds could go on without end.
+
 ## Decision
 
 Adopt O1(a), O2(a) (Amendment A3, without F13), O3(a) and O4(a) (operator, 2026-12-30).
 
+Adopt O5(a), the stopping rule (operator, 2026-12-31).
+
 ## Consequences
 
 - Draw #2 cannot start until the recall round ends, A3 is adopted and the new freeze tag exists.
+- Draw #3, if it happens, needs its own salt and freeze tag, chosen and committed before its candidate list is captured (O5).
 - Labelling no longer needs copy and paste, and the check runs at once. The model sees only the repository and the prompt. The architect's review and the operator's 20-label sample (§0.11) are therefore the independent checks, and both stay.
 - A vendor change to free-tier limits or terms can stop the script part-way. The draw then continues by hand (O3(b)), with the labeller recorded per repository.
 
@@ -167,4 +180,4 @@ Adopt O1(a), O2(a) (Amendment A3, without F13), O3(a) and O4(a) (operator, 2026-
 
 ## Status
 
-Accepted 2026-12-30 (operator): O1(a), O2(a) without F13, O3(a) with corrections as questions only, and O4(a).
+Accepted 2026-12-30 (operator): O1(a), O2(a) without F13, O3(a) with corrections as questions only, and O4(a). O5(a), the stopping rule, added 2026-12-31 before the draw #2 freeze.
