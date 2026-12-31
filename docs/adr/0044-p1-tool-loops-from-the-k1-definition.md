@@ -110,7 +110,7 @@ In `bench/dev/`, committed as `bench(labels): dev fixtures for ADR-0044 F17` aft
 - **Positives**, each with a different selection form:
   - Python (`python/toolloop/backend_loop.py`): an injected backend whose `complete(messages, tools=...)` passes the tool list under an unlisted name; the tool is picked by a dict lookup on `call["name"]`; results go back as `{"role": "tool", ...}`.
   - TypeScript (`ts_js/src/toolloop/planner.ts`): a prompt protocol; a JSON action is parsed from the reply, a `switch` on `step.action` runs the function, and an `Observation:` message with a role is pushed.
-  - Go (`go/internal/toolloop/runner.go`): the tool list is built in a helper; `reg.Run(ctx, block.Name, block.Input)` dispatches by name; results go back through `anthropic.NewToolResultBlock` and `anthropic.NewUserMessage`.
+  - Go (`go/internal/toolloop/runner.go`): the tool list is built in a helper; `r.Reg.Run(ctx, block.Name, block.Input)` dispatches by name; results go back through `anthropic.NewToolResultBlock` and `anthropic.NewUserMessage`.
 - **Negatives that must stay negative:**
   - a **structured-output retry**: the parsed answer is returned on success, and only a validation exception goes back;
   - a **single tool call with no loop**: the model picks a tool, the tool runs, and its result is returned to the caller without another model call;
