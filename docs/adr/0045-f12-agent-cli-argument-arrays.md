@@ -89,6 +89,18 @@ In `bench/dev/`, committed as `bench(labels): dev fixtures for ADR-0045 F12` aft
   - This negative reads the documentation the same way as F12c's policy entry. dev3's label alkhatibdev/dpolens L0002 (by the dev3 labeller) marks `exec qwen "${TASK_PROMPT:?}" ... --approval-mode yolo` positive. The two labels disagree on the positional form. dev3 labels are not edited here; the disagreement is reported to the operator.
 - When F12's code exists, each negative is a test that asserts no finding, with a break that makes it fail: following arrays across functions, dropping the tools-off test for array words, and matching executables by prefix.
 
+## Result (2026-12-31, scored on committed code `59ddb2c`)
+
+| | Predicted (upper bound) | Actual |
+|---|---|---|
+| dev-2 | +0 | +0 (110/146) |
+| dev3 | +3 | +3 (6 to 9/17 = 0.5294): pstack L0001 and mathmover L0004 (ts_js), dpolens L0001 (the shell script, in dev3's python stratum) |
+| dev | the four F12 fixture positives | +4 (59 to 63 of 69), no new false positive; every negative fixture stays negative |
+
+- No stratum on any dev set lost F1, so the 0.02 rule is met.
+- dev3's S4 rises from 0/5 to 3/5. It is reported only (5 positives, under A3's minimum of 10).
+- The gain is not transfer evidence (dev3 misses alone), and F12b's part rests on one repository. Transfer is judged on draw #2.
+
 ## Options considered
 
 - **(a) F12a + F12b + F12c as above. Proposed.**

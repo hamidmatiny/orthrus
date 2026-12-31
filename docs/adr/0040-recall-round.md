@@ -149,6 +149,7 @@ author-dev has no misses.
 - **F10's result:** dev-2 +1, dev3 +0, against the predicted +10 / +4.
 - **Evidence for committed fixes (operator, 2026-12-30).** A fix is committed before its delta line, so that the line is scored on committed code. Its breaks are then shown with `make evidence-changed BASE=<the commit before the fix>`, never by moving HEAD. F11a and F11b were shown by soft-resetting HEAD and then restoring it, which left their commits unchanged. Every later step uses `BASE`.
 - **F11's result (ADR-0043):** dev-2 +2, dev3 +1. That equals ADR-0043's narrowed prediction, against this table's +5 / +1. The three dev-2 misses that ADR-0043 left out are still missed.
+- **F12's result (ADR-0045, scored on committed code `59ddb2c`, scoring runs 23 to 26):** dev-2 +0, dev3 +3 (to 9/17 = 0.5294). That equals ADR-0045's bound, against this table's +0 / +6. The three dev3 misses that ADR-0045 left out are still missed. F12 was built from dev3 misses alone, so its dev3 gain is not transfer evidence; F12b's part is single-repo evidence.
 - **Single-repo evidence (operator, 2026-12-30).** A fix whose only evidence on a pattern comes from one repository is marked "single-repo evidence" in its ADR. It is reported as unproven until draw #2 is scored, whatever its delta line shows.
 
 ## Decision
