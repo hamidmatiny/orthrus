@@ -151,6 +151,7 @@ author-dev has no misses.
 - **F11's result (ADR-0043):** dev-2 +2, dev3 +1. That equals ADR-0043's narrowed prediction, against this table's +5 / +1. The three dev-2 misses that ADR-0043 left out are still missed.
 - **F12's result (ADR-0045, scored on committed code `59ddb2c`, scoring runs 23 to 26):** dev-2 +0, dev3 +3 (to 9/17 = 0.5294). That equals ADR-0045's bound, against this table's +0 / +6. The three dev3 misses that ADR-0045 left out are still missed. F12 was built from dev3 misses alone, so its dev3 gain is not transfer evidence; F12b's part is single-repo evidence.
 - **F12d's result (ADR-0045, Qwen Code's positional prompt from the vendor's source; scored on committed code `bcf95d6`, scoring runs 29 and 30):** dev-2 +0, dev3 +1 (dpolens L0002; to 10/17 = 0.5882), equal to its bound. Single-repo evidence, spotted through a dev3 label; not transfer evidence.
+- **F13's result (ADR-0046, scored on committed code `aea4e61`, scoring runs 33 and 34):** dev-2 +3 (to 113/146 = 0.7740), dev3 +1 (to 11/17 = 0.6471), equal to its bound and to this table's. No new false positive. F13a and F13b each rest on one repository (single-repo evidence); not transfer evidence. The four labels are S1b, reported only.
 - **Single-repo evidence (operator, 2026-12-30).** A fix whose only evidence on a pattern comes from one repository is marked "single-repo evidence" in its ADR. It is reported as unproven until draw #2 is scored, whatever its delta line shows.
 
 ## Decision

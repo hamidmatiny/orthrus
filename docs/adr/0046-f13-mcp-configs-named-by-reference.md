@@ -116,6 +116,17 @@ These go in `bench/dev/mcp_config/`, committed as `bench(labels): dev fixtures f
   - Copilot's `@` prefix;
   - a documented-location file named by reference, reported once.
 
+## Result (2026-12-31, scored on committed code `aea4e61`, scoring runs 33 and 34)
+
+| | Predicted (upper bound) | Actual |
+|---|---|---|
+| dev-2 | +3 | +3 (110 to 113/146 = 0.7740): ethernal L0015, L0016, L0017 |
+| dev3 | +1 | +1 (10 to 11/17 = 0.6471): kdev L0001 |
+| dev | the four K2 fixture entries | +4 (66 to 70 of 76), no new false positive; every negative fixture stays negative |
+
+- No stratum on any dev set lost F1, so the 0.02 rule is met.
+- Both halves are single-repo evidence and not transfer evidence; the labels are S1b, reported only. Transfer is judged on draw #2.
+
 ## Options considered
 
 - **(a) F13a + F13b as above, explicit references only. Adopted.**
