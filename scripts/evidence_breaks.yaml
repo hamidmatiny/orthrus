@@ -8216,3 +8216,9 @@
   find: "    positional_prompt:\n      interactive: [\"-i\", \"--prompt-interactive\"]\n      subcommands: [mcp, backup, memory, extensions, auth, hooks, hook, channel, board, serve, daemon,\n        attach, sessions, agents, batch, update, sandbox, worker, review, autofix-pr]\n      source: {url: \"https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/parse-arguments.ts#L417-L425\", accessed: \"2026-12-31\"}\n"
   replace: ""
   tests: [tests/discover/test_cli_arrays.py]
+- id: E1346
+  description: "label-stats knows only the fixed strata, so dev3's \"other\" crashes it"
+  file: bench/label_stats.py
+  find: "    names = (*STRATA, *sorted(set(strata.values()) - set(STRATA)))\n"
+  replace: "    names = STRATA\n"
+  tests: [tests/bench/test_label_stats.py]

@@ -5,7 +5,7 @@ from __future__ import annotations
 from fractions import Fraction
 from pathlib import Path
 
-from bench.label_stats import membership_problems, percent, set_report
+from bench.label_stats import main, membership_problems, percent, set_report
 from bench.labels import Label, LabelFile
 
 
@@ -78,3 +78,19 @@ def test_label_stats_runs_before_the_fresh_set_is_walked(tmp_path: Path) -> None
         (tmp_path / name).mkdir()
         (tmp_path / name / "manifest.yaml").write_text("repos: []\n", encoding="utf-8")
     assert main([], bench=tmp_path) == 0
+
+
+def test_a_stratum_outside_the_fixed_list_gets_its_own_row() -> None:
+    """dev3's manifest names a stratum "other" (ADR-0039); it is counted, not a crash."""
+    files = {"a__x": _lf("positive"), "b__y": _lf("negative", "negative")}
+    lines, problems = set_report("dev3", {"a__x": "python", "b__y": "other"}, files)
+    assert problems == []
+    other = next(line for line in lines if line.strip().startswith("other"))
+    assert "positive    0  negative    2  uncertain   0  total    2" in other
+    total = next(line for line in lines if line.strip().startswith("TOTAL"))
+    assert "positive    1  negative    2  uncertain   0  total    3" in total
+
+
+def test_label_stats_runs_over_every_registered_set() -> None:
+    """make label-stats without --anchors (the anchors need fetched trees): exit 0 on the repo."""
+    assert main([]) == 0

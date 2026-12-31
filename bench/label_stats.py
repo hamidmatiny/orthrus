@@ -60,14 +60,16 @@ def set_report(
     set_name: str, strata: Mapping[str, str], files: Mapping[str, LabelFile]
 ) -> tuple[list[str], list[str]]:
     """Lines for one set and its problems. strata: labels dir -> stratum; files: dir -> file."""
-    per: dict[str, Counter[str]] = {s: Counter() for s in STRATA}
+    # A manifest may name a stratum outside STRATA (dev3's "other", ADR-0039); it gets its own row.
+    names = (*STRATA, *sorted(set(strata.values()) - set(STRATA)))
+    per: dict[str, Counter[str]] = {s: Counter() for s in names}
     total: Counter[str] = Counter()
     for d, lf in files.items():
         c = Counter(lab.polarity for lab in lf.labels)
         per[strata[d]] += c
         total += c
     lines = [f"{set_name}: {len(files)} repositories"]
-    lines += [row(s, per[s]) for s in STRATA]
+    lines += [row(s, per[s]) for s in names]
     lines.append(row("TOTAL", total))
     n = sum(total[p] for p in POLARITIES)
     problems = []
