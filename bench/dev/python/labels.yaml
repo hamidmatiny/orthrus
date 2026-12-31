@@ -534,3 +534,27 @@ labels:
   kind: framework_agent
   rule: D2
   note: "claude -p with --tools \"\" in the shell array: every tool turned off, a single structured call (ADR-0002 agent-CLI rule, tools-off negative; ADR-0045 F12 negative)"
+- id: L0043
+  file: scripts/qwen_review.sh
+  line_start: 5
+  line_end: 7
+  anchor_line: 5
+  anchor: 'qwen -p "${PROMPT:?}" \'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: custom
+    model_provider: unknown
+    credential_refs: []
+  rule: D1.K1
+  note: "agent CLI launch: qwen -p, Qwen Code's documented headless flag, with every tool call auto-approved (ADR-0002 agent-CLI rule; ADR-0045 F12c positive; https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/ accessed 2026-12-30)"
+- id: L0044
+  file: scripts/qwen_chat.sh
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: 'qwen "${PROMPT:?}"'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "qwen with a positional prompt: the headless-mode docs name only -p / --prompt and a piped prompt as headless, so this is not a documented agent mode (ADR-0045 F12c negative; https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/ accessed 2026-12-30)"
