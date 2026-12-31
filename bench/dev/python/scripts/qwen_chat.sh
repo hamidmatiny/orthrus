@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Opens Qwen Code with a first message (ADR-0045 F12c negative).
+# Runs Qwen Code once on a positional prompt, then exits (ADR-0045 F12d positive).
 set -euo pipefail
 
-qwen "${PROMPT:?}"
+qwen "${PROMPT:?}" \
+  --output-format json \
+  --approval-mode yolo

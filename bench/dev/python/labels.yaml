@@ -551,10 +551,24 @@ labels:
 - id: L0044
   file: scripts/qwen_chat.sh
   line_start: 5
-  line_end: 5
+  line_end: 7
   anchor_line: 5
-  anchor: 'qwen "${PROMPT:?}"'
+  anchor: 'qwen "${PROMPT:?}" \'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: custom
+    model_provider: unknown
+    credential_refs: []
+  rule: D1.K1
+  note: "agent CLI launch: qwen with a positional prompt and no -i / --prompt-interactive, which Qwen Code routes to its one-shot -p path and exits, with every tool call auto-approved. Relabelled from negative (ADR-0045 F12d, architect relabel R10; vendor source https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/parse-arguments.ts#L417-L425 accessed 2026-12-31)"
+- id: L0045
+  file: scripts/qwen_session.sh
+  line_start: 5
+  line_end: 7
+  anchor_line: 5
+  anchor: 'qwen "${PROMPT:?}" \'
   polarity: negative
   kind: framework_agent
   rule: D2
-  note: "qwen with a positional prompt: the headless-mode docs name only -p / --prompt and a piped prompt as headless, so this is not a documented agent mode (ADR-0045 F12c negative; https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/ accessed 2026-12-30)"
+  note: "qwen with a positional prompt and --prompt-interactive: Qwen Code runs the prompt and stays in the interactive session (ADR-0045 F12d negative; vendor source https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/parse-arguments.ts#L417-L425 accessed 2026-12-31)"
