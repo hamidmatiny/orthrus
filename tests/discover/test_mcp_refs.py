@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from orthrus.discover.static.mcp_refs import inside
+from orthrus.discover.static.mcp_refs import inside, load_refs, shell_refs
 from orthrus.discover.static.scan import scan
 from tests.discover.helpers import policy
 
@@ -150,6 +150,8 @@ def test_a_path_leaving_the_root_is_refused(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     (tmp_path / "outside.json").write_text(SERVERS)
     assert found(root, {"jobs/run.sh": "claude --mcp-config ../../outside.json\n"}) == []
+    flags, _ = load_refs(policy())
+    assert shell_refs("jobs/run.sh", "claude --mcp-config ../../outside.json\n", flags) == []
 
 
 def test_a_script_under_a_test_path_is_not_read(tmp_path: Path) -> None:
@@ -189,8 +191,8 @@ def test_a_claude_code_plugin_manifest_array_names_its_configs(tmp_path: Path) -
 
 def test_a_manifest_outside_the_documented_folder_is_not_read(tmp_path: Path) -> None:
     files = {
-        "extensions/legacy/plugin.json": '{"mcpServers": "./legacy-mcp.json"}\n',
-        "extensions/legacy/legacy-mcp.json": SERVERS,
+        "extensions/legacy/plugin.json": '{"mcpServers": "./legacy/mcp.json"}\n',
+        "extensions/legacy/mcp.json": SERVERS,
     }
     assert found(tmp_path, files) == []
 
@@ -213,10 +215,11 @@ def test_a_documented_location_named_by_reference_is_reported_once(tmp_path: Pat
     assert found(tmp_path, files) == [(".mcp.json", 3, "claude-code-project", "claude-code")]
 
 
-def test_a_file_named_twice_is_reported_once(tmp_path: Path) -> None:
+def test_a_file_named_twice_is_reported_once_under_the_first_reference(tmp_path: Path) -> None:
+    """Two references to one file: one finding, the first reference id in sorted order."""
     files = {
         "a.sh": "claude --mcp-config cfg/servers.json\n",
-        "b.sh": "claude -p go --mcp-config=cfg/servers.json\n",
+        ".claude-plugin/plugin.json": '{"mcpServers": "./cfg/servers.json"}\n',
         "cfg/servers.json": SERVERS,
     }
     assert found(tmp_path, files) == [("cfg/servers.json", 3, *CLAUDE)]

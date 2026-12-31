@@ -8367,10 +8367,10 @@
   replace: "            elif rel.endswith((*SHELL_SUFFIXES, \".md\")):\n"
   tests: [tests/discover/test_mcp_refs.py]
 - id: E1371
-  description: "F13a: shell comments are read"
-  file: src/orthrus/discover/static/shell.py
-  find: "        if c == \"#\" and not in_word:\n            while i < n and text[i] != \"\\n\":\n"
-  replace: "        if False:\n            while i < n and text[i] != \"\\n\":\n"
+  description: "invert: commented-out launch test expects a finding (guards: shell comment stripping and the executable must be the first word)"
+  file: tests/discover/test_mcp_refs.py
+  find: "    files = {\"old.sh\": \"# claude -p go --mcp-config ./old/mcp.json\\n\", \"old/mcp.json\": SERVERS}\n    assert found(tmp_path, files) == []\n"
+  replace: "    files = {\"old.sh\": \"# claude -p go --mcp-config ./old/mcp.json\\n\", \"old/mcp.json\": SERVERS}\n    assert found(tmp_path, files) != []\n"
   tests: [tests/discover/test_mcp_refs.py]
 - id: E1372
   description: "F13: the claude --mcp-config entry removed from the policy"
@@ -8389,4 +8389,10 @@
   file: tests/discover/test_mcp_refs.py
   find: "    files = {\"run.sh\": \"\"\"claude --mcp-config '{\"mcpServers\": {}}'\\n\"\"\", \"x.json\": SERVERS}\n    assert found(tmp_path, files) == []\n"
   replace: "    files = {\"run.sh\": \"\"\"claude --mcp-config '{\"mcpServers\": {}}'\\n\"\"\", \"x.json\": SERVERS}\n    assert found(tmp_path, files) != []\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1375
+  description: "F13: the first candidate is used whether or not the file exists"
+  file: src/orthrus/discover/static/scan.py
+  find: "        target = next((c for c in ref.candidates if c in paths), None)\n"
+  replace: "        target = ref.candidates[0]\n"
   tests: [tests/discover/test_mcp_refs.py]
