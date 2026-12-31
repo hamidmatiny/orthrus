@@ -2919,7 +2919,7 @@
 - id: E474
   description: command templates in one string are not read
   file: src/orthrus/discover/static/agent_cli.py
-  find: "            if hit is not None:\n                return hit[0]\n"
+  find: "            if hit is not None:\n                return hit[0], call.line_start\n"
   replace: ""
   tests: [tests/discover/test_agent_cli.py]
 - id: E475
@@ -2973,8 +2973,8 @@
 - id: E484
   description: tools turned off are ignored for launches in code
   file: src/orthrus/discover/static/agent_cli.py
-  find: "        if not tools_off(cli, args) and mode_index(cli, args) is not None:\n"
-  replace: "        if mode_index(cli, args) is not None:\n"
+  find: "        if not tools_off(cli, args) and mode_index(cli, args) is not None:\n            return cli, call.line_start\n"
+  replace: "        if mode_index(cli, args) is not None:\n            return cli, call.line_start\n"
   tests: [tests/discover/test_agent_cli.py]
 - id: E485
   description: a name resolves through every binding in the file, not its own
