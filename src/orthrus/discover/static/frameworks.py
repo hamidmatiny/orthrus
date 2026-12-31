@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from orthrus.discover.static.finding import CredentialRef, StaticFinding, ToolRef, anchor_text
-from orthrus.discover.static.ir import Call, ClassDef, FileIR, Value
+from orthrus.discover.static.ir import Call, ClassDef, FileIR, Value, under
 from orthrus.discover.static.scope import Scope, ToolFactory
 from orthrus.policy.loader import PolicySet
 
@@ -88,12 +88,7 @@ def callee_matches(sig: Signature, call: Call, language: str) -> bool:
             continue
         # A bare name must resolve to the framework's import, not a same-named local class.
         bare = len(want) == 1 and language in RESOLVING and sig.kind == "constructor"
-        if bare and not any(
-            call.qualname == f"{m}.{ctor}"
-            or call.qualname.startswith(m + ".")
-            or call.qualname.startswith(m + "/")
-            for m in sig.imports
-        ):
+        if bare and not any(under(call.qualname, m) for m in sig.imports):
             continue
         return True
     return False

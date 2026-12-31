@@ -234,6 +234,16 @@ def test_evidence_fails_when_a_test_never_fails(
 
 
 # ---------------------------------------------------------------- evidence-changed selection (O5)
+def test_changed_files_since_a_base_include_committed_changes(tmp_path: Path) -> None:
+    repo = _git_repo(tmp_path / "r")
+    (repo / "g.py").write_text("z = 1\n")
+    subprocess.run(["git", "-C", str(repo), "add", "g.py"], check=True)
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run(["git", "-C", str(repo), *who, "commit", "-qm", "fix"], check=True)
+    assert evidence.changed_files("HEAD", repo) == {"untracked.py"}
+    assert evidence.changed_files("HEAD~1", repo) == {"g.py", "untracked.py"}
+
+
 def test_select_changed() -> None:
     e1 = _m("E1", file="src/a.py")
     e2 = _m("E2", file="src/b.py")

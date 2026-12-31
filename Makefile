@@ -34,9 +34,11 @@ mutation:
 evidence:
 	$(UV) run python scripts/test_evidence.py --phase $(PHASE) $(JOBS_FLAG)
 
-# ADR-0009 O5: only breaks touched by changes relative to HEAD; for iterating, never for STOP.
+# ADR-0009 O5: only breaks touched by changes relative to BASE (default HEAD); for iterating,
+# never for STOP. BASE=<ref> covers changes already committed (a fix before its delta line).
+BASE ?= HEAD
 evidence-changed:
-	$(UV) run python scripts/test_evidence.py --phase $(PHASE) --changed $(JOBS_FLAG)
+	$(UV) run python scripts/test_evidence.py --phase $(PHASE) --changed --base $(BASE) $(JOBS_FLAG)
 
 # ADR-0009 A1: release cross-check, every break against the whole suite (once per release).
 evidence-full:

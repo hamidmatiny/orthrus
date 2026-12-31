@@ -36,5 +36,6 @@ def test_a_pi_agent_without_tools_is_not_an_agent() -> None:
 
 
 def test_an_agent_class_from_another_package_is_not_a_pi_agent() -> None:
-    src = PI.replace("@earendil-works/pi-agent-core", "./local-agent")
+    """A package whose name only starts with the listed one is another package."""
+    src = PI.replace("@earendil-works/pi-agent-core", "@earendil-works/pi-agent-core-legacy")
     assert k1("src/agent.ts", src) == []

@@ -10,7 +10,8 @@ run in parallel (--jobs, default CPU cores); results are ordered by natural ID.
 Full pass (make evidence): writes docs/test-evidence/phase-<N>.md and exits non-zero if the unbroken
 suite fails or any collected test never failed under any break.
 
---changed (make evidence-changed): runs only the breaks selected by ADR-0009 O5, checks that every
+--changed (make evidence-changed [BASE=<ref>]): runs only the breaks selected by ADR-0009 O5 for
+the changes since BASE (default HEAD), checks that every
 test in a changed test file fails under at least one of them, and writes nothing.
 """
 
@@ -140,24 +141,26 @@ def run_baseline(_b: Mutation, copy: Path) -> tuple[int, list[str], dict[str, st
 
 
 # ---------------------------------------------------------------- changed selection (O5)
-def git_lines(*args: str) -> list[str]:
+def git_lines(*args: str, repo: Path = REPO) -> list[str]:
     out = subprocess.run(
-        ["git", "-C", str(REPO), *args], capture_output=True, text=True, check=True
+        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=True
     )
     return [ln for ln in out.stdout.splitlines() if ln]
 
 
-def changed_files() -> set[str]:
-    return set(git_lines("diff", "--name-only", "HEAD")) | set(
-        git_lines("ls-files", "--others", "--exclude-standard")
+def changed_files(base: str = "HEAD", repo: Path = REPO) -> set[str]:
+    """Files changed since ``base`` (committed or not), plus untracked files. ``BASE=<ref>``
+    selects the breaks of changes already committed, e.g. a fix and its later delta line."""
+    return set(git_lines("diff", "--name-only", base, repo=repo)) | set(
+        git_lines("ls-files", "--others", "--exclude-standard", repo=repo)
     )
 
 
-def head_breaks() -> dict[str, Mutation]:
+def head_breaks(base: str = "HEAD") -> dict[str, Mutation]:
     out: dict[str, Mutation] = {}
     for name in BREAK_FILES:
         proc = subprocess.run(
-            ["git", "-C", str(REPO), "show", f"HEAD:{name}"],
+            ["git", "-C", str(REPO), "show", f"{base}:{name}"],
             capture_output=True,
             text=True,
             check=False,
@@ -285,6 +288,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="release cross-check: every break runs the whole suite (ADR-0009 A1)",
     )
+    parser.add_argument(
+        "--base", default="HEAD", help="--changed: compare with this git ref (default HEAD)"
+    )
     args = parser.parse_args(argv)
 
     start = time.perf_counter()
@@ -298,8 +304,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     changed: set[str] = set()
     if args.changed:
-        changed = changed_files()
-        breaks = select_changed(breaks, changed, head_breaks(), previous_kills(evidence))
+        changed = changed_files(args.base)
+        breaks = select_changed(breaks, changed, head_breaks(args.base), previous_kills(evidence))
 
     def progress(done: int, total: int) -> None:
         """A line every PROGRESS_EVERY breaks, so a long run can be checked from its log."""

@@ -191,11 +191,13 @@ class FileIR:
             self.scope_keys.setdefault(scope, set()).add(key)
 
     def imports_any(self, prefixes: tuple[str, ...] | list[str]) -> bool:
-        return any(
-            m == p or m.startswith(p + ".") or m.startswith(p + "/")
-            for m in self.modules
-            for p in prefixes
-        )
+        return any(m == p or under(m, p) for m in self.modules for p in prefixes)
+
+
+def under(name: str, prefix: str) -> bool:
+    """``name`` is inside the module or package ``prefix``: the prefix followed by ``.`` or
+    ``/``. A name that only starts with the same characters is another module."""
+    return name.startswith(prefix + ".") or name.startswith(prefix + "/")
 
 
 def resolve(callee: str, imports: dict[str, str]) -> str:

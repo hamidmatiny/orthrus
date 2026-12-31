@@ -3216,8 +3216,8 @@
 - id: E525
   description: a bare constructor name need not resolve to the framework's import
   file: src/orthrus/discover/static/frameworks.py
-  find: "        if bare and not any(\n"
-  replace: "        if False and not any(\n"
+  find: "        if bare and not any(under(call.qualname, m) for m in sig.imports):\n"
+  replace: "        if False and not any(under(call.qualname, m) for m in sig.imports):\n"
   tests: [tests/discover/test_langchain_family.py]
 # ---- ADR-0019: Microsoft Agent Framework and LangChain4j (F05)
 - id: E526
@@ -8028,8 +8028,15 @@
   replace: "                if c.type == \"shorthand_property_identifier_x\"\n            )\n"
   tests: [tests/discover/test_pi_agent_core.py]
 - id: E1315
-  description: "an Agent from another package is taken as pi-agent-core"
-  file: policy/surfaces/frameworks.yaml
-  find: "    imports: [\"@earendil-works/pi-agent-core\"]\n"
-  replace: "    imports: [\"@earendil-works/pi-agent-core\", \"./local-agent\"]\n"
+  description: "an import matches a listed module by bare string prefix, with no separator"
+  file: src/orthrus/discover/static/ir.py
+  find: "    return name.startswith(prefix + \".\") or name.startswith(prefix + \"/\")\n"
+  replace: "    return name.startswith(prefix)\n"
   tests: [tests/discover/test_pi_agent_core.py]
+# ---- make evidence-changed BASE=<ref> (operator, 2026-12-30)
+- id: E1316
+  description: "the changed selection ignores BASE"
+  file: scripts/test_evidence.py
+  find: "    return set(git_lines(\"diff\", \"--name-only\", base, repo=repo)) | set(\n"
+  replace: "    return set(git_lines(\"diff\", \"--name-only\", \"HEAD\", repo=repo)) | set(\n"
+  tests: [tests/meta/test_parallel_harness.py]
