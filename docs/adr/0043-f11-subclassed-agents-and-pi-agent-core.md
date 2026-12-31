@@ -41,6 +41,8 @@ The finding is reported at the subclass call, with the base signature's framewor
 - `implies_loop: true`, because the README states that the agent runs the tool loop itself;
 - framework `custom`, because pi-agent-core is not in the ADR-0007 framework vocabulary (ADR-0007 O7).
 
+*Reading of "the member path `initialState.tools`" (recorded 2026-12-30, before F11b's results were seen):* a JavaScript shorthand property `{ tools }` is the member `tools: tools`. The tree-sitter front-end records it as a member, as it already did for a key. Both pi-agent-core misses in the table use that form. No other TS/JS signature has `tool_paths`.
+
 **Not covered, and reported as missed:**
 - eve's `defineAgent` and cogito's `ExecuteTools`: frameworks seen once (ADR-0040 O2(b)).
 - deepagents sub-agent specs written as object literals that a function returns. They are not constructor calls, and nothing in the file shows they become agents.

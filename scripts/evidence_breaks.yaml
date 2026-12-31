@@ -8008,3 +8008,28 @@
   find: "        if callee_matches(sig, replace(call, callee=written, qualname=qualname), ir.language):\n"
   replace: "        if True:\n"
   tests: [tests/discover/test_subclass_agents.py]
+# ---- F11b: pi-agent-core (ADR-0043)
+- id: E1312
+  description: "the pi-agent-core signature names another package"
+  file: policy/surfaces/frameworks.yaml
+  find: "    imports: [\"@earendil-works/pi-agent-core\"]\n"
+  replace: "    imports: [\"@earendil-works/pi-agent\"]\n"
+  tests: [tests/discover/test_pi_agent_core.py]
+- id: E1313
+  description: "a pi-agent-core Agent needs no tools"
+  file: policy/surfaces/frameworks.yaml
+  find: "    tool_paths: [initialState.tools]\n"
+  replace: "    tool_paths: [initialState.tools]\n    builtin_actions: true\n"
+  tests: [tests/discover/test_pi_agent_core.py]
+- id: E1314
+  description: "a shorthand property is not a member"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                if c.type == \"shorthand_property_identifier\"\n            )\n"
+  replace: "                if c.type == \"shorthand_property_identifier_x\"\n            )\n"
+  tests: [tests/discover/test_pi_agent_core.py]
+- id: E1315
+  description: "an Agent from any relative import is taken as pi-agent-core"
+  file: policy/surfaces/frameworks.yaml
+  find: "    imports: [\"@earendil-works/pi-agent-core\"]\n"
+  replace: "    imports: [\"@earendil-works/pi-agent-core\", \"./\"]\n"
+  tests: [tests/discover/test_pi_agent_core.py]

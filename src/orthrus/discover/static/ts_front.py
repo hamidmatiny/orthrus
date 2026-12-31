@@ -254,6 +254,10 @@ class _Front:
                 if c.type == "pair"
                 and (key := _text(c.child_by_field_name("key")).strip("\"'"))
                 and (val := c.child_by_field_name("value")) is not None
+            ) + tuple(  # ADR-0043 F11b: { tools } is the member tools: tools
+                (_text(c), Value(identifiers=(_text(c),)))
+                for c in node.named_children
+                if c.type == "shorthand_property_identifier"
             )
             return Value(keys=tuple(keys), members=members)
         if node.type in self.lang.lists or node.type in (
