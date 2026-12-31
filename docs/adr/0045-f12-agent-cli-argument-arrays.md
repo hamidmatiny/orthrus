@@ -69,6 +69,10 @@ The policy lists the subcommands from the same commit: `commands/register-top-le
 - A prompt after leading flags (`qwen --model m "$P"`) is left out too: telling a flag's value from the prompt needs each flag's arity.
 - The positional form gets its own source in the policy entry, the pinned file and lines above. The entry's headless-page source stays for `-p`.
 
+*Readings made while writing the code (recorded 2026-12-31, before F12d was scored):*
+- The K3 CI detector (`ci.py`, `run:` steps) matches mode flags with its own test and does not read the positional form. F12d changes only the K1 launch test in `agent_cli.py`; the README Limitations say so.
+- The interactive flags count anywhere in the command, with or without a value (`-i`, `--prompt-interactive`, `--prompt-interactive=…`), as `parse-arguments.ts` line 420 reads them.
+
 **Evidence and marking.**
 - Driven by the vendor's source, and spotted through dev3's label alkhatibdev/dpolens L0002. That label stays as the dev3 labeller wrote it.
 - Single-repo evidence (ADR-0040 O5): one dev3 repository, and dev-2 has no Qwen Code launch (searched 2026-12-31: `qwen` appears there only as a model name). Not transfer evidence. Its transfer is judged on draw #2.

@@ -27,7 +27,7 @@ def test_version_prints_tool_and_policy_versions(capsys: pytest.CaptureFixture[s
         "policy risk/playbook_actions.yaml 2026.12.14-1",
         "policy risk/weights.yaml 2026.12.14-1",
         "policy runtime/k6.yaml 2026.12.15-1",
-        "policy surfaces/agent_clis.yaml 2026.12.31-1",
+        "policy surfaces/agent_clis.yaml 2026.12.31-2",
         "policy surfaces/ci.yaml 2026.12.11-2",
         "policy surfaces/frameworks.yaml 2026.12.30-1",
         "policy surfaces/iac.yaml 2026.12.06-1",

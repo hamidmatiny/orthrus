@@ -8159,7 +8159,7 @@
 - id: E1336
   description: "Qwen Code is not in the policy"
   file: policy/surfaces/agent_clis.yaml
-  find: "  - id: qwen-code-prompt\n    executable: qwen\n    modes: [\"-p\", \"--prompt\"]\n    piped_stdin: true\n    source: {url: \"https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/\", accessed: \"2026-12-30\"}\n"
+  find: "  - id: qwen-code-prompt\n    executable: qwen\n    modes: [\"-p\", \"--prompt\"]\n    piped_stdin: true\n    source: {url: \"https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/\", accessed: \"2026-12-30\"}\n    positional_prompt:\n      interactive: [\"-i\", \"--prompt-interactive\"]\n      subcommands: [mcp, backup, memory, extensions, auth, hooks, hook, channel, board, serve, daemon,\n        attach, sessions, agents, batch, update, sandbox, worker, review, autofix-pr]\n      source: {url: \"https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/parse-arguments.ts#L417-L425\", accessed: \"2026-12-31\"}\n"
   replace: ""
   tests: [tests/discover/test_cli_arrays.py, tests/discover/test_agent_cli.py]
 - id: E1337
@@ -8168,3 +8168,51 @@
   find: "    if piped and cli.piped_stdin:\n"
   replace: "    if cli.piped_stdin:\n"
   tests: [tests/discover/test_cli_arrays.py, tests/discover/test_agent_cli.py]
+- id: E1338
+  description: "F12d: an interactive flag no longer keeps the session interactive"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    return not any(\n        a == flag or (flag.startswith(\"--\") and a.startswith(flag + \"=\"))\n"
+  replace: "    return True or not any(\n        a == flag or (flag.startswith(\"--\") and a.startswith(flag + \"=\"))\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1339
+  description: "F12d: a subcommand is read as a prompt"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if first.startswith(\"-\") or first in pos.subcommands:\n"
+  replace: "    if first.startswith(\"-\"):\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1340
+  description: "F12d: a flag first word is read as a prompt"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if first.startswith(\"-\") or first in pos.subcommands:\n"
+  replace: "    if first in pos.subcommands:\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1341
+  description: "F12d: --prompt-interactive=VALUE is not read as the interactive flag"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        a == flag or (flag.startswith(\"--\") and a.startswith(flag + \"=\"))\n"
+  replace: "        a == flag\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1342
+  description: "F12d: the positional prompt is not checked"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if positional_prompt(cli, args):\n        return cli, rest[0]\n"
+  replace: ""
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1343
+  description: "F12d: the positional finding sits on the prompt word, not the executable"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if positional_prompt(cli, args):\n        return cli, rest[0]\n"
+  replace: "    if positional_prompt(cli, args):\n        return cli, rest[1]\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1344
+  description: "F12d: every CLI takes a positional prompt"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    pos = cli.positional\n"
+  replace: "    pos = cli.positional or Positional((), frozenset())\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1345
+  description: "F12d: Qwen Code's positional_prompt entry removed from the policy"
+  file: policy/surfaces/agent_clis.yaml
+  find: "    positional_prompt:\n      interactive: [\"-i\", \"--prompt-interactive\"]\n      subcommands: [mcp, backup, memory, extensions, auth, hooks, hook, channel, board, serve, daemon,\n        attach, sessions, agents, batch, update, sandbox, worker, review, autofix-pr]\n      source: {url: \"https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/parse-arguments.ts#L417-L425\", accessed: \"2026-12-31\"}\n"
+  replace: ""
+  tests: [tests/discover/test_cli_arrays.py]

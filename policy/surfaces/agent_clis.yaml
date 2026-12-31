@@ -3,9 +3,11 @@
 # executable: the program name (a path's last element is compared);
 # modes: flags or subcommands that run it non-interactively or as an agent-protocol server;
 # piped_stdin: true when the vendor documents a prompt piped on stdin as non-interactive;
+# positional_prompt: a first word that is not a flag or a subcommand is a one-shot prompt, unless
+#   a word is one of `interactive` (ADR-0045 F12d; its own source);
 # tools_off: flags that, given an empty value, turn off every tool (ADR-0002: then negative);
 # framework: ADR-0007 vocabulary, omitted when the vocabulary has no name for the CLI.
-policy_version: "2026.12.31-1"
+policy_version: "2026.12.31-2"
 entries:
   - id: claude-cli-print
     executable: claude
@@ -52,3 +54,8 @@ entries:
     modes: ["-p", "--prompt"]
     piped_stdin: true
     source: {url: "https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/", accessed: "2026-12-30"}
+    positional_prompt:
+      interactive: ["-i", "--prompt-interactive"]
+      subcommands: [mcp, backup, memory, extensions, auth, hooks, hook, channel, board, serve, daemon,
+        attach, sessions, agents, batch, update, sandbox, worker, review, autofix-pr]
+      source: {url: "https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/parse-arguments.ts#L417-L425", accessed: "2026-12-31"}

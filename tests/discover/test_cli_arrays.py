@@ -180,5 +180,47 @@ def test_qwen_with_its_headless_flag_is_a_launch() -> None:
     assert shell('qwen -p "$PROMPT" --approval-mode yolo\n') == [("qwen-code-prompt", 1)]
 
 
-def test_qwen_with_a_positional_prompt_is_not_a_launch() -> None:
-    assert shell('exec qwen "$PROMPT" --approval-mode yolo\n') == []
+# ---------------------------------------------------------------- F12d, Qwen Code positional
+def test_qwen_with_a_positional_prompt_runs_once_and_is_a_launch() -> None:
+    """Qwen Code routes a positional prompt without -i to its one-shot path (ADR-0045 F12d)."""
+    assert shell('exec qwen "$PROMPT" --approval-mode yolo\n') == [("qwen-code-prompt", 1)]
+
+
+def test_the_positional_finding_sits_on_the_executable_line() -> None:
+    src = 'qwen \\\n  "$PROMPT" \\\n  --approval-mode yolo\n'
+    assert shell(src) == [("qwen-code-prompt", 1)]
+
+
+def test_a_positional_prompt_with_prompt_interactive_stays_interactive() -> None:
+    assert shell('qwen "$PROMPT" --prompt-interactive --approval-mode yolo\n') == []
+
+
+def test_a_positional_prompt_with_the_short_interactive_flag_stays_interactive() -> None:
+    assert shell('qwen "$PROMPT" -i\n') == []
+
+
+def test_prompt_interactive_with_a_value_stays_interactive() -> None:
+    assert shell('qwen "$PROMPT" --prompt-interactive="go on"\n') == []
+
+
+def test_a_qwen_subcommand_is_not_a_prompt() -> None:
+    assert shell("qwen mcp list\n") == []
+
+
+def test_a_prompt_after_leading_flags_is_left_out() -> None:
+    """Telling a flag's value from the prompt needs each flag's arity, so this form is left out."""
+    assert shell('qwen --model m "$P"\n') == []
+
+
+def test_a_positional_prompt_in_a_command_string_is_a_launch() -> None:
+    src = "import subprocess\n\nsubprocess.run(\"qwen 'fix the tests' --approval-mode yolo\")\n"
+    assert code("run.py", src) == [("qwen-code-prompt", 3, 3)]
+
+
+def test_a_positional_prompt_in_an_argument_list_is_left_out() -> None:
+    src = 'import subprocess\n\ndef go(prompt):\n    subprocess.run(["qwen", prompt])\n'
+    assert code("run.py", src) == []
+
+
+def test_a_cli_without_a_positional_entry_keeps_its_listed_modes_only() -> None:
+    assert shell('claude "$PROMPT"\n') == []

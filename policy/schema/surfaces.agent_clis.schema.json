@@ -78,6 +78,37 @@
      },
      "source": {
       "$ref": "#/$defs/source"
+     },
+     "positional_prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "interactive",
+       "subcommands",
+       "source"
+      ],
+      "properties": {
+       "interactive": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "pattern": "^--?[A-Za-z]"
+        },
+        "uniqueItems": true
+       },
+       "subcommands": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "uniqueItems": true
+       },
+       "source": {
+        "$ref": "#/$defs/source"
+       }
+      }
      }
     }
    }

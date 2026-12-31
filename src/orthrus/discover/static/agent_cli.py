@@ -16,15 +16,21 @@ of an array bound in the same function to a name the call uses (as an argument, 
 interpolation), through derived locals; in shell scripts, ``"${name[@]}"`` replaced by the
 script's ``name=( … )`` and ``name+=( … )`` words. Such a finding starts at the array.
 
+ADR-0045 F12d: where the policy gives a CLI ``positional_prompt``, a first word after the
+executable that is neither a flag nor one of its subcommands is a one-shot prompt, unless a word
+is one of its interactive flags. It is read wherever words come in order (shell commands and
+command strings); the finding sits on the executable's word, as for a piped prompt.
+
 Per-CLI knowledge is data; this module names no CLI.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import PurePosixPath, PureWindowsPath
+from typing import Any
 
 from orthrus.discover.static.finding import StaticFinding, anchor_text
 from orthrus.discover.static.ir import ArrayBind, Call, FileIR
@@ -47,6 +53,24 @@ class AgentCli:
     tools_off: tuple[str, ...]
     framework: str | None
     provider: str
+    positional: Positional | None = None
+
+
+@dataclass(frozen=True)
+class Positional:
+    """ADR-0045 F12d: a positional prompt runs once unless an interactive flag is given."""
+
+    interactive: tuple[str, ...]
+    subcommands: frozenset[str]
+
+
+def _positional(entry: Mapping[str, Any]) -> Positional | None:
+    spec = entry.get("positional_prompt")
+    if not isinstance(spec, Mapping):
+        return None
+    return Positional(
+        interactive=tuple(spec["interactive"]), subcommands=frozenset(spec["subcommands"])
+    )
 
 
 def load_clis(policy: PolicySet) -> tuple[AgentCli, ...]:
@@ -59,6 +83,7 @@ def load_clis(policy: PolicySet) -> tuple[AgentCli, ...]:
             tools_off=tuple(e.get("tools_off", ())),
             framework=e.get("framework"),
             provider=e.get("provider", "unknown"),
+            positional=_positional(e),
         )
         for e in policy.get(POLICY).entries
     )
@@ -94,6 +119,22 @@ def mode_index(cli: AgentCli, args: Sequence[str]) -> int | None:
     return None
 
 
+def positional_prompt(cli: AgentCli, args: Sequence[str]) -> bool:
+    """ADR-0045 F12d: the first word is a prompt (not a flag, not a subcommand) and no word asks
+    for the interactive session."""
+    pos = cli.positional
+    if pos is None or not args:
+        return False
+    first = args[0]
+    if first.startswith("-") or first in pos.subcommands:
+        return False
+    return not any(
+        a == flag or (flag.startswith("--") and a.startswith(flag + "="))
+        for a in args
+        for flag in pos.interactive
+    )
+
+
 def tools_off(cli: AgentCli, args: Sequence[str]) -> bool:
     for i, a in enumerate(args):
         for flag in cli.tools_off:
@@ -126,6 +167,8 @@ def launch_in_words(
     idx = mode_index(cli, args)
     if idx is not None:
         return cli, rest[1 + idx]
+    if positional_prompt(cli, args):
+        return cli, rest[0]
     if piped and cli.piped_stdin:
         return cli, rest[0]
     return None
