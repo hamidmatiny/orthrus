@@ -38,13 +38,54 @@ The ADR-0016 launch test is unchanged: a listed executable, then a mode flag any
 
 **Not covered, and reported as missed:**
 - A definition object whose arguments are built in one function and launched in another (mathmover L0001, L0002). F12a follows arrays only inside the function that holds the launch call.
-- A positional prompt to Qwen Code (dpolens L0002). Its documentation does not describe that form as non-interactive, so the policy does not list it.
+- A positional prompt to Qwen Code (dpolens L0002). Its documentation does not describe that form as non-interactive, so the policy does not list it. Superseded by F12d below (vendor source, 2026-12-31).
 
 *Readings made while writing the code (recorded 2026-12-31, before F12 was scored):*
 - F12a is built for Python and TypeScript/JavaScript, the two front-ends that record facts per function. Arrays in Go, Java and C# code are not followed; the README Limitations say so. All five code misses in the table are TypeScript/JavaScript.
 - "In argument order": the array words are added after the call's own string literals, the arrays in the order the call names them. Within one array, order is kept, so a subcommand that opens the array is still the first positional word.
 - An f-string passed to a call is read as a command string, ADR-0016's single-string form, with or without arrays. Before F12 the Python front-end recorded nothing for an f-string.
 - An addition counts only up to the launch call's last line, and a new binding of the name (`args = [...]`) starts the array afresh. In shell, only assignments before the expansion count, from the last `name=( … )`.
+
+## F12d, Qwen Code's positional prompt (operator, 2026-12-31; written before its code and before scoring)
+
+**What settled it.** The operator asked for Qwen Code's own argument parsing, because the official headless page names only `-p` and a piped prompt, and a secondary docs site says a positional prompt runs once. Read at commit `a4442c4076c3a900149669c9e66d497741dd377b` (QwenLM/qwen-code `main`, 2026-12-31):
+- `packages/cli/src/config/parse-arguments.ts` lines 417–425: when a positional query is given and `-p` is not, the query goes to `promptInteractive` if `-i` / `--prompt-interactive` is present (with or without a value, line 420), and to `prompt` otherwise. The comment on line 417 reads "explicit -i flag -> interactive; else -> one-shot (even for @commands)".
+- `packages/cli/src/config/top-level-options.ts` lines 58–61: the positional is described as "Positional prompt. Defaults to one-shot; use -i/--prompt-interactive for interactive." Lines 183–187: `prompt-interactive`, alias `i`, "Execute the provided prompt and continue in interactive mode".
+- `packages/serve/src/support/utils/interactive-mode.ts` lines 7–18: the session is interactive only with `promptInteractive`, or with no query, no prompt and a TTY on stdin.
+- `packages/cli/src/llm.tsx` lines 2034–2057: the non-interactive path runs `runNonInteractive` once, then exits with its code.
+
+So a positional prompt with no `-i` runs once and exits. Option (c) was rejected above because no vendor document supported this form. The vendor's source now does, for Qwen Code only.
+
+**The rule, in words.** In the `qwen-code-prompt` policy entry, a positional prompt is an agent mode when:
+- the word straight after the executable is not a flag, and
+- that word is not one of Qwen Code's subcommands, and
+- no word is `-i` or `--prompt-interactive` (or `--prompt-interactive=…`).
+
+The policy lists the subcommands from the same commit: `commands/register-top-level-commands.ts` lines 55–113 with their names in `commands/command-metadata.ts` and `serve/support/commands/serve-command-metadata.ts`, plus `review` and `autofix-pr` (`parse-arguments.ts` lines 340–347).
+
+- The tools-off test is unchanged. Qwen Code has none.
+- The finding sits on the executable's line, as a piped prompt does.
+- It applies wherever ADR-0016 reads words in order: shell commands and command strings in code. A call's argument list (`spawn('qwen', [prompt])`) is left out. There, a prompt held in a variable leaves no string in the arguments, so the first positional word cannot be read.
+- A prompt after leading flags (`qwen --model m "$P"`) is left out too: telling a flag's value from the prompt needs each flag's arity.
+- The positional form gets its own source in the policy entry, the pinned file and lines above. The entry's headless-page source stays for `-p`.
+
+**Evidence and marking.**
+- Driven by the vendor's source, and spotted through dev3's label alkhatibdev/dpolens L0002. That label stays as the dev3 labeller wrote it.
+- Single-repo evidence (ADR-0040 O5): one dev3 repository, and dev-2 has no Qwen Code launch (searched 2026-12-31: `qwen` appears there only as a model name). Not transfer evidence. Its transfer is judged on draw #2.
+- F12d has its own delta line and is under the 0.02 rule.
+
+**Predicted gain (upper bound, final before scoring):**
+
+| | dev-2 | dev3 | dev |
+|---|---|---|---|
+| F12d | **+0** | **+1** (dpolens L0002, `run-task.sh` line 11; to at most 10/17 = 0.5882) | the relabelled L0044; L0045 stays negative |
+
+- dev3's S4 is reported only (5 positives); under this bound it would rise from 3/5 to 4/5.
+
+**Fixtures** (one label commit, relabel line R10, before any F12d code):
+- **L0044** (`python/scripts/qwen_chat.sh`), negative to positive: `qwen "$PROMPT" --output-format json --approval-mode yolo`. This is an architect relabel, citing the source above. The dev3 label is not touched.
+- **L0045** (`python/scripts/qwen_session.sh`), a new negative: `qwen "$PROMPT" --prompt-interactive --approval-mode yolo`. A positional prompt with the interactive flag given without a value stays interactive (line 420).
+- In code, each case is a test with a break that makes it fail: dropping the `-i` check, dropping the subcommand list, and accepting a flag as the first word.
 
 ## Why the rule is not fitted to the repositories that motivated it
 
@@ -106,10 +147,13 @@ In `bench/dev/`, committed as `bench(labels): dev fixtures for ADR-0045 F12` aft
 - **(a) F12a + F12b + F12c as above. Proposed.**
 - (b) Also follow a definition object to its launch in another function (mathmover L0001, L0002). Rejected for this round: it needs interprocedural flow, and its evidence is one repository.
 - (c) Treat a positional prompt to an agent CLI as a launch. Rejected: no vendor document supports it for Qwen Code, and policy entries must cite one.
+- (d) F12d: the positional form for Qwen Code alone, from its source. Adopted 2026-12-31. (c) stays rejected as a general rule: every other CLI keeps only the modes its vendor documents.
 
 ## Decision
 
 Adopt (a), F12a + F12b + F12c (operator, 2026-12-30), with the F12c fixtures and the dev3-only note added. F12's code follows the three label commits (R07, R08, R09).
+
+Adopt (d), F12d (operator, 2026-12-31). Its code follows the R10 label commit.
 
 ## Consequences
 
@@ -121,8 +165,9 @@ Adopt (a), F12a + F12b + F12c (operator, 2026-12-30), with the F12c fixtures and
 
 - ADR-0002 K1 "Agent CLI launches" (and its tools-off negative), ADR-0016, ADR-0040 (P7, O5), ADR-0003 Amendment A3.
 - Scoring run 16 (`bench/results/dev_scoring_runs.jsonl`); the fetched dev3 corpus at the labelled lines, read 2026-12-30.
+- Qwen Code source at `a4442c4076c3a900149669c9e66d497741dd377b`: https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/parse-arguments.ts#L417-L425, https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/top-level-options.ts#L58-L61, https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/serve/src/support/utils/interactive-mode.ts#L7-L18, https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/commands/register-top-level-commands.ts#L55-L113, accessed 2026-12-31.
 - Qwen Code, headless mode: https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/ and https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md, accessed 2026-12-30.
 
 ## Status
 
-Accepted 2026-12-30.
+Accepted 2026-12-30. F12d (option d) accepted 2026-12-31, operator.
