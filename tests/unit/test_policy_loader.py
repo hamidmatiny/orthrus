@@ -40,6 +40,7 @@ def test_bundled_policy_loads_and_yields_limits(policy_dir: Path) -> None:
             "iac",
             "k8s",
             "mcp_clients",
+            "mcp_references",
             "raw_sdks",
             "scope",
         )

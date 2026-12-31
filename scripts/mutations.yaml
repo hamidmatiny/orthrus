@@ -415,8 +415,8 @@
   check: S1
   description: skip reason copies the parser message (can quote file content)
   file: src/orthrus/discover/static/scan.py
-  find: "            result.skipped.append((rel, f\"unparseable: {type(exc).__name__}\"))\n    k1 ="
-  replace: "            result.skipped.append((rel, f\"unparseable: {exc}\"))\n    k1 ="
+  find: "            result.skipped.append((rel, f\"unparseable: {type(exc).__name__}\"))\n    _read_references("
+  replace: "            result.skipped.append((rel, f\"unparseable: {exc}\"))\n    _read_references("
   tests: [tests/discover/test_scan.py]
 - id: M59
   check: P3-A1

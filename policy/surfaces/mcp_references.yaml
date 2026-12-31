@@ -1,0 +1,38 @@
+# K2 MCP client configs named by an explicit reference (ADR-0046 F13, pattern P5).
+# A JSON file in the scan that one of these references names is read as the config of `client`
+# (an id in mcp_clients.yaml, which gives the format, server key and framework).
+# kind cli_flag: a shell command running `executable` with `flag` (--flag=value or the next word);
+#   prefix: text a path value must start with (dropped before resolving);
+#   multiple: every following word up to the next flag is a value.
+# kind manifest: a plugin manifest at `manifest` (any depth); `field` holds a path or an array;
+#   paths resolve against the plugin root, the folder that holds the manifest's folder.
+policy_version: "2026.12.31-1"
+entries:
+  - id: claude-cli-mcp-config
+    kind: cli_flag
+    executable: claude
+    flag: "--mcp-config"
+    prefix: ""
+    multiple: true
+    client: claude-code-project
+    source: {url: "https://code.claude.com/docs/en/cli-reference", accessed: "2026-12-31"}
+  - id: copilot-cli-additional-mcp-config
+    kind: cli_flag
+    executable: copilot
+    flag: "--additional-mcp-config"
+    prefix: "@"
+    multiple: false
+    client: copilot-cli
+    source: {url: "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference", accessed: "2026-12-31"}
+  - id: claude-code-plugin-manifest
+    kind: manifest
+    manifest: .claude-plugin/plugin.json
+    field: mcpServers
+    client: claude-code-project
+    source: {url: "https://code.claude.com/docs/en/plugins-reference", accessed: "2026-12-31"}
+  - id: cursor-plugin-manifest
+    kind: manifest
+    manifest: .cursor-plugin/plugin.json
+    field: mcpServers
+    client: cursor
+    source: {url: "https://docs.grok.com/build/agents-window/reference/plugins", accessed: "2026-12-31"}

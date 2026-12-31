@@ -255,6 +255,18 @@ def detect_mcp(
     spec = next((s for s in specs if s.matches(relpath)), None)
     if spec is None:
         return []
+    return detect_mcp_as(relpath, data, spec, limits, cred=cred)
+
+
+def detect_mcp_as(
+    relpath: str,
+    data: bytes,
+    spec: ClientSpec,
+    limits: Limits,
+    *,
+    cred: Callable[[str], bool],
+) -> list[StaticFinding]:
+    """Server entries of ``data`` read as ``spec``'s config, wherever the file sits (ADR-0046)."""
     check_file_size(len(data), limits)
     try:
         text = data.decode("utf-8-sig")

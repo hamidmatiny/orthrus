@@ -86,6 +86,7 @@ SURFACE_LABELS = {
     "iac": "Managed cloud agents in Terraform (ADR-0010)",
     "k8s": "Kubernetes workloads linked to agent code (ADR-0010)",
     "mcp_clients": "MCP client configuration files (ADR-0020)",
+    "mcp_references": "MCP configs named by a CLI flag or plugin manifest (ADR-0046)",
     "raw_sdks": "Tool loops written on raw model SDKs (ADR-0015)",
     "scope": "Scope rules: skipped paths, credential names, provider inference (ADR-0010)",
 }

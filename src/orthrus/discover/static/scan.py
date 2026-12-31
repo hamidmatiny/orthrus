@@ -20,7 +20,8 @@ from orthrus.discover.static.finding import StaticFinding
 from orthrus.discover.static.frameworks import detect_frameworks, load_signatures
 from orthrus.discover.static.iac import detect_iac, load_iac
 from orthrus.discover.static.k8s import detect_k8s, load_k8s
-from orthrus.discover.static.mcp import detect_mcp, load_clients
+from orthrus.discover.static.mcp import ClientSpec, detect_mcp, detect_mcp_as, load_clients
+from orthrus.discover.static.mcp_refs import Reference, load_refs, manifest_refs, shell_refs
 from orthrus.discover.static.python_front import parse_python
 from orthrus.discover.static.raw_sdk import detect_indirect_loops, detect_raw_loops, load_raw
 from orthrus.discover.static.scope import Scope
@@ -45,8 +46,8 @@ from orthrus.policy.loader import PolicySet
 from orthrus.risk import owners as codeowners
 from orthrus.risk.classify import Taxonomy, builtin_tools, classify
 from orthrus.risk.score import Weights, band, decimal_1dp, score_agent
-from orthrus.safety.limits import ScanBudget
-from orthrus.safety.paths import walk
+from orthrus.safety.limits import Limits, ScanBudget
+from orthrus.safety.paths import WalkEntry, walk
 
 
 @dataclass
@@ -95,6 +96,44 @@ def digested(found: Sequence[StaticFinding], data: bytes, scope: Scope) -> list[
     return out
 
 
+def _read_references(
+    result: ScanResult,
+    references: Sequence[Reference],
+    entries: Sequence[WalkEntry],
+    clients: Sequence[ClientSpec],
+    scope: Scope,
+    limits: Limits,
+    keep_going: bool,
+) -> None:
+    """ADR-0046 F13: each walked file a reference names, read as its client's config, once.
+
+    A file at a documented location is already read; the first candidate that names a walked
+    file is used; of several references to one file, the first in sorted order is used."""
+    paths = {e.relpath: e.path for e in entries if not scope.is_vendored(e.relpath)}
+    by_id = {c.id: c for c in clients}
+    chosen: dict[str, Reference] = {}
+    for ref in sorted(references, key=lambda r: (r.candidates, r.ref_id)):
+        target = next((c for c in ref.candidates if c in paths), None)
+        if target is None or target in chosen or any(c.matches(target) for c in clients):
+            continue
+        if ref.client in by_id:
+            chosen[target] = ref
+    for target in sorted(chosen):
+        ref = chosen[target]
+        spec = replace(by_id[ref.client], id=ref.ref_id)
+        try:
+            data = paths[target].read_bytes()
+            result.findings += digested(
+                detect_mcp_as(target, data, spec, limits, cred=scope.is_credential_key),
+                data,
+                scope,
+            )
+        except LimitExceeded as exc:
+            _limit_hit(result, target, exc, keep_going)
+        except (UnicodeDecodeError, ValueError, ParseError) as exc:
+            result.skipped.append((target, f"unparseable: {type(exc).__name__}"))
+
+
 def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> ScanResult:
     limits = policy.limits()
     scope = Scope.from_policy(policy)
@@ -104,6 +143,8 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
     bound = load_bound(policy)
     clis = load_clis(policy)
     clients = load_clients(policy)
+    flag_refs, manifest_specs = load_refs(policy)
+    references: list[Reference] = []  # ADR-0046: config files named by a reference
     ci_specs = load_ci(policy)
     iac_specs = load_iac(policy)
     kinds, images, links = load_k8s(policy)
@@ -122,6 +163,8 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
             data = entry.path.read_bytes()
             if rel in codeowners.LOCATIONS:
                 owner_files[rel] = data
+            if not scope.is_test(rel) and any(m.matches(rel) for m in manifest_specs):
+                references += manifest_refs(rel, data, manifest_specs, limits)
             if any(c.matches(rel) for c in clients):
                 result.findings += digested(
                     detect_mcp(rel, data, clients, limits, cred=cred), data, scope
@@ -135,9 +178,9 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                 yaml_candidates.append((rel, data))
             elif rel.endswith(SHELL_SUFFIXES):
                 if not scope.is_test(rel):  # ADR-0002 D2: test paths are negatives
-                    result.findings += digested(
-                        detect_shell(rel, data.decode("utf-8"), clis), data, scope
-                    )
+                    text = data.decode("utf-8")
+                    result.findings += digested(detect_shell(rel, text, clis), data, scope)
+                    references += shell_refs(rel, text, flag_refs)
             elif rel.endswith(".tf"):
                 result.findings += digested(
                     detect_iac(rel, data, iac_specs, limits, cred=cred), data, scope
@@ -164,6 +207,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
         except (SyntaxError, UnicodeDecodeError, ValueError, ParseError) as exc:
             # Fixed text only: parser messages can quote file content, including secrets (S1).
             result.skipped.append((rel, f"unparseable: {type(exc).__name__}"))
+    _read_references(result, references, walked.entries, clients, scope, limits, continue_on_limit)
     k1 = {f.file: f for f in result.findings if f.kind == "framework_agent"}
     for rel, data in workflows:  # ADR-0017: K3 steps that run an in-repo K1 script
         taken = {f.line_start for f in result.findings if f.file == rel}

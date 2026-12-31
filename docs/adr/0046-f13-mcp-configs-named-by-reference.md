@@ -53,6 +53,12 @@ A file that is already a documented location is reported once only, as today.
 - References in Python, TypeScript or other code (`spawn('claude', ['--mcp-config', path])`), and in CI `run:` steps. F13a reads shell scripts only.
 - A path built from a variable other than the script's directory or a plain assignment (for example `$TMPDIR`, a function's output, or an environment variable set outside the script).
 
+*Readings made while writing the code (recorded 2026-12-31, before F13 was scored):*
+- **Test paths.** A shell script or plugin manifest under a test path (ADR-0002 D2) is not read for references, as shell scripts there are not read for launches. A referenced file is read wherever it sits, as a documented-location file is today. The Predicted-gain section's sentence on test paths means this.
+- **Duplicates.** Each referenced file is read once. When several references name it, the first in sorted order gives the finding's signature. A file that already matches a documented location is left to that detector.
+- **Signatures.** A finding from a reference carries the reference's policy id (for example `claude-cli-mcp-config`), with the named client's framework.
+- **An assignment whose value cannot be resolved** clears any earlier value of that name, so a later `$NAME` is not read from a stale assignment.
+
 ## Why the rule is not fitted to the repositories that motivated it
 
 - It names no repository's file. The flags and manifests are the vendors' documented ones, held in policy with sources, and include two that no dev set uses (Copilot's flag and the Claude Code manifest).

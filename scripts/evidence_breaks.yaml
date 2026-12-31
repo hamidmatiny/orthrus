@@ -8222,3 +8222,171 @@
   find: "    names = (*STRATA, *sorted(set(strata.values()) - set(STRATA)))\n"
   replace: "    names = STRATA\n"
   tests: [tests/bench/test_label_stats.py]
+- id: E1347
+  description: "F13: inside() lets a path leave the scan root"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "    if norm == \".\" or norm == \"..\" or norm.startswith(\"../\"):\n        return None\n"
+  replace: ""
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1348
+  description: "F13: inside() accepts absolute, Windows and URL paths"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "    if not path or path.startswith(\"/\") or \"\\\\\" in path or \"://\" in path:\n"
+  replace: "    if not path:\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1349
+  description: "F13a: the script-directory idiom is not recognised"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "            value = _DIR if _SCRIPT_DIR.fullmatch(body) else _substitute(body, known)\n"
+  replace: "            value = _substitute(body, known)\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1350
+  description: "F13a: an unresolved variable is replaced by nothing"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "    return None if missing or \"$\" in out else out\n"
+  replace: "    return out\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1351
+  description: "F13a: an assignment after the launch counts"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "        if at < line:\n"
+  replace: "        if True:\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1352
+  description: "F13a: the client executable is compared by prefix"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "            if ref.executable != name:\n"
+  replace: "            if not name.startswith(ref.executable):\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1353
+  description: "F13a: any program's flag is read"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "            if ref.executable != name:\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1354
+  description: "F13a: a flag's file prefix is not required"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "                if raw.startswith(\"{\") or not raw.startswith(ref.prefix):\n                    continue  # an inline JSON config, or not a path for this flag\n                value = _substitute(raw[len(ref.prefix) :], _known_at(assigns, v.line))\n"
+  replace: "                if raw.startswith(\"{\"):\n                    continue  # an inline JSON config, or not a path for this flag\n                value = _substitute(raw.removeprefix(ref.prefix), _known_at(assigns, v.line))\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1355
+  description: "F13a: a path that is not .json is read"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "                if value is None or not value.endswith(\".json\"):\n"
+  replace: "                if value is None:\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1356
+  description: "F13a: a relative path is not tried against the script directory"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "    if script_dir:\n        out.append(inside(posixpath.join(script_dir, value)))\n"
+  replace: ""
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1357
+  description: "F13a: the script directory is tried before the scan root"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "    out = [inside(value)]\n    if script_dir:\n        out.append(inside(posixpath.join(script_dir, value)))\n"
+  replace: "    out = [inside(posixpath.join(script_dir, value))] if script_dir else []\n    out.append(inside(value))\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1358
+  description: "F13a: only the first path after a multi-path flag is read"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "                if not ref.multiple:\n                    break\n"
+  replace: "                break\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1359
+  description: "F13a: --flag=value is not read"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "        if w.text.startswith(ref.flag + \"=\"):\n"
+  replace: "        if False:\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1360
+  description: "F13b: plugin.json in any folder is read as a manifest"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "        return relpath == self.manifest or relpath.endswith(\"/\" + self.manifest)\n"
+  replace: "        return relpath.endswith(\"plugin.json\")\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1361
+  description: "F13b: a manifest path with .. is not refused"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "        if \"..\" in item.split(\"/\") or item.startswith(\"/\"):\n            continue\n"
+  replace: ""
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1362
+  description: "F13b: a manifest array is not read"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "    items = value if isinstance(value, list) else [value]\n"
+  replace: "    items = [value]\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1363
+  description: "F13b: paths resolve against the manifest's folder, not the plugin root"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "    plugin_root = posixpath.dirname(posixpath.dirname(relpath))\n"
+  replace: "    plugin_root = posixpath.dirname(relpath)\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1364
+  description: "F13b: an inline manifest entry is treated as a path"
+  file: src/orthrus/discover/static/mcp_refs.py
+  find: "        if not isinstance(item, str) or not item.endswith(\".json\"):\n"
+  replace: "        if not item.endswith(\".json\"):\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1365
+  description: "F13: a documented location named by reference is reported twice"
+  file: src/orthrus/discover/static/scan.py
+  find: "        if target is None or target in chosen or any(c.matches(target) for c in clients):\n"
+  replace: "        if target is None or target in chosen:\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1366
+  description: "F13: a file named by two references is reported twice"
+  file: src/orthrus/discover/static/scan.py
+  find: "        if target is None or target in chosen or any(c.matches(target) for c in clients):\n"
+  replace: "        if target is None or any(c.matches(target) for c in clients):\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1367
+  description: "F13: the reference pass does not run"
+  file: src/orthrus/discover/static/scan.py
+  find: "    _read_references(result, references, walked.entries, clients, scope, limits, continue_on_limit)\n"
+  replace: ""
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1368
+  description: "F13: a referenced file keeps its client's signature, not the reference's"
+  file: src/orthrus/discover/static/scan.py
+  find: "        spec = replace(by_id[ref.client], id=ref.ref_id)\n"
+  replace: "        spec = by_id[ref.client]\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1369
+  description: "F13a: shell scripts under test paths are read"
+  file: src/orthrus/discover/static/scan.py
+  find: "                if not scope.is_test(rel):  # ADR-0002 D2: test paths are negatives\n"
+  replace: "                if True:  # ADR-0002 D2: test paths are negatives\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1370
+  description: "F13: Markdown is read as a shell script"
+  file: src/orthrus/discover/static/scan.py
+  find: "            elif rel.endswith(SHELL_SUFFIXES):\n"
+  replace: "            elif rel.endswith((*SHELL_SUFFIXES, \".md\")):\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1371
+  description: "F13a: shell comments are read"
+  file: src/orthrus/discover/static/shell.py
+  find: "        if c == \"#\" and not in_word:\n            while i < n and text[i] != \"\\n\":\n"
+  replace: "        if False:\n            while i < n and text[i] != \"\\n\":\n"
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1372
+  description: "F13: the claude --mcp-config entry removed from the policy"
+  file: policy/surfaces/mcp_references.yaml
+  find: "  - id: claude-cli-mcp-config\n    kind: cli_flag\n    executable: claude\n    flag: \"--mcp-config\"\n    prefix: \"\"\n    multiple: true\n    client: claude-code-project\n    source: {url: \"https://code.claude.com/docs/en/cli-reference\", accessed: \"2026-12-31\"}\n"
+  replace: ""
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1373
+  description: "F13: the Cursor plugin manifest entry removed from the policy"
+  file: policy/surfaces/mcp_references.yaml
+  find: "  - id: cursor-plugin-manifest\n    kind: manifest\n    manifest: .cursor-plugin/plugin.json\n    field: mcpServers\n    client: cursor\n    source: {url: \"https://docs.grok.com/build/agents-window/reference/plugins\", accessed: \"2026-12-31\"}\n"
+  replace: ""
+  tests: [tests/discover/test_mcp_refs.py]
+- id: E1374
+  description: "invert: inline JSON test expects a finding (guards: the .json suffix and the must-exist check)"
+  file: tests/discover/test_mcp_refs.py
+  find: "    files = {\"run.sh\": \"\"\"claude --mcp-config '{\"mcpServers\": {}}'\\n\"\"\", \"x.json\": SERVERS}\n    assert found(tmp_path, files) == []\n"
+  replace: "    files = {\"run.sh\": \"\"\"claude --mcp-config '{\"mcpServers\": {}}'\\n\"\"\", \"x.json\": SERVERS}\n    assert found(tmp_path, files) != []\n"
+  tests: [tests/discover/test_mcp_refs.py]
