@@ -9,6 +9,7 @@ as one opaque word, which is enough to find the command it belongs to.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 _SEPARATORS = frozenset(";&|()`\n")
@@ -99,4 +100,62 @@ def commands(text: str) -> list[Command]:
         buf.append(c)
         i += 1
     end_command(False)
+    return out
+
+
+@dataclass(frozen=True)
+class ArrayAssign:
+    """ADR-0045 F12b: ``name=( … )`` (``resets``) or ``name+=( … )`` and its words."""
+
+    name: str
+    line: int
+    resets: bool
+    words: tuple[Word, ...]
+
+
+_ARRAY_OPEN = re.compile(r"(?m)(?:^|(?<=[;&|\s]))([A-Za-z_][A-Za-z0-9_]*)(\+?)=\(")
+
+
+def _close(text: str, start: int) -> int | None:
+    """Index of the ``)`` closing the array opened just before ``start``, quotes respected."""
+    depth, i, quote = 1, start, ""
+    while i < len(text):
+        c = text[i]
+        if c == "\\":
+            i += 2
+            continue
+        if quote:
+            if c == quote:
+                quote = ""
+        elif c in ("'", '"'):
+            quote = c
+        elif c == "#" and (i == 0 or text[i - 1] in " \t\n"):
+            while i < len(text) and text[i] != "\n":
+                i += 1
+            continue
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return None
+
+
+def array_assigns(text: str) -> list[ArrayAssign]:
+    """Every bash array assignment in ``text``, in order. Nothing is expanded or evaluated."""
+    out: list[ArrayAssign] = []
+    for m in _ARRAY_OPEN.finditer(text):
+        end = _close(text, m.end())
+        if end is None:
+            continue
+        line = text.count("\n", 0, m.start()) + 1
+        body_line = text.count("\n", 0, m.end()) + 1
+        words = tuple(
+            Word(w.text, w.line + body_line - 1)
+            for cmd in commands(text[m.end() : end])
+            for w in cmd.words
+        )
+        out.append(ArrayAssign(m.group(1), line, m.group(2) != "+", words))
     return out

@@ -193,5 +193,5 @@ def test_mode_index_takes_subcommands_only_in_first_position() -> None:
 
 def test_ci_reads_its_clis_from_the_shared_policy() -> None:
     specs = {s.executable: s for s in load_ci(policy()) if s.type == "cli"}
-    assert sorted(specs) == ["agy", "claude", "codex", "copilot", "gemini", "kimi"]
+    assert sorted(specs) == ["agy", "claude", "codex", "copilot", "gemini", "kimi", "qwen"]
     assert specs["kimi"].framework == ""

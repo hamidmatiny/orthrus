@@ -40,6 +40,12 @@ The ADR-0016 launch test is unchanged: a listed executable, then a mode flag any
 - A definition object whose arguments are built in one function and launched in another (mathmover L0001, L0002). F12a follows arrays only inside the function that holds the launch call.
 - A positional prompt to Qwen Code (dpolens L0002). Its documentation does not describe that form as non-interactive, so the policy does not list it.
 
+*Readings made while writing the code (recorded 2026-12-31, before F12 was scored):*
+- F12a is built for Python and TypeScript/JavaScript, the two front-ends that record facts per function. Arrays in Go, Java and C# code are not followed; the README Limitations say so. All five code misses in the table are TypeScript/JavaScript.
+- "In argument order": the array words are added after the call's own string literals, the arrays in the order the call names them. Within one array, order is kept, so a subcommand that opens the array is still the first positional word.
+- An f-string passed to a call is read as a command string, ADR-0016's single-string form, with or without arrays. Before F12 the Python front-end recorded nothing for an f-string.
+- An addition counts only up to the launch call's last line, and a new binding of the name (`args = [...]`) starts the array afresh. In shell, only assignments before the expansion count, from the last `name=( … )`.
+
 ## Why the rule is not fitted to the repositories that motivated it
 
 - It names no CLI. The CLIs stay in policy, and F12c adds one entry with a vendor source.

@@ -10,6 +10,7 @@ from dataclasses import replace
 from orthrus.discover.static.ir import (
     NAME_READS,
     Alias,
+    ArrayBind,
     Call,
     ClassDef,
     Decorator,
@@ -63,6 +64,77 @@ def contained(node: ast.AST) -> tuple[str, ...]:
     return (name,) if name else ()
 
 
+def _names_in(node: ast.AST) -> tuple[str, ...]:
+    """The plain names read anywhere inside ``node``, in source order, once each."""
+    seen: dict[str, None] = {}
+    for n in ast.walk(node):
+        if isinstance(n, ast.Name):
+            seen.setdefault(n.id, None)
+    return tuple(sorted(seen, key=lambda k: _first_pos(node, k)))
+
+
+def _first_pos(node: ast.AST, name: str) -> tuple[int, int]:
+    return min(
+        (n.lineno, n.col_offset) for n in ast.walk(node) if isinstance(n, ast.Name) and n.id == name
+    )
+
+
+def _array_items(node: ast.AST) -> tuple[tuple[str, str], ...] | None:
+    """ADR-0045 F12a: an array literal's items in order (string literals, and names spread into
+    it or written in it); None when ``node`` is not a list or tuple display."""
+    if not isinstance(node, ast.List | ast.Tuple):
+        return None
+    out: list[tuple[str, str]] = []
+    for e in node.elts:
+        inner = e.value if isinstance(e, ast.Starred) else e
+        if isinstance(inner, ast.Constant) and isinstance(inner.value, str):
+            out.append(("w", inner.value))
+        elif (sub := _array_items(inner)) is not None:
+            out += sub
+        elif isinstance(inner, ast.Name):
+            out.append(("n", inner.id))
+    return tuple(out)
+
+
+_ADDS = frozenset({"append", "extend", "insert", "push", "concat"})
+
+
+def _arrays(own: list[ast.AST], ir: FileIR, scope: int, func: str) -> None:
+    """ADR-0045 F12a: array bindings, additions and derived locals in one function body."""
+    for n in own:
+        if isinstance(n, ast.Assign | ast.AnnAssign) and n.value is not None:
+            targets = n.targets if isinstance(n, ast.Assign) else [n.target]
+            if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+                continue
+            target = targets[0].id
+            items = _array_items(n.value)
+            if items is None:  # a local derived from names: a call on them, a join, a copy
+                items = tuple(("n", k) for k in _names_in(n.value) if k != target)
+            if items:
+                ir.arrays.append(ArrayBind(scope, func, target, n.lineno, items))
+        elif isinstance(n, ast.AugAssign) and isinstance(n.target, ast.Name):
+            items = _array_items(n.value)
+            if items:
+                ir.arrays.append(ArrayBind(scope, func, n.target.id, n.lineno, items, False))
+        elif (
+            isinstance(n, ast.Call)
+            and isinstance(n.func, ast.Attribute)
+            and n.func.attr in _ADDS
+            and isinstance(n.func.value, ast.Name)
+        ):
+            items = tuple(
+                it
+                for a in n.args
+                for it in (
+                    (("w", a.value),)
+                    if isinstance(a, ast.Constant) and isinstance(a.value, str)
+                    else (_array_items(a) or ())
+                )
+            )
+            if items:
+                ir.arrays.append(ArrayBind(scope, func, n.func.value.id, n.lineno, items, False))
+
+
 def _argument(node: ast.AST) -> Value:
     ref = dotted(node) if isinstance(node, ast.Name | ast.Attribute) else None
     values = (
@@ -95,6 +167,12 @@ def value_of(node: ast.AST) -> Value:
         return Value(keys=keys)
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return Value(strings=(node.value,))
+    if isinstance(node, ast.JoinedStr):  # ADR-0045 F12a: f"claude {args}"
+        text = "".join(
+            v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else " "
+            for v in node.values
+        )
+        return Value(template=text, interpolated=_names_in(node))
     if isinstance(node, ast.Constant) and isinstance(node.value, bool):
         return Value(truth=node.value)  # ADR-0029 O5: `needs_approval=True`
     if isinstance(node, ast.Call):
@@ -468,6 +546,7 @@ def _dispatches(body: list[ast.stmt], var: str) -> bool:
 def _facts(node: ast.AST, ir: FileIR, scope: int, func: str) -> None:
     """Name maps, aliases and draws in one function body (or the module)."""
     own = list(_own(node))
+    _arrays(own, ir, scope, func)
     local: dict[str, tuple[str, str]] = {}  # one local assignment from a drawn value
     for n in own:
         if isinstance(n, ast.Assign | ast.AnnAssign) and n.value is not None:

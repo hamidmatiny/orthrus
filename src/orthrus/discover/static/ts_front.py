@@ -21,6 +21,7 @@ import tree_sitter_typescript
 from orthrus.discover.static.ir import (
     NAME_READS,
     Alias,
+    ArrayBind,
     Call,
     ClassDef,
     Dispatch,
@@ -224,6 +225,9 @@ class _Front:
 
     def value_of(self, node: Node) -> Value:
         s = self.string_value(node)
+        if s is not None and node.type == "template_string":  # ADR-0045 F12a
+            subs = [c for c in node.named_children if c.type == "template_substitution"]
+            return Value(strings=(s,), interpolated=self.names_in(*subs))
         if s is not None:
             return Value(strings=(s,))
         if node.type in ("boolean_literal", "true", "false"):
@@ -773,6 +777,73 @@ class _Front:
             out.append(_text(pat) if pat is not None and pat.type == "identifier" else "")
         return tuple(out) if n.child_by_field_name("parameters") is not None else ()
 
+    def names_in(self, *nodes: Node) -> tuple[str, ...]:
+        """The plain identifiers read inside ``nodes``, in source order, once each."""
+        seen: dict[str, None] = {}
+        for top in nodes:
+            for n in sorted(_walk(top), key=lambda x: x.start_byte):
+                if n.type == "identifier":
+                    seen.setdefault(_text(n), None)
+        return tuple(seen)
+
+    def array_items(self, node: Node | None) -> tuple[tuple[str, str], ...] | None:
+        """ADR-0045 F12a: an array literal's items in order (string literals, and names spread
+        into it or written in it); None when ``node`` is not an array literal."""
+        if node is None or node.type != "array":
+            return None
+        out: list[tuple[str, str]] = []
+        for e in node.named_children:
+            inner = e.named_children[0] if e.type == "spread_element" and e.named_children else e
+            text = self.string_value(inner)
+            if text is not None and inner.type == "string":
+                out.append(("w", text))
+            elif (sub := self.array_items(inner)) is not None:
+                out += sub
+            elif inner.type == "identifier":
+                out.append(("n", _text(inner)))
+        return tuple(out)
+
+    def added_items(self, a: Node) -> tuple[tuple[str, str], ...]:
+        """The items one argument of ``push`` / ``concat`` adds: a string, or an array's items."""
+        text = self.string_value(a)
+        if text is not None and a.type == "string":
+            return (("w", text),)
+        return self.array_items(a) or ()
+
+    def arrays(self, own: list[Node], scope: int, func: str) -> None:
+        """ADR-0045 F12a: array bindings, additions and derived locals in one function body."""
+        for n in own:
+            line = n.start_point[0] + 1
+            if n.type in ("variable_declarator", "assignment_expression"):
+                target = n.child_by_field_name("name") or n.child_by_field_name("left")
+                value = n.child_by_field_name("value") or n.child_by_field_name("right")
+                if target is None or value is None or target.type != "identifier":
+                    continue
+                name = _text(target)
+                items = self.array_items(value)
+                if items is None:  # derived: a call on other names, a join, a spread
+                    items = tuple(("n", k) for k in self.names_in(value) if k != name)
+                if items:
+                    self.ir.arrays.append(ArrayBind(scope, func, name, line, items))
+            elif n.type == "augmented_assignment_expression":
+                target = n.child_by_field_name("left")
+                items = self.array_items(n.child_by_field_name("right"))
+                if target is not None and target.type == "identifier" and items:
+                    self.ir.arrays.append(ArrayBind(scope, func, _text(target), line, items, False))
+            elif n.type == "call_expression":
+                fn = n.child_by_field_name("function")
+                if fn is None or fn.type != "member_expression":
+                    continue
+                obj = fn.child_by_field_name("object")
+                prop = fn.child_by_field_name("property")
+                if obj is None or prop is None or obj.type != "identifier":
+                    continue
+                if _text(prop) not in ("push", "unshift", "concat", "append", "extend"):
+                    continue
+                items = tuple(it for a in self.arg_nodes(n) for it in self.added_items(a))
+                if items:
+                    self.ir.arrays.append(ArrayBind(scope, func, _text(obj), line, items, False))
+
     def own(self, node: Node) -> Iterator[Node]:
         """One function body's nodes (or the module's), not entering nested functions."""
         stack = list(node.children)
@@ -876,6 +947,7 @@ class _Front:
                     func, FuncDef(func, body.start_point[0] + 1, scope, params, params)
                 )
             own = list(self.own(body))
+            self.arrays(own, scope, func)
             local: dict[str, tuple[str, str]] = {}
             for n in own:
                 if n.type != "variable_declarator":

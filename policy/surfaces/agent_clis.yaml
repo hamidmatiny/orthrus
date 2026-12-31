@@ -5,7 +5,7 @@
 # piped_stdin: true when the vendor documents a prompt piped on stdin as non-interactive;
 # tools_off: flags that, given an empty value, turn off every tool (ADR-0002: then negative);
 # framework: ADR-0007 vocabulary, omitted when the vocabulary has no name for the CLI.
-policy_version: "2026.12.11-1"
+policy_version: "2026.12.31-1"
 entries:
   - id: claude-cli-print
     executable: claude
@@ -47,3 +47,8 @@ entries:
     modes: ["--print", acp, "--acp"]
     piped_stdin: false
     source: {url: "https://moonshotai.github.io/kimi-cli/en/reference/kimi-command.html", accessed: "2026-12-11"}
+  - id: qwen-code-prompt
+    executable: qwen
+    modes: ["-p", "--prompt"]
+    piped_stdin: true
+    source: {url: "https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/", accessed: "2026-12-30"}

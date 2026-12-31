@@ -8047,3 +8047,124 @@
   find: "    return name.startswith(prefix + \".\") or name.startswith(prefix + \"/\")\n"
   replace: "    return name.startswith(\".\") or name.startswith(prefix + \".\") or name.startswith(prefix + \"/\")\n"
   tests: [tests/discover/test_pi_agent_core.py]
+# ---- ADR-0045 F12: agent-CLI argument arrays, shell arrays, Qwen Code (2026-12-31)
+- id: E1318
+  description: "no array words are read at a launch call"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    extra, first = _used_arrays(call, ir)\n"
+  replace: "    extra, first = [], None\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1319
+  description: "an array launch starts at the call, not at the array"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    start = min(call.line_start, first) if extra and first is not None else call.line_start\n"
+  replace: "    start = call.line_start\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1320
+  description: "arrays are followed across functions"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "            if b.scope == call.scope and b.func == call.func and b.name == name and b.line <= before\n"
+  replace: "            if b.name == name and b.line <= before\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1321
+  description: "the tools-off test is skipped for array words"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "            if not tools_off(cli, args) and mode_index(cli, args) is not None:\n                return cli, start\n"
+  replace: "            if mode_index(cli, args) is not None:\n                return cli, start\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1322
+  description: "additions after the launch count"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "            if b.scope == call.scope and b.func == call.func and b.name == name and b.line <= before\n"
+  replace: "            if b.scope == call.scope and b.func == call.func and b.name == name\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1323
+  description: "a rebinding does not start the array afresh"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    return binds[starts[-1] :] if starts else binds\n"
+  replace: "    return binds\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1324
+  description: "executables are matched by prefix"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    return next((c for c in clis if c.executable == name), None)\n"
+  replace: "    return next((c for c in clis if name.startswith(c.executable)), None)\n"
+  tests: [tests/discover/test_cli_arrays.py, tests/discover/test_agent_cli.py]
+- id: E1325
+  description: "Python: a local derived from an array carries nothing"
+  file: src/orthrus/discover/static/python_front.py
+  find: "                items = tuple((\"n\", k) for k in _names_in(n.value) if k != target)\n"
+  replace: "                items = ()\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1326
+  description: "TS: a local derived from an array carries nothing"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                    items = tuple((\"n\", k) for k in self.names_in(value) if k != name)\n"
+  replace: "                    items = ()\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1327
+  description: "names spread into a list argument are not read"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        for name in (*v.contains, v.ref, *v.identifiers, *v.interpolated):\n"
+  replace: "        for name in (v.ref, *v.identifiers, *v.interpolated):\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1328
+  description: "TS: a template's substitutions are not recorded"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            return Value(strings=(s,), interpolated=self.names_in(*subs))\n"
+  replace: "            return Value(strings=(s,))\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1329
+  description: "Python: an f-string records nothing"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        return Value(template=text, interpolated=_names_in(node))\n"
+  replace: "        return Value()\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1330
+  description: "TS: push adds nothing to an array"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                if _text(prop) not in (\"push\", \"unshift\", \"concat\", \"append\", \"extend\"):\n"
+  replace: "                if _text(prop) not in (\"unshift\", \"concat\", \"append\", \"extend\"):\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1331
+  description: "shell arrays are not expanded"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "        hit = launch_in_words(expand_arrays(cmd.words, assigns), cmd.piped, clis)\n"
+  replace: "        hit = launch_in_words(cmd.words, cmd.piped, clis)\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1332
+  description: "shell array words lose their own lines"
+  file: src/orthrus/discover/static/shell.py
+  find: "            Word(w.text, w.line + body_line - 1)\n"
+  replace: "            Word(w.text, w.line)\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1333
+  description: "a shell array reset keeps the old words"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "                if a.resets:\n"
+  replace: "                if False:\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1334
+  description: "a shell array assigned after the launch counts"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "            if a.name == m.group(1) and a.line < w.line:\n"
+  replace: "            if a.name == m.group(1):\n"
+  tests: [tests/discover/test_cli_arrays.py]
+- id: E1335
+  description: "the tools-off test is skipped for shell and command words"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if tools_off(cli, args):\n        return None\n"
+  replace: ""
+  tests: [tests/discover/test_cli_arrays.py, tests/discover/test_agent_cli.py]
+- id: E1336
+  description: "Qwen Code is not in the policy"
+  file: policy/surfaces/agent_clis.yaml
+  find: "  - id: qwen-code-prompt\n    executable: qwen\n    modes: [\"-p\", \"--prompt\"]\n    piped_stdin: true\n    source: {url: \"https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/\", accessed: \"2026-12-30\"}\n"
+  replace: ""
+  tests: [tests/discover/test_cli_arrays.py, tests/discover/test_agent_cli.py]
+- id: E1337
+  description: "a CLI with a documented piped prompt is launched without a pipe"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    if piped and cli.piped_stdin:\n"
+  replace: "    if cli.piped_stdin:\n"
+  tests: [tests/discover/test_cli_arrays.py, tests/discover/test_agent_cli.py]

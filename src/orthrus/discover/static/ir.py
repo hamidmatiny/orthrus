@@ -24,6 +24,10 @@ class Value:
     ref: str = ""
     contains: tuple[str, ...] = ()
     values: tuple[str, ...] = ()  # ADR-0027 F09b: string literals among a mapping's values
+    # ADR-0045 F12a: the names read in a template or f-string's substitutions, and an f-string's
+    # literal text (a TS template's text is already in ``strings``).
+    interpolated: tuple[str, ...] = ()
+    template: str = ""
 
     @property
     def is_nonempty(self) -> bool:
@@ -147,6 +151,21 @@ class ClassDef:
     base_call: Call | None = None
 
 
+@dataclass(frozen=True)
+class ArrayBind:
+    """ADR-0045 F12a: in one function, an array bound to ``name`` (its literal), a later addition
+    to it (push, append, extend, ``+=``, concat), or a local derived from other names (a call on
+    them, a spread). ``items`` keeps order: ``("w", word)`` for a string literal, ``("n", name)``
+    for a name spread or read there."""
+
+    scope: int
+    func: str
+    name: str
+    line: int
+    items: tuple[tuple[str, str], ...]
+    resets: bool = True  # a binding starts the array afresh; an addition extends it
+
+
 # ADR-0042: the folded member and accessor names that read a tool call's name.
 NAME_READS = frozenset({"name", "toolname", "functionname", "getname", "gettoolname"})
 
@@ -176,6 +195,7 @@ class FileIR:
     draws: list[Draw] = field(default_factory=list)
     dispatches: list[Dispatch] = field(default_factory=list)  # ADR-0042
     classes: dict[str, ClassDef] = field(default_factory=dict)  # ADR-0043: first of each name
+    arrays: list[ArrayBind] = field(default_factory=list)  # ADR-0045 F12a
 
     def bind(self, name: str, values: tuple[str, ...]) -> None:
         last = name.rsplit(".", 1)[-1]
