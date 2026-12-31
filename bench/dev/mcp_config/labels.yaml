@@ -396,7 +396,7 @@ labels:
     credential_refs: []
     enabled: true
   rule: D1.K2
-  note: "named by \"mcpServers\": \"./servers/lint.json\" in the Cursor plugin manifest plugins/linter/.cursor-plugin/plugin.json (ADR-0046 F13b positive; https://docs.grok.com/build/agents-window/reference/plugins accessed 2026-12-31)"
+  note: "named by \"mcpServers\": \"./servers/lint.json\" in the Cursor plugin manifest plugins/linter/.cursor-plugin/plugin.json (ADR-0046 F13b positive; https://github.com/cursor/plugins/blob/6806285baa693aa11896f68bdb1b9d12d54ff779/schemas/plugin.schema.json accessed 2026-12-31)"
 - id: L0030
   file: plugins/notes/mcp/notes.json
   line_start: 3
