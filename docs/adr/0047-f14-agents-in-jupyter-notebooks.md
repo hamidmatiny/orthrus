@@ -73,6 +73,19 @@ These are in `bench/dev/python/`, committed in `f0c2238` (L0046 to L0050, relabe
 - In code, each negative is a test asserting no finding, with a break that makes it fail: reading Markdown cells, reading outputs, dropping the test-path check, and dropping the language check (which must make the R-kernel test fail).
 - Unit tests, also with breaks, cover: a notebook of another language; a notebook with no language; a cell magic; a line magic and a shell escape; a cell that does not parse, with a later cell still found; an import in an earlier cell; single-string and list sources, each at the right line; a notebook deeper than the JSON nesting limit; invalid JSON, recorded as unparseable.
 
+## Result (2026-12-31, scored on committed code `5ea5519`, scoring runs 45 and 46)
+
+| | Predicted (upper bound) | Actual |
+|---|---|---|
+| dev-2, pooled recall | +15 (to at most 128/146 = 0.8767) | +15 (113 to 128/146 = 0.8767): A2A_ADK_MCP L0011 to L0025 |
+| dev-2, per-repository average (18 repositories) | 0.6796 to at most 0.7175 | 0.6796 to 0.7175 (+0.0379) |
+| dev3 | +0 | +0 (stays at 11/19 = 0.5789) |
+| dev | L0019, L0046, L0047 | +3 (70 to 73 of 78); no new false positive; L0048 to L0051 stay negative |
+
+- **The whole pooled dev-2 gain comes from one repository.** Roji-val/A2A_ADK_MCP went from 7/22 to 22/22; no other dev-2 repository changed. Pooled recall rises by 0.1027, but the per-repository average, where that repository counts once among 18, rises by 0.0379. Neither is transfer evidence; transfer is judged on draw #2.
+- No stratum on any dev set lost F1, so the 0.02 rule is met.
+- Runs 43 and 44 are the same scoring on the same commit, made by running the delta command once without `--append` before appending; their totals equal runs 45 and 46.
+
 ## Options considered
 
 - **(a) Read Python-kernel code cells, joined into one module, with IPython lines blanked and non-parsing cells left out. Adopted.**
