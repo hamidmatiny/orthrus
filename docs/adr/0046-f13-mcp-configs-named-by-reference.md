@@ -150,6 +150,7 @@ Adopt (a) (operator, 2026-12-31). F13's code follows its label commit and relabe
 - Claude Code CLI reference, https://code.claude.com/docs/en/cli-reference, accessed 2026-12-31.
 - Claude Code plugins reference, https://code.claude.com/docs/en/plugins-reference, accessed 2026-12-31.
 - Cursor (Grok Build) plugins reference, https://docs.grok.com/build/agents-window/reference/plugins, accessed 2026-12-31.
+- Cursor plugin specification (Cursor's own repo, pinned at 6806285): manifest schema https://github.com/cursor/plugins/blob/6806285baa693aa11896f68bdb1b9d12d54ff779/schemas/plugin.schema.json (`"$id": "https://cursor.com/schemas/cursor-plugin/plugin.json"`, "Schema for .cursor-plugin/plugin.json"; `mcpServers`: "a path, an inline config object, or an array of either"), and https://github.com/cursor/plugins/blob/6806285baa693aa11896f68bdb1b9d12d54ff779/README.md#repository-structure; accessed 2026-12-31. The policy entry `cursor-plugin-manifest` cites the schema (policy 2026.12.31-2), because the docs page above is served from docs.grok.com: `cursor.com/docs/reference/plugins` 308-redirects there (ADR-0001, Cursor → Grok Build).
 - GitHub Copilot CLI command reference, https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference, accessed 2026-12-31.
 - Gemini CLI configuration, https://google-gemini.github.io/gemini-cli/docs/get-started/configuration.html; Codex MCP, https://learn.chatgpt.com/codex/extend/mcp; both accessed 2026-12-31.
 
