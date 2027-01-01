@@ -8588,3 +8588,9 @@
   find: "    front.objects(tree.root_node)  # ADR-0048 F15\n"
   replace: ""
   tests: [tests/discover/test_tool_values.py]
+- id: E1408
+  description: "F15: every call with no arguments is an empty tools value (the collection list is ignored)"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    return v is not None and v.is_nonempty and not (v.bare_call and v.bare_call in empty)\n"
+  replace: "    return v is not None and v.is_nonempty and not v.bare_call\n"
+  tests: [tests/discover/test_tool_values.py]
