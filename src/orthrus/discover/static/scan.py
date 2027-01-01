@@ -28,6 +28,7 @@ from orthrus.discover.static.own_cli import Library, own_cli
 from orthrus.discover.static.python_front import parse_python
 from orthrus.discover.static.raw_sdk import detect_indirect_loops, detect_raw_loops, load_raw
 from orthrus.discover.static.scope import Scope
+from orthrus.discover.static.tool_loop import detect_tool_loops
 from orthrus.discover.static.ts_front import grammar_for, parse_tree_sitter
 from orthrus.errors import LimitExceeded, OrthrusError, ParseError
 from orthrus.identity.fragments import digest, span_text
@@ -175,6 +176,7 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
         built += detect_raw_loops(ir, lines, raw, scope, _spans(built))
         built += detect_bound_loops(ir, lines, bound, scope, _spans(built))
         built += detect_indirect_loops(ir, lines, raw, scope, _spans(built))
+        built += detect_tool_loops(ir, lines, raw, scope, _spans(built))  # ADR-0044 F17
         built += detect_code(ir, lines, clis, _spans(built))
         return built
 

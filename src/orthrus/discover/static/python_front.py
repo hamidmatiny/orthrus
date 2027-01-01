@@ -7,6 +7,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import replace
 
+from orthrus.discover.static.flow_python import loop_flows
 from orthrus.discover.static.ir import (
     NAME_READS,
     Alias,
@@ -609,4 +610,5 @@ def parse_python(source: str, path: str) -> FileIR:
             _Visitor(ir).visit(node)
     _Visitor(ir).visit(tree)
     _facts(tree, ir, 0, "")
+    loop_flows(tree, ir)  # ADR-0044 F17
     return ir

@@ -180,6 +180,54 @@ class ArrayBind:
     resets: bool = True  # a binding starts the array afresh; an addition extends it
 
 
+# ADR-0044 F17: a lookup key's reads, sel and inner calls.
+Key = tuple[tuple[str, ...], tuple[str, ...], tuple[int, ...]]
+
+
+@dataclass(frozen=True)
+class FlowEvent:
+    """ADR-0044 F17: one effect inside a loop statement, with the values it reads.
+
+    ``kind`` is ``call`` (a call; ``targets`` are the names its result is assigned to),
+    ``assign`` (``targets`` get a value, including a loop variable from its collection) or ``add``
+    (``targets`` is the one collection an item is appended, pushed, added or extended to).
+    ``reads``: dotted names read in the value (for a call, its receiver, callee name and
+    arguments), never inside a nested call; ``inner``: ids of the calls written directly in the
+    value; ``sel``: dotted bases whose name, action or type field is read there (rule 5);
+    ``lookups``: per lookup with a non-literal key (index, get, getattr, reflection), the key's
+    reads, sel and inner calls; ``role``: the value carries a message role (rule 1c);
+    ``cond_reads``, ``cond_sel`` and ``cond_inner``: what the enclosing branch conditions
+    inside the loop read."""
+
+    id: int
+    kind: str
+    line: int
+    line_end: int = 0
+    callee: str = ""
+    targets: tuple[str, ...] = ()
+    reads: tuple[str, ...] = ()
+    sel: tuple[str, ...] = ()
+    inner: tuple[int, ...] = ()
+    lookups: tuple[Key, ...] = ()
+    role: bool = False
+    cond_reads: tuple[str, ...] = ()
+    cond_sel: tuple[str, ...] = ()
+    cond_inner: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class LoopFlow:
+    """ADR-0044 F17: the events of one outermost loop statement of a function (nested loops
+    included), and the function's span."""
+
+    scope: int
+    func: str
+    line: int
+    func_start: int
+    func_end: int
+    events: tuple[FlowEvent, ...]
+
+
 # ADR-0042: the folded member and accessor names that read a tool call's name.
 NAME_READS = frozenset({"name", "toolname", "functionname", "getname", "gettoolname"})
 
@@ -211,6 +259,7 @@ class FileIR:
     classes: dict[str, ClassDef] = field(default_factory=dict)  # ADR-0043: first of each name
     arrays: list[ArrayBind] = field(default_factory=list)  # ADR-0045 F12a
     objects: list[ObjectBind] = field(default_factory=list)  # ADR-0048 F15
+    loops: list[LoopFlow] = field(default_factory=list)  # ADR-0044 F17
 
     def local_object(self, scope: int, name: str, line: int) -> Value | None:
         """The object literal last bound to local ``name`` before ``line`` in the same function

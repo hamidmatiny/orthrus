@@ -8702,3 +8702,117 @@
   find: "    templates = [v.template for v in call.args if v.template]\n"
   replace: "    templates = [v.template for v in (*call.args, *call.keys.values()) if v.template]\n"
   tests: [tests/discover/test_own_cli.py]
+- id: E1427
+  description: "F17: rule 5 accepts every executor, the model-call exclusion included"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "        if self.is_model(e):  # an executor that is itself a model call does not count\n            return False\n        s_names, s_calls = sel\n"
+  replace: "        return True\n        s_names, s_calls = sel\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1428
+  description: "F17: only the model-call exclusion of rule 5 is dropped (selection still applies)"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "        if self.is_model(e):  # an executor that is itself a model call does not count\n            return False\n"
+  replace: ""
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1429
+  description: "F17: rule 2 dropped, an executor need not take a value from the reply"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "                if e.id == r.id or e.id not in t_calls:\n"
+  replace: "                if e.id == r.id:\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1430
+  description: "F17: rule 3, the result need not reach the next model call"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "            if self.reaches(coll, r):\n"
+  replace: "            if True:\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1431
+  description: "F17: rule 1 holds for any call (a conversation need not hold chat messages)"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "                    or self.chat(coll)\n"
+  replace: "                    or True\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1432
+  description: "F17: rule 1c (a chat conversation) is not read"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "                    or self.chat(coll)\n                )\n"
+  replace: "                )\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1433
+  description: "F17: rule 4, the model's own reply sent back counts as a tool result"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "        names, calls = self.spread(set(), {e.id})\n"
+  replace: "        names, calls = self.spread(set(), {e.id, r.id})\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1434
+  description: "F17: rule 5a lookups are not read"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "        lookup = keyed(e.lookups) or _hit(e.reads, handles) or any(i in h_calls for i in e.inner)\n"
+  replace: "        lookup = False\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1435
+  description: "F17: rule 5b branches are not read"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "            _hit(e.cond_reads, s_names)\n            or _hit(e.cond_sel, taint)\n            or any(i in s_calls for i in e.cond_inner)\n"
+  replace: "            False\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1436
+  description: "F17: rule 5c registry calls are not read"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "            _hit(e.reads, s_names) or any(i in s_calls for i in e.inner) or _hit(e.sel, taint)\n"
+  replace: "            False\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1437
+  description: "F17: no field word makes a selector"
+  file: src/orthrus/discover/static/flow_python.py
+  find: "SELECT_WORDS = frozenset({\"name\", \"action\", \"type\"})\n"
+  replace: "SELECT_WORDS: frozenset[str] = frozenset()\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1438
+  description: "F17: a branch condition stays in force after the branch (an early exit counts)"
+  file: src/orthrus/discover/static/flow_python.py
+  find: "        self.conds.pop()\n"
+  replace: ""
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1439
+  description: "F17: any value read from the reply selects (a whole call handed to a dispatcher counts)"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "            _hit(e.reads, s_names) or any(i in s_calls for i in e.inner) or _hit(e.sel, taint)\n"
+  replace: "            _hit(e.reads, s_names) or any(i in s_calls for i in e.inner) or _hit(e.reads, taint)\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1440
+  description: "F17: several findings per function"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "        done.add(span)\n"
+  replace: ""
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1441
+  description: "F17: a collection rebuilt with the result (C = append(C, x)) is not an addition"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "        return coll in e.reads or self._reads_in(e.inner, coll, seen)\n"
+  replace: "        return False\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1442
+  description: "F17: a Python dict's role key is not read"
+  file: src/orthrus/discover/static/flow_python.py
+  find: "            info = Info(role=any(_literal(k) in (\"role\", \"Role\") for k in node.keys if k))\n"
+  replace: "            info = Info()\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1443
+  description: "F17: a role constant (ModelMessageRole.USER) is not read"
+  file: src/orthrus/discover/static/flow_python.py
+  find: "    return any(p.endswith((\"role\", \"Role\")) for p in name.split(\".\"))\n"
+  replace: "    return name in (\"role\", \"Role\")\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1444
+  description: "F17: Python appends are not read as additions"
+  file: src/orthrus/discover/static/flow_python.py
+  find: "        if not (isinstance(func, ast.Attribute) and func.attr in ADD_METHODS):\n"
+  replace: "        if True:\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1445
+  description: "F17: a Go range variable takes nothing from its collection"
+  file: src/orthrus/discover/static/flow_ts.py
+  find: "                    self.names(clause.child_by_field_name(\"left\")),\n"
+  replace: "                    (),\n"
+  tests: [tests/discover/test_tool_result_loop.py]

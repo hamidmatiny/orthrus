@@ -125,6 +125,13 @@ In `bench/dev/`, committed as `bench(labels): dev fixtures for ADR-0044 F17` aft
   - a **self-critique loop** (operator, 2026-12-30): a second model call reviews the first reply and its critique goes back into the next call. Rules 1 to 4 hold if the critic counts as an executor; rule 5 fails twice, because the critic is a model call and nothing selects it.
 - **Shown staying negative, and the break.** When F17's code exists, every negative is a test that asserts no finding. Rule 5 is one function. A break that makes it accept every executor (the model-call exclusion included) must make both the clean-up and the self-critique tests fail. A second break that removes only the model-call exclusion leaves the self-critique test passing, because rule 5's selection also rejects it. That is defence in depth, and it is recorded as such in the evidence file.
 
+*Readings made while writing the code (recorded 2026-12-31, before F17 was scored):*
+- **Where the model-call exclusion sits.** It is the first test inside the rule-5 function (`tool_loop._Loop.selected`), so one break that makes rule 5 accept every executor also drops the exclusion (E1427: the clean-up, self-critique, early-exit, dispatcher, router and unchanged-reply tests fail). A break that drops only the exclusion (E1428) fails only the router test, where a reply field picks a second model call; the self-critique test keeps passing because nothing selects the critic. That is the defence in depth this ADR describes.
+- **Values and names.** A value is followed by the dotted names it reads and the calls written in it. A read of `msg.content` counts as reading `msg`. A loop variable takes its collection's value. A field read through an index or a call (`msg.content[0].type`) counts on the dotted name at its root.
+- **Rebuilding.** `C = append(C, x)`, `C = C + [x]` and `C += [x]` add to `C` as an append does.
+- **A while loop's own test is not a branch** for rule 5b; `if`, `else`, `switch` and `match` are.
+- **One finding per function**, at the first `R` in source order of its first loop that qualifies.
+
 ## Options considered
 
 - **(a) F17 as above. Proposed.**

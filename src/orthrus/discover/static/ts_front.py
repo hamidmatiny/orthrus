@@ -18,6 +18,7 @@ import tree_sitter_java
 import tree_sitter_javascript
 import tree_sitter_typescript
 
+from orthrus.discover.static.flow_ts import loop_flows
 from orthrus.discover.static.ir import (
     NAME_READS,
     Alias,
@@ -1285,4 +1286,5 @@ def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
     front.objects(tree.root_node)  # ADR-0048 F15
     front.classes(tree.root_node)  # ADR-0043 F11a
     _Dispatches(front).record(tree.root_node)  # ADR-0042
+    loop_flows(tree.root_node, front)  # ADR-0044 F17
     return ir
