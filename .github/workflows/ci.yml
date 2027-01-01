@@ -16,7 +16,8 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     # Raised from 20 after the run on 494379c was cancelled at 20 minutes in Mutation: the green
-    # runs before it took 17 to 18 minutes, so runner speed alone decided the outcome.
+    # runs before it took 17 to 18 minutes, so runner speed alone decided the outcome. Mutation
+    # now runs in its own job (below), with its own 40-minute limit.
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,6 +44,29 @@ jobs:
         run: make typecheck
       - name: Test with coverage
         run: make cov
+
+  # The named mutations (make mutation), in their own job beside checks, each with its own
+  # 40-minute limit (operator, 2027-01-01). The same setup as checks; the same mutants.
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history, as in checks
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --locked
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/orthrus/tarballs
+          key: corpora-${{ hashFiles('bench/oss_holdout/manifest.yaml', 'bench/clean/manifest.yaml', 'bench/dev2/manifest.yaml', 'bench/author_dev/manifest.yaml', 'bench/author_holdout/manifest.yaml', 'bench/fresh/manifest.yaml') }}
+          restore-keys: corpora-
+      - name: Fetch corpora
+        run: make fetch-corpora
       - name: Mutation
         run: make mutation
 
