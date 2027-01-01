@@ -89,14 +89,17 @@ def findings_doc(root: Path, policy: PolicySet) -> dict[str, Any]:
     }
 
 
-def _score_one(lf: LabelFile, policy: PolicySet) -> dict[str, Any]:
+def _score_one(lf: LabelFile, policy: PolicySet, listing: bool = False) -> dict[str, Any]:
     doc = findings_doc(lf.root, policy)
-    return score(
+    rep = score(
         lf,
         parse_findings(doc),
         findings_sha256=sha256_of(doc),
         files_skipped_limit=doc["files_skipped_limit"],
     )
+    if listing:  # ADR-0040 O5 (2026-12-31): every finding, for a logged inspection
+        rep["findings"] = doc["findings"]
+    return rep
 
 
 def uncommitted(paths: Sequence[Path]) -> list[str]:
@@ -161,14 +164,19 @@ def by_stratum(reports: Sequence[dict[str, Any]], strata: Sequence[str]) -> dict
 
 
 def build(
-    bench: Path = BENCH, policy_dir: Path | None = None, corpus_set: str = "dev"
+    bench: Path = BENCH,
+    policy_dir: Path | None = None,
+    corpus_set: str = "dev",
+    listing: bool = False,
 ) -> dict[str, Any]:
+    """Score a dev set. ``listing`` also keeps every finding of every corpus, for diagnosis and
+    before/after lists; such a run is recorded like any other (ADR-0040 O5, 2026-12-31)."""
     if corpus_set not in DEV_SETS:
         raise SystemExit(f"run_dev: refusing non-dev set {corpus_set}")
     policy = load_policy(policy_dir or default_policy_dir())
     files = _dev_files(bench) if corpus_set == "dev" else _remote_files(bench, corpus_set)
     require_committed(files)  # ADR-0040 O5: no detector on uncommitted corpora
-    reports = [_score_one(lf, policy) for lf, _ in files]
+    reports = [_score_one(lf, policy, listing) for lf, _ in files]
     if corpus_set in REMOTE_DEV_SETS:  # ADR-0014 O7: a dev set may name its repositories
         for rep, (lf, _) in zip(reports, files, strict=True):
             rep["repo"] = lf.path.parent.name.replace("__", "/", 1)
@@ -182,7 +190,9 @@ def build(
     }
     if corpus_set in REMOTE_DEV_SETS:
         out["by_stratum"] = by_stratum(reports, [s for _, s in files])
-    scoring_runs.record(bench, out)  # ADR-0040 O5: every dev-2 and dev3 run is counted
+    line = scoring_runs.record(bench, out)  # ADR-0040 O5: every dev-2 and dev3 run is counted
+    if listing and line is not None:
+        out["scoring_run"] = line["run"]
     return out
 
 
@@ -207,11 +217,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--attributes", action="store_true", help="print the attribute-rate line only (ADR-0021)"
     )
+    parser.add_argument(
+        "--list",
+        dest="listing",
+        type=Path,
+        help="write the report with every finding of every corpus here; the only inspection "
+        "path for dev-2 and dev3, recorded in the scoring-run log (ADR-0040 O5)",
+    )
     args = parser.parse_args(argv)
-    report = build(corpus_set=args.corpus_set)
-    if args.out is not None:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_bytes(canonicalize(report) + b"\n")
+    report = build(BENCH, corpus_set=args.corpus_set, listing=args.listing is not None)
+    for dest in (args.out, args.listing):
+        if dest is not None:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(canonicalize(report) + b"\n")
     if args.attributes:
         print(attributes_line(args.corpus_set, attribute_rates(report)), file=sys.stdout)
         return 0

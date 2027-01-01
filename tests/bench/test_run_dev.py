@@ -193,6 +193,26 @@ def test_a_dev3_build_is_recorded_in_the_scoring_runs(
     assert (line["corpus"], line["totals"]["tp"]) == ("dev3", 1)
 
 
+def test_a_listing_keeps_every_finding_and_is_recorded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-0040 O5 (2026-12-31): the logged inspection path lists every finding of every
+    repository, and the run is in the scoring-run log like any other."""
+    bench = _dev2_bench(tmp_path, monkeypatch)
+    monkeypatch.setattr(run_dev, "BENCH", bench)
+    monkeypatch.setattr(run_dev, "default_policy_dir", lambda: REPO / "policy")
+    out = tmp_path / "list.json"
+    assert run_dev.main(["--set", "dev2", "--list", str(out)]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    listed = {
+        r["repo"]: [(f["file"], f["line_start"]) for f in r["findings"]] for r in doc["reports"]
+    }
+    assert listed == {"acme/bot": [("app.py", 3)], "zeta/cfg": []}
+    log = bench / "results" / "dev_scoring_runs.jsonl"
+    [line] = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
+    assert (line["corpus"], line["run"], doc["scoring_run"]) == ("dev2", 1, 1)
+
+
 def test_author_dev_starting_point_is_frozen() -> None:
     name, digest = AUTHOR_START
     data = (REPO / "bench" / "results" / name).read_bytes()

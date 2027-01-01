@@ -137,6 +137,13 @@ author-dev has no misses.
     - The hash covers the bytes of `git diff HEAD --binary`, then every untracked file git does not ignore, as sorted paths with their bytes. The log itself is excluded.
     - That covers new files under `src/`, `bench/`, `scripts/` and `policy/` (operator, 2026-12-30). A run never carries the hash of an empty diff while new files are present.
     - The first version (a1c7cd6) hashed the diff alone and left untracked files out. It recorded no run before it was corrected.
+- **Runs outside the log, and the logged inspection path (operator, 2026-12-31).**
+  - **What ran outside the log.** During the F14 and F15 work, the detector was run on dev-2 and dev3 repositories by direct calls to the scanner, not through `run_dev`, so none of these runs is in `dev_scoring_runs.jsonl`:
+    - the F15 diagnosis (2026-12-31): four scans of single dev-2 repositories, three of elbruno/mafclaw and one of Zhu1Li/li-code, two of them matched against the repositories' labels;
+    - the two F15 listings for ADR-0048's removed-findings table: every finding on dev, dev-2, dev3 and author-dev, once at `6c4538b` and once at `4d61273`, without labels;
+    - scans of Azure-Samples A2A_ADK_MCP during the F14 diagnosis, matched against its labels. Their number was not kept.
+    - None of them changed a label, a predicted bound or a committed result. The bounds of F14 and F15 were written from the labelled misses, and their deltas were scored through `run_dev`.
+  - **The rule from now on.** Every detector run on dev-2 or dev3 goes through `run_dev`, including diagnosis and before/after lists, and so is recorded. `python -m bench.scorer.run_dev --set <set> --list <file>` is the only inspection path: it writes every finding of every repository, with the scored details, and the run takes its sequence number in the log (`scoring_run` in the file). Direct calls to the scanner on those sets are not used.
 - **No detector on an uncommitted corpus (operator, 2026-12-30).**
   - **The breach.** On 2026-12-30, the F11 dev fixtures were written into `bench/dev/` with their labels, uncommitted. The full test suite was then run. `tests/bench/test_deltas.py::test_committed_ledger_chains_and_matches_a_fresh_run` ran the detector over `bench/dev`, including those files, and failed.
     - Only the failing test's name was read, never its output.

@@ -7426,8 +7426,8 @@
 - id: E1215
   description: "the dev runner records no scoring run"
   file: bench/scorer/run_dev.py
-  find: "    scoring_runs.record(bench, out)  # ADR-0040 O5: every dev-2 and dev3 run is counted\n"
-  replace: ""
+  find: "    line = scoring_runs.record(bench, out)  # ADR-0040 O5: every dev-2 and dev3 run is counted\n"
+  replace: "    line = None\n"
   tests: [tests/bench/test_run_dev.py]
 - id: E1216
   description: "the frozen dev3 starting point is edited"
@@ -8594,3 +8594,15 @@
   find: "    return v is not None and v.is_nonempty and not (v.bare_call and v.bare_call in empty)\n"
   replace: "    return v is not None and v.is_nonempty and not v.bare_call\n"
   tests: [tests/discover/test_tool_values.py]
+- id: E1409
+  description: "ADR-0040 O5: a listing run keeps no findings"
+  file: bench/scorer/run_dev.py
+  find: "    if listing:  # ADR-0040 O5 (2026-12-31): every finding, for a logged inspection\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_run_dev.py]
+- id: E1410
+  description: "ADR-0040 O5: a listing run is left out of the scoring-run log"
+  file: bench/scorer/run_dev.py
+  find: "    line = scoring_runs.record(bench, out)  # ADR-0040 O5: every dev-2 and dev3 run is counted\n"
+  replace: "    line = None if listing else scoring_runs.record(bench, out)\n"
+  tests: [tests/bench/test_run_dev.py]
