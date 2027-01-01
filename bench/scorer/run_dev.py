@@ -56,6 +56,12 @@ PROVIDERS = frozenset(
         "groq",
         "openrouter",
         "ollama",
+        "alibaba",  # ADR-0050
+        "deepseek",
+        "moonshot",
+        "zhipu",
+        "minimax",
+        "baidu",
         "unknown",
     }
 )

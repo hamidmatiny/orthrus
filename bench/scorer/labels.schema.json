@@ -43,7 +43,7 @@
           "claude-code-action", "codex-action", "run-gemini-cli", "copilot-coding-agent",
           "bedrock-agents", "bedrock-agentcore", "vertex-agent-engine"
         ]},
-        "model_provider": {"enum": ["openai", "anthropic", "google", "aws", "azure", "mistral", "xai", "groq", "openrouter", "ollama", "unknown"]},
+        "model_provider": {"enum": ["openai", "anthropic", "google", "aws", "azure", "mistral", "xai", "groq", "openrouter", "ollama", "alibaba", "deepseek", "moonshot", "zhipu", "minimax", "baidu", "unknown"]},
         "tools": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
         "permission_classes": {"type": "array", "items": {"enum": ["exec", "fs_write", "net", "secrets", "msg", "pay", "cloud"]}, "uniqueItems": true},
         "credential_refs": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"}, "uniqueItems": true},
