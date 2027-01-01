@@ -97,6 +97,11 @@ Applied to each current P1 miss under rules 1 to 5. The corpus code at each labe
 |---|---|---|
 | F17, final upper bound | **+5** (to at most 115/146 = 0.7877, from today's 110) | **+1** (to at most 7/17 = 0.4118, from today's 6) |
 
+- **Restated in today's counts (2026-12-31, before any F17 code; the labels and the bound are unchanged).** Confirmed with the logged listing (`run_dev --list`, scoring runs 55 and 56, committed code `b957942`): the six predicted labels are still misses (IntelliConnect L0001 to L0004, radar L0002, wechat-group-ai L0001).
+  - dev-2: at most +5, from 134 to **139/146 = 0.9521**. IntelliConnect tp 0 to at most 4 of 4 (fn 4 to 0); radar tp 2 to at most 3 of 3 (fn 1 to 0). Per-repository average (18 repositories): from 0.7370 to at most **0.8111**.
+  - dev3: at most +1, from 11 to **12/19 = 0.6316** (dev3 grew from 17 to 19 positives in R12).
+  - dev: at most +3, the three F17 positive fixtures (python L0035, ts_js L0015, go L0007), from 81 to 84 of 86; the six negative fixtures stay negative.
+  - Single-repo evidence: dev-2's gain comes from two repositories (IntelliConnect 4, radar 1) and dev3's from one (wechat-group-ai).
 - The draft's bound was +6 / +3. Rule 5 removes AVA L0002 from dev-2 and both shuttleslide labels from dev3. wechat-group-ai L0001 is now read in full and stays in.
 - The gains are counted against today's misses. F12 to F16 run first and do not touch P1, so the P1 gain does not depend on their order.
 - **dev3's S5 is reported only.** dev3 has 6 S5 positives, under A3's minimum of 10 for S5 (ADR-0003 Amendment A3, condition F12). Under this bound it would rise from 1/6 to 2/6 (0.3333). That number is reported, not judged: A3 is judged on draw #2 only.
