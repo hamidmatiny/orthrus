@@ -9076,3 +9076,15 @@
   find: "            provider = (\n                url.provider\n                or host\n"
   replace: "            provider = (\n                host\n"
   tests: [tests/bench/test_adr0050_findings.py]
+- id: E1489
+  description: "ADR-0040: the phase id pattern refuses a named scoring within a phase (phase-13-recall)"
+  file: bench/scorer/run_holdout.py
+  find: "PHASE_RE = re.compile(r\"phase-[0-9]+(?:-[a-z]+)?\")\n"
+  replace: "PHASE_RE = re.compile(r\"phase-[0-9]+\")\n"
+  tests: [tests/bench/test_run_holdout.py]
+- id: E1490
+  description: "ADR-0040: the phase id pattern accepts any suffix after phase-<n>"
+  file: bench/scorer/run_holdout.py
+  find: "PHASE_RE = re.compile(r\"phase-[0-9]+(?:-[a-z]+)?\")\n"
+  replace: "PHASE_RE = re.compile(r\"phase-[0-9]+(?:-.*)?\")\n"
+  tests: [tests/bench/test_run_holdout.py]

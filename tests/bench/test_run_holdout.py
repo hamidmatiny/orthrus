@@ -176,6 +176,18 @@ def test_no_file_label_or_repo_name_reaches_the_line(repo: Path) -> None:
         assert leak not in text, leak
 
 
+def test_a_named_scoring_within_a_phase_is_a_phase_id() -> None:
+    """ADR-0040: the recall round's single scoring is unsealed as phase-13-recall."""
+    environ = {"ORTHRUS_HOLDOUT_UNSEAL": "phase-13-recall"}
+    assert run_holdout.phase_id(environ) == "phase-13-recall"
+
+
+@pytest.mark.parametrize("bad", ["phase-13-", "phase-13-Recall", "phase-13-recall-2", "phase-x"])
+def test_a_malformed_phase_id_is_refused(bad: str) -> None:
+    with pytest.raises(HoldoutError, match="ORTHRUS_HOLDOUT_UNSEAL=phase-<n>"):
+        run_holdout.phase_id({"ORTHRUS_HOLDOUT_UNSEAL": bad})
+
+
 @pytest.mark.parametrize("environ", [{}, {"ORTHRUS_HOLDOUT_UNSEAL": "4"}])
 def test_refuses_without_a_phase_id(repo: Path, environ: dict[str, str]) -> None:
     with pytest.raises(HoldoutError, match="ORTHRUS_HOLDOUT_UNSEAL=phase-<n>"):

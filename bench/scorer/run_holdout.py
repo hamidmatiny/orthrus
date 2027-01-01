@@ -49,7 +49,8 @@ from orthrus.report.canonical_json import canonicalize
 from orthrus.resources import default_policy_dir
 
 DETECTOR = run_dev.DETECTOR  # ADR-0014 O6: the detector the dev sets are scored with
-PHASE_RE = re.compile(r"phase-[0-9]+")
+# ADR-0040: a phase, or one named scoring within it (phase-13-recall).
+PHASE_RE = re.compile(r"phase-[0-9]+(?:-[a-z]+)?")
 STRATA_KEYS = ("by_language", "by_framework", "by_kind")
 
 
@@ -102,7 +103,8 @@ def phase_id(environ: Mapping[str, str]) -> str:
     phase = environ.get(UNSEAL_ENV, "")
     if not PHASE_RE.fullmatch(phase):
         raise HoldoutError(
-            f"refusing: set {UNSEAL_ENV}=phase-<n> to score the holdouts (got {phase!r})"
+            f"refusing: set {UNSEAL_ENV}=phase-<n> or phase-<n>-<name> to score the holdouts"
+            f" (got {phase!r})"
         )
     return phase
 
