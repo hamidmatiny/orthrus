@@ -720,3 +720,13 @@ labels:
     credential_refs: []
   rule: D1.K1
   note: "the same agent CLI launched headless as an argument list (ADR-0049 F16 positive)"
+- id: L0058
+  file: toolloop/query_draft.py
+  line_start: 17
+  line_end: 36
+  anchor_line: 18
+  anchor: "msg = backend.generate(messages=messages, tools=[SUBMIT, DECLINE])"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "structured output with a choice of two tools: the decline branch returns at once, a valid query is returned at once, and only the syntax error goes back; the value computed in the decline branch shares its name with the value that goes back, but never reaches the conversation (ADR-0002 D2; ADR-0044 F17 rework negative, rule 3)"
