@@ -19,9 +19,11 @@ from orthrus.discover.static.ci import detect_ci, detect_ci_scripts, is_workflow
 from orthrus.discover.static.finding import StaticFinding
 from orthrus.discover.static.frameworks import detect_frameworks, load_signatures
 from orthrus.discover.static.iac import detect_iac, load_iac
+from orthrus.discover.static.ir import FileIR
 from orthrus.discover.static.k8s import detect_k8s, load_k8s
 from orthrus.discover.static.mcp import ClientSpec, detect_mcp, detect_mcp_as, load_clients
 from orthrus.discover.static.mcp_refs import Reference, load_refs, manifest_refs, shell_refs
+from orthrus.discover.static.notebook import read_notebook
 from orthrus.discover.static.python_front import parse_python
 from orthrus.discover.static.raw_sdk import detect_indirect_loops, detect_raw_loops, load_raw
 from orthrus.discover.static.scope import Scope
@@ -155,6 +157,16 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
     from_code: set[int] = set()  # ids of findings classified with their file's IR
     yaml_candidates: list[tuple[str, bytes]] = []
     workflows: list[tuple[str, bytes]] = []
+
+    def code_findings(ir: FileIR, lines: list[str]) -> list[StaticFinding]:
+        """The K1 code detectors over one file's IR (a source file, or a notebook's cells)."""
+        built = detect_frameworks(ir, lines, sigs, scope)
+        built += detect_raw_loops(ir, lines, raw, scope, _spans(built))
+        built += detect_bound_loops(ir, lines, bound, scope, _spans(built))
+        built += detect_indirect_loops(ir, lines, raw, scope, _spans(built))
+        built += detect_code(ir, lines, clis, _spans(built))
+        return built
+
     for entry in walked.entries:
         rel = entry.relpath
         if scope.is_vendored(rel):
@@ -193,12 +205,23 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
                     parse_python(text, rel) if rel.endswith(".py") else parse_tree_sitter(data, rel)
                 )
                 if ir is not None:
-                    lines = text.split("\n")
-                    built = detect_frameworks(ir, lines, sigs, scope)
-                    built += detect_raw_loops(ir, lines, raw, scope, _spans(built))
-                    built += detect_bound_loops(ir, lines, bound, scope, _spans(built))
-                    built += detect_indirect_loops(ir, lines, raw, scope, _spans(built))
-                    built += detect_code(ir, lines, clis, _spans(built))
+                    built = code_findings(ir, text.split("\n"))
+                    built = [classify(f, taxonomy, ir) for f in digested(built, data, scope)]
+                    from_code.update(id(f) for f in built)
+                    result.findings += built
+            elif rel.endswith(".ipynb"):  # ADR-0047 F14: a notebook's Python code cells
+                # ADR-0002 D2: agents under test paths are negatives
+                nb = None if scope.is_test(rel) else read_notebook(data, limits)
+                if nb is not None:
+                    ir = parse_python(nb.source, rel)
+                    built = [
+                        replace(
+                            f,
+                            line_start=nb.file_line(f.line_start),
+                            line_end=nb.file_line(f.line_end),
+                        )
+                        for f in code_findings(ir, nb.source.split("\n"))
+                    ]
                     built = [classify(f, taxonomy, ir) for f in digested(built, data, scope)]
                     from_code.update(id(f) for f in built)
                     result.findings += built

@@ -2816,7 +2816,7 @@
 - id: E457
   description: the raw SDK detector is not wired into the scan
   file: src/orthrus/discover/static/scan.py
-  find: "                    built += detect_raw_loops(ir, lines, raw, scope, _spans(built))\n"
+  find: "        built += detect_raw_loops(ir, lines, raw, scope, _spans(built))\n"
   replace: ""
   tests: [tests/discover/test_raw_sdk.py, tests/bench/test_deltas.py]
 - id: E458
@@ -7630,7 +7630,7 @@
 - id: E1249
   description: "the scan never runs the indirect matcher"
   file: src/orthrus/discover/static/scan.py
-  find: "                    built += detect_indirect_loops(ir, lines, raw, scope, _spans(built))\n"
+  find: "        built += detect_indirect_loops(ir, lines, raw, scope, _spans(built))\n"
   replace: ""
   tests: [tests/discover/test_indirect_loop.py]
 - id: E1250
@@ -8396,3 +8396,87 @@
   find: "        target = next((c for c in ref.candidates if c in paths), None)\n"
   replace: "        target = ref.candidates[0]\n"
   tests: [tests/discover/test_mcp_refs.py]
+- id: E1376
+  description: "F14: notebooks are not read"
+  file: src/orthrus/discover/static/scan.py
+  find: "            elif rel.endswith(\".ipynb\"):  # ADR-0047 F14: a notebook's Python code cells\n"
+  replace: "            elif rel.endswith(\".ipynb-never\"):  # ADR-0047 F14: a notebook's Python code cells\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1377
+  description: "F14: findings keep the joined module's line numbers"
+  file: src/orthrus/discover/static/scan.py
+  find: "                            line_start=nb.file_line(f.line_start),\n                            line_end=nb.file_line(f.line_end),\n"
+  replace: "                            line_start=f.line_start,\n                            line_end=f.line_end,\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1378
+  description: "F14: the language check is dropped (an R or Julia notebook is read as Python)"
+  file: src/orthrus/discover/static/notebook.py
+  find: "    if language not in (None, \"python\"):\n        return None\n"
+  replace: ""
+  tests: [tests/discover/test_notebook.py]
+- id: E1379
+  description: "F14: language_info is not read when kernelspec names no language"
+  file: src/orthrus/discover/static/notebook.py
+  find: "    for key, field in ((\"kernelspec\", \"language\"), (\"language_info\", \"name\")):\n"
+  replace: "    for key, field in ((\"kernelspec\", \"language\"),):\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1380
+  description: "F14: a notebook that names no language is not read"
+  file: src/orthrus/discover/static/notebook.py
+  find: "    if language not in (None, \"python\"):\n"
+  replace: "    if language not in (\"python\",):\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1381
+  description: "F14: Markdown cells are read as code"
+  file: src/orthrus/discover/static/notebook.py
+  find: "cell.get(\"cell_type\") != \"code\""
+  replace: "cell.get(\"cell_type\") not in (\"code\", \"markdown\")"
+  tests: [tests/discover/test_notebook.py]
+- id: E1382
+  description: "F14: a code cell's first output is read in place of its source"
+  file: src/orthrus/discover/static/notebook.py
+  find: "        kept = _python_cell(_cell_lines(cell.get(\"source\", [])))\n"
+  replace: "        kept = _python_cell(_cell_lines((cell.get(\"outputs\") or [{}])[0].get(\"text\", cell.get(\"source\", []))))\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1383
+  description: "F14: notebooks under test paths are read"
+  file: src/orthrus/discover/static/scan.py
+  find: "                nb = None if scope.is_test(rel) else read_notebook(data, limits)\n"
+  replace: "                nb = read_notebook(data, limits)\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1384
+  description: "F14: line magics and shell escapes are kept (their cell fails to parse)"
+  file: src/orthrus/discover/static/notebook.py
+  find: "_IPYTHON = (\"%\", \"!\")  # line magics and shell escapes: read as blank lines\n"
+  replace: "_IPYTHON = (\"\\0\",)  # line magics and shell escapes: read as blank lines\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1385
+  description: "F14: a cell magic cell is read as Python"
+  file: src/orthrus/discover/static/notebook.py
+  find: "    if first.lstrip().startswith(\"%%\"):\n        return None\n"
+  replace: ""
+  tests: [tests/discover/test_notebook.py]
+- id: E1386
+  description: "F14: cells are not parsed one by one (one bad cell loses the notebook)"
+  file: src/orthrus/discover/static/notebook.py
+  find: "        ast.parse(\"\\n\".join(text for text, _ in kept) + \"\\n\")\n"
+  replace: "        pass\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1387
+  description: "F14: only the last code cell is kept (imports in earlier cells are lost)"
+  file: src/orthrus/discover/static/notebook.py
+  find: "            module += kept\n"
+  replace: "            module = kept\n"
+  tests: [tests/discover/test_notebook.py]
+- id: E1388
+  description: "F14: the notebook is not validated by load_json (no JSON limits)"
+  file: src/orthrus/discover/static/notebook.py
+  find: "    if not isinstance(load_json(data, limits), dict):\n        return None\n"
+  replace: ""
+  tests: [tests/discover/test_notebook.py]
+- id: E1389
+  description: "F14: a source item that is not text is read anyway"
+  file: src/orthrus/discover/static/notebook.py
+  find: "            return []  # not nbformat: the cell is left out\n"
+  replace: "            pass\n"
+  tests: [tests/discover/test_notebook.py]

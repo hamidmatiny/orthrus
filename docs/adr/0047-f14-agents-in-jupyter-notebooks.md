@@ -26,6 +26,12 @@ A notebook file (`.ipynb`) in the scan is read as Python when its language is Py
 
 **Not covered, and reported as missed:** code in cells of other languages (an `%%bash` cell that runs an agent CLI, an R or Julia kernel), notebooks in other formats (Jupytext `.py:percent` files are already `.py`; `.Rmd` and Quarto `.qmd` are not read), and code assembled at run time by `exec` or `%run`.
 
+*Readings made while writing the code (recorded 2026-12-31, before F14 was scored):*
+- **The detectors.** A notebook goes through the same five K1 detectors as a `.py` file (framework constructors, raw and bound tool loops, indirect loops, agent-CLI launches in code), factored into one helper in `scan.py` so both paths share it.
+- **Line mapping.** Findings are detected on the joined module, then their `line_start` and `line_end` are mapped to the notebook's lines before the span digest is taken from the notebook's own bytes. The `anchor` text is the Python line, not the JSON line.
+- **Positions.** The notebook is first parsed by `load_json` (size, depth, duplicate keys, no NaN); a second small reader over the same, now valid, text records the line each JSON string starts on.
+- **A `source` item that is not text** (not nbformat) leaves its cell out. A notebook whose top level is not a JSON object is not read and not recorded as skipped.
+
 ## Why the rule is not fitted to the repositories that motivated it
 
 - It reads no repository's file by name. It applies nbformat as documented and IPython's own syntax, and hands the cells to the existing detectors unchanged. No framework list is touched.
