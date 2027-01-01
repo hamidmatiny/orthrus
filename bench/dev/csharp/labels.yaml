@@ -122,3 +122,81 @@ labels:
   kind: framework_agent
   rule: D2
   note: direct function invocation; no model in the loop
+- id: L0011
+  file: src/Workflow/ReviewAgents.cs
+  line_start: 9
+  line_end: 22
+  anchor_line: 9
+  anchor: new LoggingChatClient(client).AsHarnessAgent(new HarnessAgentOptions
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: agent-framework
+  rule: D1.K1
+  note: "Harness agent with every built-in off and tools given as a call chain (Tools = workflow.CreateTools().ToList()) (ADR-0048 F15 positive)"
+- id: L0012
+  file: src/DocsHelp/DocsAgent.cs
+  line_start: 12
+  line_end: 21
+  anchor_line: 12
+  anchor: var agent = model.AsHarnessAgent(new HarnessAgentOptions
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: agent-framework
+  rule: D1.K1
+  note: "Harness agent with every built-in off and MCP tools given as a spread (Tools = [.. mcpTools.Cast<AITool>()]) (ADR-0048 F15 positive)"
+- id: L0013
+  file: src/Finance/AgentBuilder.cs
+  line_start: 16
+  line_end: 20
+  anchor_line: 16
+  anchor: var agent = client.AsAIAgent(new ChatClientAgentOptions
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: agent-framework
+  rule: D1.K1
+  note: "ChatClientAgent whose ChatOptions is a member of a local options variable assigned in the same method, whose ChatOptions holds Tools = tools; function invocation on the client (ADR-0048 F15 positive)"
+- id: L0014
+  file: src/Files/FileAgent.cs
+  line_start: 9
+  line_end: 18
+  anchor_line: 9
+  anchor: chatClient.AsHarnessAgent(new HarnessAgentOptions
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: agent-framework
+  rule: D1.K1
+  note: "Harness agent with every built-in off and no Tools, but FileAccessStore set, which adds the FileAccessProvider's file access tools (ADR-0048 F15 positive; Microsoft Agent Framework HarnessAgentOptions.FileAccessStore and FileAccessProvider doc comments)"
+- id: L0015
+  file: src/Chat/PlainChat.cs
+  line_start: 10
+  line_end: 15
+  anchor_line: 10
+  anchor: client.AsHarnessAgent(new HarnessAgentOptions
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "every built-in off and Tools = new List<AITool>(), an empty list: a chat wrapper (ADR-0048 F15 negative)"
+- id: L0016
+  file: src/Chat/PlainChat.cs
+  line_start: 18
+  line_end: 23
+  anchor_line: 18
+  anchor: client.AsHarnessAgent(new HarnessAgentOptions
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "every built-in off and Tools = [], no elements: a chat wrapper (ADR-0048 F15 negative)"
+- id: L0017
+  file: src/Finance/SplitBuilder.cs
+  line_start: 20
+  line_end: 20
+  anchor_line: 20
+  anchor: client.AsAIAgent(new ChatClientAgentOptions { ChatOptions = opts.ChatOptions });
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "ChatOptions from a parameter; its only caller passes options without tools. A local of the same name with tools is assigned in another method and must not be followed (ADR-0048 F15 negative)"

@@ -644,3 +644,51 @@ labels:
   kind: framework_agent
   rule: D2
   note: "Python agent code in a code cell of a notebook whose kernel is R (kernelspec.language and language_info.name are R): the R kernel parses the cell as R, fails (the cell's saved output is the R parse error), and never runs it (ADR-0047 F14 negative, operator addition 2026-12-31)"
+- id: L0052
+  file: toolsets/registry_agent.py
+  line_start: 7
+  line_end: 11
+  anchor_line: 7
+  anchor: support = Agent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-agents
+    model_provider: openai
+    credential_refs: []
+  rule: D1.K1
+  note: "tools given as a call chain (tools=registry.load().enabled()) from an installed plugin registry (ADR-0048 F15 positive)"
+- id: L0053
+  file: toolsets/toolkit_agent.py
+  line_start: 7
+  line_end: 11
+  anchor_line: 7
+  anchor: researcher = Agent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: pydantic-ai
+    model_provider: openai
+    credential_refs: []
+  rule: D1.K1
+  note: "tools given as a spread of a call (tools=[*toolkit.get_tools()]) (ADR-0048 F15 positive)"
+- id: L0054
+  file: toolsets/empty_tools.py
+  line_start: 5
+  line_end: 5
+  anchor_line: 5
+  anchor: echo = Agent(name="echo"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "tools=list(), an empty list: a chat wrapper (ADR-0048 F15 negative)"
+- id: L0055
+  file: toolsets/empty_tools.py
+  line_start: 7
+  line_end: 7
+  anchor_line: 7
+  anchor: rephrase = Agent(name="rephrase"
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "tools=[], no elements: a chat wrapper (ADR-0048 F15 negative)"
