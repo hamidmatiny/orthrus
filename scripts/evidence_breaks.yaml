@@ -8974,3 +8974,105 @@
   find: "    return cls(schema, **kwargs)\n"
   replace: "    return cls({k: v for k, v in schema.items() if k != \"$defs\"}, **kwargs)\n"
   tests: [tests/security/test_no_remote_refs.py]
+- id: E1472
+  description: "ADR-0050 rule 4: a listed host is matched as a substring, so a lookalike host matches"
+  file: src/orthrus/discover/static/scope.py
+  find: "            if host == listed:\n"
+  replace: "            if listed in host:\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1473
+  description: "ADR-0050 rule 2: a model prefix overrides an explicit base URL"
+  file: src/orthrus/discover/static/scope.py
+  find: "        tables = self.provider_prefixes if base_url else self.provider_prefixes + self.bare_prefixes\n"
+  replace: "        tables = self.provider_prefixes + self.bare_prefixes\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1474
+  description: "ADR-0050 rule 5: a base URL read from the environment counts as no base URL, so the model name decides"
+  file: src/orthrus/discover/static/scope.py
+  find: "                if value is not None:\n                    present = True\n"
+  replace: "                if value is not None and value.strings:\n                    present = True\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1475
+  description: "ADR-0050: a held family (the ERNIE model prefix) is added with only an ADR as its source"
+  file: policy/surfaces/scope.yaml
+  find: "  - {id: prov-pfx-minimax,"
+  replace: "  - {id: prov-pfx-ernie, type: provider_model_prefix, prefix: \"ernie-\", provider: baidu, without_base_url: true, source: {adr: ADR-0050}}\n  - {id: prov-pfx-minimax,"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1476
+  description: "ADR-0050 rule 4: the Model Studio workspace pattern accepts any suffix"
+  file: policy/surfaces/scope.yaml
+  find: "maas\\\\.aliyuncs\\\\.com$\""
+  replace: "maas\\\\.aliyuncs\\\\.com.*$\""
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1477
+  description: "ADR-0050: a scheme-relative URL's host is read as a base-URL host"
+  file: src/orthrus/discover/static/scope.py
+  find: "    if not parts.scheme or not host:\n"
+  replace: "    if not host:\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1478
+  description: "ADR-0050 rule 4: a host's trailing dot is kept, so a fully qualified host does not match"
+  file: src/orthrus/discover/static/scope.py
+  find: "    return host.rstrip(\".\")\n"
+  replace: "    return host\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1479
+  description: "ADR-0050: two different listed vendors in one file name the alphabetically first"
+  file: src/orthrus/discover/static/scope.py
+  find: "        return BaseUrl(present, next(iter(named)) if len(providers) == 1 and named else None)\n"
+  replace: "        return BaseUrl(present, min(named) if named else None)\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1480
+  description: "ADR-0050: the TypeScript baseURL key is not read"
+  file: src/orthrus/discover/static/scope.py
+  find: "BASE_URL_KEYS = (\"base_url\", \"baseURL\", \"baseUrl\")\n"
+  replace: "BASE_URL_KEYS = (\"base_url\", \"baseUrl\")\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1481
+  description: "ADR-0050: Go's option.WithBaseURL is not read"
+  file: src/orthrus/discover/static/scope.py
+  find: "BASE_URL_CALLS = (\"WithBaseURL\", \"baseUrl\")\n"
+  replace: "BASE_URL_CALLS = (\"baseUrl\",)\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1482
+  description: "ADR-0050: a Java builder's baseUrl link is not read"
+  file: src/orthrus/discover/static/scope.py
+  find: "BASE_URL_CALLS = (\"WithBaseURL\", \"baseUrl\")\n"
+  replace: "BASE_URL_CALLS = (\"WithBaseURL\",)\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1483
+  description: "ADR-0050 rule 1: the raw SDK loop ignores the base-URL vendor"
+  file: src/orthrus/discover/static/raw_sdk.py
+  find: "                provider=url.provider\n                or host\n                or (scope.provider_for_model(model, base_url=url.present) if model else None)\n                or sdk.provider,\n"
+  replace: "                provider=host\n                or (scope.provider_for_model(model, base_url=url.present) if model else None)\n                or sdk.provider,\n"
+  tests: [tests/discover/test_base_url_provider.py, tests/bench/test_adr0050_findings.py]
+- id: E1484
+  description: "ADR-0050 rule 4: the documented host patterns are never consulted"
+  file: src/orthrus/discover/static/scope.py
+  find: "            if pattern.fullmatch(host):\n"
+  replace: "            if pattern.fullmatch(host) and False:\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1485
+  description: "ADR-0050 rule 2: the new model prefixes never apply, even with no base URL"
+  file: src/orthrus/discover/static/scope.py
+  find: "        tables = self.provider_prefixes if base_url else self.provider_prefixes + self.bare_prefixes\n"
+  replace: "        tables = self.provider_prefixes\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1486
+  description: "ADR-0050 rule 2: an unlisted base URL also switches off today's model prefixes"
+  file: src/orthrus/discover/static/scope.py
+  find: "        tables = self.provider_prefixes if base_url else self.provider_prefixes + self.bare_prefixes\n"
+  replace: "        tables = () if base_url else self.provider_prefixes + self.bare_prefixes\n"
+  tests: [tests/discover/test_base_url_provider.py]
+- id: E1487
+  description: "ADR-0050 guard: a base-URL vendor drops a K1 finding (the finding set changes)"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            if not sig.implies_loop:\n"
+  replace: "            if not sig.implies_loop or url.provider == \"alibaba\":\n"
+  tests: [tests/bench/test_adr0050_findings.py]
+- id: E1488
+  description: "ADR-0050 rule 1: the K1 matcher ignores the base-URL vendor"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            provider = (\n                url.provider\n                or host\n"
+  replace: "            provider = (\n                host\n"
+  tests: [tests/bench/test_adr0050_findings.py]

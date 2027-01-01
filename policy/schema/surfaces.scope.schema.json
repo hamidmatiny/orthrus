@@ -29,6 +29,7 @@
        "provider_module",
        "provider_model_prefix",
        "provider_host",
+       "provider_base_url_host",
        "tool_factory",
        "collection_constructor"
       ]
@@ -69,6 +70,12 @@
        "groq",
        "openrouter",
        "ollama",
+       "alibaba",
+       "deepseek",
+       "moonshot",
+       "zhipu",
+       "minimax",
+       "baidu",
        "unknown"
       ]
      },
@@ -78,6 +85,17 @@
      },
      "source": {
       "$ref": "#/$defs/source"
+     },
+     "host": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+     },
+     "pattern": {
+      "type": "string",
+      "pattern": "^\\^.*\\$$"
+     },
+     "without_base_url": {
+      "const": true
      },
      "call": {
       "type": "string",
@@ -110,7 +128,75 @@
      }
     },
     "type": "object",
-    "additionalProperties": false
+    "additionalProperties": false,
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "type": {
+         "const": "provider_base_url_host"
+        }
+       },
+       "required": [
+        "type"
+       ]
+      },
+      "then": {
+       "required": [
+        "provider"
+       ],
+       "oneOf": [
+        {
+         "required": [
+          "host"
+         ]
+        },
+        {
+         "required": [
+          "pattern"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "if": {
+       "anyOf": [
+        {
+         "required": [
+          "host"
+         ]
+        },
+        {
+         "required": [
+          "pattern"
+         ]
+        }
+       ]
+      },
+      "then": {
+       "properties": {
+        "type": {
+         "const": "provider_base_url_host"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "without_base_url"
+       ]
+      },
+      "then": {
+       "properties": {
+        "type": {
+         "const": "provider_model_prefix"
+        }
+       }
+      }
+     }
+    ]
    }
   }
  },

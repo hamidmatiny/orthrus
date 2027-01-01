@@ -35,7 +35,7 @@ def test_version_prints_tool_and_policy_versions(capsys: pytest.CaptureFixture[s
         "policy surfaces/mcp_clients.yaml 2026.12.11-1",
         "policy surfaces/mcp_references.yaml 2026.12.31-2",
         "policy surfaces/raw_sdks.yaml 2026.12.30-1",
-        "policy surfaces/scope.yaml 2026.12.31-1",
+        "policy surfaces/scope.yaml 2027.01.01-1",
         "policy wellknown/paths.yaml 2026.12.18-1",
         "policy wellknown/probe.yaml 2026.12.18-1",
     ]

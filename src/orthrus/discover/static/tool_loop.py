@@ -272,6 +272,7 @@ def detect_tool_loops(
     out: list[StaticFinding] = []
     creds = tuple(CredentialRef(n, "env") for n in sorted(ir.env_reads) if scope.is_credential(n))
     host = scope.host_provider(ir.modules, callee_names(ir))
+    url = scope.base_url(ir.calls)  # ADR-0050 rules 1 and 2
     sdks = [s for s in rules.sdks if s.language == ir.language and ir.imports_any(s.imports)]
     done: set[tuple[int, int]] = set()
     unnamed = 0
@@ -301,8 +302,9 @@ def detect_tool_loops(
                 anchor=anchor_text(lines, call.line_start, call.anchor_token()),
                 declared_name=call.assigned or f"{call.last}#{unnamed}",
                 framework="custom",
-                provider=host
-                or (scope.provider_for_model(model) if model else None)
+                provider=url.provider
+                or host
+                or (scope.provider_for_model(model, base_url=url.present) if model else None)
                 or (sdk.provider if sdk else None)
                 or "unknown",
                 model_id=model or "unknown",

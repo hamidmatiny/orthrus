@@ -315,6 +315,7 @@ def detect_bound_loops(
     taken = set(claimed)
     creds = tuple(CredentialRef(n, "env") for n in sorted(ir.env_reads) if scope.is_credential(n))
     host = scope.host_provider(ir.modules, callee_names(ir))  # ADR-0021
+    url = scope.base_url(ir.calls)  # ADR-0050 rule 1
     unnamed = 0
     looped = cycle_scopes(ir, rules)
     for call in ir.calls:
@@ -354,7 +355,7 @@ def detect_bound_loops(
                 anchor=anchor_text(lines, call.line_start, call.anchor_token()),
                 declared_name=name,
                 framework=handle.binder.framework,
-                provider=host or "unknown",
+                provider=url.provider or host or "unknown",
                 credentials=creds,
                 signature=handle.binder.id,
             )

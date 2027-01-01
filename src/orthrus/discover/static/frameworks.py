@@ -312,6 +312,7 @@ def detect_frameworks(
     unnamed = 0
     creds = tuple(CredentialRef(n, "env") for n in sorted(ir.env_reads) if scope.is_credential(n))
     host = scope.host_provider(ir.modules, callee_names(ir))
+    url = scope.base_url(ir.calls)  # ADR-0050 rules 1 and 2
     for call in ir.calls:
         for sig in signatures:
             if sig.language != ir.language or not ir.imports_any(sig.imports):
@@ -345,8 +346,9 @@ def detect_frameworks(
             claimed.add(span)
             model = next((m for c in sites if (m := _model_string(sig, c))), None)
             provider = (
-                host
-                or (scope.provider_for_model(model) if model else None)
+                url.provider
+                or host
+                or (scope.provider_for_model(model, base_url=url.present) if model else None)
                 or sig.provider
                 or scope.provider_for_module(ir.modules)
                 or "unknown"

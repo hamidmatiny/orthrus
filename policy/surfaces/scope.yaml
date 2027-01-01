@@ -4,10 +4,15 @@
 # type credential_name: env var name suffixes treated as credential references (ADR-0007 O7);
 # type provider_module / provider_model_prefix: model provider inference.
 # type provider_host: a hosting client (module or call) that decides the provider first (ADR-0021).
+# type provider_base_url_host: a base-URL host (exact, or an anchored `pattern`) whose vendor
+#   receives the prompts; it decides the provider before anything else (ADR-0050 rule 1).
+#   A provider_model_prefix with `without_base_url: true` applies only when the file gives its
+#   model client no base URL at all (ADR-0050 rule 2). Held, not covered: Baichuan, 01.AI (Yi)
+#   and the ERNIE model prefix (ADR-0050).
 # type tool_factory: a call that creates a tool, and where it keeps the tool's name (ADR-0021).
 # type collection_constructor: a language's collection type; called with no arguments and no
 #   elements it is an empty tools value (ADR-0048 F15).
-policy_version: "2026.12.31-1"
+policy_version: "2027.01.01-1"
 entries:
   - {id: test-dir-test, type: test_path, dir: test, source: {adr: ADR-0002}}
   - {id: test-dir-tests, type: test_path, dir: tests, source: {adr: ADR-0002}}
@@ -56,6 +61,24 @@ entries:
   - {id: prov-pfx-gpt, type: provider_model_prefix, prefix: "gpt-", provider: openai, source: {adr: ADR-0010}}
   - {id: prov-pfx-claude, type: provider_model_prefix, prefix: "claude-", provider: anthropic, source: {adr: ADR-0010}}
   - {id: prov-pfx-gemini, type: provider_model_prefix, prefix: "gemini-", provider: google, source: {adr: ADR-0010}}
+  - {id: prov-url-dashscope, type: provider_base_url_host, host: dashscope.aliyuncs.com, provider: alibaba, source: {url: "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope", accessed: "2027-01-01"}}
+  - {id: prov-url-dashscope-intl, type: provider_base_url_host, host: dashscope-intl.aliyuncs.com, provider: alibaba, source: {url: "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope", accessed: "2027-01-01"}}
+  - {id: prov-url-dashscope-hk, type: provider_base_url_host, host: cn-hongkong.dashscope.aliyuncs.com, provider: alibaba, source: {url: "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope", accessed: "2027-01-01"}}
+  - {id: prov-url-deepseek, type: provider_base_url_host, host: api.deepseek.com, provider: deepseek, source: {url: "https://api-docs.deepseek.com/", accessed: "2027-01-01"}}
+  - {id: prov-url-moonshot-ai, type: provider_base_url_host, host: api.moonshot.ai, provider: moonshot, source: {url: "https://platform.kimi.ai/docs/api/chat", accessed: "2027-01-01"}}
+  - {id: prov-url-moonshot-cn, type: provider_base_url_host, host: api.moonshot.cn, provider: moonshot, source: {url: "https://platform.kimi.com/docs/api/chat", accessed: "2027-01-01"}}
+  - {id: prov-url-bigmodel, type: provider_base_url_host, host: open.bigmodel.cn, provider: zhipu, source: {url: "https://docs.bigmodel.cn/cn/guide/develop/openai/introduction", accessed: "2027-01-01"}}
+  - {id: prov-url-zai, type: provider_base_url_host, host: api.z.ai, provider: zhipu, source: {url: "https://docs.z.ai/guides/develop/openai/python", accessed: "2027-01-01"}}
+  - {id: prov-url-minimax-io, type: provider_base_url_host, host: api.minimax.io, provider: minimax, source: {url: "https://platform.minimax.io/docs/api-reference/text-openai-api", accessed: "2027-01-01"}}
+  - {id: prov-url-minimax-us, type: provider_base_url_host, host: api-us.minimax.io, provider: minimax, source: {url: "https://platform.minimax.io/docs/api-reference/text-openai-api", accessed: "2027-01-01"}}
+  - {id: prov-url-minimax-cn, type: provider_base_url_host, host: api.minimax.cn, provider: minimax, source: {url: "https://platform.minimax.cn/docs/api-reference/text-openai-api", accessed: "2027-01-01"}}
+  - {id: prov-url-qianfan, type: provider_base_url_host, host: qianfan.baidubce.com, provider: baidu, source: {url: "https://cloud.baidu.com/doc/qianfan-docs/s/Mm8r1mejk", accessed: "2027-01-01"}}
+  - {id: prov-url-maas, type: provider_base_url_host, pattern: "^[a-z0-9-]+\\.[a-z0-9-]+\\.maas\\.aliyuncs\\.com$", provider: alibaba, source: {url: "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope", accessed: "2027-01-01"}}
+  - {id: prov-pfx-qwen, type: provider_model_prefix, prefix: "qwen", provider: alibaba, without_base_url: true, source: {url: "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope", accessed: "2027-01-01"}}
+  - {id: prov-pfx-deepseek, type: provider_model_prefix, prefix: "deepseek-", provider: deepseek, without_base_url: true, source: {url: "https://api-docs.deepseek.com/quick_start/pricing", accessed: "2027-01-01"}}
+  - {id: prov-pfx-kimi, type: provider_model_prefix, prefix: "kimi-", provider: moonshot, without_base_url: true, source: {url: "https://platform.kimi.ai/docs/api/chat", accessed: "2027-01-01"}}
+  - {id: prov-pfx-glm, type: provider_model_prefix, prefix: "glm-", provider: zhipu, without_base_url: true, source: {url: "https://docs.bigmodel.cn/cn/guide/develop/openai/introduction", accessed: "2027-01-01"}}
+  - {id: prov-pfx-minimax, type: provider_model_prefix, prefix: "minimax-", provider: minimax, without_base_url: true, source: {url: "https://platform.minimax.io/docs/api-reference/text-openai-api", accessed: "2027-01-01"}}
   - {id: prov-host-azure-openai, type: provider_host, module: Azure.AI.OpenAI, provider: azure, source: {adr: ADR-0010}}
   - {id: prov-host-azure-projects, type: provider_host, module: Azure.AI.Projects, provider: azure, source: {url: "https://learn.microsoft.com/en-us/dotnet/api/overview/azure/ai.projects-readme", accessed: "2026-12-11"}}
   - {id: prov-host-sk-azure, type: provider_host, call: AddAzureOpenAIChatCompletion, provider: azure, source: {url: "https://learn.microsoft.com/en-us/semantic-kernel/concepts/ai-services/chat-completion/", accessed: "2026-12-11"}}

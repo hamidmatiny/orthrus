@@ -121,6 +121,7 @@ def detect_raw_loops(
     creds = tuple(CredentialRef(n, "env") for n in sorted(ir.env_reads) if scope.is_credential(n))
     unnamed = 0
     host = scope.host_provider(ir.modules, callee_names(ir))  # ADR-0021
+    url = scope.base_url(ir.calls)  # ADR-0050 rules 1 and 2
     sdks = [s for s in rules.sdks if s.language == ir.language and ir.imports_any(s.imports)]
     for call in ir.calls:
         if not call.in_loop or (call.line_start, call.line_end) in taken:
@@ -149,8 +150,9 @@ def detect_raw_loops(
                 anchor=anchor_text(lines, call.line_start, call.anchor_token()),
                 declared_name=name,
                 framework=sdk.framework,
-                provider=host
-                or (scope.provider_for_model(model) if model else None)
+                provider=url.provider
+                or host
+                or (scope.provider_for_model(model, base_url=url.present) if model else None)
                 or sdk.provider,
                 model_id=model or "unknown",
                 tools=tools,
@@ -198,6 +200,7 @@ def detect_indirect_loops(
     out: list[StaticFinding] = []
     creds = tuple(CredentialRef(n, "env") for n in sorted(ir.env_reads) if scope.is_credential(n))
     host = scope.host_provider(ir.modules, callee_names(ir))
+    url = scope.base_url(ir.calls)  # ADR-0050 rules 1 and 2
     in_claimed = [range(a, b + 1) for a, b in claimed]
     spans = set(claimed)  # a function that already holds a K1 finding gets no second one
     done = {(c.scope, c.func) for c in ir.calls if (c.line_start, c.line_end) in spans}
@@ -229,7 +232,10 @@ def detect_indirect_loops(
                 anchor=anchor_text(lines, call.line_start, token),
                 declared_name=name,
                 framework="custom",
-                provider=host or (scope.provider_for_model(model) if model else None) or "unknown",
+                provider=url.provider
+                or host
+                or (scope.provider_for_model(model, base_url=url.present) if model else None)
+                or "unknown",
                 model_id=model or "unknown",
                 tools=tools_bound(call, ir, rules)[1],
                 credentials=creds,
