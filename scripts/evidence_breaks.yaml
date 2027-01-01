@@ -8864,3 +8864,33 @@
   find: "            self.stmts(s.body)\n            for h in s.handlers:\n                self.stmts(h.body)\n"
   replace: "            start = len(self.events)\n            self.stmts(s.body)\n            for h in s.handlers:\n                if h.name:\n                    inner = [e.id for e in self.events[start:] if e.kind == \"call\"]\n                    self._emit(\"assign\", h, Info(inner=inner), targets=(h.name,))\n                self.stmts(h.body)\n"
   tests: [tests/discover/test_tool_result_loop.py]
+- id: E1454
+  description: "audit: the Python reader executes each file it parses"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    tree = ast.parse(source, filename=path)\n"
+  replace: "    tree = ast.parse(source, filename=path)\n    try:\n        exec(compile(tree, path, \"exec\"), {})\n    except Exception:\n        pass\n"
+  tests: [tests/security/test_no_execution.py]
+- id: E1455
+  description: "audit: the notebook reader executes each code cell it keeps"
+  file: src/orthrus/discover/static/notebook.py
+  find: "        ast.parse(\"\\n\".join(text for text, _ in kept) + \"\\n\")\n"
+  replace: "        ast.parse(\"\\n\".join(text for text, _ in kept) + \"\\n\")\n        exec(\"\\n\".join(text for text, _ in kept) + \"\\n\", {})\n"
+  tests: [tests/security/test_no_execution.py]
+- id: E1456
+  description: "audit: a scan runs a shell script from the corpus"
+  file: src/orthrus/discover/static/scan.py
+  find: "    walked = walk(root, limits, ScanBudget(limits))\n"
+  replace: "    walked = walk(root, limits, ScanBudget(limits))\n    __import__(\"subprocess\").run([\"sh\", \"run.sh\"], cwd=root, check=False)\n"
+  tests: [tests/security/test_no_execution.py]
+- id: E1457
+  description: "audit: code compiled under a corpus file's name is executed (no marker; the audit hook alone)"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    tree = ast.parse(source, filename=path)\n"
+  replace: "    tree = ast.parse(source, filename=path)\n    exec(compile(\"pass\", path, \"exec\"), {})\n"
+  tests: [tests/security/test_no_execution.py]
+- id: E1458
+  description: "audit: a scan starts a process (no marker; the audit hook alone)"
+  file: src/orthrus/discover/static/scan.py
+  find: "    result = ScanResult(skipped=list(walked.skipped))\n"
+  replace: "    result = ScanResult(skipped=list(walked.skipped))\n    __import__(\"subprocess\").run([\"true\"], check=False)\n"
+  tests: [tests/security/test_no_execution.py]
