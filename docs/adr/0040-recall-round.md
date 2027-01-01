@@ -32,6 +32,8 @@ Each pattern is described by its code shape, not by a repository.
 
 author-dev has no misses.
 
+*P4's cause corrected (operator, 2026-12-31, before any F15 code; ADR-0048):* the receivers match. All five calls are already matched by their signatures, wrappers included. Each turns every built-in off and gives its tools as a call result, a call chain, a spread, a member of a local options variable, or through `FileAccessStore`, which the readers did not read as tools. F15 stays in its slot and within P4's five misses; ADR-0048 gives its rule.
+
 ## Recall per surface (the surfaces of the A3 draft, ADR-0041)
 
 - **How surfaces are assigned.** Each positive label gets one surface from its `kind`, its anchor and its `framework` attribute:
