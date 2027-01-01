@@ -239,3 +239,37 @@ labels:
   kind: framework_agent
   rule: D2
   note: "claude --version: the headless arguments are built in another function and never launched here (ADR-0045 F12 negative)"
+- id: L0020
+  file: src/providers/kimi-agent.ts
+  line_start: 25
+  line_end: 25
+  anchor_line: 25
+  anchor: 'const response = await client.chat.completions.create({ model: "kimi-k3", messages, tools });'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: moonshot
+    tools:
+    - check_stock
+    credential_refs:
+    - MOONSHOT_API_KEY
+  rule: D1.K1
+  note: "Kimi through Moonshot's OpenAI-compatible base URL (ADR-0050 positive, rule 1)"
+- id: L0021
+  file: src/providers/kimi-via-router.ts
+  line_start: 25
+  line_end: 25
+  anchor_line: 25
+  anchor: 'const response = await client.chat.completions.create({ model: "kimi-k3", messages, tools });'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: openrouter
+    tools:
+    - check_stock
+    credential_refs:
+    - OPENROUTER_API_KEY
+  rule: D1.K1
+  note: "a Kimi model name sent through OpenRouter's explicit base URL: OpenRouter receives the prompts (ADR-0050 nearest negative, rule 2)"

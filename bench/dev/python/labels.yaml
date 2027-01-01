@@ -730,3 +730,113 @@ labels:
   kind: framework_agent
   rule: D2
   note: "structured output with a choice of two tools: the decline branch returns at once, a valid query is returned at once, and only the syntax error goes back; the value computed in the decline branch shares its name with the value that goes back, but never reaches the conversation (ADR-0002 D2; ADR-0044 F17 rework negative, rule 3)"
+- id: L0059
+  file: providers/qwen_agent.py
+  line_start: 19
+  line_end: 19
+  anchor_line: 19
+  anchor: invoice_agent = create_agent(model=model, tools=[find_invoice])
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: langchain
+    model_provider: alibaba
+    tools:
+    - find_invoice
+    credential_refs: []
+  rule: D1.K1
+  note: "Qwen through Alibaba Model Studio's OpenAI-compatible base URL (ADR-0050 positive, rule 1)"
+- id: L0060
+  file: providers/qwen_local.py
+  line_start: 19
+  line_end: 19
+  anchor_line: 19
+  anchor: invoice_agent = create_agent(model=model, tools=[find_invoice])
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: langchain
+    tools:
+    - find_invoice
+    credential_refs: []
+  rule: D1.K1
+  note: "a Qwen model on a local server: no prompt goes to Alibaba; the provider is a self-hosted server with no enum value, so it is not assessed (ADR-0050 nearest negative)"
+- id: L0061
+  file: providers/deepseek_loop.py
+  line_start: 28
+  line_end: 28
+  anchor_line: 28
+  anchor: reply = client.chat.completions.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: deepseek
+    tools:
+    - lookup_flight
+    credential_refs: []
+  rule: D1.K1
+  note: "DeepSeek's OpenAI-compatible base URL (ADR-0050 positive, rule 1)"
+- id: L0062
+  file: providers/deepseek_lookalike.py
+  line_start: 28
+  line_end: 28
+  anchor_line: 28
+  anchor: reply = client.chat.completions.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    tools:
+    - lookup_flight
+    credential_refs: []
+  rule: D1.K1
+  note: "a look-alike host under example.net, not DeepSeek's; its operator is unknown, so the provider is not assessed (ADR-0050 nearest negative, rule 4)"
+- id: L0063
+  file: providers/qianfan_loop.py
+  line_start: 28
+  line_end: 28
+  anchor_line: 28
+  anchor: reply = client.chat.completions.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: baidu
+    tools:
+    - find_store
+    credential_refs: []
+  rule: D1.K1
+  note: "Baidu Qianfan's base URL serving a DeepSeek model: Baidu's host receives the prompts (ADR-0050 positive, rule 1 over the model name)"
+- id: L0064
+  file: providers/ernie_lookalike.py
+  line_start: 28
+  line_end: 28
+  anchor_line: 28
+  anchor: reply = client.chat.completions.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: openai
+    tools:
+    - find_store
+    credential_refs: []
+  rule: D1.K1
+  note: "no base URL, so the OpenAI SDK's default host; an ernie-like model name does not make it Baidu (ADR-0050 nearest negative; the ERNIE prefix is held)"
+- id: L0065
+  file: providers/glm_stats.py
+  line_start: 28
+  line_end: 28
+  anchor_line: 28
+  anchor: reply = client.chat.completions.create(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: openai
+    tools:
+    - fit_glm
+    credential_refs: []
+  rule: D1.K1
+  note: "glm is a generalised linear model in a tool name, not Zhipu's GLM; the OpenAI default host (ADR-0050 nearest negative)"

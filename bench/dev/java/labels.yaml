@@ -88,3 +88,37 @@ labels:
   kind: framework_agent
   rule: D2
   note: "runs the repository's own formatter jar (tools/formatter/, one Maven entry point that reads --print) whose module imports no model SDK or agent framework: an ordinary tool, not an agent (ADR-0049 F16 negative)"
+- id: L0008
+  file: src/main/java/com/acme/providers/MiniMaxAssistant.java
+  line_start: 19
+  line_end: 22
+  anchor_line: 19
+  anchor: return AiServices.builder(Assistant.class)
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: langchain4j
+    model_provider: minimax
+    tools:
+    - ticketStatus
+    credential_refs:
+    - MINIMAX_API_KEY
+  rule: D1.K1
+  note: "MiniMax through its OpenAI-compatible base URL (ADR-0050 positive, rule 1)"
+- id: L0009
+  file: src/main/java/com/acme/providers/GameAssistant.java
+  line_start: 18
+  line_end: 21
+  anchor_line: 18
+  anchor: return AiServices.builder(Assistant.class)
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: langchain4j
+    model_provider: openai
+    tools:
+    - minimax
+    credential_refs:
+    - GAME_OPENAI_KEY
+  rule: D1.K1
+  note: "minimax is the game-tree search its tool runs, not the vendor; the OpenAI default host (ADR-0050 nearest negative)"

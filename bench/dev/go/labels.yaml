@@ -100,3 +100,19 @@ labels:
   kind: framework_agent
   rule: D2
   note: "plain retry on rate limits: the same request is repeated after an error; nothing is run and nothing new goes back (ADR-0002 D2; ADR-0044 F17 negative)"
+- id: L0009
+  file: internal/providers/glm.go
+  line_start: 31
+  line_end: 36
+  anchor_line: 31
+  anchor: resp, err := client.Responses.New(ctx, responses.ResponseNewParams{
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: openai-sdk
+    model_provider: zhipu
+    tools:
+    - get_weather
+    credential_refs: []
+  rule: D1.K1
+  note: "GLM through Zhipu's OpenAI-compatible base URL (ADR-0050 positive, rule 1)"
