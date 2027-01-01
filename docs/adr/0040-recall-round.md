@@ -167,6 +167,23 @@ author-dev has no misses.
 - **F17's result (ADR-0044; refused on `d54ced0`, scoring runs 57 and 58; reworked once; scored on committed code `17f95fd`, scoring runs 60 and 61):** dev-2 +4, pooled recall 134 to 138/146 = 0.9452, per-repository average 0.7370 to 0.7926; dev3 +1 (to 12/19 = 0.6316) with one new false positive, a K3 `ci_agent` on a workflow step that compiles and imports the newly found agent file. One short of the restated bound on dev-2 (radar L0002 still missed); equal to it on dev3. Branch sealing lost no true positive on any dev set. Single-repo evidence on dev-2 (IntelliConnect) and on dev3 (wechat-group-ai), not transfer evidence. F17 is the round's last fix.
 - **Single-repo evidence (operator, 2026-12-30).** A fix whose only evidence on a pattern comes from one repository is marked "single-repo evidence" in its ADR. It is reported as unproven until draw #2 is scored, whatever its delta line shows.
 
+## Result of the round (2027-01-01)
+
+The OSS holdout was scored once after the round, under `phase-13-recall`, at `36ff740` (`bench/results/holdout_ledger.jsonl`, totals only).
+
+| Measure | Before the round (`phase-10`) | After the round (`phase-13-recall`) |
+|---|---|---|
+| OSS holdout micro recall | 0.4417 | 0.4540 |
+| OSS holdout micro precision | 0.8675 | 0.8222 |
+| OSS holdout per-repository precision | 0.8258 | 0.7740, below the 0.80 floor |
+| dev-2 recall | 0.7329 | 0.9452 |
+| dev3 recall | 0.2941 (5 of 17) | 0.6316 (12 of 19) |
+
+- **The round's dev gains did not transfer to the holdout.** dev-2 recall rose by 0.2123; OSS-holdout recall rose by 0.0123.
+- **The round added false positives on the holdout.** Micro precision fell, and per-repository precision is now below the 0.80 floor of ADR-0003 A1 and A2 F4.
+- **Which fixes caused either change is unknown.** The holdout is read as totals only: its misses and its false positives are not listed, grouped or read, and no per-file result exists.
+- This is the JANUS pattern that §0.11 warns about: fixes built from dev sets raised dev recall and did not carry over to unseen code. The README's gate row shows the fail, generated from the ledger.
+
 ## Decision
 
 Adopt O1(a), O2(a), O3(a), O4(a) and O5 (operator, 2026-12-30).
