@@ -106,6 +106,13 @@ All accessed 2027-01-01. Quotes are from the fetched pages as the fetch tool ext
 - Baichuan: https://platform.baichuan-ai.com/docs/api (no content returned). 01.AI: https://platform.lingyiwanwu.com/docs (no content returned).
 - ADR-0010 (provider inference), ADR-0003 (gate), ADR-0034 (the runtime endpoint list), and the audit of 2027-01-01.
 
+## Relabel line R18 (2027-01-01, labels committed in `7d660c7`, before any ADR-0050 code)
+
+- dev: 96 of 98 positives found, false positives 1. All twelve new labels are found by today's code (tp +12, fn +0), so the fixtures test only `model_provider`.
+- The dev `model_provider` rate is 59 of 68 assessed: today only the three `openai` labels among the new ones match.
+- dev-2 and dev3 unchanged (138/146, 12/19); scoring runs 64 and 65. The null detector finds 0 of 98.
+- The ADR-0050 code delta line is measured against this state, and every dP, dR and dF1 in it must be exactly 0.
+
 ## Status
 
 Accepted 2027-01-01 (operator: "ADR-0050: accepted, as drafted").
