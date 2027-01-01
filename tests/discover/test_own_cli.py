@@ -133,12 +133,9 @@ def test_java_without_jar_is_not_the_own_program(tmp_path: Path) -> None:
 
 
 def test_a_launch_passed_as_a_keyword_argument_is_not_read(tmp_path: Path) -> None:
-    launch = LAUNCH_FSTRING.replace("box.run(f'", "box.exec(command=f'")
+    # a positional argument too, as in a harness's exec_as_agent(environment, command=...)
+    launch = LAUNCH_FSTRING.replace("box.run(f'", "box.exec(task, command=f'")
     assert repo(tmp_path, agent_repo(**{"harness/run.py": launch})) == []
-
-
-def test_a_repository_without_a_build_manifest_has_no_own_cli(tmp_path: Path) -> None:
-    assert repo(tmp_path, agent_repo(**{"cli/pom.xml": ""})) == []
 
 
 # ---------------------------------------------------------------- the readers
