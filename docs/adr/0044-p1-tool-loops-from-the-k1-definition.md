@@ -148,6 +148,21 @@ F17 on committed code `d54ced0` (scoring runs 57 and 58) was refused by the 0.02
 
 **Tests and breaks.** Five tests in `tests/discover/test_tool_result_loop.py`: a Python branch that returns, a TypeScript branch that throws, branches that fall through, a switch whose last case returns, and a filtered result list. Breaks E1446 to E1451. E1430 to E1432 are re-pointed to the changed rule 3 and rule 1 lines, with the same meaning.
 
+## Result (scored once on committed code after the rework)
+
+The first scoring (`d54ced0`, scoring runs 57 and 58) was refused by the 0.02 rule and is recorded above. After the rework (`5e70020`), F17 was scored once more, on committed code `17f95fd` (the rework plus the run-59 log line; scoring runs 60 and 61), and accepted: no stratum on any dev set lost more than 0.02 F1. The ledger line is `F17` in `bench/results/dev_deltas.jsonl`.
+
+| Set | Predicted bound (restated 2026-12-31) | Actual |
+|---|---|---|
+| dev-2 pooled recall | at most 139/146 = 0.9521 | 134 to 138/146 = 0.9452 |
+| dev-2 per-repository average recall | at most 0.8111 | 0.7370 to 0.7926 |
+| dev3 | at most 12/19 = 0.6316 | 11 to 12/19 = 0.6316; false positives 0 to 1 |
+| dev | at most 84/86 | 81 to 84/86, false positives 1 to 1 |
+
+- **Where it came from.** dev-2: IntelliConnect 0 to 4 of 4. Radar L0002 is still missed, so dev-2 stops one short of the bound. dev3: wechat-group-ai L0001 (R2). dev: python L0035, ts_js L0015 and go L0007. All of it is single-repository evidence on dev-2 (IntelliConnect) and on dev3 (wechat-group-ai): not transfer evidence.
+- **Branch sealing lost no true positive.** Logged listings before F17 (runs 55 and 56, on `b957942`, and the dev listing on the same code) and after the rework (runs 62 and 63, and the dev listing, on `17f95fd`; 62 and 63 are marked dirty only because the new ledger and null-result lines were not yet committed) were compared per label and per finding. No set has a newly missed label, and no finding present before is missing after.
+- **The remaining dev3 false positive is not a tool loop.** wechat-group-ai's workflow `.github/workflows/ci.yml` line 28 runs `python -m py_compile … agent_engine.py` and then imports the modules. Once `agent_engine.py` holds its K1 finding, K3's third clause (`src/orthrus/discover/static/ci.py`, `script_paths` over the `run:` step) reports the step as a `ci_agent`. A syntax check and an import do not run the agent, and the line is unlabelled, so it counts as a false positive. It comes from the existing CI rule, not from rules 1 to 5, and is left as it is: no new fixes after F17. Both shuttleslide false positives (L0008, L0009) are gone.
+
 ## Options considered
 
 - **(a) F17 as above. Proposed.**
@@ -172,4 +187,4 @@ Adopt (a), F17, with rule 5 (operator, 2026-12-30). The fixtures are labelled fi
 
 ## Status
 
-Accepted 2026-12-30 with the operator's changes (rule 5, the two negatives, the final bounds, the S5 note). F17's code runs last.
+Accepted 2026-12-30 with the operator's changes (rule 5, the two negatives, the final bounds, the S5 note). F17's code runs last. First scoring refused by the 0.02 rule (2026-12-31); one rework (operator, 2026-12-31); accepted on its rescore (2027-01-01).
