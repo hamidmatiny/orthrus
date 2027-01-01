@@ -572,3 +572,65 @@ labels:
   kind: framework_agent
   rule: D2
   note: "qwen with a positional prompt and --prompt-interactive: Qwen Code runs the prompt and stays in the interactive session (ADR-0045 F12d negative; vendor source https://github.com/QwenLM/qwen-code/blob/a4442c4076c3a900149669c9e66d497741dd377b/packages/cli/src/config/parse-arguments.ts#L417-L425 accessed 2026-12-31)"
+- id: L0046
+  file: notebooks/weather_tools.ipynb
+  line_start: 51
+  line_end: 54
+  anchor_line: 51
+  anchor: forecaster = CodeAgent(
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: smolagents
+    model_provider: openai
+    tools:
+    - get_forecast
+    credential_refs: []
+  rule: D1.K1
+  note: "agent in a Jupyter notebook code cell, imported in an earlier cell; the first code cell holds IPython magics (%pip, !) (ADR-0002 D2 notebooks are code; ADR-0047 F14 positive)"
+- id: L0047
+  file: notebooks/support_bot.ipynb
+  line_start: 33
+  line_end: 33
+  anchor_line: 33
+  anchor: support = Agent(\"openai:gpt-4o\"
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: pydantic-ai
+    model_provider: openai
+    tools:
+    - refund_status
+    credential_refs: []
+  rule: D1.K1
+  note: "agent in a notebook code cell whose source is one JSON string (nbformat allows a string or a list), with top-level await; an earlier cell is IPython help syntax (Agent?) (ADR-0047 F14 positive)"
+- id: L0048
+  file: notebooks/overview.ipynb
+  line_start: 11
+  line_end: 11
+  anchor_line: 11
+  anchor: planner = create_react_agent(model, tools=[search])
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "code shown in a Markdown cell's fenced block: documentation, not code (ADR-0002 D2; ADR-0047 F14 negative)"
+- id: L0049
+  file: notebooks/overview.ipynb
+  line_start: 25
+  line_end: 25
+  anchor_line: 25
+  anchor: planner = create_react_agent(model, tools=[search])
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "agent code that appears only in a code cell's printed output, not in its source (ADR-0047 F14 negative)"
+- id: L0050
+  file: tests/notebooks/agent_smoke.ipynb
+  line_start: 19
+  line_end: 19
+  anchor_line: 19
+  anchor: smoke = Agent(TestModel()
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "agent in a notebook under a test path (ADR-0002 D2 tests rule; ADR-0047 F14 negative)"
