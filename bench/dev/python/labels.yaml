@@ -692,3 +692,31 @@ labels:
   kind: framework_agent
   rule: D2
   note: "tools=[], no elements: a chat wrapper (ADR-0048 F15 negative)"
+- id: L0056
+  file: harness/coder_task.py
+  line_start: 10
+  line_end: 10
+  anchor_line: 10
+  anchor: 'return sandbox.run(f"java -jar {CODER_JAR} --print {shlex.quote(task)}")'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: custom
+    model_provider: anthropic
+    credential_refs: []
+  rule: D1.K1
+  note: "launches this repository's own agent CLI (coder/, one Maven entry point dev.example.coder.Main, which reads --print as headless batch mode and whose module imports com.anthropic) as a command string (ADR-0002 agent-CLI rule; ADR-0049 F16 positive). The agent class the entry point calls is left out of the fixture."
+- id: L0057
+  file: harness/coder_task.py
+  line_start: 14
+  line_end: 19
+  anchor_line: 15
+  anchor: '["java", "-jar", CODER_JAR, "--print", task],'
+  polarity: positive
+  kind: framework_agent
+  attributes:
+    framework: custom
+    model_provider: anthropic
+    credential_refs: []
+  rule: D1.K1
+  note: "the same agent CLI launched headless as an argument list (ADR-0049 F16 positive)"

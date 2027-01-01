@@ -78,3 +78,13 @@ labels:
   kind: framework_agent
   rule: D2
   note: test path
+- id: L0007
+  file: scripts/format_sources.py
+  line_start: 10
+  line_end: 15
+  anchor_line: 11
+  anchor: '["java", "-jar", FMT_JAR, "--print", str(path)],'
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "runs the repository's own formatter jar (tools/formatter/, one Maven entry point that reads --print) whose module imports no model SDK or agent framework: an ordinary tool, not an agent (ADR-0049 F16 negative)"
