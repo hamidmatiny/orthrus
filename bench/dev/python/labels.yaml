@@ -634,3 +634,13 @@ labels:
   kind: framework_agent
   rule: D2
   note: "agent in a notebook under a test path (ADR-0002 D2 tests rule; ADR-0047 F14 negative)"
+- id: L0051
+  file: notebooks/run_stats_r.ipynb
+  line_start: 37
+  line_end: 37
+  anchor_line: 37
+  anchor: reviewer = CodeAgent(tools=[]
+  polarity: negative
+  kind: framework_agent
+  rule: D2
+  note: "Python agent code in a code cell of a notebook whose kernel is R (kernelspec.language and language_info.name are R): the R kernel parses the cell as R, fails (the cell's saved output is the R parse error), and never runs it (ADR-0047 F14 negative, operator addition 2026-12-31)"
