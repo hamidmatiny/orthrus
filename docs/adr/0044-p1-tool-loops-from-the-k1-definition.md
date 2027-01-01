@@ -132,6 +132,22 @@ In `bench/dev/`, committed as `bench(labels): dev fixtures for ADR-0044 F17` aft
 - **A while loop's own test is not a branch** for rule 5b; `if`, `else`, `switch` and `match` are.
 - **One finding per function**, at the first `R` in source order of its first loop that qualifies.
 
+## Rework (operator decision 2026-12-31: one rework under ADR-0040 O5)
+
+F17 on committed code `d54ced0` (scoring runs 57 and 58) was refused by the 0.02 rule: dev3/all lost more than 0.02 F1, from two new false positives, and the delta tool wrote no ledger line. The operator chose one rework: one logged listing of dev3, a general fix within rules 1 to 5 for each false-positive cause, the wechat-group-ai miss fixed only if its cause lies inside rules 1 to 5 as written, then one rescore on committed code. If that rescore is refused too, F17 is reverted and recorded as dropped.
+
+**The listing.** Scoring run 59 (`run_dev --set dev3 --list`) on `06f8a28` gave the two false positives at solid-shuwen/shuttleslide L0008 and L0009 (both negative, ADR-0002 D2, structured-output retries), and the miss at c362305404-dot/wechat-group-ai L0001. The causes were then found on paraphrases written in the scratchpad, never by running the detector on the corpus files.
+
+**R1, the cause of both false positives (rule 3).** In each loop the model chooses between an edit tool and a reject tool. The reject branch parses the reply's arguments into the same names the later edit path uses, and then returns. The data flow merged the two assignments, so the parse in the returning branch looked like an executor chosen by a branch on the tool name (rule 5b) whose result went back in the later tool message (rule 3). Rule 3 as written asks that *E's* return value be added to the conversation, and a value assigned in a body that leaves the function never is. Fix: a branch body whose last statement is `return`, `raise` or `throw` is sealed. Every name it assigns is renamed inside that body, from the assigning event on, so no read after the branch sees it. Neither false positive is an agent under K1, so neither goes to the operator: each loop offers one edit tool and one reject tool, returns as soon as a call succeeds, and sends back only parse and validation errors. That is the D2 structured-output retry.
+
+**R2, the cause of the miss (rule 3 with rule 1c).** The loop filters a result list in place (`rows = [r for r in rows if word in r]`) before it renders the list into the conversation. The filter reads a value taken from the reply, so it counted as a rebuild of `rows` that carries E's result, and `rows` reaches `R` through the conversation. `returns_to` returned only the first such collection, `rows`. Rule 1c then failed (`rows` holds no message roles), and the conversation itself was never tried. Rule 3 names *a* conversation `C` that reaches `R`, and rule 1c asks whether it holds chat messages. Fix: rule 3 yields every qualifying collection, and rule 1 holds if any of them is a chat conversation. This lies inside rules 1 to 5 as written, so the miss is fixed rather than listed as a known limit.
+
+**Left out.** `break` does not seal a body. Inside a C-style `switch`, a Go `select` or an inner loop it does not leave the outer loop, and a body ending in `continue` can hand its value back only from inside itself, which sealing does not touch. A switch body is never sealed as one body, even when its last case returns.
+
+**Fixture (written from the cause, labelled before the rework code runs).** `bench/dev/python/toolloop/query_draft.py`, L0058, negative D2: a SQL query drafted with a submit tool or a decline tool through a passed-in backend. The decline branch computes `note` and returns; a later `note` from a syntax check is what goes back. It is not copied from the corpus file: the domain, names, the SDK shape (content blocks, `is_error`) and the control flow differ. A first draft that called an SDK directly was reported by the raw-SDK detector, not by F17, so it was changed to a passed-in backend. Both drafts were scanned in the scratchpad before the label commit, to confirm that the fixture shows the cause.
+
+**Tests and breaks.** Five tests in `tests/discover/test_tool_result_loop.py`: a Python branch that returns, a TypeScript branch that throws, branches that fall through, a switch whose last case returns, and a filtered result list. Breaks E1446 to E1451. E1430 to E1432 are re-pointed to the changed rule 3 and rule 1 lines, with the same meaning.
+
 ## Options considered
 
 - **(a) F17 as above. Proposed.**
