@@ -65,6 +65,18 @@ The finding sits on the launch, with framework `custom`, as for other in-reposit
 - The repository's own CLI is one more entry in the launch readers' CLI list: executable `java`, modes the flags its entry point reads, and `-jar` required in the launch. Its provider is that of the first listed SDK or framework (by policy id) the module imports.
 - A `case` label with several literals (`case "-p", "--print" ->`) reads each of them. A flag literal anywhere else in the entry point (a usage message) does not count.
 
+## Result (2026-12-31, scored on committed code `0d65f4d`, scoring runs 53 and 54)
+
+| | Predicted (upper bound) | Actual |
+|---|---|---|
+| dev-2, pooled recall | +1 (to at most 134/146 = 0.9178) | +1 (133 to 134/146 = 0.9178): li-code L0006 |
+| dev-2, per-repository average (18 repositories) | 0.7259 to at most 0.7370 | 0.7259 to 0.7370 (+0.0111) |
+| dev3 | +0 | +0 (stays at 11/19 = 0.5789) |
+| dev | +2 (L0056, L0057), L0007 stays negative | +2 (79 to 81 of 86); false positives stay at 1; L0007 not reported |
+
+- **The whole dev-2 gain comes from one repository** (Zhu1Li/li-code, tp 2 to 3, fn 3 to 2, of 5). Not transfer evidence. li-code L0005 (a keyword-argument launch) stays a miss, as predicted.
+- No stratum on any dev set lost F1, so the 0.02 rule is met.
+
 ## Options considered
 
 - **(a) Rules 1, 2 and 4 alone.** The first draft. It would report a jar that reads `--print` but has nothing to do with a model, such as the formatter fixture.
