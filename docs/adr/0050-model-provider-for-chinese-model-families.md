@@ -113,6 +113,13 @@ All accessed 2027-01-01. Quotes are from the fetched pages as the fetch tool ext
 - dev-2 and dev3 unchanged (138/146, 12/19); scoring runs 64 and 65. The null detector finds 0 of 98.
 - The ADR-0050 code delta line is measured against this state, and every dP, dR and dF1 in it must be exactly 0.
 
+## Result (2027-01-01, code committed in `0da550f`, delta line F18)
+
+- The ledger accepts only fix (F) or relabel (R) ids, and this is a detector change, so its line is F18. It is an attribute change, not an accuracy fix.
+- Every dP, dR and dF1 in F18 is exactly +0.0000, in all 29 strata and the dev-2 per-repository average, and every stratum's counts are the same before and after.
+- dev-2 and dev3 findings, with `model_provider` removed, are identical before (scoring runs 66 and 67, at `d41390b`) and after (runs 68 and 69, at `0da550f`). No dev-2 or dev3 finding changed its provider. On `bench/dev`, the guard test finds the same and only the provider fixtures move.
+- The dev `model_provider` rate went from 59 of 68 to 65 of 68. L0021 (`openrouter`) still reads `openai`, as rule 2 intends: an explicit base URL on an unlisted host keeps today's attribution.
+
 ## Status
 
 Accepted 2027-01-01 (operator: "ADR-0050: accepted, as drafted").

@@ -65,3 +65,9 @@
 {"commit":"7d660c7142b750be2d3f7a7f1278541e1e81f4ad","corpus":"dev3","detector":"static-v2","dirty":false,"run":65,"totals":{"fn":7,"fp":1,"labels_positive":19,"tp":12}}
 {"commit":"d41390b51e864c26331dd2b0886e0a2e2f9454a7","corpus":"dev2","detector":"static-v2","dirty":false,"run":66,"totals":{"fn":8,"fp":0,"labels_positive":146,"tp":138}}
 {"commit":"d41390b51e864c26331dd2b0886e0a2e2f9454a7","corpus":"dev3","detector":"static-v2","dirty":false,"run":67,"totals":{"fn":7,"fp":1,"labels_positive":19,"tp":12}}
+{"commit":"0da550f03eecfad6631aec27fd5e9c9ab83d34e7","corpus":"dev2","detector":"static-v2","dirty":false,"run":68,"totals":{"fn":8,"fp":0,"labels_positive":146,"tp":138}}
+{"commit":"0da550f03eecfad6631aec27fd5e9c9ab83d34e7","corpus":"dev3","detector":"static-v2","dirty":false,"run":69,"totals":{"fn":7,"fp":1,"labels_positive":19,"tp":12}}
+{"commit":"0da550f03eecfad6631aec27fd5e9c9ab83d34e7","corpus":"dev2","detector":"static-v2","dirty":false,"run":70,"totals":{"fn":8,"fp":0,"labels_positive":146,"tp":138}}
+{"commit":"0da550f03eecfad6631aec27fd5e9c9ab83d34e7","corpus":"dev3","detector":"static-v2","dirty":false,"run":71,"totals":{"fn":7,"fp":1,"labels_positive":19,"tp":12}}
+{"commit":"0da550f03eecfad6631aec27fd5e9c9ab83d34e7","corpus":"dev2","detector":"static-v2","dirty":false,"run":72,"totals":{"fn":8,"fp":0,"labels_positive":146,"tp":138}}
+{"commit":"0da550f03eecfad6631aec27fd5e9c9ab83d34e7","corpus":"dev3","detector":"static-v2","dirty":false,"run":73,"totals":{"fn":7,"fp":1,"labels_positive":19,"tp":12}}
