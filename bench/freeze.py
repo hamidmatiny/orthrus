@@ -1,8 +1,9 @@
 """The detector freeze for the fresh set (ADR-0037 O6).
 
 The static detector, the runtime detector (both under ``src/orthrus/discover/``) and every policy
-file (``policy/``) are frozen at the tag ``detector-frozen-phase13``. Once ``bench/fresh/`` exists,
-any difference from the tag in those paths (a changed, deleted or new file) voids the fresh set.
+file (``policy/``) are frozen at the tag ``detector-frozen-draw2`` (ADR-0041 O1(a)). Once
+``bench/fresh/`` exists, any difference from the tag in those paths (a changed, deleted or new
+file) voids the fresh set.
 
 This module only runs git. It never imports a detector, scanner or scorer.
 """
@@ -12,7 +13,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-FREEZE_TAG = "detector-frozen-phase13"
+# ADR-0041 O1(a). Draw #1 was frozen at detector-frozen-phase13.
+FREEZE_TAG = "detector-frozen-draw2"
 FROZEN_PATHS = ("src/orthrus/discover", "policy")
 
 

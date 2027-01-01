@@ -31,11 +31,11 @@ T1 = datetime(2026, 1, 1, 0, 0, 8, tzinfo=UTC)
 
 
 def _a2_key(name: str) -> str:
-    return hashlib.sha256(f"orthrus-adr-0003-a2-fresh-set\n{name.lower()}".encode()).hexdigest()
+    return hashlib.sha256(f"orthrus-adr-0041-fresh-draw-2\n{name.lower()}".encode()).hexdigest()
 
 
 def test_order_is_the_a2_salted_hash() -> None:
-    expected = hashlib.sha256(b"orthrus-adr-0003-a2-fresh-set\nacme/bot").hexdigest()
+    expected = hashlib.sha256(b"orthrus-adr-0041-fresh-draw-2\nacme/bot").hexdigest()
     assert fresh.order_key("Acme/Bot") == expected
     names = ["b/x", "A/y", "c/z", "d/w", "e/v", "f/u"]
     assert fresh.ordered(names) == sorted(names, key=_a2_key)
@@ -57,7 +57,7 @@ def test_a2_constants() -> None:
         "multi-agent-systems",
     )
     assert (fresh.MIN_POSITIVES, fresh.MIN_POSITIVE_REPOS, fresh.CAP) == (60, 20, 80)
-    assert fresh.SALT == "orthrus-adr-0003-a2-fresh-set"
+    assert fresh.SALT == "orthrus-adr-0041-fresh-draw-2"  # ADR-0041 O1(a), draw #2
 
 
 class FakeSearch:

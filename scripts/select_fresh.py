@@ -46,7 +46,9 @@ TOPICS = (
     "autonomous-agents",
     "multi-agent-systems",
 )
-SALT = "orthrus-adr-0003-a2-fresh-set"
+# ADR-0003 A3 and ADR-0041 O1(a): draw #2 uses its own salt, committed before its capture. Draw #1
+# (salt "orthrus-adr-0003-a2-fresh-set") is dev set dev3 and is never scored as the fresh set.
+SALT = "orthrus-adr-0041-fresh-draw-2"
 MIN_POSITIVES = 60
 MIN_POSITIVE_REPOS = 20
 CAP = 80

@@ -34,7 +34,7 @@ def repo(tmp_path: Path) -> Path:
 
 
 def test_the_frozen_paths_are_the_detectors_and_policy() -> None:
-    assert FREEZE_TAG == "detector-frozen-phase13"
+    assert FREEZE_TAG == "detector-frozen-draw2"
     assert FROZEN_PATHS == ("src/orthrus/discover", "policy")
 
 

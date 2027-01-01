@@ -9088,3 +9088,15 @@
   find: "PHASE_RE = re.compile(r\"phase-[0-9]+(?:-[a-z]+)?\")\n"
   replace: "PHASE_RE = re.compile(r\"phase-[0-9]+(?:-.*)?\")\n"
   tests: [tests/bench/test_run_holdout.py]
+- id: E1491
+  description: "ADR-0041 O1(a): draw #2 is ordered with draw #1's salt"
+  file: scripts/select_fresh.py
+  find: "SALT = \"orthrus-adr-0041-fresh-draw-2\"\n"
+  replace: "SALT = \"orthrus-adr-0003-a2-fresh-set\"\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1492
+  description: "ADR-0041 O1(a): the fresh-set freeze guard still names draw #1's tag"
+  file: bench/freeze.py
+  find: "FREEZE_TAG = \"detector-frozen-draw2\""
+  replace: "FREEZE_TAG = \"detector-frozen-phase13\""
+  tests: [tests/meta/test_detector_freeze.py]
