@@ -150,17 +150,21 @@ def write(task):
 
 
 def test_a_structured_output_retry_sends_back_only_the_error(tmp_path: Path) -> None:
+    """Rule 4: the reply names its format and the parser is looked up by it (rule 5 holds), but
+    the parsed value is returned and only the caught exception goes back."""
     text = """import json
 from openai import OpenAI
 
 client = OpenAI()
+PARSERS = {"invoice": Invoice.model_validate, "receipt": Receipt.model_validate}
 
 
 def extract(messages):
     for _ in range(3):
         raw = client.chat.completions.create(model="m", messages=messages).choices[0].message.content
+        data = json.loads(raw)
         try:
-            return Invoice.model_validate(json.loads(raw))
+            return PARSERS[data["type"]](data)
         except ValueError as exc:
             messages.append({"role": "user", "content": f"Invalid: {exc}"})
 """
