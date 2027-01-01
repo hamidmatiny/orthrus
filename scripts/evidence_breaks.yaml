@@ -1236,7 +1236,7 @@
 - id: E196
   description: model string ignored for provider inference
   file: src/orthrus/discover/static/frameworks.py
-  find: "(scope.provider_for_model(model) if model else None)"
+  find: "(scope.provider_for_model(model, base_url=url.present) if model else None)"
   replace: "None"
   tests: [tests/discover/test_frameworks.py]
 - id: E197
@@ -2708,7 +2708,7 @@
 - id: E439
   description: the model string no longer sets the provider
   file: src/orthrus/discover/static/raw_sdk.py
-  find: "                or (scope.provider_for_model(model) if model else None)\n                or sdk.provider,\n"
+  find: "                or (scope.provider_for_model(model, base_url=url.present) if model else None)\n                or sdk.provider,\n"
   replace: "                or sdk.provider,\n"
   tests: [tests/discover/test_raw_sdk.py]
 - id: E440
@@ -3475,8 +3475,8 @@
 - id: E568
   description: raw SDK loops ignore the hosting provider
   file: src/orthrus/discover/static/raw_sdk.py
-  find: "                provider=host\n                or (scope"
-  replace: "                provider=(scope"
+  find: "                or host\n                or (scope.provider_for_model(model, base_url=url.present) if model else None)\n                or sdk.provider,\n"
+  replace: "                or (scope.provider_for_model(model, base_url=url.present) if model else None)\n                or sdk.provider,\n"
   tests: [tests/discover/test_attribute_extraction.py]
 - id: E569
   description: the allowed_tools input is not read
