@@ -45,7 +45,9 @@ public final class Main {
     }
 }
 """
-CLIENT = "package app.llm;\n\nimport com.anthropic.client.okhttp.AnthropicOkHttpClient;\n\nclass C {}\n"
+CLIENT = (
+    "package app.llm;\n\nimport com.anthropic.client.okhttp.AnthropicOkHttpClient;\n\nclass C {}\n"
+)
 PLAIN = "package app.util;\n\nimport java.nio.file.Path;\n\nclass U {}\n"
 LAUNCH_LIST = (
     "import subprocess\n\nJAR = '/opt/app/app.jar'\n\n\n"
