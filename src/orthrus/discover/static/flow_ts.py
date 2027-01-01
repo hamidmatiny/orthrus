@@ -46,6 +46,7 @@ _NUMBERS = frozenset(
 _DECLARATIONS = frozenset(
     {"lexical_declaration", "variable_declaration", "local_variable_declaration"}
 )
+_PLAIN_BLOCKS = frozenset({"statement_block", "block", "statement_list", "else_clause"})
 _BLOCKS = frozenset(
     {
         "statement_block",
@@ -237,6 +238,13 @@ class _Loop(Emitter):
     def body(self, b: Any) -> None:
         if b is not None:
             self.stmt(b)
+
+    def leaves(self, b: Any) -> bool:
+        """The body ends in return or throw; a switch body never counts as one body."""
+        while b is not None and b.type in _PLAIN_BLOCKS:
+            kids = [c for c in b.named_children if c.type != "comment"]
+            b = kids[-1] if kids else None
+        return b is not None and b.type in ("return_statement", "throw_statement")
 
     def stmt(self, n: Node | None) -> None:
         if n is None or n.type in _SKIP:

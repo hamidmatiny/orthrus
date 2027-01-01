@@ -127,11 +127,47 @@ class Emitter:
     def branch(self, test: Info, *bodies: Any) -> None:
         self.conds.append(test)
         for b in bodies:
+            start = len(self.events)
             self.body(b)
+            if self.leaves(b):
+                self.seal(start)
         self.conds.pop()
+
+    def seal(self, start: int) -> None:
+        """Rule 3: a body that ends by leaving the function (return, raise or throw) hands none of
+        the values it assigns to the code after it. They are renamed inside the body, from the
+        event that assigns each one on."""
+        renamed: dict[str, str] = {}
+        for i in range(start, len(self.events)):
+            e = self.events[i]
+            fields = {
+                "reads": _renamed(e.reads, renamed),
+                "sel": _renamed(e.sel, renamed),
+                "cond_reads": _renamed(e.cond_reads, renamed),
+                "cond_sel": _renamed(e.cond_sel, renamed),
+                "lookups": tuple(
+                    (_renamed(r, renamed), _renamed(s, renamed), inner) for r, s, inner in e.lookups
+                ),
+            }
+            if e.kind != "add":
+                for t in e.targets:
+                    renamed[t] = f"{t}@{start}"
+                fields["targets"] = tuple(renamed[t] for t in e.targets)
+            self.events[i] = FlowEvent(**{**e.__dict__, **fields})
+
+    def leaves(self, b: Any) -> bool:
+        raise NotImplementedError
 
     def body(self, b: Any) -> None:
         raise NotImplementedError
+
+
+def _renamed(names: tuple[str, ...], renamed: dict[str, str]) -> tuple[str, ...]:
+    out = []
+    for n in names:
+        head, dot, rest = n.partition(".")
+        out.append(renamed[head] + dot + rest if head in renamed else n)
+    return tuple(sorted(out))
 
 
 class _Loop(Emitter):
@@ -247,6 +283,9 @@ class _Loop(Emitter):
 
     def body(self, b: Any) -> None:
         self.stmts(b)
+
+    def leaves(self, b: Any) -> bool:
+        return bool(b) and isinstance(b[-1], ast.Return | ast.Raise)
 
     def stmts(self, body: list[ast.stmt]) -> None:
         for s in body:

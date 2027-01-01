@@ -8723,19 +8723,19 @@
 - id: E1430
   description: "F17: rule 3, the result need not reach the next model call"
   file: src/orthrus/discover/static/tool_loop.py
-  find: "            if self.reaches(coll, r):\n"
-  replace: "            if True:\n"
+  find: "            if coll not in out and self.reaches(coll, r):\n"
+  replace: "            if coll not in out:\n"
   tests: [tests/discover/test_tool_result_loop.py]
 - id: E1431
   description: "F17: rule 1 holds for any call (a conversation need not hold chat messages)"
   file: src/orthrus/discover/static/tool_loop.py
-  find: "                    or self.chat(coll)\n"
+  find: "                    or any(self.chat(c) for c in colls)\n"
   replace: "                    or True\n"
   tests: [tests/discover/test_tool_result_loop.py]
 - id: E1432
   description: "F17: rule 1c (a chat conversation) is not read"
   file: src/orthrus/discover/static/tool_loop.py
-  find: "                    or self.chat(coll)\n                )\n"
+  find: "                    or any(self.chat(c) for c in colls)\n                )\n"
   replace: "                )\n"
   tests: [tests/discover/test_tool_result_loop.py]
 - id: E1433
@@ -8815,4 +8815,40 @@
   file: src/orthrus/discover/static/flow_ts.py
   find: "                    self.names(clause.child_by_field_name(\"left\")),\n"
   replace: "                    (),\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1446
+  description: "F17 rework R1: a body that returns or throws is not sealed"
+  file: src/orthrus/discover/static/flow_python.py
+  find: "            if self.leaves(b):\n"
+  replace: "            if False:\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1447
+  description: "F17 rework R1: a Python body never counts as leaving"
+  file: src/orthrus/discover/static/flow_python.py
+  find: "        return bool(b) and isinstance(b[-1], ast.Return | ast.Raise)\n"
+  replace: "        return False\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1448
+  description: "F17 rework R1: every Python body counts as leaving"
+  file: src/orthrus/discover/static/flow_python.py
+  find: "        return bool(b) and isinstance(b[-1], ast.Return | ast.Raise)\n"
+  replace: "        return True\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1449
+  description: "F17 rework R1: a tree-sitter body never counts as leaving"
+  file: src/orthrus/discover/static/flow_ts.py
+  find: "        return b is not None and b.type in (\"return_statement\", \"throw_statement\")\n"
+  replace: "        return False\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1450
+  description: "F17 rework R1: a switch body whose last case returns counts as one returning body"
+  file: src/orthrus/discover/static/flow_ts.py
+  find: "        while b is not None and b.type in _PLAIN_BLOCKS:\n"
+  replace: "        while b is not None and b.type in _BLOCKS:\n"
+  tests: [tests/discover/test_tool_result_loop.py]
+- id: E1451
+  description: "F17 rework R2: rule 3 stops at the first collection the result reaches R through"
+  file: src/orthrus/discover/static/tool_loop.py
+  find: "                out.append(coll)\n"
+  replace: "                return [coll]\n"
   tests: [tests/discover/test_tool_result_loop.py]

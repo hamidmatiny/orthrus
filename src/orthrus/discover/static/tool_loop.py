@@ -139,9 +139,11 @@ class _Loop:
         names, calls = self.spread({coll}, set())
         return _hit(r.reads, names) or any(i in calls for i in r.inner)
 
-    def returns_to(self, e: FlowEvent, r: FlowEvent) -> str | None:
-        """Rule 3: the conversation ``E``'s result is added to that reaches ``R``, if any."""
+    def returns_to(self, e: FlowEvent, r: FlowEvent) -> list[str]:
+        """Rule 3: every collection ``E``'s result is added to that reaches ``R``, in order; rule
+        1 then asks which of them is the conversation."""
         names, calls = self.spread(set(), {e.id})
+        out: list[str] = []
         for a in self.events:
             if not a.targets or a.id == e.id:
                 continue
@@ -149,9 +151,9 @@ class _Loop:
             adds = a.kind == "add" or self.rebuilds(a, coll)
             if not adds or not (_hit(a.reads, names - {coll}) or any(i in calls for i in a.inner)):
                 continue
-            if self.reaches(coll, r):
-                return coll
-        return None
+            if coll not in out and self.reaches(coll, r):
+                out.append(coll)
+        return out
 
     def selected(self, e: FlowEvent, taint: set[str], sel: tuple[set[str], set[int]]) -> bool:
         """Rule 5 (a) lookup, (b) branch, (c) registry."""
@@ -236,15 +238,13 @@ class _Loop:
             for e in self.calls:
                 if e.id == r.id or e.id not in t_calls:
                     continue  # rule 2: a value from R's result reaches E
-                coll = self.returns_to(e, r)
-                if coll is None:
-                    continue
+                colls = self.returns_to(e, r)
                 rule1 = (
                     self.sdk_of(r) is not None
                     or carries_tools(self.call_of(r), self.rules)
-                    or self.chat(coll)
+                    or any(self.chat(c) for c in colls)
                 )
-                if rule1 and self.selected(e, taint, sel):
+                if colls and rule1 and self.selected(e, taint, sel):
                     return r
         return None
 

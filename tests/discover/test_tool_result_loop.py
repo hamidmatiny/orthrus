@@ -253,3 +253,100 @@ def test_one_finding_per_function_at_its_first_tool_loop(tmp_path: Path) -> None
     body = PY_LOOKUP.split("def answer(backend, question):\n", 1)[1]
     text = PY_LOOKUP + body.split("\n", 1)[1]
     assert loops(tmp_path, "a.py", text) == [9]
+
+
+# ---------------------------------------------------------------- the rework (ADR-0044 R1, R2)
+PY_RETURNING_BRANCH = """def label(model, text, tries=3):
+    history = [{"role": "user", "content": text}]
+    for _ in range(tries):
+        out = model.ask(history, tools=[PICK, SKIP])
+        call = out.calls[0]
+        if call.name == "skip":
+            reason = explain(call.args)
+            return None, reason
+        reason = check(call.args)
+        if reason is None:
+            return call.args, None
+        history.append({"role": "tool", "content": reason})
+    return None, None
+"""
+
+TS_RETURNING_BRANCH = """export async function label(model: Model, text: string) {
+  const history = [{ role: "user", content: text }];
+  for (let i = 0; i < 3; i++) {
+    const out = await model.ask(history, { tools: [PICK, SKIP] });
+    const call = out.calls[0];
+    if (call.name === "skip") {
+      const reason = explain(call.args);
+      throw new Error(reason);
+    }
+    const reason = check(call.args);
+    if (!reason) {
+      return call.args;
+    }
+    history.push({ role: "tool", content: reason });
+  }
+  return null;
+}
+"""
+
+
+def test_python_a_value_from_a_branch_that_returns_never_goes_back(tmp_path: Path) -> None:
+    """R1: ``reason`` in the skip branch shares its name with the checker's ``reason`` that goes
+    back, but the branch returns, so its value never reaches the conversation (rule 3)."""
+    assert loops(tmp_path, "label.py", PY_RETURNING_BRANCH) == []
+
+
+def test_typescript_a_value_from_a_branch_that_throws_never_goes_back(tmp_path: Path) -> None:
+    assert loops(tmp_path, "label.ts", TS_RETURNING_BRANCH) == []
+
+
+def test_branches_that_fall_through_still_hand_their_values_on(tmp_path: Path) -> None:
+    """R1 seals only a body that ends in return, raise or throw: each branch here falls through to
+    the append after it, so the reply-chosen result still goes back."""
+    text = """def label(model, text, tries=3):
+    history = [{"role": "user", "content": text}]
+    for _ in range(tries):
+        out = model.ask(history, tools=[PICK, SKIP])
+        call = out.calls[0]
+        if call.name == "skip":
+            reason = explain(call.args)
+        else:
+            reason = check(call.args)
+        history.append({"role": "tool", "content": reason})
+"""
+    assert loops(tmp_path, "label.py", text) == [4]
+
+
+def test_a_switch_whose_last_case_returns_is_not_one_returning_body(tmp_path: Path) -> None:
+    """R1: the return in the default case leaves only that case; the search case's result still
+    goes back."""
+    assert loops(tmp_path, "plan.ts", TS_BRANCH) == [4]
+
+
+PY_FILTERED_RESULT = """def ask(store, question, steps=6):
+    conv = [{"role": "user", "content": question}]
+    for _ in range(steps):
+        raw = call_model(conv)
+        step = parse(raw)
+        action = step.get("action")
+        args = step.get("args") or {}
+        if action == "final":
+            break
+        text = ""
+        if action == "search":
+            rows = store.search(args.get("range"))
+            word = args.get("keyword")
+            if word:
+                rows = [r for r in rows if word in r]
+            text = render(rows)
+        conv.append({"role": "assistant", "content": raw})
+        conv.append({"role": "user", "content": f"result:\\n{text}"})
+"""
+
+
+def test_a_filtered_result_list_does_not_hide_the_conversation(tmp_path: Path) -> None:
+    """R2: ``rows`` rebuilt with a filter that reads the reply is a collection the result reaches
+    ``R`` through, but not the conversation; rule 1 is asked of every such collection, and
+    ``conv`` carries the message roles."""
+    assert loops(tmp_path, "ask.py", PY_FILTERED_RESULT) == [4]
