@@ -118,6 +118,13 @@ All accessed 2027-01-01. Quotes are from the fetched pages as the fetch tool ext
 - The ledger accepts only fix (F) or relabel (R) ids, and this is a detector change, so its line is F18. It is an attribute change, not an accuracy fix.
 - Every dP, dR and dF1 in F18 is exactly +0.0000, in all 29 strata and the dev-2 per-repository average, and every stratum's counts are the same before and after.
 - dev-2 and dev3 findings, with `model_provider` removed, are identical before (scoring runs 66 and 67, at `d41390b`) and after (runs 68 and 69, at `0da550f`). No dev-2 or dev3 finding changed its provider. On `bench/dev`, the guard test finds the same and only the provider fixtures move.
+- **The rules did not fire on real code.** For each dev-2 and dev3 row of the audit's model-family table (section 4), from the logged listings (runs 66 to 69) and the cached source, the reason no provider changed:
+  - Base URL from configuration or a variable: leestott/agentframework--foundrylocal (`base_url=conn.endpoint`, a Foundry Local endpoint), wangxijie001/yoji (`baseURL: stored.baseURL`), OpenCoworkAI/open-codesign (the agent's model comes from the connection settings), Derek-yyang/mathmover (`baseURL: config.baseURL`), elbruno/mafclaw (`config["Foundry:ProjectEndpoint"]`).
+  - Base URL from an environment variable: GenSI-THUAIR/FLEX (`api_base=os.getenv("BASE_URL", "")`), Zhu1Li/li-code (the DeepSeek host is the default of `ANTHROPIC_BASE_URL`, passed to a Claude Code launch, not a client construction).
+  - The client is built in another file: ruanrongman/IntelliConnect (`llmDiyUtility.getDiyLlm(...)`; the hosts are in `DeepSeek.java` and `LLMFactory.java`), hexinfo/dat (the model factories), antvis/AVA (the model is passed in; the host is a default in `model-settings.ts`), c362305404-dot/wechat-group-ai (a provider table in `llm_client.py`).
+  - The host is not on the list: travisjeffery/radar (GLM served by Fireworks AI, which receives the prompts), cagataycali/strands-mlx (`mlx-community/Qwen3-1.7B-4bit`, run locally with MLX, no base URL and no `qwen` prefix).
+  - No agent finding at the site: cdayAI/Agent-Shield, pidifa/code-trace-tree-jetbrains and solid-shuwen/shuttleslide (no findings), kongxiaoan/kdev (an MCP config finding only), alkhatibdev/dpolens (a Qwen Code CLI launch, with no model client).
+  - So ADR-0050 has changed a reported provider only on the hand-written `bench/dev` fixtures. It reads a base URL only as a literal in the same file as the agent, which none of these repositories writes.
 - The dev `model_provider` rate went from 59 of 68 to 65 of 68. L0021 (`openrouter`) still reads `openai`, as rule 2 intends: an explicit base URL on an unlisted host keeps today's attribution.
 
 ## Status
