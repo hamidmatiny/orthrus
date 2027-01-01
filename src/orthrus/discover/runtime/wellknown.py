@@ -24,6 +24,7 @@ from orthrus.discover.runtime.endpoints import normalise_host
 from orthrus.errors import LimitExceeded, OrthrusError, PolicyError, UsageError
 from orthrus.policy.loader import PolicySet
 from orthrus.safety.limits import Limits, load_json
+from orthrus.safety.validators import local_validator
 
 SCHEMA_VERSION = "1"
 PATHS_FILE = "wellknown/paths.yaml"
@@ -127,7 +128,7 @@ def load_config(policy: PolicySet) -> ProbeConfig:
                 raise PolicyError(
                     f"{PATHS_FILE}: {entry['id']}: card_schema: {exc.message}"
                 ) from exc
-            validator = Draft202012Validator(entry["card_schema"])
+            validator = local_validator(entry["card_schema"])
         paths.append(
             WellKnownPath(entry["id"], entry["path"], entry["kind"], entry["status"], validator)
         )

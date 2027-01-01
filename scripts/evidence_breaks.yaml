@@ -7890,14 +7890,14 @@
 - id: E1292
   description: "the dev runner scores a corpus with uncommitted or untracked changes"
   file: bench/scorer/run_dev.py
-  find: "    require_committed(files)  # ADR-0040 O5: no detector on uncommitted corpora\n"
+  find: "    require_committed(bench, files)  # ADR-0040 O5: no detector on uncommitted corpora\n"
   replace: ""
   tests: [tests/bench/test_run_dev.py]
 - id: E1293
   description: "untracked files are not looked for"
   file: bench/scorer/run_dev.py
-  find: "\"status\", \"--porcelain\", \"--untracked-files=all\", \"--\", \".\"],"
-  replace: "\"status\", \"--porcelain\", \"--untracked-files=no\", \"--\", \".\"],"
+  find: "\"status\", \"--porcelain\", \"--untracked-files=all\"),"
+  replace: "\"status\", \"--porcelain\", \"--untracked-files=no\"),"
   tests: [tests/bench/test_run_dev.py]
 # ---- F11a: a same-file subclass of a listed agent class (ADR-0043)
 - id: E1294
@@ -8894,3 +8894,83 @@
   find: "    result = ScanResult(skipped=list(walked.skipped))\n"
   replace: "    result = ScanResult(skipped=list(walked.skipped))\n    __import__(\"subprocess\").run([\"true\"], check=False)\n"
   tests: [tests/security/test_no_execution.py]
+# ---- ADR-0051 H1: git never runs inside a corpus tree; no .git member is extracted
+- id: E1459
+  description: "H1: git runs in a fetched corpus root outside the bench repository"
+  file: bench/scorer/run_dev.py
+  find: "            continue  # outside the bench's repository: git never runs there\n"
+  replace: "            subprocess.run([\"git\", \"-C\", str(path), \"status\"], capture_output=True, check=False)\n            continue\n"
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1460
+  description: "H1: git runs from the corpus directory with no hardening, as before ADR-0051"
+  file: bench/scorer/run_dev.py
+  find: "            *(\"git\", *GIT_SAFE_OPTS, \"-C\", str(top)),\n"
+  replace: "            *(\"git\", \"-C\", str(paths[-1])),\n"
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1461
+  description: "H1: fsmonitor is not disabled"
+  file: bench/scorer/run_dev.py
+  find: "GIT_SAFE_OPTS = (\"-c\", \"core.fsmonitor=false\", \"-c\", f\"core.hooksPath={os.devnull}\")\n"
+  replace: "GIT_SAFE_OPTS = (\"-c\", f\"core.hooksPath={os.devnull}\")\n"
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1462
+  description: "H1: the global git config is read"
+  file: bench/scorer/run_dev.py
+  find: "    \"GIT_CONFIG_GLOBAL\": os.devnull,\n"
+  replace: ""
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1463
+  description: "H1: the system git config is read"
+  file: bench/scorer/run_dev.py
+  find: "    \"GIT_CONFIG_NOSYSTEM\": \"1\",\n"
+  replace: ""
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1464
+  description: "H1: a .git member in another letter case is extracted"
+  file: src/orthrus/safety/archives.py
+  find: "    if any(part.lower() == \".git\" for part"
+  replace: "    if any(part == \".git\" for part"
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1465
+  description: "H1: zip members are not checked for .git"
+  file: src/orthrus/safety/archives.py
+  find: "                if forbid_git:\n                    _refuse_git(info.filename)\n"
+  replace: ""
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1466
+  description: "H1: tar members are not checked for .git"
+  file: src/orthrus/safety/archives.py
+  find: "                if forbid_git:\n                    _refuse_git(member.name)\n"
+  replace: ""
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1467
+  description: "H1: corpus extraction does not ask for the .git check"
+  file: bench/corpora.py
+  find: "nested=False, forbid_git=True)"
+  replace: "nested=False, forbid_git=False)"
+  tests: [tests/security/test_no_git_in_corpus.py]
+# ---- ADR-0051 H2: no validator fetches a remote $ref
+- id: E1468
+  description: "H2: the helper uses jsonschema's default, retrieving registry"
+  file: src/orthrus/safety/validators.py
+  find: "    kwargs: dict[str, Any] = {\"registry\": LOCAL_ONLY if registry is None else registry}\n"
+  replace: "    kwargs: dict[str, Any] = {} if registry is None else {\"registry\": registry}\n"
+  tests: [tests/security/test_no_remote_refs.py]
+- id: E1469
+  description: "H2: the well-known card validator is built without the helper"
+  file: src/orthrus/discover/runtime/wellknown.py
+  find: "            validator = local_validator(entry[\"card_schema\"])\n"
+  replace: "            validator = Draft202012Validator(entry[\"card_schema\"])\n"
+  tests: [tests/security/test_no_remote_refs.py]
+- id: E1470
+  description: "H1: the .git check also refuses .github and other names that only start with .git"
+  file: src/orthrus/safety/archives.py
+  find: "    if any(part.lower() == \".git\" for part"
+  replace: "    if any(part.lower().startswith(\".git\") for part"
+  tests: [tests/security/test_no_git_in_corpus.py]
+- id: E1471
+  description: "H2: the helper drops a schema's own $defs, so local references no longer resolve"
+  file: src/orthrus/safety/validators.py
+  find: "    return cls(schema, **kwargs)\n"
+  replace: "    return cls({k: v for k, v in schema.items() if k != \"$defs\"}, **kwargs)\n"
+  tests: [tests/security/test_no_remote_refs.py]

@@ -10,8 +10,6 @@ import json
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from jsonschema import Draft202012Validator
-
 from orthrus.errors import OrthrusError, UsageError
 from orthrus.report.canonical_json import canonicalize
 from orthrus.report.cyclonedx import to_cyclonedx
@@ -20,6 +18,7 @@ from orthrus.report.markdown import render_markdown_bytes
 from orthrus.report.sarif import BANDS, to_sarif
 from orthrus.report.schemas import validate_cyclonedx, validate_sarif
 from orthrus.resources import schemas_dir
+from orthrus.safety.validators import local_validator
 
 FILES = {
     "json": "inventory.json",
@@ -69,6 +68,6 @@ def render_outputs(
 
 def validate_diff(d: object) -> None:
     schema = json.loads((schemas_dir() / "diff-v1.schema.json").read_text(encoding="utf-8"))
-    errors = sorted(Draft202012Validator(schema).iter_errors(d), key=lambda e: e.json_path)
+    errors = sorted(local_validator(schema).iter_errors(d), key=lambda e: e.json_path)
     if errors:
         raise OrthrusError(f"diff fails its schema at {errors[0].json_path}: {errors[0].message}")

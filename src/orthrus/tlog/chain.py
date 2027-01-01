@@ -18,6 +18,7 @@ from orthrus.errors import ParseError
 from orthrus.report.canonical_json import canonicalize
 from orthrus.resources import schemas_dir
 from orthrus.safety.limits import BOOTSTRAP, load_json
+from orthrus.safety.validators import local_validator
 
 GENESIS = b"orthrus-tlog-v1\x00"
 CHECKPOINT = b"orthrus-checkpoint-v1\n"
@@ -44,7 +45,7 @@ def checkpoint_message(log_id: str, n: int, head_hex: str) -> bytes:
 @cache
 def _validator(name: str) -> Draft202012Validator:
     schema = load_json((schemas_dir() / name).read_bytes(), BOOTSTRAP)
-    return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+    return local_validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
 
 
 def check(doc: Any, name: str) -> None:

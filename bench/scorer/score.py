@@ -39,6 +39,7 @@ from bench.labels import (
 from orthrus.errors import OrthrusError
 from orthrus.report.canonical_json import canonicalize
 from orthrus.safety.limits import load_json
+from orthrus.safety.validators import local_validator
 
 SCORER_VERSION = "1"
 HOLDOUT_CORPORA = (
@@ -84,7 +85,7 @@ def _findings_validator() -> Draft202012Validator:
     item = findings["properties"]["findings"]["items"]
     item["properties"]["attributes"] = labels["$defs"]["attributes"]
     Draft202012Validator.check_schema(findings)
-    return Draft202012Validator(findings)
+    return local_validator(findings)
 
 
 def parse_findings(doc: Any) -> list[Finding]:

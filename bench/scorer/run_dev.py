@@ -14,6 +14,7 @@ operator 2026-12-30). So no detector runs on files or labels that are not yet co
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
@@ -102,25 +103,47 @@ def _score_one(lf: LabelFile, policy: PolicySet, listing: bool = False) -> dict[
     return rep
 
 
-def uncommitted(paths: Sequence[Path]) -> list[str]:
-    """Files under ``paths`` that git reports as changed or untracked, sorted; a path outside any
-    git work tree (a temporary bench) has none."""
-    found: set[str] = set()
+GIT_SAFE_ENV = {  # ADR-0051 H1: no system or global config, no prompts
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_TERMINAL_PROMPT": "0",
+}
+GIT_SAFE_OPTS = ("-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}")
+
+
+def uncommitted(repo: Path, paths: Sequence[Path]) -> list[str]:
+    """Files under ``paths`` that git reports as changed or untracked, sorted. Git runs only from
+    ``repo``, never inside a corpus tree: a path outside ``repo`` (a fetched corpus, pinned by its
+    tree SHA-256) is not checked, and a ``repo`` outside any git work tree has none (ADR-0051)."""
+    top = repo.resolve()
+    rels = []
     for path in paths:
-        proc = subprocess.run(
-            ["git", "-C", str(path), "status", "--porcelain", "--untracked-files=all", "--", "."],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode == 0:
-            found.update(line[3:] for line in proc.stdout.splitlines() if line.strip())
-    return sorted(found)
+        try:
+            rels.append(path.resolve().relative_to(top).as_posix() or ".")
+        except ValueError:
+            continue  # outside the bench's repository: git never runs there
+    if not rels:
+        return []
+    proc = subprocess.run(
+        [
+            *("git", *GIT_SAFE_OPTS, "-C", str(top)),
+            *("status", "--porcelain", "--untracked-files=all"),
+            *("--", *sorted(set(rels))),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, **GIT_SAFE_ENV},
+    )
+    if proc.returncode != 0:
+        return []
+    return sorted({line[3:] for line in proc.stdout.splitlines() if line.strip()})
 
 
-def require_committed(files: Sequence[tuple[LabelFile, str]]) -> None:
+def require_committed(bench: Path, files: Sequence[tuple[LabelFile, str]]) -> None:
     """Refuse to score a set whose labelled corpora are not committed (ADR-0040 O5)."""
-    dirty = uncommitted([p for lf, _ in files for p in (lf.path.parent, lf.root) if p.is_dir()])
+    paths = [p for lf, _ in files for p in (lf.path.parent, lf.root) if p.is_dir()]
+    dirty = uncommitted(bench.parent, paths)
     if dirty:
         raise SystemExit(
             "run_dev: refusing: labelled corpora have uncommitted or untracked changes: "
@@ -175,7 +198,7 @@ def build(
         raise SystemExit(f"run_dev: refusing non-dev set {corpus_set}")
     policy = load_policy(policy_dir or default_policy_dir())
     files = _dev_files(bench) if corpus_set == "dev" else _remote_files(bench, corpus_set)
-    require_committed(files)  # ADR-0040 O5: no detector on uncommitted corpora
+    require_committed(bench, files)  # ADR-0040 O5: no detector on uncommitted corpora
     reports = [_score_one(lf, policy, listing) for lf, _ in files]
     if corpus_set in REMOTE_DEV_SETS:  # ADR-0014 O7: a dev set may name its repositories
         for rep, (lf, _) in zip(reports, files, strict=True):

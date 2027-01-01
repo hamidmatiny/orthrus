@@ -10,8 +10,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-
 from orthrus import __version__
 from orthrus.discover.static.agent_cli import SHELL_SUFFIXES, detect_code, detect_shell, load_clis
 from orthrus.discover.static.bound_loop import detect_bound_loops, load_bound
@@ -52,6 +50,7 @@ from orthrus.risk.classify import Taxonomy, builtin_tools, classify
 from orthrus.risk.score import Weights, band, decimal_1dp, score_agent
 from orthrus.safety.limits import Limits, ScanBudget
 from orthrus.safety.paths import WalkEntry, walk
+from orthrus.safety.validators import local_validator
 
 
 @dataclass
@@ -374,9 +373,7 @@ def build_inventory(result: ScanResult, policy: PolicySet, repo: str, as_of: str
 
 def validate_inventory(doc: object, schema_path: Path) -> None:
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    errors = sorted(
-        Draft202012Validator(schema).iter_errors(doc), key=lambda e: list(e.absolute_path)
-    )
+    errors = sorted(local_validator(schema).iter_errors(doc), key=lambda e: list(e.absolute_path))
     if errors:
         loc = "/".join(str(p) for p in errors[0].absolute_path) or "(root)"
         raise OrthrusError(f"inventory fails its schema at {loc}: {errors[0].message}")

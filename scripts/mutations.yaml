@@ -562,8 +562,8 @@
   check: S5
   description: repository tarballs extract nested archives into the corpus
   file: bench/corpora.py
-  find: "safe_extract(tarball, staging, limits, nested=False)"
-  replace: "safe_extract(tarball, staging, limits, nested=True)"
+  find: "safe_extract(tarball, staging, limits, nested=False,"
+  replace: "safe_extract(tarball, staging, limits, nested=True,"
   tests: [tests/bench/test_corpora.py]
 - id: M80
   check: P4-A5

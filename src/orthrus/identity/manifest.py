@@ -29,6 +29,7 @@ from orthrus.identity.keys import TrustedKey
 from orthrus.policy.loader import PolicySet
 from orthrus.report.canonical_json import canonicalize
 from orthrus.safety.limits import Limits, check_file_size, load_json
+from orthrus.safety.validators import local_validator
 
 JSON = dict[str, Any]
 FIELDS = ("kind", "name", "owner", "model", "tools", "permissions", "config_digests")
@@ -43,11 +44,9 @@ def _validator(
 ) -> jsonschema.Draft202012Validator:
     schema = json.loads((schemas / name).read_text(encoding="utf-8"))
     if defs is None:
-        return jsonschema.Draft202012Validator(schema)
+        return local_validator(schema)
     registry: Registry = Registry().with_resource(schema["$id"], Resource.from_contents(schema))
-    return jsonschema.Draft202012Validator(
-        {"$ref": f"{schema['$id']}#/$defs/{defs}"}, registry=registry
-    )
+    return local_validator({"$ref": f"{schema['$id']}#/$defs/{defs}"}, registry=registry)
 
 
 def validate(doc: Any, schemas: Path, name: str, defs: str | None = None) -> None:

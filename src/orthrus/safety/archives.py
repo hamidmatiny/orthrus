@@ -58,6 +58,12 @@ def _check_link(dest: Path, target: Path, member: tarfile.TarInfo) -> None:
         raise PathEscape(f"link escapes destination: {member.name!r} -> {member.linkname!r}")
 
 
+def _refuse_git(name: str) -> None:
+    """ADR-0051 H1: a member inside a ``.git`` directory, in any letter case, is refused."""
+    if any(part.lower() == ".git" for part in name.replace("\\", "/").split("/")):
+        raise PathEscape(f"git metadata member not allowed: {name!r}")
+
+
 def _copy(src: IO[bytes], target: Path, budget: _Budget) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("xb") as out:
@@ -71,14 +77,22 @@ def _is_archive_name(name: str) -> bool:
 
 
 def safe_extract(
-    archive: Path, dest: Path, limits: Limits, _depth: int = 1, *, nested: bool = True
+    archive: Path,
+    dest: Path,
+    limits: Limits,
+    _depth: int = 1,
+    *,
+    nested: bool = True,
+    forbid_git: bool = False,
 ) -> list[str]:
     """Extract ``archive`` into ``dest`` (created if missing). Returns extracted relpaths, sorted.
 
     Links, devices and FIFOs are never extracted; a link whose target escapes ``dest`` raises
     PathEscape. Archives inside the archive are extracted into ``<member>.d/`` while the
     nesting stays within ``max_archive_nesting``. With ``nested=False`` (a repository tarball,
-    ADR-0012 O8) inner archives stay ordinary files, exactly as in the repository.
+    ADR-0012 O8) inner archives stay ordinary files, exactly as in the repository. With
+    ``forbid_git`` (a corpus tarball, ADR-0051 H1) any member under a ``.git`` directory raises
+    PathEscape before anything of it is written.
     """
     if _depth > limits.max_archive_nesting:
         raise LimitExceeded("max_archive_nesting", f"nesting depth {_depth}")
@@ -90,6 +104,8 @@ def safe_extract(
     if zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive) as zf:
             for info in zf.infolist():
+                if forbid_git:
+                    _refuse_git(info.filename)
                 target = _member_target(dest, info.filename)
                 mode = info.external_attr >> 16
                 if stat.S_ISLNK(mode):
@@ -104,6 +120,8 @@ def safe_extract(
     elif tarfile.is_tarfile(archive):
         with tarfile.open(archive, "r:*") as tf:
             for member in tf:
+                if forbid_git:
+                    _refuse_git(member.name)
                 target = _member_target(dest, member.name)
                 if member.issym() or member.islnk():
                     _check_link(dest, target, member)

@@ -22,6 +22,7 @@ from jsonschema.exceptions import SchemaError
 
 from orthrus.errors import OrthrusError, PolicyError
 from orthrus.safety.limits import BOOTSTRAP, Limits, load_json, load_yaml
+from orthrus.safety.validators import local_validator
 
 _VERSION_RE = re.compile(r"^[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+$")
 _DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
@@ -116,7 +117,7 @@ def _validate_schema(data: Any, schema_file: Path, relpath: str) -> None:
         Draft202012Validator.check_schema(schema)
     except SchemaError as exc:
         raise PolicyError(f"{schema_file.name} is not a valid JSON Schema: {exc.message}") from exc
-    validator = Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+    validator = local_validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
     errors = sorted(validator.iter_errors(data), key=lambda e: list(e.absolute_path))
     if errors:
         first = errors[0]

@@ -20,6 +20,7 @@ from referencing.jsonschema import DRAFT4, DRAFT7
 
 from orthrus.errors import OrthrusError
 from orthrus.resources import schemas_dir
+from orthrus.safety.validators import local_validator
 
 PIN_FILE = "vendor.json"
 CYCLONEDX = "bom-1.7.schema.json"
@@ -74,8 +75,8 @@ def _validators(directory: Path) -> tuple[Validator, Validator]:
         sarif["id"], Resource.from_contents(sarif, DRAFT4)
     )
     return (
-        Draft7Validator(cdx, registry=registry),
-        Draft4Validator(sarif, registry=sarif_registry),
+        local_validator(cdx, Draft7Validator, registry=registry),
+        local_validator(sarif, Draft4Validator, registry=sarif_registry),
     )
 
 

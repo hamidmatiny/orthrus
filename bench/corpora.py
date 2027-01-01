@@ -153,7 +153,7 @@ def tree_sha256(root: Path, files: Iterable[str]) -> str:
 
 def extract_and_hash(tarball: Path, staging: Path, limits: Limits) -> tuple[str, str]:
     """Guarded extraction into ``staging``; returns (top folder, tree_sha256)."""
-    rels = safe_extract(tarball, staging, limits, nested=False)
+    rels = safe_extract(tarball, staging, limits, nested=False, forbid_git=True)
     tops = sorted(p.name for p in staging.iterdir())
     if len(tops) != 1 or not (staging / tops[0]).is_dir():
         raise FetchError(f"{tarball.name}: tarball does not hold exactly one top directory")

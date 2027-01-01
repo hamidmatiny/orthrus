@@ -19,6 +19,7 @@ from jsonschema import Draft202012Validator
 from orthrus.errors import OrthrusError
 from orthrus.safety.limits import BOOTSTRAP, Limits, check_file_size, load_yaml
 from orthrus.safety.paths import resolve_within
+from orthrus.safety.validators import local_validator
 
 BENCH = Path(__file__).resolve().parent
 SCHEMA_PATH = BENCH / "scorer" / "labels.schema.json"
@@ -99,7 +100,7 @@ class LabelFile:
 def _schema_validator() -> Draft202012Validator:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema)
+    return local_validator(schema)
 
 
 # dev2: ADR-0013; author_dev, author_holdout: ADR-0026; dev3: ADR-0039; fresh: ADR-0037 O5
