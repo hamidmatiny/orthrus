@@ -102,6 +102,27 @@
   5. Every release note says "aligned with", under the framing rule of BUILD_PROMPT §0.12, and makes none of the claims that rule forbids.
 - (b) Keep running recall rounds until A3 passes. Rejected by the operator: each round fitted to a scored draw spends that draw's independence, and the rounds could go on without end.
 
+### Implementation of O1(a) and O3(a) (2027-01-01, recorded before the code)
+
+- **A3 already adopted.** Amendment A3's text is in ADR-0003 since `47f0ca9` (2026-12-30), without F13. Nothing is added to it, and no floor changes.
+- **Freeze and salt.** `bench/freeze.py` names `detector-frozen-draw2`, and `scripts/select_fresh.py` uses the salt `orthrus-adr-0041-fresh-draw-2`, both committed before the tag and the capture (`340a91a`).
+- **What A3's labelling clause needs before any label:**
+  - The labels schema gains the agent-CLI `framework` values `qwen-code` and `kimi-cli`.
+  - The prompt template names them, names the six `model_provider` values of ADR-0050, adds `qwen` to the agent-CLI search list, and carries A3's sentence: an agent-CLI `framework` value for every agent-CLI launch, and `custom` only for hand-written loops.
+- **The request.** `bench/label_bot.py` sends `prompt.md`, as `scripts/fresh_kit.py kit` fills it from the template, followed by the files. Three passages of the template assume a ZIP and code execution, which the API request does not have. The script replaces exactly those three passages, and fails closed if any of them is not found exactly once. The rules and the output format are sent unchanged.
+  1. The two ZIP bullets under "The repository" become: the files are below, each line written as `<n>: <line>`, and the prefix is never part of an anchor.
+  2. Step 1 of "How to work" (unzip, strip the top folder) becomes: the paths are already relative to the repository root.
+  3. The self-check section asks for the same checks, done by reading the numbered lines rather than by running code, and says the mechanical check runs on the answer.
+- **The files.** The request carries every UTF-8 text file of the verified cached tree: no NUL byte, at most 1 MiB. Files under the directories the prompt tells the labeller to ignore are left out. Every file left out is listed by path at the end of the request, with its reason.
+- **Size.** The estimate is characters divided by four, because counting tokens through the API would send the repository. An estimate over 1,048,576 input tokens is refused, and the folder is left for hand labelling.
+- **The API.** The script calls `generateContent` for `gemini-3.8-flash`, with the key in the `x-goog-api-key` header and never in the URL.
+  - A follow-up re-sends the earlier turns as the conversation, then the new user turn.
+  - The follow-up text is either the checker's own message (`check.txt`) or the architect's questions (`questions.md`, questions only).
+  - The script refuses to run while `architect_relabel.md` exists, because that file edits labels, which draw #2 forbids.
+- **The answers.** `answer.md` keeps every answer in order, each after a turn marker line (`<!-- label_bot turn N -->`). The checker reads the last turn only, and it still rejects a turn that has more than one JSON block. An `answer.md` without markers is read whole, as before.
+- **The log.** It is kept at `~/.cache/orthrus/label_bot.log`. Each line holds the UTC time, the folder, the request's bytes and estimated tokens, the HTTP status and the model version. The key never appears in it.
+- **Without `--send`** nothing goes on the network. The script prints, per folder, what it would send: the file count, the files left out, the bytes and the estimated tokens.
+
 ## Decision
 
 Adopt O1(a), O2(a) (Amendment A3, without F13), O3(a) and O4(a) (operator, 2026-12-30).

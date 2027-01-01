@@ -39,7 +39,7 @@
           "claude-agent-sdk", "pydantic-ai", "smolagents", "strands", "agent-framework", "autogen",
           "semantic-kernel", "vercel-ai", "mastra", "langchain4j", "spring-ai", "langchaingo", "custom",
           "claude-desktop", "claude-code", "cursor", "vscode", "copilot-cli", "codex", "gemini-cli",
-          "antigravity", "kiro", "cline", "zed", "devin",
+          "antigravity", "qwen-code", "kimi-cli", "kiro", "cline", "zed", "devin",
           "claude-code-action", "codex-action", "run-gemini-cli", "copilot-coding-agent",
           "bedrock-agents", "bedrock-agentcore", "vertex-agent-engine"
         ]},

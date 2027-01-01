@@ -47,6 +47,8 @@ CORPUS = "fresh"
 RELABEL = "architect_relabel.md"
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 _JSON_BLOCK = re.compile(r"^```json[ \t]*\n(.*?)^```[ \t]*$", re.DOTALL | re.MULTILINE)
+# ADR-0041: the marker bench/label_bot.py writes before each answer in answer.md.
+TURN_RE = re.compile(r"^<!-- label_bot turn [0-9]+ -->$", re.MULTILINE)
 
 
 class KitError(Exception):
@@ -114,9 +116,16 @@ def make_kit(entries: list[Entry], out: Path, cache: Path, template: str) -> lis
     return made
 
 
+def last_turn(answer: str) -> str:
+    """ADR-0041: ``answer.md`` written by ``bench/label_bot.py`` holds every answer, each after
+    a turn marker; only the last answer counts. An answer without markers is read whole."""
+    parts = TURN_RE.split(answer)
+    return parts[-1]
+
+
 def extract_json(answer: str) -> str:
-    """The text of the single ```json block in the answer."""
-    blocks = _JSON_BLOCK.findall(answer)
+    """The text of the single ```json block in the answer's last turn."""
+    blocks = _JSON_BLOCK.findall(last_turn(answer))
     if len(blocks) != 1:
         raise KitError(
             f"the answer must contain exactly one ```json block; it contains {len(blocks)}"

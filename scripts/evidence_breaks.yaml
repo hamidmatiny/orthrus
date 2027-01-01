@@ -9100,3 +9100,147 @@
   find: "FREEZE_TAG = \"detector-frozen-draw2\""
   replace: "FREEZE_TAG = \"detector-frozen-phase13\""
   tests: [tests/meta/test_detector_freeze.py]
+- id: E1493
+  description: "ADR-0041: a missing delivery passage is skipped instead of refused"
+  file: bench/label_bot.py
+  find: "        if n != 1:\n"
+  replace: "        if n > 1:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1494
+  description: "ADR-0041: the key is not scrubbed from replies, errors and the log"
+  file: bench/label_bot.py
+  find: "    return text.replace(key, \"[key]\") if key else text\n"
+  replace: "    return text\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1495
+  description: "ADR-0041: the key is put in the request URL"
+  file: bench/label_bot.py
+  find: "    url = ENDPOINT.format(model=MODEL)\n"
+  replace: "    url = ENDPOINT.format(model=MODEL) + \"?key=\" + key\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1496
+  description: "ADR-0041: the run sends without --send"
+  file: bench/label_bot.py
+  find: "        if not args.send:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1497
+  description: "ADR-0041 O4(a): a 429 is retried without waiting for RetryInfo"
+  file: bench/label_bot.py
+  find: "                sleep(delay)\n"
+  replace: "                sleep(0)\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1498
+  description: "ADR-0041 O4(a): the daily quota is waited out instead of stopping"
+  file: bench/label_bot.py
+  find: "            if per_day:\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1499
+  description: "ADR-0041 O4(a): an input over the token limit is sent"
+  file: bench/label_bot.py
+  find: "if tokens > INPUT_LIMIT else \"\""
+  replace: "if False else \"\""
+  tests: [tests/bench/test_label_bot.py]
+- id: E1500
+  description: "ADR-0041 O3(a): a follow-up drops the earlier follow-up turns"
+  file: bench/label_bot.py
+  find: "            turns.append({\"role\": \"user\", \"parts\": [{\"text\": followups[i]}]})\n"
+  replace: "            pass\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1501
+  description: "ADR-0041 O3(a): the checker reads the first turn of answer.md, not the last"
+  file: scripts/fresh_kit.py
+  find: "    return parts[-1]\n"
+  replace: "    return parts[0]\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1502
+  description: "ADR-0041 O3(a): the architect_relabel path is allowed for draw #2"
+  file: bench/label_bot.py
+  find: "        if (bench / \"fresh\" / RELABEL).exists():\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1503
+  description: "ADR-0041 O3(a): a folder with an answer is sent its first request again"
+  file: bench/label_bot.py
+  find: "            if args.follow_up is None and has_answer:\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1504
+  description: "ADR-0041 O3(a): a passing folder is sent a check follow-up"
+  file: bench/label_bot.py
+  find: "        if follow_up == \"check\" and text.strip() == \"pass\":\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1505
+  description: "ADR-0041: files under the ignored directories are sent"
+  file: bench/label_bot.py
+  find: "        if any(part in IGNORED_DIRS for part"
+  replace: "        if any(part in () for part"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1506
+  description: "ADR-0041: files with a NUL byte are sent as text"
+  file: bench/label_bot.py
+  find: "        if b\"\\0\" in data:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1507
+  description: "ADR-0003 A3: the schema lacks the qwen-code and kimi-cli framework values"
+  file: bench/scorer/labels.schema.json
+  find: "\"antigravity\", \"qwen-code\", \"kimi-cli\", \"kiro\""
+  replace: "\"antigravity\", \"kiro\""
+  tests: [tests/bench/test_label_bot.py]
+- id: E1508
+  description: "ADR-0041: the request numbers lines from 0, not as the anchor check does"
+  file: bench/label_bot.py
+  find: "enumerate(lines, start=1)"
+  replace: "enumerate(lines, start=0)"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1509
+  description: "ADR-0041 O3(a): labeller.json does not count the requests"
+  file: bench/label_bot.py
+  find: "    meta[\"request_count\"] = len(meta[\"requests\"])\n"
+  replace: "    meta[\"request_count\"] = 0\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1510
+  description: "ADR-0041: --send goes on without GEMINI_API_KEY"
+  file: bench/label_bot.py
+  find: "        if not key:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1511
+  description: "ADR-0037 O5: the labelling script imports a scorer"
+  file: bench/label_bot.py
+  find: "from bench.labels import read_lines\n"
+  replace: "from bench.labels import read_lines\nfrom bench.scorer import deltas as _unused  # noqa: F401\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1512
+  description: "ADR-0041: a Google-API-key-shaped string lands in a tracked file"
+  file: tests/bench/test_label_bot.py
+  find: "KEY = \"AIza\" + \"Q7testkeyZZ9\" * 3"
+  replace: "KEY = \"AIza\x517testkeyZZ9Q7testkeyZZ9Q7testkeyZZ9\""  # \x51 is Q, so this file holds no key-shaped string
+  tests: [tests/bench/test_label_bot.py]
+- id: E1513
+  description: "ADR-0041 O3(a): the request time is not the server's Date header"
+  file: bench/label_bot.py
+  find: "        return parsedate_to_datetime(date).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n"
+  replace: "        return \"unknown\"\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1514
+  description: "ADR-0041 O4(a): a 429 without RetryInfo is retried at once"
+  file: bench/label_bot.py
+  find: "            if delay is not None and attempt == 1 and delay <= MAX_WAIT_SECONDS:\n"
+  replace: "            if attempt == 1 and (delay := delay or 0.0) <= MAX_WAIT_SECONDS:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1515
+  description: "ADR-0041 O4(a): a 429 after the RetryInfo wait is waited out again"
+  file: bench/label_bot.py
+  find: "    for attempt in (1, 2):\n"
+  replace: "    for attempt in (1, 1, 2):\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1516
+  description: "ADR-0041: the API prompt still asks for a self-check with code"
+  file: bench/label_bot.py
+  find: "        \"## Before you answer: self-check\\n\\nYou cannot run code here."
+  replace: "        \"## Before you answer: self-check with code\\n\\nYou cannot run code here."
+  tests: [tests/bench/test_label_bot.py]
