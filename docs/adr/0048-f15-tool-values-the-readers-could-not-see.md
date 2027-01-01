@@ -32,6 +32,13 @@ An **empty collection stays empty**: a collection literal with no elements (`[]`
 
 **Not covered, and reported as missed:** tools set on the options object after it is built (`options.ChatOptions!.Tools = [tool]` on a later line is read today only where the value is already literal), options built in another function or passed in as a parameter, `AIContextProviders` (no documented tools), and tools that only a callee's return value reveals.
 
+*Readings made while writing the code (recorded 2026-12-31, before F15 was scored):*
+- **Collections are policy data.** The collection constructors are `collection_constructor` entries in `policy/surfaces/scope.yaml` (Python `list`, `tuple`, `set`, `frozenset`, `dict`; C# `List`, `HashSet`, `Collection`, `LinkedList`; Java `ArrayList`, `LinkedList`, `HashSet`, `ArrayDeque`; TypeScript `Array`, `Set`, `Map`). A call to any other name with no arguments (`get_tools()`, `new ToolSet()`) still counts as tools, so a tools object built by a constructor is not lost.
+- **Names.** A chain is named by its first call (`workflow.CreateTools`, reported as the tool `CreateTools`); a spread by what it spreads (`[.. mcpTools.Cast<AITool>()]` gives `Cast`, the first call of the spread chain). Tool names keep the last dotted segment, as before.
+- **Where the empty rule applies.** It applies to a tools option's own value, in every place a signature reads tools: keyword tools (`tool_keys`), a positional tools argument, member paths (`tool_paths`), tools options and fluent `.tools(...)` chain arguments. A constructor inside a list (`[new WeatherTool()]`) is a tool, not an empty collection.
+- **`FileAccessStore = null`** reads as no value and adds no tools.
+- **The Python keyword path already counted** any non-empty value as tools (R16's finding), so for Python F15 changes only names and the empty-constructor case.
+
 ## Why the rule is not fitted to the repository that motivated it
 
 - It names no repository, file or project type. The call/chain/spread reading makes the tree-sitter reader do what the Python reader already does for `tools=w.create_tools()`, and applies it to every signature in every language.

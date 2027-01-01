@@ -34,6 +34,9 @@ class Scope:
     host_modules: tuple[tuple[str, str], ...] = ()  # ADR-0021: (module prefix, provider)
     host_calls: tuple[tuple[str, str], ...] = ()  # ADR-0021: (callee last segment, provider)
     tool_factories: tuple[ToolFactory, ...] = ()  # ADR-0021
+    # ADR-0048 F15: (language, type name) of collection constructors; with no arguments and no
+    # elements they are an empty tools value.
+    collections: frozenset[tuple[str, str]] = frozenset()
 
     @classmethod
     def from_policy(cls, policy: PolicySet) -> Scope:
@@ -81,7 +84,12 @@ class Scope:
                 )
                 for e in of("tool_factory")
             ),
+            collections=frozenset((e["language"], e["name"]) for e in of("collection_constructor")),
         )
+
+    def empty_collections(self, language: str) -> frozenset[str]:
+        """ADR-0048 F15: the collection type names of ``language``."""
+        return frozenset(name for lang, name in self.collections if lang == language)
 
     def is_test(self, relpath: str) -> bool:
         p = PurePosixPath(relpath)

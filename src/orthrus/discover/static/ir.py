@@ -28,6 +28,9 @@ class Value:
     # literal text (a TS template's text is already in ``strings``).
     interpolated: tuple[str, ...] = ()
     template: str = ""
+    # ADR-0048 F15: the callee's last name, generics dropped, when the value is a call or a
+    # constructor with no arguments, no elements and no members (``list()``, ``new List<T>()``).
+    bare_call: str = ""
 
     @property
     def is_nonempty(self) -> bool:
@@ -39,6 +42,17 @@ class Value:
         for part in path.split("."):
             v = next((m for k, m in v.members if k == part), None) if v is not None else None
         return v
+
+
+@dataclass(frozen=True)
+class ObjectBind:
+    """ADR-0048 F15: in one function (``scope``), a local bound to an object literal or
+    initializer (``var o = new Options { A = x }``) at ``line``."""
+
+    scope: int
+    name: str
+    line: int
+    value: Value
 
 
 @dataclass(frozen=True)
@@ -196,6 +210,13 @@ class FileIR:
     dispatches: list[Dispatch] = field(default_factory=list)  # ADR-0042
     classes: dict[str, ClassDef] = field(default_factory=dict)  # ADR-0043: first of each name
     arrays: list[ArrayBind] = field(default_factory=list)  # ADR-0045 F12a
+    objects: list[ObjectBind] = field(default_factory=list)  # ADR-0048 F15
+
+    def local_object(self, scope: int, name: str, line: int) -> Value | None:
+        """The object literal last bound to local ``name`` before ``line`` in the same function
+        (ADR-0048 F15); None when there is none. Other functions' locals are never read."""
+        found = [o for o in self.objects if o.scope == scope and o.name == name and o.line < line]
+        return max(found, key=lambda o: o.line).value if found else None
 
     def bind(self, name: str, values: tuple[str, ...]) -> None:
         last = name.rsplit(".", 1)[-1]

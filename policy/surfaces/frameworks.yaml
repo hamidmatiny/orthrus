@@ -10,7 +10,7 @@
 # model_arg_index (positional model string): ADR-0021.
 # Only APIs verified in ADR-0001 Appendix A (A.2, A.10), or in a later ADR, appear here. Raw SDK tool loops moved to
 # surfaces/raw_sdks.yaml (ADR-0015).
-policy_version: "2026.12.30-1"
+policy_version: "2026.12.31-1"
 entries:
   # ---------------------------------------------------------------- Python (stdlib ast)
   - id: py-openai-agents
@@ -372,6 +372,9 @@ entries:
     implies_loop: true
     builtin_actions: true
     builtin_off: [DisableWebSearch, DisableFileMemory, DisableTodoProvider, DisableAgentModeProvider, DisableAgentSkillsProvider]
+    # ADR-0048 F15: FileAccessStore, when set, adds the FileAccessProvider's file access tools
+    # (HarnessAgentOptions.cs L260-L270 and FileAccessProvider.cs L18-L42 at ad78075).
+    tool_options: [{path: FileAccessStore, tool: file_access}]
     source: {url: "https://github.com/microsoft/agent-framework/blob/main/dotnet/src/Microsoft.Agents.AI.Harness/HarnessAgentOptions.cs", accessed: "2026-12-11"}
   - id: cs-semantic-kernel-agent
     language: csharp

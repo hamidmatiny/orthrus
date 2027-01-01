@@ -147,6 +147,14 @@ def _argument(node: ast.AST) -> Value:
     return replace(value_of(node), ref=ref or "", contains=contained(node), values=values)
 
 
+def _first_call(node: ast.Call) -> str | None:
+    """ADR-0048 F15: a call chain's first call (``a.b().c()`` -> ``a.b``)."""
+    func = node.func
+    while isinstance(func, ast.Attribute) and isinstance(func.value, ast.Call):
+        func = func.value.func
+    return dotted(func)
+
+
 def value_of(node: ast.AST) -> Value:
     if isinstance(node, ast.List | ast.Tuple | ast.Set):
         if not node.elts:
@@ -154,7 +162,8 @@ def value_of(node: ast.AST) -> Value:
         idents: list[str] = []
         strings: list[str] = []
         for elt in node.elts:
-            sub = value_of(elt)
+            # ADR-0048 F15: a spread ([*tools]) reads as what it spreads
+            sub = value_of(elt.value if isinstance(elt, ast.Starred) else elt)
             idents += sub.identifiers
             strings += sub.strings
         return Value(identifiers=tuple(idents), strings=tuple(strings))
@@ -176,10 +185,11 @@ def value_of(node: ast.AST) -> Value:
     if isinstance(node, ast.Constant) and isinstance(node.value, bool):
         return Value(truth=node.value)  # ADR-0029 O5: `needs_approval=True`
     if isinstance(node, ast.Call):
-        name = dotted(node.func)
+        name = dotted(node.func) or _first_call(node)
         inner = [value_of(a) for a in node.args]
         call_idents = tuple(i for v in inner for i in v.identifiers)
-        return Value(identifiers=call_idents or ((name,) if name else ()))
+        bare = (name or "").rsplit(".", 1)[-1] if not node.args and not node.keywords else ""
+        return Value(identifiers=call_idents or ((name,) if name else ()), bare_call=bare)
     name = dotted(node)
     return Value(identifiers=(name,) if name else ())
 

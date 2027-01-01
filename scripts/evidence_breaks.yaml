@@ -1260,7 +1260,7 @@
 - id: E200
   description: an empty tools list counts as tools bound
   file: src/orthrus/discover/static/frameworks.py
-  find: "        if v is not None and v.is_nonempty:\n            found = True\n            source"
+  find: "        if v is not None and _filled(v, empty):\n            found = True\n            source"
   replace: "        if v is not None:\n            found = True\n            source"
   tests: [tests/discover/test_frameworks.py]
 - id: E201
@@ -3235,8 +3235,8 @@
 - id: E528
   description: C# object initializers lose their members
   file: src/orthrus/discover/static/ts_front.py
-  find: "            return Value(identifiers=call_idents or ((callee,) if callee else ()), members=members)\n"
-  replace: "            return Value(identifiers=call_idents or ((callee,) if callee else ()))\n"
+  find: "                members=members,\n                bare_call=bare,\n"
+  replace: "                bare_call=bare,\n"
   tests: [tests/discover/test_agent_framework_lc4j.py]
 - id: E529
   description: a missing member path part keeps the value found so far
@@ -3259,7 +3259,7 @@
 - id: E532
   description: a value at a tool path binds tools even when it is an empty list
   file: src/orthrus/discover/static/frameworks.py
-  find: "            if at is not None and at.is_nonempty and (at.identifiers or at.strings or at.keys):\n"
+  find: "            if at is not None and _filled(at, empty) and (at.identifiers or at.strings or at.keys):\n"
   replace: "            if at is not None:\n"
   tests: [tests/discover/test_agent_framework_lc4j.py]
 - id: E533
@@ -8480,3 +8480,111 @@
   find: "            return []  # not nbformat: the cell is left out\n"
   replace: "            pass\n"
   tests: [tests/discover/test_notebook.py]
+- id: E1390
+  description: "F15: the tree-sitter reader gives a call chain no name"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "        cur: Node | None = self.receiver_call(node)\n        while cur is not None:\n            name = self.dotted(self.callee_node(cur))\n"
+  replace: "        cur: Node | None = None\n        while cur is not None:\n            name = self.dotted(self.callee_node(cur))\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1391
+  description: "F15: a spread is not read through (tree-sitter)"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            \"spread_element\",  # ADR-0048 F15: [.. tools], [...tools]\n"
+  replace: ""
+  tests: [tests/discover/test_tool_values.py]
+- id: E1392
+  description: "F15: a member of a local options variable is not followed"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            local = ir.local_object(call.scope, base, call.line_start) if base else None\n"
+  replace: "            local = None\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1393
+  description: "F15: a local assigned after the call is read"
+  file: src/orthrus/discover/static/ir.py
+  find: "o.scope == scope and o.name == name and o.line < line]"
+  replace: "o.scope == scope and o.name == name]"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1394
+  description: "F15: a local in another function is followed"
+  file: src/orthrus/discover/static/ir.py
+  find: "if o.scope == scope and o.name == name and o.line < line]"
+  replace: "if o.name == name and o.line < line]"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1395
+  description: "F15: FileAccessStore is not a tools option"
+  file: policy/surfaces/frameworks.yaml
+  find: "    tool_options: [{path: FileAccessStore, tool: file_access}]\n"
+  replace: ""
+  tests: [tests/discover/test_tool_values.py]
+- id: E1396
+  description: "F15: a null FileAccessStore counts as tools"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "                and (at.identifiers or at.strings or at.members)\n"
+  replace: ""
+  tests: [tests/discover/test_tool_values.py]
+- id: E1397
+  description: "F15: AIContextProviders is read as a tools option"
+  file: policy/surfaces/frameworks.yaml
+  find: "    tool_options: [{path: FileAccessStore, tool: file_access}]\n"
+  replace: "    tool_options: [{path: FileAccessStore, tool: file_access}, {path: AIContextProviders, tool: context}]\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1398
+  description: "F15: an empty collection constructor counts as tools"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "    return v is not None and v.is_nonempty and not (v.bare_call and v.bare_call in empty)\n"
+  replace: "    return v is not None and v.is_nonempty\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1399
+  description: "F15: a tool path counts whatever its value (an empty literal included)"
+  file: src/orthrus/discover/static/frameworks.py
+  find: "            if at is not None and _filled(at, empty) and (at.identifiers or at.strings or at.keys):\n"
+  replace: "            if at is not None:\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1400
+  description: "F15: every C# constructor is treated as empty (elements ignored)"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "            bare = callee.rsplit(\".\", 1)[-1] if callee and not arg_nodes and not parts else \"\"\n"
+  replace: "            bare = callee.rsplit(\".\", 1)[-1] if callee else \"\"\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1401
+  description: "F15: every Python call is treated as bare (arguments ignored)"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        bare = (name or \"\").rsplit(\".\", 1)[-1] if not node.args and not node.keywords else \"\"\n"
+  replace: "        bare = (name or \"\").rsplit(\".\", 1)[-1]\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1402
+  description: "F15: the Python reader gives a call chain no name"
+  file: src/orthrus/discover/static/python_front.py
+  find: "    while isinstance(func, ast.Attribute) and isinstance(func.value, ast.Call):\n        func = func.value.func\n    return dotted(func)\n"
+  replace: "    return None\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1403
+  description: "F15: a spread is not read through (Python)"
+  file: src/orthrus/discover/static/python_front.py
+  find: "            sub = value_of(elt.value if isinstance(elt, ast.Starred) else elt)\n"
+  replace: "            sub = value_of(elt)\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1404
+  description: "F15: an empty Python list literal counts as tools"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        if not node.elts:\n            return Value(empty=True)\n"
+  replace: "        if not node.elts:\n            return Value()\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1405
+  description: "F15: the Python bare call is never set (list() counts as tools)"
+  file: src/orthrus/discover/static/python_front.py
+  find: "        return Value(identifiers=call_idents or ((name,) if name else ()), bare_call=bare)\n"
+  replace: "        return Value(identifiers=call_idents or ((name,) if name else ()))\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1406
+  description: "F15: C# collection initializer elements are not read"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "                identifiers=call_idents + elems or ((callee,) if callee else ()),\n"
+  replace: "                identifiers=call_idents or ((callee,) if callee else ()),\n"
+  tests: [tests/discover/test_tool_values.py]
+- id: E1407
+  description: "F15: locals bound to object literals are not recorded"
+  file: src/orthrus/discover/static/ts_front.py
+  find: "    front.objects(tree.root_node)  # ADR-0048 F15\n"
+  replace: ""
+  tests: [tests/discover/test_tool_values.py]

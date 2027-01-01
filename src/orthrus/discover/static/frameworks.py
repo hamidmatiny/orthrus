@@ -42,6 +42,8 @@ class Signature:
     builtin_off: tuple[str, ...] = ()  # ADR-0019: all literally true turns built-ins off
     handoff_keys: tuple[str, ...] = ()  # ADR-0021: bind like tool keys; entries are not tools
     model_arg_index: int | None = None  # ADR-0021: positional model string
+    # ADR-0048 F15: (member path, tool name) of options the vendor documents as adding tools
+    tool_options: tuple[tuple[str, str], ...] = ()
 
     @classmethod
     def from_entry(cls, e: Mapping[str, Any]) -> Signature:
@@ -70,6 +72,7 @@ class Signature:
             builtin_off=t("builtin_off"),
             handoff_keys=t("handoff_keys"),
             model_arg_index=e.get("model_arg_index"),
+            tool_options=tuple((o["path"], o["tool"]) for o in e.get("tool_options", ())),
         )
 
 
@@ -127,13 +130,39 @@ def tool_names(values: Sequence[Value]) -> tuple[str, ...]:
     return tuple(sorted(n for n in names if n))
 
 
-def bound_tools(sig: Signature, call: Call, ir: FileIR) -> tuple[bool, tuple[ToolRef, ...]]:
-    """Does this call bind tools under the signature, and which (names as declared)?"""
+def _member(v: Value, path: str, call: Call, ir: FileIR) -> Value | None:
+    """The value at a dotted member path, where a member written as ``local.Name`` is read from
+    the object literal bound to ``local`` earlier in the same function (ADR-0048 F15)."""
+    cur: Value | None = v
+    for part in path.split("."):
+        if cur is None:
+            return None
+        nxt = next((m for k, m in cur.members if k == part), None)
+        if nxt is not None and not nxt.members and len(nxt.identifiers) == 1:
+            base, _, attr = nxt.identifiers[0].rpartition(".")
+            local = ir.local_object(call.scope, base, call.line_start) if base else None
+            if local is not None and "." not in base:
+                nxt = next((m for k, m in local.members if k == attr), nxt)
+        cur = nxt
+    return cur
+
+
+def _filled(v: Value | None, empty: frozenset[str]) -> bool:
+    """A tools value that is not empty: not ``[]``, and not a collection constructor called with
+    no arguments and no elements (ADR-0048 F15)."""
+    return v is not None and v.is_nonempty and not (v.bare_call and v.bare_call in empty)
+
+
+def bound_tools(
+    sig: Signature, call: Call, ir: FileIR, empty: frozenset[str] = frozenset()
+) -> tuple[bool, tuple[ToolRef, ...]]:
+    """Does this call bind tools under the signature, and which (names as declared)?
+    ``empty``: the file language's collection constructors (ADR-0048 F15)."""
     found = False
     tools: list[ToolRef] = []
     for key in sig.tool_keys:
         v = call.keys.get(key)
-        if v is not None and v.is_nonempty:
+        if v is not None and _filled(v, empty):
             found = True
             source = "mcp_server" if "mcp" in key.lower() else "function"
             tools += [ToolRef(n, source) for n in tool_names([v])]
@@ -143,19 +172,30 @@ def bound_tools(sig: Signature, call: Call, ir: FileIR) -> tuple[bool, tuple[Too
             found = True
     if sig.tool_arg_index is not None and len(call.args) > sig.tool_arg_index:
         v = call.args[sig.tool_arg_index]
-        if v.is_nonempty and (v.identifiers or v.strings or v.keys):
+        if _filled(v, empty) and (v.identifiers or v.strings or v.keys):
             found = True
             tools += [ToolRef(n, "function") for n in tool_names([v])]
     for path in sig.tool_paths:
         for v in (*call.args, *call.keys.values()):
-            at = v.member(path)
-            if at is not None and at.is_nonempty and (at.identifiers or at.strings or at.keys):
+            at = _member(v, path, call, ir)
+            if at is not None and _filled(at, empty) and (at.identifiers or at.strings or at.keys):
                 found = True
                 tools += [ToolRef(n, "function") for n in tool_names([at])]
+    for path, name in sig.tool_options:  # ADR-0048 F15: options documented as adding tools
+        for v in (*call.args, *call.keys.values()):
+            at = _member(v, path, call, ir)
+            # a null literal reads as nothing: no names, strings, keys or members
+            if (
+                at is not None
+                and _filled(at, empty)
+                and (at.identifiers or at.strings or at.members)
+            ):
+                found = True
+                tools.append(ToolRef(name, "builtin"))
     if sig.kind == "chain":
         for m in sig.chain_methods:
             v = call.chain_args.get(m)
-            if m in call.chain and v is not None and v.is_nonempty:
+            if m in call.chain and v is not None and _filled(v, empty):
                 found = True
                 tools += [ToolRef(n, "function") for n in tool_names([v])]
     if sig.tool_method_decorators and call.assigned:
@@ -291,7 +331,7 @@ def detect_frameworks(
             has_tools = False
             tools: tuple[ToolRef, ...] = ()
             for c in sites:
-                found, refs = bound_tools(sig, c, ir)
+                found, refs = bound_tools(sig, c, ir, scope.empty_collections(ir.language))
                 has_tools = has_tools or found
                 tools = (*tools, *resolve_tools(refs, c, ir, scope.tool_factories))
             tools = tuple(sorted(set(tools), key=lambda t: (t.name, t.source)))

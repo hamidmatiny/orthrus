@@ -29,6 +29,7 @@ from orthrus.discover.static.ir import (
     FileIR,
     FuncDef,
     NameMap,
+    ObjectBind,
     Value,
     resolve,
 )
@@ -290,10 +291,20 @@ class _Front:
                 strings += sub.strings
             return Value(identifiers=tuple(idents), strings=tuple(strings))
         if node.type in self.lang.calls:
-            inner = [self.value_of(a) for a in self.arg_nodes(node)]
+            arg_nodes = self.arg_nodes(node)
+            inner = [self.value_of(a) for a in arg_nodes]
             call_idents = tuple(i for v in inner for i in v.identifiers)
-            callee = self.dotted(self.callee_node(node))
+            callee = self.dotted(self.callee_node(node)) or self.first_call(node)
             init = node.child_by_field_name("initializer")
+            parts = [c for c in (init.named_children if init is not None else [])]
+            # ADR-0048 F15: a collection initializer's elements (new List<T> { a, b })
+            elems = tuple(
+                i
+                for c in parts
+                if c.type not in ("assignment_expression", "comment")
+                for i in self.value_of(c).identifiers
+            )
+            bare = callee.rsplit(".", 1)[-1] if callee and not arg_nodes and not parts else ""
             members = tuple(  # C# object initializer: new Options { A = x, B = new C { … } }
                 (_text(left), self.value_of(right))
                 for c in (init.named_children if init is not None else [])
@@ -301,7 +312,11 @@ class _Front:
                 and (left := c.child_by_field_name("left")) is not None
                 and (right := c.child_by_field_name("right")) is not None
             )
-            return Value(identifiers=call_idents or ((callee,) if callee else ()), members=members)
+            return Value(
+                identifiers=call_idents + elems or ((callee,) if callee else ()),
+                members=members,
+                bare_call=bare,
+            )
         if node.type in (
             "literal_element",
             "expression_element",
@@ -310,6 +325,7 @@ class _Front:
             "parenthesized_expression",
             "await_expression",
             "unary_expression",
+            "spread_element",  # ADR-0048 F15: [.. tools], [...tools]
         ):
             kids = [
                 c
@@ -355,6 +371,16 @@ class _Front:
             or target.child_by_field_name("field")
         )
         return f"<expr>.{_text(member)}" if member is not None else None
+
+    def first_call(self, node: Node) -> str | None:
+        """ADR-0048 F15: a call chain's first named call (``a.B().C()`` -> ``a.B``)."""
+        cur: Node | None = self.receiver_call(node)
+        while cur is not None:
+            name = self.dotted(self.callee_node(cur))
+            if name:
+                return name
+            cur = self.receiver_call(cur)
+        return None
 
     def receiver_call(self, node: Node) -> Node | None:
         """The call this call is chained on (a.b().c() -> a.b()), if any."""
@@ -844,6 +870,24 @@ class _Front:
                 if items:
                     self.ir.arrays.append(ArrayBind(scope, func, _text(obj), line, items, False))
 
+    def objects(self, root: Node) -> None:
+        """ADR-0048 F15: locals bound to an object literal or initializer, per function."""
+        for n in _walk(root):
+            if n.type not in ("variable_declarator", "assignment_expression"):
+                continue
+            target = n.child_by_field_name("name") or n.child_by_field_name("left")
+            value = n.child_by_field_name("value") or n.child_by_field_name("right")
+            if value is None and target is not None:  # C#: name, then the value
+                value = next((c for c in reversed(n.named_children) if c != target), None)
+            if target is None or value is None or target.type != "identifier":
+                continue
+            bound = self.value_of(value)
+            if bound.members:
+                line = n.start_point[0] + 1
+                self.ir.objects.append(
+                    ObjectBind(self.scope_of.get(n.id, 0), _text(target), line, bound)
+                )
+
     def own(self, node: Node) -> Iterator[Node]:
         """One function body's nodes (or the module's), not entering nested functions."""
         stack = list(node.children)
@@ -1238,6 +1282,7 @@ def parse_tree_sitter(source: bytes, path: str) -> FileIR | None:
     front.imports(tree.root_node)
     front.calls(tree.root_node)
     front.facts(tree.root_node)
+    front.objects(tree.root_node)  # ADR-0048 F15
     front.classes(tree.root_node)  # ADR-0043 F11a
     _Dispatches(front).record(tree.root_node)  # ADR-0042
     return ir
