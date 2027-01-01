@@ -6,7 +6,7 @@
 #   multiple: every following word up to the next flag is a value.
 # kind manifest: a plugin manifest at `manifest` (any depth); `field` holds a path or an array;
 #   paths resolve against the plugin root, the folder that holds the manifest's folder.
-policy_version: "2026.12.31-1"
+policy_version: "2026.12.31-2"
 entries:
   - id: claude-cli-mcp-config
     kind: cli_flag
@@ -35,4 +35,4 @@ entries:
     manifest: .cursor-plugin/plugin.json
     field: mcpServers
     client: cursor
-    source: {url: "https://docs.grok.com/build/agents-window/reference/plugins", accessed: "2026-12-31"}
+    source: {url: "https://github.com/cursor/plugins/blob/6806285baa693aa11896f68bdb1b9d12d54ff779/schemas/plugin.schema.json", accessed: "2026-12-31"}
