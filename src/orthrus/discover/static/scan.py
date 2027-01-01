@@ -24,6 +24,7 @@ from orthrus.discover.static.k8s import detect_k8s, load_k8s
 from orthrus.discover.static.mcp import ClientSpec, detect_mcp, detect_mcp_as, load_clients
 from orthrus.discover.static.mcp_refs import Reference, load_refs, manifest_refs, shell_refs
 from orthrus.discover.static.notebook import read_notebook
+from orthrus.discover.static.own_cli import Library, own_cli
 from orthrus.discover.static.python_front import parse_python
 from orthrus.discover.static.raw_sdk import detect_indirect_loops, detect_raw_loops, load_raw
 from orthrus.discover.static.scope import Scope
@@ -153,6 +154,16 @@ def scan(root: Path, policy: PolicySet, *, continue_on_limit: bool = False) -> S
     taxonomy = Taxonomy.from_policy(policy)
     walked = walk(root, limits, ScanBudget(limits))
     result = ScanResult(skipped=list(walked.skipped))
+    # ADR-0049 F16: the repository's own agent CLI joins the policy's CLIs
+    own = own_cli(
+        walked.entries,
+        lambda rel: scope.is_vendored(rel) or scope.is_test(rel),
+        clis,
+        [Library(s.id, s.provider, s.imports) for s in raw.sdks if s.language == "java"]
+        + [Library(s.id, s.provider or "unknown", s.imports) for s in sigs if s.language == "java"],
+    )
+    if own is not None:
+        clis = (*clis, own)
     owner_files: dict[str, bytes] = {}
     from_code: set[int] = set()  # ids of findings classified with their file's IR
     yaml_candidates: list[tuple[str, bytes]] = []

@@ -8606,3 +8606,99 @@
   find: "    line = scoring_runs.record(bench, out)  # ADR-0040 O5: every dev-2 and dev3 run is counted\n"
   replace: "    line = None if listing else scoring_runs.record(bench, out)\n"
   tests: [tests/bench/test_run_dev.py]
+- id: E1411
+  description: "F16: the SDK condition is dropped (a jar with no model SDK counts)"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "        lib = _library(keep, module, libraries)\n        if lib is None:\n            continue\n"
+  replace: "        lib = _library(keep, module, libraries) or Library(\"none\", \"unknown\", ())\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1412
+  description: "F16: imports anywhere in the repository count, not only the entry point's module"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "    return not module or rel.startswith(module + \"/\")\n"
+  replace: "    return True\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1413
+  description: "F16: several entry points are not treated as ambiguous"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "    if len(mains) != 1:  # none, or ambiguous\n        return None\n    [(cls, modules)] = mains.items()\n"
+  replace: "    if not mains:\n        return None\n    cls, modules = sorted(mains.items())[0]\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1414
+  description: "F16: every agent flag counts, read by the entry point or not"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "        read = flags_read(text, flags) if text is not None else ()\n"
+  replace: "        read = tuple(flags)\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1415
+  description: "F16: java counts without -jar"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    return all(r in args for r in cli.requires)\n"
+  replace: "    return True\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1416
+  description: "F16: a ${property} main class is not resolved"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "    value = _REF.sub(lambda m: props.get(m.group(1), m.group(0)), value).strip()\n"
+  replace: "    value = value.strip()\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1417
+  description: "F16: the shade ManifestResourceTransformer is not read"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "            blocks = _TRANSFORMER.findall(plugin)\n"
+  replace: "            blocks = []\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1418
+  description: "F16: the maven-jar-plugin manifest is not read"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "            blocks = _MANIFEST.findall(plugin)\n"
+  replace: "            blocks = []\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1419
+  description: "F16: XML comments are read as configuration"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "    text = _COMMENT.sub(\"\", text)\n"
+  replace: ""
+  tests: [tests/discover/test_own_cli.py]
+- id: E1420
+  description: "F16: any plugin's manifest is read"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "        else:\n            continue\n        for block in blocks:\n"
+  replace: "        else:\n            blocks = _MANIFEST.findall(plugin)\n        for block in blocks:\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1421
+  description: "F16: Gradle application mainClass is not read"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "        m.group(1) for block in _APPLICATION.findall(text) for m in _GRADLE_MAIN.finditer(block)\n"
+  replace: "        m.group(1) for block in [] for m in _GRADLE_MAIN.finditer(block)\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1422
+  description: "F16: equals comparisons are not read"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "        equals = rf\"{lit}\\s*\\.\\s*equals\\s*\\(|\\.\\s*equals\\s*\\(\\s*{lit}\\s*\\)\"\n"
+  replace: "        equals = r\"(?!x)x\"\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1423
+  description: "F16: a case label with several literals is read only by its first"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "        case = rf'\\bcase\\s+(?:\"[^\"\\n]*\"\\s*,\\s*)*{lit}'\n"
+  replace: "        case = rf'\\bcase\\s+{lit}'\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1424
+  description: "F16: any occurrence of the flag literal counts as reading it"
+  file: src/orthrus/discover/static/own_cli.py
+  find: "        case = rf'\\bcase\\s+(?:\"[^\"\\n]*\"\\s*,\\s*)*{lit}'\n"
+  replace: "        case = lit\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1425
+  description: "F16: the own CLI is not added to the launch readers"
+  file: src/orthrus/discover/static/scan.py
+  find: "        clis = (*clis, own)\n"
+  replace: "        pass\n"
+  tests: [tests/discover/test_own_cli.py]
+- id: E1426
+  description: "F16: keyword-argument command strings are read"
+  file: src/orthrus/discover/static/agent_cli.py
+  find: "    templates = [v.template for v in call.args if v.template]\n"
+  replace: "    templates = [v.template for v in (*call.args, *call.keys.values()) if v.template]\n"
+  tests: [tests/discover/test_own_cli.py]

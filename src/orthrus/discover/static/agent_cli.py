@@ -54,6 +54,7 @@ class AgentCli:
     framework: str | None
     provider: str
     positional: Positional | None = None
+    requires: tuple[str, ...] = ()  # ADR-0049 F16: words the launch must hold (-jar)
 
 
 @dataclass(frozen=True)
@@ -135,6 +136,11 @@ def positional_prompt(cli: AgentCli, args: Sequence[str]) -> bool:
     )
 
 
+def has_required(cli: AgentCli, args: Sequence[str]) -> bool:
+    """ADR-0049 F16: every word the CLI requires (``-jar``) is in the launch."""
+    return all(r in args for r in cli.requires)
+
+
 def tools_off(cli: AgentCli, args: Sequence[str]) -> bool:
     for i, a in enumerate(args):
         for flag in cli.tools_off:
@@ -163,6 +169,8 @@ def launch_in_words(
         return None
     args = [w.text for w in rest[1:]]
     if tools_off(cli, args):
+        return None
+    if not has_required(cli, args):  # ADR-0049 F16
         return None
     idx = mode_index(cli, args)
     if idx is not None:
@@ -311,6 +319,8 @@ def _call_launch(call: Call, ir: FileIR, clis: Sequence[AgentCli]) -> tuple[Agen
                     exes.append((cli, None))
     for cli, literal in exes:
         args = [s for s in strings if s != literal]
+        if not has_required(cli, [*args, *extra]):
+            continue
         if not tools_off(cli, args) and mode_index(cli, args) is not None:
             return cli, call.line_start
         if extra:

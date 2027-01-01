@@ -60,6 +60,11 @@ The finding sits on the launch, with framework `custom`, as for other in-reposit
 - **Negative, `bench/dev/java`:** a Maven module `tools/formatter/` with one `maven-jar-plugin` `mainClass` (`dev.example.fmt.FormatMain`), whose entry point reads `case "--print"` and which imports no model SDK; `scripts/format_sources.py` launches it with `--print` (L0007). The Java set's other sources (langchain4j, no build manifest) sit outside that module. A break that drops rule 3 must make this fixture a false positive.
 - The unit tests add: two entry points (ambiguous, none reported), a flag not read by the entry point, a `${property}` main class, a Gradle `application { mainClass }`, and a keyword-argument launch (not read).
 
+*Readings made while writing the code (recorded 2026-12-31, before F16 was scored):*
+- Manifests, entry point sources and module sources are read only outside vendored and test paths, with regular expressions; no build tool runs and nothing is evaluated. XML comments are removed first.
+- The repository's own CLI is one more entry in the launch readers' CLI list: executable `java`, modes the flags its entry point reads, and `-jar` required in the launch. Its provider is that of the first listed SDK or framework (by policy id) the module imports.
+- A `case` label with several literals (`case "-p", "--print" ->`) reads each of them. A flag literal anywhere else in the entry point (a usage message) does not count.
+
 ## Options considered
 
 - **(a) Rules 1, 2 and 4 alone.** The first draft. It would report a jar that reads `--print` but has nothing to do with a model, such as the formatter fixture.
