@@ -86,6 +86,31 @@ These are in `bench/dev/csharp/` and `bench/dev/python/`, committed in `5b97b19`
 - In code, each negative is a test asserting no tools, with a break that makes it fail: reading a no-argument constructor as a tool (C# and Python), reading an empty literal as tools (C# and Python), and following a local across functions.
 - Unit tests, also with breaks, cover: a collection constructor with elements still counts, and names its elements (C# `new List<AITool> { a, b }` and Python `list([a, b])` give tools `a` and `b`; a break that treats every constructor as empty must fail it, operator 2026-12-31); a call chain and a spread in C#, Python and TypeScript; a member of a local assigned after the call (not read); `FileAccessStore` set to `null` (no tools); `AIContextProviders` alone (no tools).
 
+## Result (2026-12-31, scored on committed code `4d61273`, scoring runs 49 and 50)
+
+| | Predicted (upper bound) | Actual |
+|---|---|---|
+| dev-2, pooled recall | +5 (to at most 133/146 = 0.9110) | +5 (128 to 133/146 = 0.9110): mafclaw L0015, L0022, L0029, L0031, L0040 |
+| dev-2, per-repository average (18 repositories) | 0.7175 to at most 0.7259 | 0.7175 to 0.7259 (+0.0084) |
+| dev3 | +0 | +0 (stays at 11/19 = 0.5789) |
+| dev | +4 (L0011 to L0014) | +4 (75 to 79 of 84); false positives 3 to 1: L0015 and L0054 no longer reported; L0016, L0017 and L0055 stay negative |
+
+- **The whole pooled dev-2 gain comes from one repository.** elbruno/mafclaw went from 28/33 to 33/33; no other dev-2 repository changed. Not transfer evidence; transfer is judged on draw #2.
+- No stratum on any dev set lost F1, so the 0.02 rule is met.
+
+### What the empty-collection change removed (operator, 2026-12-31)
+
+Every finding on dev, dev-2, dev3 and author-dev was listed before and after the F15 code (the committed code before it, `6c4538b`, and `4d61273`), and the two lists were compared. These unscored scans read no labels; they are recorded here because they are not in the scoring-run log.
+
+| Set | Finding that disappeared or lost a tool name | Label | True positive? |
+|---|---|---|---|
+| dev `csharp` | `src/Chat/PlainChat.cs:10`, tools `[List]`, disappeared | L0015, negative | No: it was a false positive |
+| dev `python` | `toolsets/empty_tools.py:5`, tools `[list]`, disappeared | L0054, negative | No: it was a false positive |
+
+- **No other finding disappeared, and no finding lost a tool name**, on any of the four sets. No true positive was lost.
+- The only other changes are additions: the nine new findings above (four dev fixtures, five mafclaw labels), two names added to already-found Python fixtures (`load`, `get_tools`), and `file_access` added to two already-found mafclaw harness agents that set `FileAccessStore`.
+- The author-holdout set is a holdout (CLAUDE.md §0.11), so it was not scanned for this list.
+
 ## Options considered
 
 - **(a) Read call results, chains, spreads and same-function local members as tools in every language, empty collections as empty, and `FileAccessStore` from policy. Adopted (operator, 2026-12-31, all parts).**
