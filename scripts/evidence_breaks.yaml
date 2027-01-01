@@ -8741,7 +8741,7 @@
 - id: E1433
   description: "F17: rule 4, the model's own reply sent back counts as a tool result"
   file: src/orthrus/discover/static/tool_loop.py
-  find: "        names, calls = self.spread(set(), {e.id})\n"
+  find: "        names, calls = self.from_call(e.id)\n"
   replace: "        names, calls = self.spread(set(), {e.id, r.id})\n"
   tests: [tests/discover/test_tool_result_loop.py]
 - id: E1434

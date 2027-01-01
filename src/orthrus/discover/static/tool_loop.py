@@ -56,6 +56,10 @@ class _Loop:
         self.index = index
         imports = [p for s in sdks for p in s.imports]
         self.sdk_imports = tuple(imports)
+        # spread() is a pure function of this loop's events; these two keys recur for every
+        # (R, E) pair, so each fixpoint is computed once per loop
+        self._from_call: dict[int, tuple[set[str], set[int]]] = {}
+        self._from_name: dict[str, tuple[set[str], set[int]]] = {}
 
     # ---------------------------------------------------------------- data flow
     def spread(self, names: set[str], calls: set[int]) -> tuple[set[str], set[int]]:
@@ -135,14 +139,22 @@ class _Loop:
         chats = {c for x in self.events for c in x.targets if x.kind == "add" and self.chat(c)}
         return e.role or self.sdk_built(e) or _hit(e.reads, chats)
 
+    def from_call(self, eid: int) -> tuple[set[str], set[int]]:
+        """``spread(set(), {eid})``, computed once per loop."""
+        if eid not in self._from_call:
+            self._from_call[eid] = self.spread(set(), {eid})
+        return self._from_call[eid]
+
     def reaches(self, coll: str, r: FlowEvent) -> bool:
-        names, calls = self.spread({coll}, set())
+        if coll not in self._from_name:
+            self._from_name[coll] = self.spread({coll}, set())
+        names, calls = self._from_name[coll]
         return _hit(r.reads, names) or any(i in calls for i in r.inner)
 
     def returns_to(self, e: FlowEvent, r: FlowEvent) -> list[str]:
         """Rule 3: every collection ``E``'s result is added to that reaches ``R``, in order; rule
         1 then asks which of them is the conversation."""
-        names, calls = self.spread(set(), {e.id})
+        names, calls = self.from_call(e.id)
         out: list[str] = []
         for a in self.events:
             if not a.targets or a.id == e.id:
@@ -233,7 +245,7 @@ class _Loop:
     def model_call(self) -> FlowEvent | None:
         """The first call ``R`` of the loop for which rules 1 to 5 hold."""
         for r in self.calls:
-            taint, t_calls = self.spread(set(), {r.id})
+            taint, t_calls = self.from_call(r.id)
             sel = self.selectors(taint)
             for e in self.calls:
                 if e.id == r.id or e.id not in t_calls:
