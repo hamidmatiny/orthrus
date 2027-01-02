@@ -123,6 +123,23 @@
 - **The log.** It is kept at `~/.cache/orthrus/label_bot.log`. Each line holds the UTC time, the folder, the request's bytes and estimated tokens, the HTTP status and the model version. The key never appears in it.
 - **Without `--send`** nothing goes on the network. The script prints, per folder, what it would send: the file count, the files left out, the bytes and the estimated tokens.
 
+### Prompt wording for the API request (operator, 2027-01-02)
+
+The request has no ZIP and no code execution, so `bench/label_bot.py` replaces these passages of `prompt.md` and fails closed if any of them is not found exactly once. Everything else is sent unchanged: the rules, the fields and the output format. The operator approved passages 1 to 3 on 2027-01-02, and gave the wording of 4 and 5 the same day.
+
+1. **"The repository" bullets.** "I have uploaded the ZIP … using code execution" and "If you cannot run code on the uploaded ZIP, say so … and stop" become three bullets:
+   - every text file is included after the prompt, each under `=== FILE: <path> ===`, with each line written as `<n>: <line>`;
+   - line numbers come from the prefixes, never counted, and the prefix is never part of an anchor;
+   - the files left out are listed at the end.
+2. **Step 1.** "Unzip. If the ZIP contains a single top-level folder, strip it …" becomes: the paths in the `=== FILE:` lines are already relative to the repository root.
+3. **The self-check heading and its first sentence.** "self-check with code" and "Run this check … Show its output." become "self-check" and: make the script's checks by reading the numbered lines; report the result in the form of its last line; the same checks run mechanically on the answer.
+4. **Searches.**
+   - Step 3's "and print each search with its hit count:" becomes: "List each search you made by reading the files, and the number of matching lines you found. Do not claim to have run code."
+   - The answer's item 1 (Search log) uses the same words.
+5. **The self-check script.**
+   - The script keeps only the list of checks to apply by reading. Its `root = … UNZIPPED HERE` line is removed, and its `open("labels.json")` line becomes a comment that names the answer's JSON object.
+   - The answer's item 3 asks for the result of those checks, applied by reading and ending with `problems: 0`, instead of the script's output.
+
 ## Decision
 
 Adopt O1(a), O2(a) (Amendment A3, without F13), O3(a) and O4(a) (operator, 2026-12-30).
