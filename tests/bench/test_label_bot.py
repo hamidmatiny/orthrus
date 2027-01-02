@@ -892,7 +892,7 @@ def test_the_window_carries_over_to_the_next_run_and_a_lost_reply_counts(tmp_pat
     slept: list[float] = []
     later = bot.Pacer(path, 100, slept.append)  # no clock: no time is assumed to have passed
     assert later.wait_for(20) == 61.0 and slept == [61.0]  # 60 + 30 + 20 is over 100
-    assert later.used(later.now()) == 0
+    assert later.used(later.elapsed_floor()) == 0
 
 
 def test_a_follow_up_is_paced_with_the_follow_up_room(

@@ -562,7 +562,7 @@ class Pacer:
             if not isinstance(e.get("at"), int):
                 e["at"] = self.latest
 
-    def now(self) -> float:
+    def elapsed_floor(self) -> float:
         return float(self.latest) + self.slept
 
     def nap(self, seconds: float) -> None:
@@ -579,7 +579,7 @@ class Pacer:
     def wait_for(self, tokens: int) -> float:
         if tokens > self.limit:
             raise BotError(f"{tokens} tokens is over the per-minute limit of {self.limit}")
-        start = self.now()
+        start = self.elapsed_floor()
         ends = sorted({e["at"] + 1 + WINDOW_SECONDS for e in self.entries if e["at"] is not None})
         for at in [start, *(x for x in ends if x > start)]:
             if self.used(at) + tokens <= self.limit:
@@ -603,14 +603,14 @@ class Pacer:
     def replied(self, entry: dict[str, Any], stamp: str) -> None:
         at = _epoch(stamp)
         if at is None:
-            entry["at"] = int(self.now())
+            entry["at"] = int(self.elapsed_floor())
             return
         entry["at"] = at
         if at > self.latest:
             self.latest, self.slept = at, 0.0
 
     def save(self) -> None:
-        now = self.now()
+        now = self.elapsed_floor()
         keep = [e for e in self.entries if e["at"] is None or now - (e["at"] + 1) < WINDOW_SECONDS]
         _write(self.path, json.dumps({"sent": keep, "limit": self.limit}, indent=1) + "\n")
 
