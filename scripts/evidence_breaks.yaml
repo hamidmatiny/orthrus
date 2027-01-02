@@ -9592,3 +9592,9 @@
   find: "piece_max() * 9 // 20\n"
   replace: "piece_max() * 3 // 4\n"
   tests: [tests/bench/test_label_bot.py]
+- id: E1575
+  description: "ADR-0053 amendment: the committed per-minute limit loses its 429 source"
+  file: bench/gemini_free_tier.json
+  find: "\"source\": \"HTTP 429 quota details, server time 2027-01-02T14:05:00Z"
+  replace: "\"source\": \"server time 2027-01-02T14:05:00Z"
+  tests: [tests/bench/test_label_bot.py]
