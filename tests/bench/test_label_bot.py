@@ -904,8 +904,8 @@ def test_a_follow_up_is_paced_with_the_follow_up_room(
     folder = _kit_folder(bench, out)
     _counted(bench, out, 100)
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
-    monkeypatch.setattr(bot, "FOLLOW_UP_ROOM", 50)
-    monkeypatch.setattr(bot, "TOKENS_PER_MINUTE", 240)
+    monkeypatch.setattr(bot, "FOLLOW_UP_ROOM", 5000)
+    monkeypatch.setattr(bot, "TOKENS_PER_MINUTE", 5150)
     slept: list[float] = []
     wrong = _answer([_label(anchor="bot = Nothing")])
     assert _main(bench, out, FakeApi(_ok(wrong)), "--send", env=env, sleep=slept.append) == 0
@@ -913,7 +913,7 @@ def test_a_follow_up_is_paced_with_the_follow_up_room(
     api = FakeApi(_ok(_answer([_label()])))
     args = ("--folder", "01", "--follow-up", "check", "--send")
     assert _main(bench, out, api, *args, env=env, sleep=slept.append) == 0
-    assert slept == [61.0]  # 100 + (100 + 50) is over 240
+    assert slept == [61.0]  # 100 + (100 + 5000) is over 5150
 
 
 def test_each_request_says_it_is_waiting_for_the_reply(
@@ -995,3 +995,30 @@ def test_a_file_is_written_whole_or_not_at_all(
     with pytest.raises(KeyboardInterrupt):
         bot._write(path, "new and long\n")
     assert path.read_text(encoding="utf-8") == "old\n"
+
+
+def test_a_folder_answered_whole_stays_whole_and_its_oversize_follow_up_is_refused(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(bench, out)
+    _counted(bench, out, 100)
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    wrong = _answer([_label(anchor="bot = Nothing")])
+    assert _main(bench, out, FakeApi(_ok(wrong)), "--send", env=env) == 0
+    monkeypatch.setattr(bot, "FOLLOW_UP_ROOM", 10)
+    monkeypatch.setattr(bot, "TOKENS_PER_MINUTE", 100)  # the maximum is 90: 100 no longer fits
+    capsys.readouterr()
+    assert _main(bench, out, FakeApi(), env=env) == 0
+    printed = capsys.readouterr().out
+    assert "chunked into" not in printed and not (folder / "pieces").exists()
+    api = FakeApi()
+    args = ("--folder", "01", "--follow-up", "check", "--send")
+    assert _main(bench, out, api, *args, env=env) == 0
+    assert api.calls == []
+    assert "skipped, over the per-minute token limit: label this folder by hand" in (
+        capsys.readouterr().out
+    )

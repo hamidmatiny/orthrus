@@ -9433,8 +9433,8 @@
 - id: E1548
   description: "ADR-0053: a folder over the limit is never chunked"
   file: bench/label_bot.py
-  find: "    if not pieces_dir.is_dir() and not refused_whole and _tokens(folder, whole) <= piece_max():\n"
-  replace: "    if not pieces_dir.is_dir() and not refused_whole:\n"
+  find: "    fits = not refused_whole and _tokens(folder, whole) <= piece_max()\n"
+  replace: "    fits = not refused_whole\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1549
   description: "ADR-0053: --count-tokens never counts the pieces"
@@ -9597,4 +9597,16 @@
   file: bench/gemini_free_tier.json
   find: "\"source\": \"HTTP 429 quota details, server time 2027-01-02T14:05:00Z"
   replace: "\"source\": \"server time 2027-01-02T14:05:00Z"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1576
+  description: "ADR-0053 amendment: a folder answered whole is re-planned as pieces"
+  file: bench/label_bot.py
+  find: "    answered_whole = not pieces_dir.is_dir() and (folder / \"answer.md\").is_file()\n"
+  replace: "    answered_whole = False\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1577
+  description: "ADR-0053 amendment: a follow-up over the per-minute limit is sent"
+  file: bench/label_bot.py
+  find: "        if plan.tokens > TOKENS_PER_MINUTE:\n"
+  replace: "        if False:\n"
   tests: [tests/bench/test_label_bot.py]

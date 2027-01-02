@@ -674,7 +674,9 @@ def plan_units(folder: Path, entry: Entry, cache: Path) -> FolderPlan:
     pieces_dir = folder / "pieces"
     whole_count = load_counts(folder).get(body_sha256(contents(whole, [], [])), {})
     refused_whole = "refused" in whole_count  # ADR-0053 amendment: then it is chunked
-    if not pieces_dir.is_dir() and not refused_whole and _tokens(folder, whole) <= piece_max():
+    answered_whole = not pieces_dir.is_dir() and (folder / "answer.md").is_file()
+    fits = not refused_whole and _tokens(folder, whole) <= piece_max()
+    if answered_whole or (not pieces_dir.is_dir() and fits):
         unit = Unit(folder, entry, folder, whole, folder.name, len(tree.files), len(tree.left_out))
         fp.units = [unit]
         return fp
@@ -748,6 +750,12 @@ def plan_unit(unit: Unit, follow_up: str | None) -> Plan:
         turns = contents(unit.first, answers, [*meta.get("followups", []), text])
         size = sum(len(t["parts"][0]["text"]) for t in turns)
         plan = Plan(unit, "follow-up", text, turns, -(-size // CHARS_PER_TOKEN))
+        first = load_counts(unit.folder).get(body_sha256(contents(unit.first, [], [])), {})
+        if isinstance(first.get("total_tokens"), int):  # ADR-0053 amendment
+            added = size - len(unit.first)
+            plan.tokens = first["total_tokens"] + -(-added // CHARS_PER_TOKEN)
+        if plan.tokens > TOKENS_PER_MINUTE:
+            plan.refused = "over the per-minute token limit: label this folder by hand"
     if plan.tokens > INPUT_LIMIT:
         plan.refused = "over the input limit: label this folder by hand"
     return plan
