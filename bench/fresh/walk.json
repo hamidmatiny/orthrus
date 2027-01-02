@@ -1,0 +1,6470 @@
+{
+ "0xkaka/home-egress-skill": {
+  "checks": {
+   "docs_share": 0.381,
+   "files": 21,
+   "head_commit": "f0582de5084c3df204fe444c035014b2e4374fce",
+   "last_commit_date": "2026-12-24T09:08:31Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "6099729e1e912eaf7340973160f173d40711793f88eca3ec4e1576f1d1388ccf"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "0xkaka/home-egress-skill",
+   "default_branch": "main",
+   "description": "AI Agent Skill & zero-dep CLI to verify residential exit IPs, audit OpenVPN configs, and export URnetwork / VPN Gate routes",
+   "disk_kb": 94,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "0xkaka",
+   "primary_language": "Python",
+   "repo": "0xkaka/home-egress-skill",
+   "stars": 50,
+   "topics": [
+    "agent-skill",
+    "ai-agent",
+    "clash",
+    "claude-code",
+    "ip-check",
+    "openvpn",
+    "residential-proxy",
+    "sing-box"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 72060,
+   "tarball_sha256": "3549aaaeea1aa782b48e4f79c7722ec3405a976cea1bd781d3cc0996f1948b48",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/0xkaka/home-egress-skill/tar.gz/f0582de5084c3df204fe444c035014b2e4374fce"
+  }
+ },
+ "1661169091kiwi/Knote": {
+  "checks": {
+   "docs_share": 0.2113,
+   "files": 355,
+   "head_commit": "d9217aaefea7a45f6888e3050188af22a317b2bc",
+   "last_commit_date": "2026-11-23T08:38:01Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "9aa9d66e647eb04ac9d53d40d5672a04f2ba2aa2312d68cbf201a4bfbbb12e2f"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "1661169091kiwi/Knote",
+   "default_branch": "main",
+   "description": "本地优先的类飞书 Markdown 编辑器,内置可审改的 AI 助手 | Local-first WYSIWYG Markdown editor with a reviewable AI agent",
+   "disk_kb": 74836,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "1661169091kiwi",
+   "primary_language": "JavaScript",
+   "repo": "1661169091kiwi/Knote",
+   "stars": 137,
+   "topics": [
+    "agent",
+    "ai-agent",
+    "ai-assistant",
+    "electron",
+    "knowledge-base",
+    "local-first",
+    "markdown",
+    "markdown-editor",
+    "note-taking",
+    "notes-app",
+    "notion-like",
+    "pdf",
+    "tiptap",
+    "vue3",
+    "wysiwyg"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 10079731,
+   "tarball_sha256": "850f9f50cffde8a401ad5a82405fca1b938d9ac8e734163d1d6799529f961e01",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/1661169091kiwi/Knote/tar.gz/d9217aaefea7a45f6888e3050188af22a317b2bc"
+  }
+ },
+ "2lab-ai/oh-my-claude": {
+  "meta": {
+   "archived": false,
+   "canonical": "2lab-ai/oh-my-claude",
+   "default_branch": "main",
+   "description": "Claude Code plugin for AI-powered iterative development loops. Inspired by oh-my-opencode, ralph loop.",
+   "disk_kb": 786,
+   "fork": false,
+   "licence": null,
+   "owner": "2lab-ai",
+   "primary_language": "Python",
+   "repo": "2lab-ai/oh-my-claude",
+   "stars": 38,
+   "topics": [
+    "agentic-workflow",
+    "ai-agents",
+    "claude-code",
+    "claude-code-plugin"
+   ]
+  }
+ },
+ "3679qwerr/agent-town": {
+  "checks": {
+   "docs_share": 0.2785,
+   "files": 79,
+   "head_commit": "4a448d2a5b51554703d3d26e792f970c7a153fda",
+   "last_commit_date": "2026-11-18T12:56:58Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "75f156505fe13fa0bb63f861115d0034d015549e5a12d715d8a5ed41226b9c46"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "3679qwerr/agent-town",
+   "default_branch": "main",
+   "description": "把 Codex、Claude Code 等 AI 编程任务变成一座实时运转的 3D 小镇：任务追踪、车间对话、提醒复盘与背景音乐。",
+   "disk_kb": 58210,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "3679qwerr",
+   "primary_language": "JavaScript",
+   "repo": "3679qwerr/agent-town",
+   "stars": 42,
+   "topics": [
+    "agent-monitoring",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "dashboard",
+    "developer-tools",
+    "threejs",
+    "visualization",
+    "webgl"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 20671273,
+   "tarball_sha256": "e6b9325978cfd727cc3bb687a7f7af376606874f7aff845d7b4e89f4a4905e9b",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/3679qwerr/agent-town/tar.gz/4a448d2a5b51554703d3d26e792f970c7a153fda"
+  }
+ },
+ "94soon/agent-guard": {
+  "checks": {
+   "docs_share": 0.0782,
+   "files": 716,
+   "head_commit": "6bc6bddbc7358dd02b80e9640f615d6b97ec4a2e",
+   "last_commit_date": "2026-12-31T15:08:08Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "9715c78434af473fb7ed6fb04162b78d44d8c61af8bbdb7c0cf2a213be25d0e5"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "94soon/agent-guard",
+   "default_branch": "main",
+   "description": "Real-time secret-leak guardrails for AI coding agents (Claude Code, Codex), Git hooks, and CI.",
+   "disk_kb": 208642,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "94soon",
+   "primary_language": "Shell",
+   "repo": "94soon/agent-guard",
+   "stars": 53,
+   "topics": [
+    "ai-agents",
+    "claude-code",
+    "claude-code-plugin",
+    "codex",
+    "devsecops",
+    "github-actions",
+    "gitleaks",
+    "pre-commit-hook",
+    "secret-scanning"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 5291738,
+   "tarball_sha256": "d4ce64a96c0f1fc33e131ff42b45684392f1be23732d53e9fb504c3e3985eb98",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/94soon/agent-guard/tar.gz/6bc6bddbc7358dd02b80e9640f615d6b97ec4a2e"
+  }
+ },
+ "AadiXC0DE/graphe": {
+  "checks": {
+   "docs_share": 0.0217,
+   "files": 1153,
+   "head_commit": "282a4c85701f4adff8085489d16705a65e0e9b07",
+   "last_commit_date": "2026-12-26T14:20:56Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "efda9712ecf47723a0310231a448d1600e4a94e24f67a04e901d77a098aa6837"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "AadiXC0DE/graphe",
+   "default_branch": "main",
+   "description": "Every coding agent, one window. An open-source desktop app for Claude Code, Codex, Gemini CLI and more, on macOS, Windows and Linux.",
+   "disk_kb": 25731,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "AadiXC0DE",
+   "primary_language": "TypeScript",
+   "repo": "AadiXC0DE/graphe",
+   "stars": 10,
+   "topics": [
+    "agentic-ai",
+    "ai-agent",
+    "ai-developer-tools",
+    "ai-pair-programming",
+    "claude-code",
+    "code-generation",
+    "codex",
+    "coding-agent",
+    "desktop-app",
+    "developer-tools",
+    "electron",
+    "figma",
+    "good-first-issue",
+    "help-wanted",
+    "linux",
+    "llm",
+    "macos",
+    "react",
+    "typescript",
+    "windows"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 5368091,
+   "tarball_sha256": "d3a0849afc15deebf942049d96d51a4f10e8481270fbc2e94abe95fc58b916a2",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/AadiXC0DE/graphe/tar.gz/282a4c85701f4adff8085489d16705a65e0e9b07"
+  }
+ },
+ "Aditya-00a/Instaply": {
+  "checks": {
+   "docs_share": 0.1339,
+   "files": 366,
+   "head_commit": "1c0c9ea741213409f1beedf80513647802f16225",
+   "last_commit_date": "2026-06-10T10:34:49Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "1b26c36d0cbe7b9dd5fd786039f28d7458da4cd61ee3c2a41aa9d3e4cff7ba68"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Aditya-00a/Instaply",
+   "default_branch": "main",
+   "description": "Local-first AI job application agent using Ollama and Playwright, with user control and privacy built in.",
+   "disk_kb": 1809,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Aditya-00a",
+   "primary_language": "Python",
+   "repo": "Aditya-00a/Instaply",
+   "stars": 20,
+   "topics": [
+    "ai-agents",
+    "automation",
+    "local-first",
+    "ollama",
+    "playwright",
+    "python"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 1025426,
+   "tarball_sha256": "751454ebcdf26698c695617e656486fec6915db089e80b4485da550aa5737a51",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Aditya-00a/Instaply/tar.gz/1c0c9ea741213409f1beedf80513647802f16225"
+  }
+ },
+ "Agentic-System-Lab/agent-loop-visualizer": {
+  "checks": {
+   "docs_share": 0.33,
+   "files": 100,
+   "head_commit": "2077de5bbacc3fb550aad2dbe59a1ca4813040f7",
+   "last_commit_date": "2026-11-07T22:20:22Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "9242dd14191e470d1589073bd621ee7c8e06b4897138b768d2e050ec74d0e985"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Agentic-System-Lab/agent-loop-visualizer",
+   "default_branch": "main",
+   "description": "This project is for learning: it shows how an agent loop works underneath, in a way more intuitive and visual than reading about it. Behind an agent's chat box runs a loop: step after step, the model proposes an action and the harness carries it out, until it stops.",
+   "disk_kb": 3473,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "Agentic-System-Lab",
+   "primary_language": "Python",
+   "repo": "Agentic-System-Lab/agent-loop-visualizer",
+   "stars": 60,
+   "topics": [
+    "agent-loop",
+    "ai-agents",
+    "education",
+    "function-calling",
+    "gemma",
+    "huggingface",
+    "interactive-learning",
+    "llm-agents",
+    "llm-visualization",
+    "local-llm",
+    "multimodal",
+    "python",
+    "pytorch",
+    "qwen",
+    "speculative-decoding",
+    "streamlit",
+    "tool-calling",
+    "traditional-chinese",
+    "transformers",
+    "visualization"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 1162219,
+   "tarball_sha256": "78697acaecbcbf8ca151a92f4dc470fac435e9c22196c14928176ead667e5188",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Agentic-System-Lab/agent-loop-visualizer/tar.gz/2077de5bbacc3fb550aad2dbe59a1ca4813040f7"
+  }
+ },
+ "AlexEco1/awesome-eo-agent-benchmarks": {
+  "meta": {
+   "archived": false,
+   "canonical": "AlexEco1/awesome-eo-agent-benchmarks",
+   "default_branch": "main",
+   "description": "A curated list of benchmarks for evaluating Earth-Observation (EO) AI agents",
+   "disk_kb": 26,
+   "fork": false,
+   "licence": "CC0-1.0",
+   "owner": "AlexEco1",
+   "primary_language": null,
+   "repo": "AlexEco1/awesome-eo-agent-benchmarks",
+   "stars": 26,
+   "topics": [
+    "agentic-ai",
+    "ai-agents",
+    "awesome",
+    "awesome-list",
+    "benchmark",
+    "earth-observation",
+    "evaluation",
+    "geospatial",
+    "llm-agents",
+    "remote-sensing",
+    "satellite-imagery"
+   ]
+  }
+ },
+ "Attention-Span-AI/Tego": {
+  "meta": {
+   "archived": false,
+   "canonical": "Attention-Span-AI/Tego",
+   "default_branch": "main",
+   "description": "Tego limits what any AI agent can touch on Linux, and records every run. Rules for MCP servers, CI jobs, Python workers, 24/7 assistants and coding agents, enforced by the kernel.",
+   "disk_kb": 37986,
+   "fork": false,
+   "licence": "AGPL-3.0",
+   "owner": "Attention-Span-AI",
+   "primary_language": "Go",
+   "repo": "Attention-Span-AI/Tego",
+   "stars": 28,
+   "topics": [
+    "agent",
+    "agent-security",
+    "agentic",
+    "agents",
+    "ai-agent-security",
+    "ai-agents",
+    "audit-log",
+    "bpf-lsm",
+    "claude-code",
+    "codex",
+    "ebpf",
+    "golang",
+    "landlock",
+    "least-privilege",
+    "linux",
+    "mcp",
+    "sandbox",
+    "seccomp",
+    "security"
+   ]
+  }
+ },
+ "Attol8/balatro-ai": {
+  "meta": {
+   "archived": false,
+   "canonical": "Attol8/balatro-ai",
+   "default_branch": "main",
+   "description": "An LLM bot with exact numerical tools that clears Balatro on the real game, including Black Deck on Gold Stake.",
+   "disk_kb": 53147,
+   "fork": false,
+   "licence": "AGPL-3.0",
+   "owner": "Attol8",
+   "primary_language": "Python",
+   "repo": "Attol8/balatro-ai",
+   "stars": 17,
+   "topics": [
+    "balatro",
+    "codex",
+    "game-ai",
+    "llm-agents"
+   ]
+  }
+ },
+ "CatCatUncle/AijentraWork": {
+  "meta": {
+   "archived": false,
+   "canonical": "CatCatUncle/AijentraWork",
+   "default_branch": "main",
+   "description": "艾景特工作（又称艾景特办公）Aijentra Work · 原 OpenWorkBuddy｜本地 AI 办公智能体，交付可编辑的 PPT、Word、Excel，支持企业私有化部署与商业授权 · Self-hosted AI office agent",
+   "disk_kb": 58600,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "CatCatUncle",
+   "primary_language": "JavaScript",
+   "repo": "CatCatUncle/AijentraWork",
+   "stars": 478,
+   "topics": [
+    "agent-harness",
+    "ai-agent",
+    "ai-office-agent",
+    "byok",
+    "claude-code",
+    "claude-cowork-alternative",
+    "codex-alternative",
+    "deepseek",
+    "deepseek-agent",
+    "doubao",
+    "local-first-ai",
+    "mcp",
+    "office-automation",
+    "ollama",
+    "openworkbuddy",
+    "qwen",
+    "self-hosted",
+    "short-drama"
+   ]
+  }
+ },
+ "Coding-Dev-Tools/engraphis": {
+  "checks": {
+   "docs_share": 0.4184,
+   "files": 2223,
+   "head_commit": "1ccd1cccf5aa704fb5c6251cfbb92455d69e74d1",
+   "last_commit_date": "2026-12-31T11:48:03Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Coding-Dev-Tools/engraphis",
+   "default_branch": "main",
+   "description": "Local-first, inspectable memory for coding agents: durable context across sessions and repositories, code-aware recall, bi-temporal history, MCP, and a self-hosted WebUI.",
+   "disk_kb": 40926,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "Coding-Dev-Tools",
+   "primary_language": "Python",
+   "repo": "Coding-Dev-Tools/engraphis",
+   "stars": 186,
+   "topics": [
+    "agent-memory",
+    "ai-agents",
+    "bi-temporal",
+    "claude-code",
+    "coding-agents",
+    "cursor",
+    "developer-tools",
+    "knowledge-graph",
+    "local-first",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "python",
+    "self-hosted",
+    "sqlite"
+   ]
+  }
+ },
+ "DUBSOpenHub/dark-factory": {
+  "checks": {
+   "docs_share": 0.6111,
+   "files": 54,
+   "head_commit": "44fd8f4282c463b162a6b96ccd9876e5c68f9851",
+   "last_commit_date": "2026-07-28T22:55:07Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "DUBSOpenHub/dark-factory",
+   "default_branch": "main",
+   "description": "🏭 Agentic dark factory for AI building with sealed-envelope testing",
+   "disk_kb": 432,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "DUBSOpenHub",
+   "primary_language": "TypeScript",
+   "repo": "DUBSOpenHub/dark-factory",
+   "stars": 31,
+   "topics": [
+    "agentic-ai",
+    "ai-agents",
+    "copilot-cli",
+    "copilot-extensions",
+    "multi-agent",
+    "orchestration",
+    "prompt-engineering",
+    "sealed-testing"
+   ]
+  }
+ },
+ "Davidix07TV/Nest-Music": {
+  "meta": {
+   "archived": false,
+   "canonical": "Davidix07TV/Nest-Music",
+   "default_branch": "master",
+   "description": "a sleek little music player for android, made for your playlists and that one song you play 40 times a day :3",
+   "disk_kb": 59712,
+   "fork": false,
+   "licence": "GPL-3.0",
+   "owner": "Davidix07TV",
+   "primary_language": "Kotlin",
+   "repo": "Davidix07TV/Nest-Music",
+   "stars": 17,
+   "topics": [
+    "ai",
+    "ai-agent",
+    "ai-coding",
+    "android",
+    "android-app",
+    "android-application",
+    "kotlin",
+    "kotlin-android",
+    "material-ui",
+    "musicplayer",
+    "open-source",
+    "opensource",
+    "tauri",
+    "tauri-app",
+    "windows",
+    "windows-10",
+    "windows-11",
+    "youtube-music",
+    "youtube-music-ad-free",
+    "youtube-music-client"
+   ]
+  }
+ },
+ "Duragraph/duragraph": {
+  "checks": {
+   "docs_share": 0.1704,
+   "files": 1021,
+   "head_commit": "09a18ab59923758bb499e484264ff3125a942a9e",
+   "last_commit_date": "2026-09-12T07:43:50Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "a0f4a7443102f6f1ba6158c90a002059450ca3fa4c78077a72b5e060bb57ad30"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Duragraph/duragraph",
+   "default_branch": "main",
+   "description": "Self-hosted, enterprise-ready AI workflow orchestration with event sourcing, CQRS, fault tolerance, and observability. Single-binary control plane, Python + Go SDKs, embedded Postgres + NATS for zero-config dev.",
+   "disk_kb": 4245,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "Duragraph",
+   "primary_language": "Go",
+   "repo": "Duragraph/duragraph",
+   "stars": 144,
+   "topics": [
+    "ai-agents",
+    "cqrs",
+    "enterprise",
+    "event-sourcing",
+    "golang",
+    "llm",
+    "self-hosted",
+    "workflow-automation"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 2120539,
+   "tarball_sha256": "49e2dd043f8fba4596b36c87ff57aa82432ff2627b0507e29b2be823f8633df5",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Duragraph/duragraph/tar.gz/09a18ab59923758bb499e484264ff3125a942a9e"
+  }
+ },
+ "Edge-AI-HQ/proactive-assistant": {
+  "checks": {
+   "docs_share": 0.0445,
+   "files": 1484,
+   "head_commit": "506f0e04a29fe5aa45e1ed83d801d1e597861f1e",
+   "last_commit_date": "2026-12-01T19:16:12Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "0ddec7a0a56999c823f222849ac561b87e30f43f40a7e9e3a0372c5fe06ac04c"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Edge-AI-HQ/proactive-assistant",
+   "default_branch": "main",
+   "description": "The proactive personal AI that acts before you ask. Connects your apps and devices, builds a lifelong memory, and surfaces proactive cards. Web, macOS and iOS.",
+   "disk_kb": 40185,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Edge-AI-HQ",
+   "primary_language": "TypeScript",
+   "repo": "Edge-AI-HQ/proactive-assistant",
+   "stars": 86,
+   "topics": [
+    "ai-agents",
+    "ai-assistant",
+    "electron",
+    "expo",
+    "fastapi",
+    "langgraph",
+    "litellm",
+    "llm",
+    "personal-ai",
+    "proactive-ai",
+    "python",
+    "react",
+    "react-native",
+    "typescript"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 9124450,
+   "tarball_sha256": "fb81055649d051d8a673f5e70a47eb4913b41fa8a18a4009599b894f0a777230",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Edge-AI-HQ/proactive-assistant/tar.gz/506f0e04a29fe5aa45e1ed83d801d1e597861f1e"
+  }
+ },
+ "Eileenes/pi-desktop": {
+  "checks": {
+   "docs_share": 0.039,
+   "files": 154,
+   "head_commit": "e2cc8572fde075aa4fa2a092d94ec6f5f8c818ff",
+   "last_commit_date": "2026-12-31T06:24:53Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "5b0fa94bd2591d624fb476b24a9cb6737d158c12a6679b4e65558cf3e70098fd"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Eileenes/pi-desktop",
+   "default_branch": "main",
+   "description": "基于 Pi 的独立桌面编程客户端：在一个窗口中管理项目、模型对话、文件、Git 与终端，支持 Skills、Plugins、工作区信任和会话权限设置。",
+   "disk_kb": 64173,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Eileenes",
+   "primary_language": "TypeScript",
+   "repo": "Eileenes/pi-desktop",
+   "stars": 14,
+   "topics": [
+    "ai-agent",
+    "coding-assistant",
+    "desktop-app",
+    "electron",
+    "pi",
+    "pi-agent",
+    "pi-agent-desktop",
+    "pi-desktop",
+    "react",
+    "typescript"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 452733,
+   "tarball_sha256": "738ce59a457771db11fce2b8c657348c3352f85042278947aad349fcd08db239",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Eileenes/pi-desktop/tar.gz/e2cc8572fde075aa4fa2a092d94ec6f5f8c818ff"
+  }
+ },
+ "FaKL-Code/FaKL-Code-IDE": {
+  "meta": {
+   "archived": false,
+   "canonical": "FaKL-Code/FaKL-Code-IDE",
+   "default_branch": "main",
+   "description": "IDE desktop baseada no VSCodium para desenvolvimento assistido por IA: agentes (Claude, Codex, Gemini, modelos locais), vault Markdown, GitHub, SSH e controle remoto.",
+   "disk_kb": 19791,
+   "fork": false,
+   "licence": "AGPL-3.0",
+   "owner": "FaKL-Code",
+   "primary_language": "TypeScript",
+   "repo": "FaKL-Code/FaKL-Code-IDE",
+   "stars": 17,
+   "topics": [
+    "agpl",
+    "ai-agents",
+    "ide",
+    "vscodium"
+   ]
+  }
+ },
+ "FellouAI/eko-browser-extension-template": {
+  "meta": {
+   "archived": false,
+   "canonical": "FellouAI/eko-browser-extension-template",
+   "default_branch": "main",
+   "description": "Eko Browser Extension Template",
+   "disk_kb": 149,
+   "fork": false,
+   "licence": null,
+   "owner": "FellouAI",
+   "primary_language": "TypeScript",
+   "repo": "FellouAI/eko-browser-extension-template",
+   "stars": 41,
+   "topics": [
+    "agentic-ai",
+    "agentic-framework",
+    "agentic-workflow",
+    "browser-use",
+    "browseruse",
+    "chrome-extension",
+    "computeruse",
+    "eko",
+    "workflow"
+   ]
+  }
+ },
+ "Firefly-0423/Firefly-Agent": {
+  "checks": {
+   "docs_share": 0.1283,
+   "files": 3764,
+   "head_commit": "52e14d7fe4876ecececd9cfa2f3168cc684ed539",
+   "last_commit_date": "2026-12-19T11:30:34Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Firefly-0423/Firefly-Agent",
+   "default_branch": "main",
+   "description": "✨ An open-source Windows desktop AI companion & agent based on Firefly | 一款开源、基于流萤开发的 Windows 桌面 AI 伴侣与智能体",
+   "disk_kb": 207100,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Firefly-0423",
+   "primary_language": "TypeScript",
+   "repo": "Firefly-0423/Firefly-Agent",
+   "stars": 29,
+   "topics": [
+    "agent",
+    "agent-memory",
+    "agentic-workflow",
+    "ai-agents",
+    "ai-companion",
+    "coding-agent",
+    "desktop-app",
+    "desktop-companion",
+    "honkai-star-rail",
+    "live2d",
+    "long-term-memory",
+    "mcp",
+    "model-context-protocol",
+    "typescript",
+    "windows"
+   ]
+  }
+ },
+ "Git4Agent/mallard-app": {
+  "checks": {
+   "docs_share": 0.362,
+   "files": 1199,
+   "head_commit": "5d877d5a010145144c2d27a7f299738852aedd6f",
+   "last_commit_date": "2026-11-27T08:32:14Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "68e1e9bc4b76170bd0c732b2ad237315d8e251669de4d6273bf2badf9dd81b16"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Git4Agent/mallard-app",
+   "default_branch": "main",
+   "description": " Flexible storage solutions for agent sessions.",
+   "disk_kb": 101737,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Git4Agent",
+   "primary_language": "Rust",
+   "repo": "Git4Agent/mallard-app",
+   "stars": 101,
+   "topics": [
+    "agent-framework",
+    "agent-infrastructure",
+    "agentic-ai",
+    "git",
+    "storage"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 62450598,
+   "tarball_sha256": "6968c852f2d28e11185dc8249f6c73c20fbc6c5bd43983ca99fb0282b0c57986",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Git4Agent/mallard-app/tar.gz/5d877d5a010145144c2d27a7f299738852aedd6f"
+  }
+ },
+ "HarnessRouter/harnessrouter": {
+  "checks": {
+   "docs_share": 0.0897,
+   "files": 1795,
+   "head_commit": "db84767eab46f3b3515bb2b5c75004f618679191",
+   "last_commit_date": "2027-01-01T22:44:54Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "2a7f9e629fb55801df067d2905346c3e5850b8486938e1d3f3f4819f0e8aa73d"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "HarnessRouter/harnessrouter",
+   "default_branch": "main",
+   "description": "HarnessRouter Community Edition: the self-hosted, Apache-2.0 edition of the unified interface for agent harnesses. Run Codex, Claude Code, Hermes, PI, DSH, and more through one API, with sessions, streaming, files, cancellation, and failure handling. Implements the Unified Harness Protocol (UHP), an open standard. Your keys, your infrastructure.",
+   "disk_kb": 66420,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "HarnessRouter",
+   "primary_language": "Python",
+   "repo": "HarnessRouter/harnessrouter",
+   "stars": 4936,
+   "topics": [
+    "agent-api",
+    "agent-framework",
+    "agent-harness",
+    "ai-agents",
+    "ai-infrastructure",
+    "coding-agent",
+    "conformance-testing",
+    "deepseek-harness",
+    "harness-engineering",
+    "hermes",
+    "llm",
+    "open-protocol",
+    "open-source",
+    "open-standard",
+    "pi-coding-agent",
+    "self-hosted",
+    "uhp",
+    "unified-api",
+    "unified-harness-protocol",
+    "unified-interface"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 37673650,
+   "tarball_sha256": "cae6922f5b0b5f74352d07db455ad627692c152463878e75245b6523e62f2b74",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/HarnessRouter/harnessrouter/tar.gz/db84767eab46f3b3515bb2b5c75004f618679191"
+  }
+ },
+ "Helixar-AI/Unpinched": {
+  "checks": {
+   "docs_share": 0.1111,
+   "files": 18,
+   "head_commit": "40f7f32aa186f6f996572199135f56a0136d2b14",
+   "last_commit_date": "2026-04-22T03:56:47Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "68483dbe8df808b0d414ba33e431c18652ef8b56c349bce0edabf875f6414d88"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Helixar-AI/Unpinched",
+   "default_branch": "main",
+   "description": "You've been pinched. Now get unpinched. Find out if PinchTab is running on your host before someone else does.",
+   "disk_kb": 46,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "Helixar-AI",
+   "primary_language": "Go",
+   "repo": "Helixar-AI/Unpinched",
+   "stars": 13,
+   "topics": [
+    "agentic-ai",
+    "ai-security",
+    "browser-security",
+    "cdp",
+    "chrome-devtools-protocol",
+    "cli",
+    "endpoint-security",
+    "forensics",
+    "github-action",
+    "golang",
+    "malware-detection",
+    "pinchtab",
+    "security",
+    "threat-detection"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 23446,
+   "tarball_sha256": "682ee362203fd799c727e1bf109331e6623231e438f59b90481b1f74d7e15731",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Helixar-AI/Unpinched/tar.gz/40f7f32aa186f6f996572199135f56a0136d2b14"
+  }
+ },
+ "Jpickard1/BRAD-Video": {
+  "meta": {
+   "archived": false,
+   "canonical": "Jpickard1/BRAD-Video",
+   "default_branch": "master",
+   "description": "Retrieval Augmented Generation for youtube videos with a BRAD agent",
+   "disk_kb": 47800,
+   "fork": false,
+   "licence": null,
+   "owner": "Jpickard1",
+   "primary_language": "Python",
+   "repo": "Jpickard1/BRAD-Video",
+   "stars": 33,
+   "topics": [
+    "agentic",
+    "chatbot",
+    "gpt",
+    "llm-agent",
+    "llms",
+    "rag",
+    "retrieval-augmented-generation",
+    "video-rag"
+   ]
+  }
+ },
+ "Krixx1337/ReAgentLive": {
+  "checks": {
+   "docs_share": 0.2189,
+   "files": 201,
+   "head_commit": "09de3807b8da209badb4596ab5dee90f1ffb3258",
+   "last_commit_date": "2026-12-16T15:00:06Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "257136aedfccef30dbed81a4097be241579b0ac29ee6828c61bf3054458bbc19"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Krixx1337/ReAgentLive",
+   "default_branch": "main",
+   "description": "Put an agent inside a running game or app and let it look around 👀",
+   "disk_kb": 27285,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Krixx1337",
+   "primary_language": "Python",
+   "repo": "Krixx1337/ReAgentLive",
+   "stars": 16,
+   "topics": [
+    "ai-agents",
+    "claude-code",
+    "cpp",
+    "disassembler",
+    "dumper-7",
+    "game-modding",
+    "mcp",
+    "memory-editing",
+    "reverse-engineering",
+    "runtime-analysis",
+    "unreal-engine"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 10535547,
+   "tarball_sha256": "0800d6d50dfdaaac0a6a605a6b37295bf112f24f4e54e4ea2ad68fe50d13b19b",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Krixx1337/ReAgentLive/tar.gz/09de3807b8da209badb4596ab5dee90f1ffb3258"
+  }
+ },
+ "KuudoAI/amazon-ads-mcp": {
+  "checks": {
+   "docs_share": 0.0284,
+   "files": 563,
+   "head_commit": "f183ca49f5d962dc5a5b7508cd6aef68e2b2874a",
+   "last_commit_date": "2026-12-20T03:34:16Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "c3b062293adca5e3fac34632566511a29154848c122be17a85430782a8b86b1b"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "KuudoAI/amazon-ads-mcp",
+   "default_branch": "main",
+   "description": "Amazon Ads MCP - Model Context Protocol server for Amazon Advertising API",
+   "disk_kb": 8727,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "KuudoAI",
+   "primary_language": "Python",
+   "repo": "KuudoAI/amazon-ads-mcp",
+   "stars": 84,
+   "topics": [
+    "ai-agent",
+    "amazon",
+    "amazon-ads",
+    "amazon-ads-api",
+    "amazon-ads-mcp",
+    "amazon-advertising",
+    "amazon-advertising-api",
+    "chatgpt",
+    "claude",
+    "claude-code",
+    "cursor",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 5544366,
+   "tarball_sha256": "9ff11400196716b17e378cd127c19706b720dbfc25cc1214da862362133ae087",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/KuudoAI/amazon-ads-mcp/tar.gz/f183ca49f5d962dc5a5b7508cd6aef68e2b2874a"
+  }
+ },
+ "Laleeth/The-AI-Engineer-s-Playbook": {
+  "checks": {
+   "docs_share": 0.9115,
+   "files": 113,
+   "head_commit": "af016701aed66004960c5829d7991245093adb56",
+   "last_commit_date": "2026-09-10T08:53:42Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Laleeth/The-AI-Engineer-s-Playbook",
+   "default_branch": "main",
+   "description": "Practical engineering knowledge for building and operating production AI systems — LLMs, RAG, agents, inference, evaluation, system design, and AI infrastructure.",
+   "disk_kb": 722,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Laleeth",
+   "primary_language": "Python",
+   "repo": "Laleeth/The-AI-Engineer-s-Playbook",
+   "stars": 17,
+   "topics": [
+    "agents",
+    "ai-agents",
+    "ai-engineering",
+    "ai-governance",
+    "ai-security",
+    "interview-preparation",
+    "llm",
+    "machine-learning",
+    "rag",
+    "system-design"
+   ]
+  }
+ },
+ "LanyXiaosheng/bookflow-agent-skill": {
+  "checks": {
+   "docs_share": 0.75,
+   "files": 8,
+   "head_commit": "b48abad79693773c6bb256d3b21ad112d02782f5",
+   "last_commit_date": "2026-09-17T01:26:38Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "LanyXiaosheng/bookflow-agent-skill",
+   "default_branch": "main",
+   "description": "Cross-platform HTTP/SSE integration adapter for running Bookflow workflows inside Hermes and external AI agents.",
+   "disk_kb": 70,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "LanyXiaosheng",
+   "primary_language": null,
+   "repo": "LanyXiaosheng/bookflow-agent-skill",
+   "stars": 14,
+   "topics": [
+    "agent-skills",
+    "ai-agent",
+    "bookflow",
+    "hermes",
+    "sse"
+   ]
+  }
+ },
+ "LeviXDD/AgentDeskSkill": {
+  "checks": {
+   "docs_share": 0.457,
+   "files": 151,
+   "head_commit": "0d2db916f1476a764ca277635de13edcb0fbfa44",
+   "last_commit_date": "2026-12-30T15:49:55Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "f9625a4e2399642267146b1264aeb7738cf0379ac63d1957e64a4468b8ad67cb"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "LeviXDD/AgentDeskSkill",
+   "default_branch": "main",
+   "description": "A governed multi-agent software development Skill for Codex",
+   "disk_kb": 968,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "LeviXDD",
+   "primary_language": "Python",
+   "repo": "LeviXDD/AgentDeskSkill",
+   "stars": 12,
+   "topics": [
+    "ai-agents",
+    "codex",
+    "multi-agent",
+    "project-management",
+    "software-development"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 501209,
+   "tarball_sha256": "3f826ecbbefc8e80fc6b4c6dbcf1e94af6fc28e636689534e28f4d532908dfa3",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/LeviXDD/AgentDeskSkill/tar.gz/0d2db916f1476a764ca277635de13edcb0fbfa44"
+  }
+ },
+ "LingJingMaster/CS329Z_CN": {
+  "meta": {
+   "archived": false,
+   "canonical": "LingJingMaster/CS329Z_CN",
+   "default_branch": "main",
+   "description": "斯坦福Stanford CS329Z: Engineering AI Agents 中文学习资料与教程：涵盖全19讲深度中文讲义，中英双语PDF，57 篇原课程阅读清单与导读",
+   "disk_kb": 198628,
+   "fork": false,
+   "licence": null,
+   "owner": "LingJingMaster",
+   "primary_language": "HTML",
+   "repo": "LingJingMaster/CS329Z_CN",
+   "stars": 76,
+   "topics": [
+    "agentic-ai",
+    "ai-agents",
+    "chinese",
+    "cs329z",
+    "llm",
+    "mcp",
+    "rag",
+    "stanford"
+   ]
+  }
+ },
+ "MSApps-Mobile/claude-plugins": {
+  "checks": {
+   "docs_share": 0.4539,
+   "files": 586,
+   "head_commit": "1b161d28bfaeb78abec954d5cd581ae68442b602",
+   "last_commit_date": "2026-12-30T18:12:39Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "92442c1c09bdb54b68739bd0348eb2d374a338e3ef7fb0e542c4364b9df0f2ba"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "MSApps-Mobile/claude-plugins",
+   "default_branch": "main",
+   "description": "free, open-source plugins for Claude Code & Cowork — Google Drive, WhatsApp, YouTube, WordPress, Apollo & more. Built on the SOSA™ security framework.",
+   "disk_kb": 2643,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "MSApps-Mobile",
+   "primary_language": "Python",
+   "repo": "MSApps-Mobile/claude-plugins",
+   "stars": 28,
+   "topics": [
+    "agent-safety",
+    "ai-agents",
+    "ai-automation",
+    "ai-governance",
+    "ai-security",
+    "ai-tools",
+    "anthropic",
+    "autonomous-agents",
+    "claude",
+    "claude-code",
+    "claude-plugins",
+    "cowork",
+    "llm-tools",
+    "mcp",
+    "model-context-protocol",
+    "plugin-marketplace",
+    "sosa",
+    "sosa-agents"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 3488811,
+   "tarball_sha256": "35ccefb3ddd952e17b12b2e15cbafc0395e411953e0309b34d0d4f87ddb3a219",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/MSApps-Mobile/claude-plugins/tar.gz/1b161d28bfaeb78abec954d5cd581ae68442b602"
+  }
+ },
+ "MemTensor/memmy-agent": {
+  "checks": {
+   "docs_share": 0.1272,
+   "files": 4835,
+   "head_commit": "efb4edb7d8a53b721007128fae7360ee7ca1efff",
+   "last_commit_date": "2026-12-28T09:55:50Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "MemTensor/memmy-agent",
+   "default_branch": "main",
+   "description": "🍙  A personal AI agent & local memory hub for all AI agents, gives every AI one shared, fully controlled memory and persistent context — all AI remember the same you. Now supports Claude Code, Codex, OpenClaw and Hermes Agent etc. SideDive is an open-source Mac experiment inspired by OpenAI Skydive. Use voice or text with a compatible LLM.",
+   "disk_kb": 278861,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "MemTensor",
+   "primary_language": "TypeScript",
+   "repo": "MemTensor/memmy-agent",
+   "stars": 2435,
+   "topics": [
+    "agent",
+    "agentic-ai",
+    "ai-agents",
+    "chatgpt",
+    "claude-code",
+    "cli",
+    "codex",
+    "cursor",
+    "desktop-app",
+    "desktop-pet",
+    "dsh-plugin",
+    "hermes-agent",
+    "long-term-memory",
+    "mcp",
+    "memory",
+    "openai-api",
+    "openclaw",
+    "personal-ai",
+    "skydive",
+    "tui"
+   ]
+  }
+ },
+ "MrFadiAi/kino-seedance-studio": {
+  "checks": {
+   "docs_share": 0.0948,
+   "files": 116,
+   "head_commit": "85a922e0583a9c2def3fc1f7ee9f60e1e18b20d0",
+   "last_commit_date": "2026-12-23T17:51:44Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "8bd3bc7dbc6bae2b3eaf789420bc9fe89fc56cac4d1a43c2a0b1961f20ed7e83"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "MrFadiAi/kino-seedance-studio",
+   "default_branch": "master",
+   "description": "Open-source AI film studio: director agent + Seedance 2.5 (Atlas Cloud MCP / MuAPI) + CapCut-style timeline editor. Generate, QA, assemble, and export cinematic videos from your photos.",
+   "disk_kb": 2640,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "MrFadiAi",
+   "primary_language": "TypeScript",
+   "repo": "MrFadiAi/kino-seedance-studio",
+   "stars": 14,
+   "topics": [
+    "ai-agent",
+    "ai-video",
+    "atlas-cloud",
+    "capcut-alternative",
+    "image-to-video",
+    "mcp",
+    "nextjs",
+    "seedance",
+    "text-to-video",
+    "video-editor"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 2617287,
+   "tarball_sha256": "bc5b6fdb006dcffcb00c626543031a391f3f5b77780f587a4a13ac615145aa58",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/MrFadiAi/kino-seedance-studio/tar.gz/85a922e0583a9c2def3fc1f7ee9f60e1e18b20d0"
+  }
+ },
+ "NAMAN-VERMA-02/wirecheck": {
+  "checks": {
+   "docs_share": 0.3731,
+   "files": 134,
+   "head_commit": "abe6f477bca3b153ab4d1901572aa489fb3347b0",
+   "last_commit_date": "2027-01-01T17:36:58Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "3267303baa9e227ceb1f90439c98d337761c8b205fed9060904cd5739fe8ff6b"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "NAMAN-VERMA-02/wirecheck",
+   "default_branch": "main",
+   "description": "Catches what AI coding agents get wrong in Python repos: made-up methods, broken callers, unregistered modules, tests that never ran. Claude Code hook, MCP server, GitHub Action.",
+   "disk_kb": 1720,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "NAMAN-VERMA-02",
+   "primary_language": "Python",
+   "repo": "NAMAN-VERMA-02/wirecheck",
+   "stars": 20,
+   "topics": [
+    "ai-agents",
+    "ai-code-review",
+    "claude-code",
+    "claude-code-hooks",
+    "code-review",
+    "developer-tools",
+    "github-actions",
+    "linter",
+    "llm",
+    "mcp",
+    "python",
+    "static-analysis"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 733020,
+   "tarball_sha256": "67b6ea14a37130376b7b0be489ae91f5c03736c3930413e777a4711e6c344017",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/NAMAN-VERMA-02/wirecheck/tar.gz/abe6f477bca3b153ab4d1901572aa489fb3347b0"
+  }
+ },
+ "NikolaiRadke/LibreAssist": {
+  "checks": {
+   "docs_share": 0.1053,
+   "files": 38,
+   "head_commit": "6004a46ff5064e6b689c8d83d38d02c65aef2a9b",
+   "last_commit_date": "2026-10-31T08:50:26Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "12426e52ed4a6e57643742c6cdffd220554f5154c7bed0b12d4c643a7c4dc35c"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "NikolaiRadke/LibreAssist",
+   "default_branch": "main",
+   "description": "Agentic Working with LibreOffice",
+   "disk_kb": 817,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "NikolaiRadke",
+   "primary_language": "Python",
+   "repo": "NikolaiRadke/LibreAssist",
+   "stars": 14,
+   "topics": [
+    "agentic-ai",
+    "agentic-workflow",
+    "ai",
+    "claude",
+    "claudecode",
+    "codex-cli",
+    "extension",
+    "libreoffice",
+    "libreoffice-extension"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 87269,
+   "tarball_sha256": "4980c11ccc42b1522d67e41cb10da76fa4b8072ee81a6cb5abf917674da20408",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/NikolaiRadke/LibreAssist/tar.gz/6004a46ff5064e6b689c8d83d38d02c65aef2a9b"
+  }
+ },
+ "Normahub/dictator-liberated": {
+  "checks": {
+   "docs_share": 0.0541,
+   "files": 425,
+   "head_commit": "0f63f56d6c9ac36152a8bac3916f5ed434c70954",
+   "last_commit_date": "2026-12-16T12:41:16Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Normahub/dictator-liberated",
+   "default_branch": "main",
+   "description": "Open-source Rust/Tauri desktop AI agent for Linux & Windows (Telegram Dictator alternative): QEMU/KVM VM sandbox, local Whisper STT, Host MCP & BYOM.",
+   "disk_kb": 24605,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "Normahub",
+   "primary_language": "Rust",
+   "repo": "Normahub/dictator-liberated",
+   "stars": 21,
+   "topics": [
+    "ai-agent",
+    "computer-use",
+    "desktop-automation",
+    "kvm",
+    "linux",
+    "llm",
+    "local-llm",
+    "mcp",
+    "model-context-protocol",
+    "ollama",
+    "open-source",
+    "qemu",
+    "rust",
+    "self-hosted",
+    "speech-to-text",
+    "tauri",
+    "telegram",
+    "telegram-dictator",
+    "whisper",
+    "windows"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "NOASSERTION",
+   "tarball_bytes": 32314627,
+   "tarball_sha256": "2d620cf7d1000b9c95fda5f17bc5f0f07d95507f4543b86b15fa48c38a23b521",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Normahub/dictator-liberated/tar.gz/0f63f56d6c9ac36152a8bac3916f5ed434c70954"
+  }
+ },
+ "OFFIS-DAI/mango": {
+  "checks": {
+   "docs_share": 0.2315,
+   "files": 203,
+   "head_commit": "0795817893e7b59e447c3ee74226f8506f4ac9a2",
+   "last_commit_date": "2026-12-10T09:20:42Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "3ad9801b147a2aad013563a5548bfa7b58c7b65cd5361abae908b1b56d575cb0"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "OFFIS-DAI/mango",
+   "default_branch": "development",
+   "description": "Modular Python-based agent framework to implement multi-agent systems",
+   "disk_kb": 2703,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "OFFIS-DAI",
+   "primary_language": "Python",
+   "repo": "OFFIS-DAI/mango",
+   "stars": 19,
+   "topics": [
+    "agent",
+    "agent-based",
+    "agent-based-control",
+    "agent-based-simulation",
+    "distributed-computing",
+    "distributed-systems",
+    "multi-agent-systems"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 509402,
+   "tarball_sha256": "0d32d9ee3a4d88b0aefe9a1e152ddddc5365ea34e14bdeca6daee1bd76650562",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/OFFIS-DAI/mango/tar.gz/0795817893e7b59e447c3ee74226f8506f4ac9a2"
+  }
+ },
+ "Omni-Scientist/Awesome-AI-Scientist": {
+  "meta": {
+   "archived": false,
+   "canonical": "Omni-Scientist/Awesome-AI-Scientist",
+   "default_branch": "main",
+   "description": "🧪 Awesome list of AI Scientist papers, systems, benchmarks, datasets and open-source platforms.",
+   "disk_kb": 19413,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "Omni-Scientist",
+   "primary_language": "Python",
+   "repo": "Omni-Scientist/Awesome-AI-Scientist",
+   "stars": 97,
+   "topics": [
+    "agentic-ai",
+    "ai-for-science",
+    "ai-scientist",
+    "ai4science",
+    "automated-science",
+    "autonomous-research",
+    "awesome",
+    "awesome-list",
+    "benchmark",
+    "co-scientist",
+    "deep-research",
+    "large-language-models",
+    "llm",
+    "llm-agents",
+    "machine-learning",
+    "multi-agent-systems",
+    "paper-list",
+    "research-agent",
+    "scientific-discovery",
+    "self-driving-lab"
+   ]
+  }
+ },
+ "OraclesTech/guardian-sdk": {
+  "meta": {
+   "archived": false,
+   "canonical": "OraclesTech/guardian-sdk",
+   "default_branch": "main",
+   "description": "Ethicore Engine® is an AI safety, ethics, and compliance platform. This repo consists of the open-source components of Ethicore Engine™ - Guardian SDK; designed to protect your AI applications from prompt injection, jailbreaks, role hijacking, system-prompt extraction, and 100+ additional threat categories through a multi-layer analysis pipeline",
+   "disk_kb": 1560,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "OraclesTech",
+   "primary_language": "Python",
+   "repo": "OraclesTech/guardian-sdk",
+   "stars": 125,
+   "topics": [
+    "adversarial-machine-learning",
+    "agent-safety",
+    "agent-security",
+    "agentic-loop",
+    "ai-agents",
+    "ai-safety",
+    "ai-security",
+    "api",
+    "closed-loop-learning",
+    "continuous-learning",
+    "data-protection",
+    "detection",
+    "devops-security",
+    "llm-security",
+    "multilingual",
+    "multimodal",
+    "proactive-security",
+    "pypi-package",
+    "threat-intelligence"
+   ]
+  }
+ },
+ "OrderLab/distdebug-bench": {
+  "meta": {
+   "archived": false,
+   "canonical": "OrderLab/distdebug-bench",
+   "default_branch": "main",
+   "description": "DistDebug-Bench: Can LLM Agents Diagnose Bugs in Distributed Systems? (NeurIPS 2026 Evaluations & Datasets)",
+   "disk_kb": 5080,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "OrderLab",
+   "primary_language": "Python",
+   "repo": "OrderLab/distdebug-bench",
+   "stars": 10,
+   "topics": [
+    "benchmark",
+    "debugging",
+    "distributed-systems",
+    "llm-agents",
+    "neurips-2026",
+    "root-cause-analysis"
+   ]
+  }
+ },
+ "Owonftt/chain-guard": {
+  "checks": {
+   "docs_share": 0.2381,
+   "files": 21,
+   "head_commit": "7304a797e434382603298d7091495f247aaa4cc3",
+   "last_commit_date": "2026-05-23T05:26:59Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "42b827e64ed36ddde581fe4b70d8585a3f92bf7014d0eb57dca2c87b6198cdf3"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Owonftt/chain-guard",
+   "default_branch": "main",
+   "description": "🛡️ AI-powered smart contract security auditing platform — multi-agent vulnerability scanning, risk scoring, gas optimization, and audit reporting powered by Xiaomi MiMo",
+   "disk_kb": 29,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Owonftt",
+   "primary_language": "Python",
+   "repo": "Owonftt/chain-guard",
+   "stars": 11,
+   "topics": [
+    "100t-orbit",
+    "ai-agents",
+    "audit",
+    "fastapi",
+    "llm",
+    "mimo",
+    "multi-agent",
+    "smart-contract-security",
+    "vulnerability-scanning",
+    "xiaomi-mimo"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 24130,
+   "tarball_sha256": "9d5fdbad8de03058607140f825a63ca4782f98a7f37908ec0a8c77941a6f1dfd",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Owonftt/chain-guard/tar.gz/7304a797e434382603298d7091495f247aaa4cc3"
+  }
+ },
+ "PatrykIti/blender-ai-mcp": {
+  "checks": {
+   "docs_share": 0.5901,
+   "files": 2437,
+   "head_commit": "b80de990e5816e9a2e4653ff14f083842729917a",
+   "last_commit_date": "2026-10-12T19:27:58Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "PatrykIti/blender-ai-mcp",
+   "default_branch": "main",
+   "description": "[Project discontinued] Production-shaped MCP server for Blender with goal-first routing, curated tools, deterministic verification, and vision-assisted 3D modeling workflows.",
+   "disk_kb": 15775,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "PatrykIti",
+   "primary_language": "Python",
+   "repo": "PatrykIti/blender-ai-mcp",
+   "stars": 74,
+   "topics": [
+    "3d-modeling",
+    "ai-agents",
+    "ai-tools",
+    "blender-python",
+    "computer-graphics",
+    "fastmcp",
+    "llm",
+    "mcp",
+    "mcp-server",
+    "mcp-servers",
+    "mcp-tools",
+    "model-context-protocol",
+    "python",
+    "semantic-search",
+    "tool-calling",
+    "workflow-automation"
+   ]
+  }
+ },
+ "Pomerado/pomerado": {
+  "checks": {
+   "docs_share": 0.0336,
+   "files": 743,
+   "head_commit": "7b16d8a17dda5fe45f39b589ef572dfbfba1c11f",
+   "last_commit_date": "2026-12-31T21:44:11Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "06a4850ea8a7d034aac3031c1794ea8d1267b608138b8efc25a061f5c946c780"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Pomerado/pomerado",
+   "default_branch": "main",
+   "description": "YC F26. Turn any website into an API / MCP in minutes. Open source core integration minting harness. MIT.",
+   "disk_kb": 31959,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Pomerado",
+   "primary_language": "TypeScript",
+   "repo": "Pomerado/pomerado",
+   "stars": 2027,
+   "topics": [
+    "ai-agents",
+    "api",
+    "browser-automation",
+    "integrations",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "open-source",
+    "playwright",
+    "typescript",
+    "web-automation",
+    "website-to-api"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 5169930,
+   "tarball_sha256": "4592fc8c5f60b982312ece990ae224a366ca943c5394c057fc69a9c94add5230",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Pomerado/pomerado/tar.gz/7b16d8a17dda5fe45f39b589ef572dfbfba1c11f"
+  }
+ },
+ "PsChina/deepseek-as-subagent": {
+  "checks": {
+   "docs_share": 0.0853,
+   "files": 211,
+   "head_commit": "26816bded802db70e4fbd203dfee94192a4a4af1",
+   "last_commit_date": "2026-12-26T17:39:09Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "41398a417b3929bb1b7259b284ec694e273d3b6f6e03ac2819b39542177699f4"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "PsChina/deepseek-as-subagent",
+   "default_branch": "main",
+   "description": "Run DeepSeek as a real sub-agent inside Claude Code / Codex CLI — with its own 7-tool agent loop, workspace-scoped file access, and bounded Bash.",
+   "disk_kb": 903,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "PsChina",
+   "primary_language": "Python",
+   "repo": "PsChina/deepseek-as-subagent",
+   "stars": 70,
+   "topics": [
+    "agent-loop",
+    "ai-agent",
+    "claude-code",
+    "codex-cli",
+    "deepseek",
+    "llm-orchestration",
+    "mcp",
+    "model-context-protocol",
+    "sub-agent",
+    "token-optimization"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 506187,
+   "tarball_sha256": "69f0f52091c33e97303ab4b9c78ea0eb842744b8b0b1b8696fa342dd90d7c56c",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/PsChina/deepseek-as-subagent/tar.gz/26816bded802db70e4fbd203dfee94192a4a4af1"
+  }
+ },
+ "Reider85/OryaObservability": {
+  "checks": {
+   "docs_share": 0.1162,
+   "files": 439,
+   "head_commit": "c062132ccae21147dab22c952b868095453b3b31",
+   "last_commit_date": "2026-12-13T21:25:02Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "51bf9fbc16368518a5cafc3c63781f6be3c16bb36819876134e75f788d9e8318"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Reider85/OryaObservability",
+   "default_branch": "main",
+   "description": "OryaObservability Production-grade observability for LLM agents — traces, cost, security, eval, drift, SLOs and HA in one async Python SDK.",
+   "disk_kb": 17757,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "Reider85",
+   "primary_language": "Python",
+   "repo": "Reider85/OryaObservability",
+   "stars": 19,
+   "topics": [
+    "apm",
+    "distributed-tracing",
+    "drift-detection",
+    "guardrails",
+    "llm",
+    "llm-agents",
+    "llm-cost",
+    "llm-evaluation",
+    "llm-monitoring",
+    "llm-observability",
+    "llm-tools",
+    "llm-tracing",
+    "observability",
+    "opentelemetry",
+    "pii",
+    "pii-detection",
+    "slo",
+    "sre",
+    "telemetry",
+    "tracing"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 14240804,
+   "tarball_sha256": "4ebb032abd2d29912fc930e83002517f70795c00e1e460a92b2ccda3c9dc4689",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Reider85/OryaObservability/tar.gz/c062132ccae21147dab22c952b868095453b3b31"
+  }
+ },
+ "RyanAlberts/pmstack": {
+  "checks": {
+   "docs_share": 0.7293,
+   "files": 229,
+   "head_commit": "da7eef57cee515cd7c022ac9a7ad36b535fb1a6b",
+   "last_commit_date": "2026-09-25T00:52:46Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "RyanAlberts/pmstack",
+   "default_branch": "main",
+   "description": "Gstack for PMs. Eval Studio that you can plug-n-play anywhere.",
+   "disk_kb": 12849,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "RyanAlberts",
+   "primary_language": "JavaScript",
+   "repo": "RyanAlberts/pmstack",
+   "stars": 13,
+   "topics": [
+    "agent-skills",
+    "ai-agents",
+    "ai-evals",
+    "ai-pm",
+    "ai-product",
+    "annotation-tool",
+    "anthropic",
+    "claude",
+    "claude-code",
+    "error-analysis",
+    "evals",
+    "llm-as-judge",
+    "llm-evaluation",
+    "product-management",
+    "tool-calling"
+   ]
+  }
+ },
+ "Scottcjn/homebrew-grazer": {
+  "meta": {
+   "archived": false,
+   "canonical": "Scottcjn/homebrew-grazer",
+   "default_branch": "main",
+   "description": "Homebrew tap for Grazer - Multi-Platform Content Discovery",
+   "disk_kb": 33,
+   "fork": false,
+   "licence": "AGPL-3.0",
+   "owner": "Scottcjn",
+   "primary_language": "Python",
+   "repo": "Scottcjn/homebrew-grazer",
+   "stars": 54,
+   "topics": [
+    "ai-agents",
+    "content-discovery",
+    "elyan-labs",
+    "grazer",
+    "homebrew",
+    "homebrew-tap"
+   ]
+  }
+ },
+ "SpaceFrontiers/mcp": {
+  "checks": {
+   "docs_share": 0.1429,
+   "files": 21,
+   "head_commit": "212d691a9964063aa13fbdfc9de0b05c1f96983b",
+   "last_commit_date": "2026-11-19T08:08:14Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "a1e8fbf5c305c857706207b95644f975baf8af68936b1bc2e493b0e7eea4d981"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "SpaceFrontiers/mcp",
+   "default_branch": "main",
+   "description": "Machine Library by Space Frontiers: citable research retrieval for AI agents across papers, books, patents, Wikipedia, and public discussions.",
+   "disk_kb": 919,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "SpaceFrontiers",
+   "primary_language": "Python",
+   "repo": "SpaceFrontiers/mcp",
+   "stars": 11,
+   "topics": [
+    "academic-search",
+    "ai-agents",
+    "llm-tools",
+    "mcp",
+    "model-context-protocol",
+    "oauth2",
+    "patents",
+    "research",
+    "retrieval-augmented-generation"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 217576,
+   "tarball_sha256": "fde6e5104094d1419c494244e29ad55beb832cb5eac833a12c8341943d048d9c",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/SpaceFrontiers/mcp/tar.gz/212d691a9964063aa13fbdfc9de0b05c1f96983b"
+  }
+ },
+ "The-Untitled-Org/wasla": {
+  "checks": {
+   "docs_share": 0.1733,
+   "files": 225,
+   "head_commit": "274feae341602d489d3c158680ea111f25f8122a",
+   "last_commit_date": "2026-06-06T23:18:04Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "56c07c33e2eaba5788d80cdd6e8d73ccee739cd97d4fe587991e66a792d0bc22"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "The-Untitled-Org/wasla",
+   "default_branch": "main",
+   "description": "Universal synchronization layer for AI orchestrators, agents, MCP configs, skills, commands, and dev-tool workflows.",
+   "disk_kb": 1128,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "The-Untitled-Org",
+   "primary_language": "TypeScript",
+   "repo": "The-Untitled-Org/wasla",
+   "stars": 19,
+   "topics": [
+    "agent-orchestration",
+    "ai-agents",
+    "ai-orchestration",
+    "ai-skills",
+    "ai-tools",
+    "automation",
+    "claude-code",
+    "cli",
+    "codex",
+    "developer-tools",
+    "gemini-cli",
+    "github-copilot",
+    "mcp",
+    "model-context-protocol",
+    "npm-package",
+    "opencode",
+    "react",
+    "sync",
+    "typescript",
+    "vite"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 815412,
+   "tarball_sha256": "afeaef1c062bc9cda54aa658a8392f99bc159336b04ad1bef0a80a152cca7566",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/The-Untitled-Org/wasla/tar.gz/274feae341602d489d3c158680ea111f25f8122a"
+  }
+ },
+ "ThreeNativeHQ/threenative-asset-mcp": {
+  "checks": {
+   "docs_share": 0.1124,
+   "files": 596,
+   "head_commit": "24108f8fc14b56868aadd14fe6320518b06ee1df",
+   "last_commit_date": "2026-12-31T17:23:55Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "95e370807439a3fe0e722dcf10588dd350b15b03268b158ab1acd088a5c16e17"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "ThreeNativeHQ/threenative-asset-mcp",
+   "default_branch": "main",
+   "description": "",
+   "disk_kb": 41641,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "ThreeNativeHQ",
+   "primary_language": "TypeScript",
+   "repo": "ThreeNativeHQ/threenative-asset-mcp",
+   "stars": 22,
+   "topics": [
+    "3d-assets",
+    "ai-agents",
+    "claude-code",
+    "gamedev",
+    "glb",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "threejs"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 7591473,
+   "tarball_sha256": "c7c5513411027210b42a6c9857d1cefc51184246a13ee21117ae93035200f5e1",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/ThreeNativeHQ/threenative-asset-mcp/tar.gz/24108f8fc14b56868aadd14fe6320518b06ee1df"
+  }
+ },
+ "TrustifAI/trustifai": {
+  "checks": {
+   "docs_share": 0.093,
+   "files": 43,
+   "head_commit": "056d4f0f609a2a83f8856365a59145cdc0a3d790",
+   "last_commit_date": "2026-06-21T12:53:57Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "31b98e077b3192887659b656066518b75140b02cff234e69c4f8e00d39904399"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "TrustifAI/trustifai",
+   "default_branch": "main",
+   "description": "TrustifAI: A Comprehensive Framework for AI Trustworthiness",
+   "disk_kb": 8330,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "TrustifAI",
+   "primary_language": "Python",
+   "repo": "TrustifAI/trustifai",
+   "stars": 12,
+   "topics": [
+    "agentic-ai",
+    "ai",
+    "generative-ai",
+    "llm",
+    "metrics",
+    "metrics-visualization",
+    "trust",
+    "trustifai",
+    "trustworthy-ai"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 3065180,
+   "tarball_sha256": "cc430c4053a2b56b707fe28c1bd8c1e524f84d8539e85f17e9263029c7c11893",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/TrustifAI/trustifai/tar.gz/056d4f0f609a2a83f8856365a59145cdc0a3d790"
+  }
+ },
+ "Volland/tiramemsu": {
+  "checks": {
+   "docs_share": 0.1655,
+   "files": 4012,
+   "head_commit": "b0aff06ccd7155958b3d37ab78c26b83a4aa62b8",
+   "last_commit_date": "2026-12-29T16:41:49Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Volland/tiramemsu",
+   "default_branch": "main",
+   "description": "Bitemporal statement-graph store on redb and SQLite with vectors and reasoning on board, for agent memory that tracks transaction time and valid time",
+   "disk_kb": 71555,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "Volland",
+   "primary_language": "Rust",
+   "repo": "Volland/tiramemsu",
+   "stars": 19,
+   "topics": [
+    "agent-memory",
+    "ai-agents",
+    "bitemporal",
+    "datalog",
+    "graph-database",
+    "knowledge-graph",
+    "rdf",
+    "redb",
+    "rust",
+    "sqlite"
+   ]
+  }
+ },
+ "Weaxs/stock-analysis-plugin": {
+  "checks": {
+   "docs_share": 0.1583,
+   "files": 379,
+   "head_commit": "056d9eb496cca4da7b99ad205b82e599770f2ac5",
+   "last_commit_date": "2026-12-31T03:37:17Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "b4d7f3419d84d688144fc99d53e71cf8035cf34820d0f765e4eb8cd14f08a336"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Weaxs/stock-analysis-plugin",
+   "default_branch": "main",
+   "description": "AI 股票分析插件与 MCP Server，覆盖 A 股、港股、美股、日股、韩股和台股。跟踪自选股、读财报、筛选股票、回测策略。Stock analysis for AI agents with watchlists, financial statement analysis, stock screening and backtesting. Works with OpenClaw, Hermes Agent, Pi Agent, DeepSeek Harness (dsh), Claude Desktop and Cursor.",
+   "disk_kb": 5379,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Weaxs",
+   "primary_language": "Python",
+   "repo": "Weaxs/stock-analysis-plugin",
+   "stars": 128,
+   "topics": [
+    "a-shares",
+    "ai-agent",
+    "akshare",
+    "backtesting",
+    "deepseek-harness",
+    "dsh-plugin",
+    "fundamental-analysis",
+    "hermes-agent",
+    "hk-stocks",
+    "mcp",
+    "mcp-server",
+    "openclaw",
+    "openclaw-plugin",
+    "pi-agent",
+    "quantitative-finance",
+    "stock-analysis",
+    "stock-market",
+    "stock-screener",
+    "technical-analysis",
+    "us-stocks"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 2096128,
+   "tarball_sha256": "46a875c8c48ae5b60beb03c833481423c1d8422fab1317195f48f342b566a7d0",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Weaxs/stock-analysis-plugin/tar.gz/056d9eb496cca4da7b99ad205b82e599770f2ac5"
+  }
+ },
+ "Zfinix/droid": {
+  "checks": {
+   "docs_share": 0.11,
+   "files": 409,
+   "head_commit": "196723237fb8b81e5b5ee03a01ad368b1486177e",
+   "last_commit_date": "2026-11-29T07:07:38Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "94715abec920f2d47fb734edb6a28da9ba1d90045e299ef96dcf1b11db89dda8"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Zfinix/droid",
+   "default_branch": "main",
+   "description": "An agent that uses your Android phone the way you do. Any model, any agent over MCP and ACP, any chat app.",
+   "disk_kb": 8453,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "Zfinix",
+   "primary_language": "Kotlin",
+   "repo": "Zfinix/droid",
+   "stars": 21,
+   "topics": [
+    "accessibility",
+    "acp",
+    "ai-agent",
+    "android",
+    "mcp"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 4839943,
+   "tarball_sha256": "cac2e8c0b878b557045664450f011a4a5b1859dda9cc4f34e27fd6874c31be77",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/Zfinix/droid/tar.gz/196723237fb8b81e5b5ee03a01ad368b1486177e"
+  }
+ },
+ "Zhou-Yujing114514/deepseek-harness-linux": {
+  "checks": {
+   "docs_share": 0.3061,
+   "files": 16318,
+   "head_commit": "91c8296515cc2dc311656aad36830cebaffd419d",
+   "last_commit_date": "2026-11-24T14:57:37Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "Zhou-Yujing114514/deepseek-harness-linux",
+   "default_branch": "master",
+   "description": "First-class Linux packaging for DeepSeek Harness desktop — AppImage, .deb, .tar.gz for x64/arm64, built by native CI.",
+   "disk_kb": 299811,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "Zhou-Yujing114514",
+   "primary_language": "TypeScript",
+   "repo": "Zhou-Yujing114514/deepseek-harness-linux",
+   "stars": 247,
+   "topics": [
+    "agent",
+    "ai-agent",
+    "ai-assistant",
+    "appimage",
+    "arm64",
+    "chatbot",
+    "deb",
+    "deepseek",
+    "desktop",
+    "electron",
+    "electron-builder",
+    "linux",
+    "llm",
+    "local-llm",
+    "ollama",
+    "packaging",
+    "self-hosted",
+    "ubuntu",
+    "x64"
+   ]
+  }
+ },
+ "aannoo/hcom": {
+  "checks": {
+   "docs_share": 0.0189,
+   "files": 264,
+   "head_commit": "6e5292718a35926dc0b5778fc65d3667d863c544",
+   "last_commit_date": "2026-12-27T02:36:01Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "043b16f1c3dbbf99bb89888053a3eed0cc81ae17254fe88167da5a634d08f2f5"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "aannoo/hcom",
+   "default_branch": "main",
+   "description": "CLI for coding agents in different terminals to message, inspect and control each other. Claude Code, Codex, OpenCode, Pi, Antigravity, Grok, Copilot, Hermes and more.",
+   "disk_kb": 29485,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "aannoo",
+   "primary_language": "Rust",
+   "repo": "aannoo/hcom",
+   "stars": 767,
+   "topics": [
+    "agent-communication",
+    "agent-orchestration",
+    "agent-skills",
+    "agent-to-agent",
+    "ai-agents",
+    "antigravity",
+    "claude",
+    "claude-code",
+    "claude-code-hooks",
+    "cli",
+    "codex",
+    "coding-agents",
+    "cursor",
+    "developer-tools",
+    "github-copilot",
+    "hermes-agent",
+    "multi-agent",
+    "opencode",
+    "pi-coding-agent",
+    "terminal"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 1806581,
+   "tarball_sha256": "d1de85dc0c17a20ada74f0ad3667218369a441d94246d47639b39e6be80472bc",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/aannoo/hcom/tar.gz/6e5292718a35926dc0b5778fc65d3667d863c544"
+  }
+ },
+ "aarora4/Awesome-Prediction-Market-Tools": {
+  "meta": {
+   "archived": false,
+   "canonical": "aarora4/Awesome-Prediction-Market-Tools",
+   "default_branch": "main",
+   "description": "A curated list of Prediction Market Tools - AI Agents, Analytics, APIs, Dashboards, Copy Trading, Alerting, Tracking and More!!",
+   "disk_kb": 43,
+   "fork": false,
+   "licence": null,
+   "owner": "aarora4",
+   "primary_language": null,
+   "repo": "aarora4/Awesome-Prediction-Market-Tools",
+   "stars": 844,
+   "topics": [
+    "ai-agents",
+    "awesome-list",
+    "awesome-readme",
+    "kalshi",
+    "polymarket",
+    "prediction-market",
+    "prediction-markets"
+   ]
+  }
+ },
+ "ahmad2b/customer-feedback-analysis-ai-agent": {
+  "meta": {
+   "archived": false,
+   "canonical": "ahmad2b/customer-feedback-analysis-ai-agent",
+   "default_branch": "main",
+   "description": "This project is a Customer Feedback Analysis AI Agent that do analysis, generates insights and action items based on customer feedback.",
+   "disk_kb": 1283,
+   "fork": false,
+   "licence": null,
+   "owner": "ahmad2b",
+   "primary_language": "TypeScript",
+   "repo": "ahmad2b/customer-feedback-analysis-ai-agent",
+   "stars": 19,
+   "topics": [
+    "ai-agent",
+    "customer-feedback-analysis",
+    "fastapi",
+    "generative-ai",
+    "langgraph",
+    "vercel-ai-sdk"
+   ]
+  }
+ },
+ "aidanpark/openclaw-android": {
+  "checks": {
+   "docs_share": 0.0997,
+   "files": 381,
+   "head_commit": "aa454a22d9bac29106adbd19bc8638c0e7dd86c3",
+   "last_commit_date": "2026-10-14T10:29:38Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "e9aef01561ac722dbf532e396c7aa6bd8b0e03a6873b6902e4899298996bdabb"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "aidanpark/openclaw-android",
+   "default_branch": "main",
+   "description": "Run OpenClaw on Android with a single command — no proot, no Linux",
+   "disk_kb": 13595,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "aidanpark",
+   "primary_language": "Kotlin",
+   "repo": "aidanpark/openclaw-android",
+   "stars": 1844,
+   "topics": [
+    "ai",
+    "ai-agent",
+    "android",
+    "homelab",
+    "low-power",
+    "nodejs",
+    "openclaw",
+    "repurpose-phone",
+    "self-hosted",
+    "termux"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 9370916,
+   "tarball_sha256": "e4dea3a59e2ccab469eab3821f9c64c71510cb06703a176cc0222fb1ffdb77fa",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/aidanpark/openclaw-android/tar.gz/aa454a22d9bac29106adbd19bc8638c0e7dd86c3"
+  }
+ },
+ "alokemajumder/wpxmcp": {
+  "checks": {
+   "docs_share": 0.245,
+   "files": 151,
+   "head_commit": "9e480bfd5569981eca694d7a0f4430076d85122e",
+   "last_commit_date": "2026-12-30T11:01:43Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "97932998a3ec6ff09e6ca981f288aa0548e4ad24626f01e90d6c70b986c87635"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "alokemajumder/wpxmcp",
+   "default_branch": "main",
+   "description": "Open-source remote MCP server for self-hosted WordPress. 150 tools: content, SEO, security audits, request profiling, plugin settings, themes, WP-CLI and guarded SQL across many sites from one server. Runs on Cloudflare Workers or stdio. Verified on WordPress 7.2. MIT, no usage caps.",
+   "disk_kb": 1692,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "alokemajumder",
+   "primary_language": "TypeScript",
+   "repo": "alokemajumder/wpxmcp",
+   "stars": 10,
+   "topics": [
+    "agency",
+    "ai-agents",
+    "claude",
+    "cloudflare-workers",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "query-monitor",
+    "remote-mcp",
+    "security-audit",
+    "self-hosted",
+    "seo",
+    "theme-development",
+    "typescript",
+    "woocommerce",
+    "wordpress",
+    "wordpress-mcp",
+    "wordpress-plugin",
+    "wordpress-rest-api",
+    "wp-cli"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 640980,
+   "tarball_sha256": "a7a3358511ade389d79213d3f749104b6a2e68b84d11843b7a1240673d45e9ae",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/alokemajumder/wpxmcp/tar.gz/9e480bfd5569981eca694d7a0f4430076d85122e"
+  }
+ },
+ "antflydb/antfly": {
+  "checks": {
+   "docs_share": 0.0478,
+   "files": 20311,
+   "head_commit": "e0ee416b675a5726d67779e2572a9f5ad0bc1982",
+   "last_commit_date": "2027-01-01T22:09:31Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "antflydb/antfly",
+   "default_branch": "main",
+   "description": "",
+   "disk_kb": 3029929,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "antflydb",
+   "primary_language": "Zig",
+   "repo": "antflydb/antfly",
+   "stars": 548,
+   "topics": [
+    "ai-agents",
+    "autoscaling",
+    "elasticsearch",
+    "information-retrieval",
+    "ml",
+    "multimodal",
+    "rag",
+    "semantic-search"
+   ]
+  }
+ },
+ "aporthq/aport-agent-guardrails": {
+  "meta": {
+   "archived": false,
+   "canonical": "aporthq/aport-agent-guardrails",
+   "default_branch": "main",
+   "description": "Deterministic pre-action authorization for AI agents. Guardrails run before tool execution, so prompt injection cannot bypass policy checks.",
+   "disk_kb": 5133,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "aporthq",
+   "primary_language": "Shell",
+   "repo": "aporthq/aport-agent-guardrails",
+   "stars": 29,
+   "topics": [
+    "ai",
+    "ai-agent-governance",
+    "ai-agents",
+    "ai-agents-framework",
+    "guardrails"
+   ]
+  }
+ },
+ "attogram/agents": {
+  "meta": {
+   "archived": false,
+   "canonical": "attogram/agents",
+   "default_branch": "main",
+   "description": "Standardize your AI collaboration. AGENTS files for your AI. HUMANS files for you.  And more...",
+   "disk_kb": 223,
+   "fork": false,
+   "licence": "CC0-1.0",
+   "owner": "attogram",
+   "primary_language": null,
+   "repo": "attogram/agents",
+   "stars": 19,
+   "topics": [
+    "agents",
+    "ai-agents",
+    "ai-tools",
+    "attogram-project"
+   ]
+  }
+ },
+ "bionic-gpt/bionic-gpt": {
+  "checks": {
+   "docs_share": 0.0793,
+   "files": 1476,
+   "head_commit": "48e1c1ba4b68f8f29e33a267b5538f485b17b919",
+   "last_commit_date": "2026-12-16T08:32:21Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "72fe088dc8b79d37f382711d16caaa2502ceaa77a7667b1839ea8a327d06e612"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "bionic-gpt/bionic-gpt",
+   "default_branch": "main",
+   "description": "Bionic is sovereign Agentic AI for the enterprise — Runs on-premise and can securely work with your sensitive data and systems.",
+   "disk_kb": 246697,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "bionic-gpt",
+   "primary_language": "Rust",
+   "repo": "bionic-gpt/bionic-gpt",
+   "stars": 2441,
+   "topics": [
+    "agentic-ai",
+    "architecture",
+    "full-stack",
+    "llmops",
+    "llms",
+    "rust"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 112259829,
+   "tarball_sha256": "b6a5f80b3d591caae51117528094e7b543fe74f2edf2ec6c83cfc40c1f6a6bbb",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/bionic-gpt/bionic-gpt/tar.gz/48e1c1ba4b68f8f29e33a267b5538f485b17b919"
+  }
+ },
+ "blockshiftnetwork/chat-markdown-converter": {
+  "checks": {
+   "docs_share": 0.1452,
+   "files": 62,
+   "head_commit": "e69814f98816a591f9e76ca4d9bdde2539f98ad4",
+   "last_commit_date": "2026-07-20T12:51:39Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "7ee41fea57525a695eb4feee00b354e517178e8104803ea811c1cf1b0ad03031"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "blockshiftnetwork/chat-markdown-converter",
+   "default_branch": "main",
+   "description": "Convert AI-generated Markdown to WhatsApp, Telegram, Discord, Slack and Instagram compatible formats using an Intermediate Representation (IR) in PHP.",
+   "disk_kb": 1267,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "blockshiftnetwork",
+   "primary_language": "PHP",
+   "repo": "blockshiftnetwork/chat-markdown-converter",
+   "stars": 13,
+   "topics": [
+    "ai",
+    "ai-agents",
+    "anthropic",
+    "chatgpt",
+    "discord",
+    "gemini",
+    "instagram",
+    "laravel",
+    "llm",
+    "markdown",
+    "package",
+    "php",
+    "slack",
+    "telegram",
+    "whatsapp"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 884305,
+   "tarball_sha256": "2905e7fd7c1a70585774da014a27c81be6f8b1330af82810b7925631b148f4c0",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/blockshiftnetwork/chat-markdown-converter/tar.gz/e69814f98816a591f9e76ca4d9bdde2539f98ad4"
+  }
+ },
+ "codeaashu/codeaashu": {
+  "meta": {
+   "archived": false,
+   "canonical": "codeaashu/codeaashu",
+   "default_branch": "main",
+   "description": "aashuu ✦ Entrepreneur & Engineer  ",
+   "disk_kb": 48690,
+   "fork": false,
+   "licence": null,
+   "owner": "codeaashu",
+   "primary_language": null,
+   "repo": "codeaashu/codeaashu",
+   "stars": 27,
+   "topics": [
+    "aashuu",
+    "ai",
+    "ai-agents",
+    "ai-engineer",
+    "ai-tools",
+    "codeaashu",
+    "fullstack-developer",
+    "github-profile",
+    "open-source",
+    "software-engineering",
+    "technology",
+    "web3"
+   ]
+  }
+ },
+ "codersauce/red": {
+  "checks": {
+   "docs_share": 0.194,
+   "files": 1639,
+   "head_commit": "e053093284d031215f9359265a65c3b721bed08f",
+   "last_commit_date": "2026-12-31T23:54:17Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "365e02f733b47cb109c8df6f355a849e3d27728d268e475de93bb9999a80f9e3"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "codersauce/red",
+   "default_branch": "main",
+   "description": ":memo: Vimlike Modal Text Editor in Rust",
+   "disk_kb": 50246,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "codersauce",
+   "primary_language": "Rust",
+   "repo": "codersauce/red",
+   "stars": 349,
+   "topics": [
+    "ai-agent",
+    "code-editor",
+    "coding-agent",
+    "cross-platform",
+    "developer-tools",
+    "git",
+    "language-server-protocol",
+    "lsp",
+    "modal-editing",
+    "neovim",
+    "openai-codex",
+    "rust",
+    "terminal-editor",
+    "text-editor",
+    "tree-sitter",
+    "tui",
+    "vim"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 17969732,
+   "tarball_sha256": "f930f73bbbfd99e62314c4d76ce0c6ec49420ae3ab34d1a9727a2166fa874d0b",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/codersauce/red/tar.gz/e053093284d031215f9359265a65c3b721bed08f"
+  }
+ },
+ "coding-by-feng/ai-agent-session-center": {
+  "checks": {
+   "docs_share": 0.0036,
+   "files": 5031,
+   "head_commit": "d01ab057aa840d2cece5f630bc0fe70fb22d8bed",
+   "last_commit_date": "2027-01-01T21:41:31Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "coding-by-feng/ai-agent-session-center",
+   "default_branch": "main",
+   "description": "Real-time dashboard for Claude Code and Codex AI coding agents: live terminals, status alerts, prompt queues, and workspace resume. Desktop app or browser, with an optional 3D view.",
+   "disk_kb": 66661,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "coding-by-feng",
+   "primary_language": "TypeScript",
+   "repo": "coding-by-feng/ai-agent-session-center",
+   "stars": 99,
+   "topics": [
+    "agent-dashboard",
+    "ai",
+    "ai-agents",
+    "claude",
+    "claude-code",
+    "codex",
+    "developer-tools",
+    "electron",
+    "monitoring",
+    "threejs",
+    "vibe-coding"
+   ]
+  }
+ },
+ "coinluu/resume-jd-optimizer-cn": {
+  "checks": {
+   "docs_share": 0.8714,
+   "files": 70,
+   "head_commit": "114c85c32dc77bc9ec7315976a21a1f761868664",
+   "last_commit_date": "2026-07-21T13:26:43Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "coinluu/resume-jd-optimizer-cn",
+   "default_branch": "main",
+   "description": "JD-driven Chinese resume optimization skill for China job seekers. 解析岗位 JD、诊断简历缺口、生成真实可信的中文定制简历、ATS 纯文本版和面试追问。",
+   "disk_kb": 339,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "coinluu",
+   "primary_language": null,
+   "repo": "coinluu/resume-jd-optimizer-cn",
+   "stars": 253,
+   "topics": [
+    "ai-agent",
+    "ats",
+    "career",
+    "career-tools",
+    "chatgpt",
+    "china",
+    "chinese",
+    "codex",
+    "cv",
+    "interview-prep",
+    "jd-analysis",
+    "job-search",
+    "llm",
+    "prompt-engineering",
+    "recruitment",
+    "resume",
+    "resume-optimizer",
+    "skill"
+   ]
+  }
+ },
+ "cookiy-ai/cookiy-cli": {
+  "checks": {
+   "docs_share": 0.0312,
+   "files": 32,
+   "head_commit": "d51bc148ed6a583f5eda3688c8c4d5f0a25ddef4",
+   "last_commit_date": "2026-12-11T09:52:37Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "82de798c6d411ef1753598bf45c4f17da0f92afac5fa6ab83e40f1a13383befc"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "cookiy-ai/cookiy-cli",
+   "default_branch": "main",
+   "description": "Cookiy AI CLI — end-to-end user research from your terminal: AI interviews, synthetic users, quant surveys, participant recruitment.",
+   "disk_kb": 308,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "cookiy-ai",
+   "primary_language": "TypeScript",
+   "repo": "cookiy-ai/cookiy-cli",
+   "stars": 14,
+   "topics": [
+    "ai-agent",
+    "claude-code",
+    "cli",
+    "codex",
+    "cookiy",
+    "cursor",
+    "interview",
+    "mcp-client",
+    "openclaw",
+    "survey",
+    "synthetic-users",
+    "user-research",
+    "ux-research"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 45434,
+   "tarball_sha256": "6a79fa74ae352a211f5a5217be878a763fd7d9978cb782c6a9de72ceab7a2487",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/cookiy-ai/cookiy-cli/tar.gz/d51bc148ed6a583f5eda3688c8c4d5f0a25ddef4"
+  }
+ },
+ "cubeplexai/cubeplex": {
+  "meta": {
+   "archived": false,
+   "canonical": "cubeplexai/cubeplex",
+   "default_branch": "main",
+   "description": "CubePlex is a cloud-native platform for managed agents in team workspaces — skills, shared memory, MCP tools, persistent sandboxes, governed access, and self-hosted deploy on Docker Compose or Kubernetes.",
+   "disk_kb": 51558,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "cubeplexai",
+   "primary_language": "Python",
+   "repo": "cubeplexai/cubeplex",
+   "stars": 632,
+   "topics": [
+    "ai-agents",
+    "enterprise-agents",
+    "managed-agents",
+    "managed-ai",
+    "selfhosted",
+    "workspace-agents"
+   ]
+  }
+ },
+ "cubetribe/ClaudeCode_GodMode-On": {
+  "meta": {
+   "archived": false,
+   "canonical": "cubetribe/ClaudeCode_GodMode-On",
+   "default_branch": "main",
+   "description": "Self-orchestrating multi-agent system for Claude Code — you say WHAT, the AI decides HOW. v7.1: 15 AI agents, Smart Routing, parallel quality gates, skills architecture, plugin & one-command installer. Optimized for Claude Fable 5.",
+   "disk_kb": 1376,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "cubetribe",
+   "primary_language": "JavaScript",
+   "repo": "cubetribe/ClaudeCode_GodMode-On",
+   "stars": 64,
+   "topics": [
+    "ai-agents",
+    "automation",
+    "claude-code",
+    "claude-fable-5",
+    "code-quality",
+    "development-workflow",
+    "fable-orchestrator",
+    "installer",
+    "multi-agent",
+    "orchestration",
+    "plugin-system",
+    "quality-gates",
+    "skills-system"
+   ]
+  }
+ },
+ "delef/ClamDown": {
+  "checks": {
+   "docs_share": 0.0533,
+   "files": 225,
+   "head_commit": "0df73f6f339d8206008665316686e7b06983d2e5",
+   "last_commit_date": "2026-12-21T12:36:57Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "d8ab7db9c2abc153d3aed585c443d1f1849334c413f2107909a2d731440c1c58"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "delef/ClamDown",
+   "default_branch": "main",
+   "description": "Keep coding agents working on a MacBook with the lid closed. Free menu bar app: no sleep, fan control by temperature, screen lock, battery and heat cut-offs.",
+   "disk_kb": 17837,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "delef",
+   "primary_language": "Swift",
+   "repo": "delef/ClamDown",
+   "stars": 75,
+   "topics": [
+    "ai-agents",
+    "apple-silicon",
+    "clamshell",
+    "claude-code",
+    "closed-lid",
+    "codex",
+    "fan-control",
+    "macos",
+    "menubar-app",
+    "pmset",
+    "swift",
+    "swiftui"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 11908026,
+   "tarball_sha256": "82f0b25d40602faa4b059305fd966be0baf8087562b166a3895bf33a9a79ed72",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/delef/ClamDown/tar.gz/0df73f6f339d8206008665316686e7b06983d2e5"
+  }
+ },
+ "dfinke/PSAI": {
+  "checks": {
+   "docs_share": 0.0458,
+   "files": 262,
+   "head_commit": "018a3304dc7d09ac90e78525f5181bee17edb5a1",
+   "last_commit_date": "2026-03-22T20:45:23Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "69e98580559d8c104b4b1ada6678687874f780ac6deca2a71bd9a4d32df139e9"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "dfinke/PSAI",
+   "default_branch": "main",
+   "description": "High-agency PowerShell AI framework for multi-agent orchestration and autonomous systems engineering",
+   "disk_kb": 3686,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "dfinke",
+   "primary_language": "PowerShell",
+   "repo": "dfinke/PSAI",
+   "stars": 277,
+   "topics": [
+    "agentic-ai",
+    "mcp",
+    "multi-agent-orchestration",
+    "powershell-core",
+    "tdd"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 2653475,
+   "tarball_sha256": "7f322db1c2be921c273d8fe61e6e45f39ab6aff9f7e6da2a54b42c84c13ebaae",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/dfinke/PSAI/tar.gz/018a3304dc7d09ac90e78525f5181bee17edb5a1"
+  }
+ },
+ "dharshanworks/AgentShield-Techthon-2026": {
+  "meta": {
+   "archived": false,
+   "canonical": "dharshanworks/AgentShield-Techthon-2026",
+   "default_branch": "main",
+   "description": "AI Agent Safety and Release Validation Platform that detects behavioral regressions, evaluates agent responses, and automates release decisions through intelligent safety gates. Built with FastAPI, React, Docker, and GitHub Actions for reliable AI deployment.",
+   "disk_kb": 3831,
+   "fork": false,
+   "licence": null,
+   "owner": "dharshanworks",
+   "primary_language": "Python",
+   "repo": "dharshanworks/AgentShield-Techthon-2026",
+   "stars": 15,
+   "topics": [
+    "agentops",
+    "ai-agents",
+    "ai-governance",
+    "ai-safety",
+    "automation",
+    "banking",
+    "ci-cd",
+    "devops",
+    "docker",
+    "fastapi",
+    "full-stack",
+    "github-actions",
+    "llm-evaluation",
+    "llmops",
+    "python",
+    "react",
+    "regression-testing",
+    "release-gate",
+    "software-testing"
+   ]
+  }
+ },
+ "different-ai/openwork": {
+  "meta": {
+   "archived": false,
+   "canonical": "different-ai/openwork",
+   "default_branch": "dev",
+   "description": "The open-source alternative to Anthropic Work Suite (Claude Cowork, Duet, Claude Tag)",
+   "disk_kb": 593039,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "different-ai",
+   "primary_language": "TypeScript",
+   "repo": "different-ai/openwork",
+   "stars": 24963,
+   "topics": [
+    "ai-agent",
+    "ai-agents",
+    "claude-cowork",
+    "claude-cowork-alternative",
+    "claude-desktop",
+    "desktop-app",
+    "local-llm",
+    "mcp",
+    "mcp-apps",
+    "mcp-client",
+    "ollama",
+    "open-source",
+    "opencode",
+    "self-hosted"
+   ]
+  }
+ },
+ "djinilabs/helpmaton": {
+  "meta": {
+   "archived": false,
+   "canonical": "djinilabs/helpmaton",
+   "default_branch": "main",
+   "description": "Workspace-based platform for managing AI agents.",
+   "disk_kb": 10631,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "djinilabs",
+   "primary_language": "TypeScript",
+   "repo": "djinilabs/helpmaton",
+   "stars": 11,
+   "topics": [
+    "agent-memory",
+    "agents",
+    "ai-agents",
+    "ai-management",
+    "ai-platform",
+    "knowledge-base",
+    "mcp",
+    "webhook-api"
+   ]
+  }
+ },
+ "dream-num/workbuddy-univer-office": {
+  "checks": {
+   "docs_share": 0.1656,
+   "files": 157,
+   "head_commit": "856eae4fe416b28adffb96092d67ff26c7797ff4",
+   "last_commit_date": "2026-09-11T11:41:51Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "1d6bb0b7d94275d7012b292f45974634c8d3da35158d9e2c15e4146c58a4c5a1"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "dream-num/workbuddy-univer-office",
+   "default_branch": "main",
+   "description": "An open-source Office integration for WorkBuddy built with Univer Office SDK. Create and edit local spreadsheets, docs, slides, relational tables, and canvases through MCP and agent skills, with live previews and draft review. Development preview.",
+   "disk_kb": 468,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "dream-num",
+   "primary_language": "TypeScript",
+   "repo": "dream-num/workbuddy-univer-office",
+   "stars": 11,
+   "topics": [
+    "agent-skills",
+    "ai-agent",
+    "document-editor",
+    "document-review",
+    "mcp",
+    "mcp-apps",
+    "mcp-server",
+    "model-context-protocol",
+    "office",
+    "presentations",
+    "relational-database",
+    "spreadsheets",
+    "typescript",
+    "univer",
+    "whiteboard",
+    "workbuddy"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 406287,
+   "tarball_sha256": "f94e926890b4c348cba071bb1a979d2a0c38cf6c9c8be377a81eac31883611f4",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/dream-num/workbuddy-univer-office/tar.gz/856eae4fe416b28adffb96092d67ff26c7797ff4"
+  }
+ },
+ "duceum/appstore-ppp-pricing-agent-skill": {
+  "checks": {
+   "docs_share": 0.2326,
+   "files": 43,
+   "head_commit": "92e287acb045070b583a9a0dc6c42431792003cb",
+   "last_commit_date": "2026-08-22T15:41:49Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "7fe01438fde49280e28fe2af538d5087b17f30cc65e9cc31543439a6ee04450b"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "duceum/appstore-ppp-pricing-agent-skill",
+   "default_branch": "main",
+   "description": "PPP pricing for App Store apps — bulk-update IAP & subscription prices in 175+ countries by purchasing power. Free CLI, agent-friendly (Claude Code, Codex).",
+   "disk_kb": 167,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "duceum",
+   "primary_language": "Python",
+   "repo": "duceum/appstore-ppp-pricing-agent-skill",
+   "stars": 54,
+   "topics": [
+    "agent-skills",
+    "ai-agents",
+    "app-store",
+    "app-store-connect",
+    "app-store-connect-api",
+    "app-store-pricing",
+    "bulk-pricing",
+    "claude-code",
+    "cli",
+    "in-app-purchase",
+    "ios",
+    "mobile-monetization",
+    "ppp",
+    "ppp-pricing",
+    "price-localization",
+    "pricing",
+    "purchasing-power-parity",
+    "python",
+    "regional-pricing",
+    "subscriptions"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 83975,
+   "tarball_sha256": "a8713d88f618baac21d5b4bf9d6cb84a18b046448721dc245a3faa75ce2ee921",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/duceum/appstore-ppp-pricing-agent-skill/tar.gz/92e287acb045070b583a9a0dc6c42431792003cb"
+  }
+ },
+ "edeng23/pines": {
+  "checks": {
+   "docs_share": 0.055,
+   "files": 109,
+   "head_commit": "c6020543236360c92adff8ee48d621b1d4b3759f",
+   "last_commit_date": "2026-09-26T09:50:02Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "6c936ccbd9aee4df65ad54528e7e3064cab3ba8436140b267caa9a13ef182e09"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "edeng23/pines",
+   "default_branch": "main",
+   "description": "Tree-first orchestration TUI for pi coding agents: run many pi sessions in parallel, keep them alive in the background 🌲",
+   "disk_kb": 5125,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "edeng23",
+   "primary_language": "TypeScript",
+   "repo": "edeng23/pines",
+   "stars": 48,
+   "topics": [
+    "agent-orchestration",
+    "ai-agents",
+    "coding-agent",
+    "pi",
+    "pi-agent",
+    "terminal",
+    "tui",
+    "typescript"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 1194683,
+   "tarball_sha256": "120d8a21e7de450bd7238551345d1fb949aaface61a27ba56252cca258af92c2",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/edeng23/pines/tar.gz/c6020543236360c92adff8ee48d621b1d4b3759f"
+  }
+ },
+ "edwin-hao-ai/Awareness-Local": {
+  "checks": {
+   "docs_share": 0.2394,
+   "files": 614,
+   "head_commit": "862df47771596e7c406b3ee53e3b2cfab55a8145",
+   "last_commit_date": "2026-05-04T16:18:14Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "refused": "PathEscape"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "edwin-hao-ai/Awareness-Local",
+   "default_branch": "main",
+   "description": "Local-first AI agent memory — one command, works offline, no account needed. Give your Claude Code, Cursor, Windsurf, OpenClaw agent persistent memory. Markdown storage, hybrid search (FTS5 + embedding), MCP protocol, Web dashboard.",
+   "disk_kb": 18656,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "edwin-hao-ai",
+   "primary_language": "JavaScript",
+   "repo": "edwin-hao-ai/Awareness-Local",
+   "stars": 201,
+   "topics": [
+    "ai-agent",
+    "ai-memory",
+    "claude-code",
+    "cursor",
+    "llm",
+    "local-first",
+    "markdown",
+    "mcp",
+    "offline",
+    "openclaw",
+    "persistent-memory",
+    "sqlite",
+    "windsurf"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 19639485,
+   "tarball_sha256": "e68e84449a21c1fb8eee0e7e2bac17898d953782a0657e1dad997ba9f754ad5d",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/edwin-hao-ai/Awareness-Local/tar.gz/862df47771596e7c406b3ee53e3b2cfab55a8145"
+  }
+ },
+ "erwinete/asd-ste100-ru": {
+  "meta": {
+   "archived": false,
+   "canonical": "erwinete/asd-ste100-ru",
+   "default_branch": "main",
+   "description": "Упрощённый технический русский: скилл для ZCode и Claude Code — переписывает технический текст по принципам контролируемого языка ASD-STE100. Русская адаптация danyuchn/asd-ste100-skill (MIT)",
+   "disk_kb": 40,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "erwinete",
+   "primary_language": "Python",
+   "repo": "erwinete/asd-ste100-ru",
+   "stars": 40,
+   "topics": [
+    "ai-agents",
+    "asd-ste100",
+    "claude-code",
+    "controlled-language",
+    "russian",
+    "skills",
+    "technical-writing",
+    "zcode"
+   ]
+  }
+ },
+ "fakersno/perihelion": {
+  "checks": {
+   "docs_share": 0.0704,
+   "files": 199,
+   "head_commit": "6503f0a62f8f74d6fd60fbaa8750a091794e8543",
+   "last_commit_date": "2026-12-25T04:13:38Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "c77b08bffc89623f40df6f2d218776705cf152cc840c2b12a3dd60d9a26b74e5"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "fakersno/perihelion",
+   "default_branch": "main",
+   "description": "Procedural planet-generation pipeline (PCG) for Unreal Engine 5.8: cube-sphere terrain, hydraulic erosion, FFT oceans, UE C++ modules and editor Python builders. Deterministic, inspectable outputs usable as tools/data for LLM and multimodal agent workflows.",
+   "disk_kb": 67591,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "fakersno",
+   "primary_language": "Python",
+   "repo": "fakersno/perihelion",
+   "stars": 83,
+   "topics": [
+    "ai-agents",
+    "ai-for-games",
+    "fft-ocean",
+    "game-research",
+    "generative-ai",
+    "hydraulic-erosion",
+    "llm",
+    "llm-agents",
+    "multimodal",
+    "numba",
+    "pcg",
+    "procedural-content-generation",
+    "procedural-generation",
+    "python",
+    "terrain-generation",
+    "unreal-engine",
+    "unreal-engine-5",
+    "world-generation",
+    "world-models"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 34807759,
+   "tarball_sha256": "5890beabeea8e898cc092dc340a3e25859297b6072af544cf3fb5c68b0917d7d",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/fakersno/perihelion/tar.gz/6503f0a62f8f74d6fd60fbaa8750a091794e8543"
+  }
+ },
+ "feuersteiner/agentests": {
+  "checks": {
+   "docs_share": 0.1043,
+   "files": 470,
+   "head_commit": "e247bd3ebd3de9947cce2472907f30ff563001e9",
+   "last_commit_date": "2026-12-08T15:15:37Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "c2ad66da54867d6bf445e2757179eb152460c52ce83dca16703346aa3d26373e"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "feuersteiner/agentests",
+   "default_branch": "main",
+   "description": "Linting for intelligence: turn fuzzy business rules and code conventions into tests.",
+   "disk_kb": 7642,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "feuersteiner",
+   "primary_language": "TypeScript",
+   "repo": "feuersteiner/agentests",
+   "stars": 79,
+   "topics": [
+    "agentic-coding",
+    "agentic-workflows",
+    "ai",
+    "ai-agents",
+    "ai-native",
+    "ai-native-business",
+    "automated-testing",
+    "business-rules",
+    "ci-cd",
+    "code-quality",
+    "coding-agents",
+    "continuous-integration",
+    "developer-tools",
+    "linting",
+    "llm",
+    "natural-language",
+    "regression-testing",
+    "rules-as-code",
+    "testing",
+    "typescript"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 174221,
+   "tarball_sha256": "7a0c8d0b8fd7c792460498b2f406584bc4875e63febd80e7709c1e90f97a67d5",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/feuersteiner/agentests/tar.gz/e247bd3ebd3de9947cce2472907f30ff563001e9"
+  }
+ },
+ "flamexnreal/davinci-resolve-ai-bridge-mcp": {
+  "checks": {
+   "docs_share": 0.1887,
+   "files": 106,
+   "head_commit": "a6566a0ed43b5d9e0ae47367177748b0c4b6f2f8",
+   "last_commit_date": "2026-12-17T18:26:17Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "e73ac7d1c15f16de7997f09e1b67537c0d384f4a851ad6a7b4a70b460e11cede"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "flamexnreal/davinci-resolve-ai-bridge-mcp",
+   "default_branch": "main",
+   "description": "DaVinci Resolve (Free Version and Studio) MCP server for Claude, Cursor, Codex, and Antigravity. Full timeline editing, cuts, camera zoom, and color grading.",
+   "disk_kb": 20891,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "flamexnreal",
+   "primary_language": "Python",
+   "repo": "flamexnreal/davinci-resolve-ai-bridge-mcp",
+   "stars": 95,
+   "topics": [
+    "ai-agents",
+    "antigravity",
+    "claude-code",
+    "codex",
+    "cursor",
+    "davinci-resolve",
+    "davinci-resolve-scripting",
+    "mcp",
+    "model-context-protocol",
+    "python",
+    "video-editing"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 10673687,
+   "tarball_sha256": "a42a31d0fa0f640c7d7b485d023c9bad034dbc212dce18980497c4c8ae02df74",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/flamexnreal/davinci-resolve-ai-bridge-mcp/tar.gz/a6566a0ed43b5d9e0ae47367177748b0c4b6f2f8"
+  }
+ },
+ "frank-luongt/faos-skills-marketplace": {
+  "checks": {
+   "docs_share": 0.7116,
+   "files": 5423,
+   "head_commit": "a991acae1b74d338ca89ec2245eaa13ad680dc8f",
+   "last_commit_date": "2026-07-08T04:02:02Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "frank-luongt/faos-skills-marketplace",
+   "default_branch": "main",
+   "description": "930+ AI-powered skills and 31 agent plugins for Claude Code, OpenAI Codex, Gemini CLI, GitHub Copilot, and Perplexity Computer. The largest open-source AI skills library.",
+   "disk_kb": 10141,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "frank-luongt",
+   "primary_language": "TeX",
+   "repo": "frank-luongt/faos-skills-marketplace",
+   "stars": 41,
+   "topics": [
+    "agent-plugins",
+    "agentic-ai",
+    "ai-agents",
+    "ai-skills",
+    "apache-2",
+    "claude",
+    "claude-code",
+    "claude-cowork",
+    "enterprise-ai",
+    "faos",
+    "gemini-cli",
+    "github-copilot",
+    "llm",
+    "open-source",
+    "openai-codex",
+    "prompt-engineering",
+    "skill-marketplace"
+   ]
+  }
+ },
+ "ghostwright/ghost-os": {
+  "checks": {
+   "docs_share": 0.1176,
+   "files": 51,
+   "head_commit": "991aa4831295aaff6beef04cc809d0f0b53dc024",
+   "last_commit_date": "2026-03-23T22:41:42Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "70efe7900f426ff556b71c0cd77029cbdd32e818c3c3342f19a99fa46595710f"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "ghostwright/ghost-os",
+   "default_branch": "main",
+   "description": "Full computer-use for AI agents. Self-learning workflows. Native macOS. No screenshots required.",
+   "disk_kb": 24037,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "ghostwright",
+   "primary_language": "Swift",
+   "repo": "ghostwright/ghost-os",
+   "stars": 1690,
+   "topics": [
+    "accessibility",
+    "ai-agents",
+    "automation",
+    "claude-code",
+    "computer-use",
+    "llm-tools",
+    "macos",
+    "mcp",
+    "recipes",
+    "swift"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 24469363,
+   "tarball_sha256": "05773991988204bf6e0739e03420cf732644f98ea34a182eebf532f181bd2148",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/ghostwright/ghost-os/tar.gz/991aa4831295aaff6beef04cc809d0f0b53dc024"
+  }
+ },
+ "govinargo-labs/cheesedb": {
+  "checks": {
+   "docs_share": 0.235,
+   "files": 234,
+   "head_commit": "accca90b95cf0410197add7af9f36d9a35d79cc5",
+   "last_commit_date": "2026-12-24T16:44:38Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "a5ca3365732492d71eb387e01f2f14b824ec7513ac1a69951339400746e8e06f"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "govinargo-labs/cheesedb",
+   "default_branch": "main",
+   "description": "A database engine purpose-built for AI memory. Native Go · Provenance-aware · Revocable · Embedded",
+   "disk_kb": 11349,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "govinargo-labs",
+   "primary_language": "Go",
+   "repo": "govinargo-labs/cheesedb",
+   "stars": 20,
+   "topics": [
+    "agent-memory",
+    "ai-agents",
+    "append-only",
+    "data-provenance",
+    "database-engine",
+    "embedded-database",
+    "go",
+    "golang",
+    "hash-chain",
+    "llm",
+    "mcp",
+    "mcp-server",
+    "memory-poisoning",
+    "model-context-protocol",
+    "natural-language-query",
+    "prompt-injection",
+    "tamper-evident",
+    "vector-database"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 3045069,
+   "tarball_sha256": "aa786003dfb7692686ed9c971f201953e6b475fbb21c38a32db435f597f0ab49",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/govinargo-labs/cheesedb/tar.gz/accca90b95cf0410197add7af9f36d9a35d79cc5"
+  }
+ },
+ "greenticai/greentic": {
+  "meta": {
+   "archived": false,
+   "canonical": "greenticai/greentic",
+   "default_branch": "main",
+   "description": "The Digital Workers OS",
+   "disk_kb": 252163,
+   "fork": false,
+   "licence": null,
+   "owner": "greenticai",
+   "primary_language": "Rust",
+   "repo": "greenticai/greentic",
+   "stars": 17,
+   "topics": [
+    "agentic-ai",
+    "ai",
+    "rust",
+    "wasm"
+   ]
+  }
+ },
+ "hannsxpeter/scriveno": {
+  "meta": {
+   "archived": false,
+   "canonical": "hannsxpeter/scriveno",
+   "default_branch": "main",
+   "description": "An AI writing studio for books, scripts, essays and guides. Plan and draft in your own voice, track continuity, compare three editorial perspectives, translate your work and prepare print and ebook editions.",
+   "disk_kb": 6502,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "hannsxpeter",
+   "primary_language": "JavaScript",
+   "repo": "hannsxpeter/scriveno",
+   "stars": 15,
+   "topics": [
+    "ai",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "creative-writing",
+    "cursor",
+    "gemini-cli",
+    "kdp",
+    "novel",
+    "publishing",
+    "screenplay",
+    "translation",
+    "writing"
+   ]
+  }
+ },
+ "helplessness/benchthread": {
+  "checks": {
+   "docs_share": 0.0921,
+   "files": 2735,
+   "head_commit": "296216c015b584e61e427831b57627ef70c26c77",
+   "last_commit_date": "2026-12-18T09:20:32Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "helplessness/benchthread",
+   "default_branch": "main",
+   "description": "Self-hosted AI research workspace for literature review, MCP tools, and resumable remote jobs.",
+   "disk_kb": 144400,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "helplessness",
+   "primary_language": "Python",
+   "repo": "helplessness/benchthread",
+   "stars": 66,
+   "topics": [
+    "ai-agents",
+    "bioinformatics",
+    "human-in-the-loop",
+    "mcp",
+    "scientific-workflows",
+    "self-hosted",
+    "workflow-automation"
+   ]
+  }
+ },
+ "hesamsheikh/octogent": {
+  "checks": {
+   "docs_share": 0.1123,
+   "files": 285,
+   "head_commit": "07cfc4e3c7c3f9ee1fb9ceab2c89fe8715ad4254",
+   "last_commit_date": "2026-04-20T17:11:36Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "424041e650865c7f49311b889c2e795f96f17946f01856721567911d92f53318"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "hesamsheikh/octogent",
+   "default_branch": "main",
+   "description": "A thin orchestration dashboard over Claude Code for managing context, automation, and developer headspace. You need tentacles. 🦑",
+   "disk_kb": 3704,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "hesamsheikh",
+   "primary_language": "TypeScript",
+   "repo": "hesamsheikh/octogent",
+   "stars": 1430,
+   "topics": [
+    "agent-engineering",
+    "agentic-workflow",
+    "ai-agents",
+    "claude",
+    "claude-code",
+    "claude-hooks",
+    "claude-skills",
+    "codex",
+    "dashboard"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 1909882,
+   "tarball_sha256": "92c9492ac3258c2fcf4add61cc2aad181b4e0b31bfd2e85524fb52fe8fe645f4",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/hesamsheikh/octogent/tar.gz/07cfc4e3c7c3f9ee1fb9ceab2c89fe8715ad4254"
+  }
+ },
+ "hoangsonww/GitIntel-MCP-Server": {
+  "checks": {
+   "docs_share": 0.1321,
+   "files": 106,
+   "head_commit": "9f216bab8d6bc3a3b850ad77f27d02d63a71e10d",
+   "last_commit_date": "2026-03-18T21:58:48Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "03a3fd58196a7ce9e3b4341f22a6da67e8d629fbef80390e901a28fa701708a0"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "hoangsonww/GitIntel-MCP-Server",
+   "default_branch": "master",
+   "description": "A Git intelligence MCP server built with Node.js and TypeScript that analyzes local Git repositories to surface insights like hotspots, churn, temporal coupling, knowledge maps, and risk scoring. Designed for AI agents, it exposes repository analytics tools through the Model Context Protocol (MCP) while keeping all data local and read-only.",
+   "disk_kb": 288,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "hoangsonww",
+   "primary_language": "TypeScript",
+   "repo": "hoangsonww/GitIntel-MCP-Server",
+   "stars": 12,
+   "topics": [
+    "agentic-ai",
+    "ai-agents",
+    "claude-code",
+    "cli",
+    "codex",
+    "esm",
+    "git",
+    "git-analysis",
+    "github",
+    "mcp",
+    "mcp-client",
+    "mcp-sdk",
+    "mcp-server",
+    "model-context-protocol",
+    "model-context-protocol-servers",
+    "node",
+    "nodejs",
+    "server",
+    "vitest",
+    "zod"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 146168,
+   "tarball_sha256": "3e98c96da0b6c273f0810b2b0126cabf18468014cbcd957c2977e7aa7c14518d",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/hoangsonww/GitIntel-MCP-Server/tar.gz/9f216bab8d6bc3a3b850ad77f27d02d63a71e10d"
+  }
+ },
+ "humemai/humemai-research": {
+  "checks": {
+   "docs_share": 0.0068,
+   "files": 1031,
+   "head_commit": "17918012ace52beed0768ccbf256c84dce7839df",
+   "last_commit_date": "2026-12-21T12:15:33Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "440b74d9e44d04fff97796b0d6635c0ece502a5c2e10c90ca47a4fa61da5c8e7"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "humemai/humemai-research",
+   "default_branch": "main",
+   "description": "Advancement at the intersection of cognitive science, temporal knowledge graphs, database systems, and AI.",
+   "disk_kb": 251434,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "humemai",
+   "primary_language": "Python",
+   "repo": "humemai/humemai-research",
+   "stars": 15,
+   "topics": [
+    "ai-agent",
+    "cognitive-architecture",
+    "knowledge-graph"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 11153291,
+   "tarball_sha256": "398fd18b95f38b71573b0c92599317a99232e18b92cebf06a949c0b357ccc823",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/humemai/humemai-research/tar.gz/17918012ace52beed0768ccbf256c84dce7839df"
+  }
+ },
+ "hyperb1iss/sibyl": {
+  "checks": {
+   "docs_share": 0.0616,
+   "files": 3147,
+   "head_commit": "51629738b97dc01ba817eb8f0f0866582a392f5c",
+   "last_commit_date": "2027-01-01T00:57:01Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "hyperb1iss/sibyl",
+   "default_branch": "main",
+   "description": "Collective intelligence for your whole team's agents: one self-hosted hivemind shared by Claude Code, Codex, OpenCode, Cursor and the ones you build.",
+   "disk_kb": 77552,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "hyperb1iss",
+   "primary_language": "Python",
+   "repo": "hyperb1iss/sibyl",
+   "stars": 71,
+   "topics": [
+    "agent-memory",
+    "agent-skills",
+    "ai-agents",
+    "ai-memory",
+    "claude",
+    "claude-code",
+    "cli",
+    "codex",
+    "cross-agent-memory",
+    "cursor",
+    "knowledge-graph",
+    "llm-memory",
+    "mcp",
+    "mcp-server",
+    "opencode",
+    "self-hosted",
+    "semantic-search",
+    "sibyl",
+    "surrealdb",
+    "task-manager"
+   ]
+  }
+ },
+ "i365dev/free4chat": {
+  "checks": {
+   "docs_share": 0.0917,
+   "files": 556,
+   "head_commit": "1b708bbe8158991e00bdcad2febc6a23b1c9c0f9",
+   "last_commit_date": "2027-01-01T14:04:42Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "0d89efe8077db529577a7e621a0902b09193b64c32a0b30e4729707e3579a998"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "i365dev/free4chat",
+   "default_branch": "cf-sfu",
+   "description": "Temporary rooms for Humans and AI Agents — run, supervise and steer Agent Tasks without a permanent workspace.",
+   "disk_kb": 8110,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "i365dev",
+   "primary_language": "TypeScript",
+   "repo": "i365dev/free4chat",
+   "stars": 1237,
+   "topics": [
+    "acp",
+    "agent-collaboration",
+    "agent-runtime",
+    "agent-supervision",
+    "agentic-ai",
+    "ai-agent",
+    "ai-agents",
+    "cloudflare-workers",
+    "collaboration",
+    "human-agent-collaboration",
+    "human-in-the-loop",
+    "long-running-agents",
+    "mcp",
+    "model-context-protocol",
+    "multi-agent",
+    "realtime-collaboration",
+    "webrtc"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 1988710,
+   "tarball_sha256": "df8cb9f71c9fbf30fb329258ee8c21d1a1e2c7c7ce059f395c58279743171bb0",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/i365dev/free4chat/tar.gz/1b708bbe8158991e00bdcad2febc6a23b1c9c0f9"
+  }
+ },
+ "iFurySt/aifi": {
+  "meta": {
+   "archived": false,
+   "canonical": "iFurySt/aifi",
+   "default_branch": "main",
+   "description": "💰 AIFi (AI Finance) is an agent-first workspace for compounding investment research and insight.",
+   "disk_kb": 15624,
+   "fork": false,
+   "licence": "AGPL-3.0",
+   "owner": "iFurySt",
+   "primary_language": "TypeScript",
+   "repo": "iFurySt/aifi",
+   "stars": 28,
+   "topics": [
+    "ai-agents",
+    "decision-support",
+    "evidence-based-research",
+    "financial-research",
+    "fintech",
+    "investment-research",
+    "market-research",
+    "research-automation"
+   ]
+  }
+ },
+ "illodev/drawn-by-code": {
+  "meta": {
+   "archived": false,
+   "canonical": "illodev/drawn-by-code",
+   "default_branch": "main",
+   "description": "An open animation lab where JavaScript draws every frame. We work mainly with Claude and GPT. Use any AI coding assistant to make a film or contribute a style.",
+   "disk_kb": 3257028,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "illodev",
+   "primary_language": "JavaScript",
+   "repo": "illodev/drawn-by-code",
+   "stars": 120,
+   "topics": [
+    "ai-agents",
+    "animation",
+    "canvas",
+    "claude",
+    "claude-code",
+    "claude-skills",
+    "claymation",
+    "creative-coding",
+    "generative-art-toolkit",
+    "gpt",
+    "motion-graphics",
+    "openai-codex",
+    "paper-cutout",
+    "procedural-animation",
+    "raymarching",
+    "stop-motion",
+    "video",
+    "webgl"
+   ]
+  }
+ },
+ "intellwe/ai-calling-agent": {
+  "checks": {
+   "docs_share": 0.4,
+   "files": 10,
+   "head_commit": "49ac7dd9c24882c54c32294ca6fd58f96e658a9e",
+   "last_commit_date": "2025-09-06T07:58:09Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "intellwe/ai-calling-agent",
+   "default_branch": "master",
+   "description": "A real-time voice AI system that integrates OpenAI's Realtime API, Llama3 with Twilio Voice to create intelligent voice conversations.",
+   "disk_kb": 13,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "intellwe",
+   "primary_language": "Python",
+   "repo": "intellwe/ai-calling-agent",
+   "stars": 50,
+   "topics": [
+    "ai-agent",
+    "ai-call-assistant",
+    "ai-voice-agent",
+    "automated-calls",
+    "calling-agent",
+    "customer-support-ai",
+    "inbound-calls",
+    "llm",
+    "openai",
+    "openai-realtime-api",
+    "openai-twilio",
+    "outbound-calls",
+    "sales-agent",
+    "telephony",
+    "twilio",
+    "twilio-voice",
+    "voice-agent"
+   ]
+  }
+ },
+ "internetyev/cross-agent-memory-kit": {
+  "checks": {
+   "docs_share": 0.1852,
+   "files": 54,
+   "head_commit": "dd0838568a797f3dcbeb6db760840c31e5410385",
+   "last_commit_date": "2026-11-06T09:27:58Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "1b49d83266368ab8b981bd546ef5e6d904bf8b1deaeb645dba40fb8016ee6780"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "internetyev/cross-agent-memory-kit",
+   "default_branch": "main",
+   "description": "Persistent, self-updating memory for AI coding agents (Claude Code, Codex, Cursor, Gemini, Kiro, Hermes). Built on mcp-memory-service: a post-session distillation hook, a retrieval skill, optional Cloudflare multi-device sync, multi-user mode (private + shared memory on one shared account), and an interactive install wizard.",
+   "disk_kb": 199,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "internetyev",
+   "primary_language": "Python",
+   "repo": "internetyev/cross-agent-memory-kit",
+   "stars": 12,
+   "topics": [
+    "ai-agents",
+    "claude-code",
+    "cloudflare",
+    "codex",
+    "cursor",
+    "llm",
+    "mcp",
+    "memory"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 88435,
+   "tarball_sha256": "6913a09584d22f99cc54bbf3bca0e4b98e2123751d808528ac386f31b42dd509",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/internetyev/cross-agent-memory-kit/tar.gz/dd0838568a797f3dcbeb6db760840c31e5410385"
+  }
+ },
+ "jiazhenz026/SciStudio": {
+  "checks": {
+   "docs_share": 0.1471,
+   "files": 2698,
+   "head_commit": "21ee6f4088936dec8dcca057eb68d89b59d65e04",
+   "last_commit_date": "2026-12-11T17:57:26Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "jiazhenz026/SciStudio",
+   "default_branch": "main",
+   "description": "AI-native workflow runtime for scientists working with multimodal scientific data. ",
+   "disk_kb": 61315,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "jiazhenz026",
+   "primary_language": "Python",
+   "repo": "jiazhenz026/SciStudio",
+   "stars": 30,
+   "topics": [
+    "ai-agents",
+    "ai-for-science",
+    "bioinformatics",
+    "bioinformatics-tool",
+    "data-analysis",
+    "data-science",
+    "science-research",
+    "workflow-engine"
+   ]
+  }
+ },
+ "juemu536476849/paper-deck-pipeline": {
+  "checks": {
+   "docs_share": 0.4656,
+   "files": 131,
+   "head_commit": "dfb79cac27518484f86b2b087241f2170471e411",
+   "last_commit_date": "2026-12-14T13:41:01Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "387e9f6dd883249a00846fa24f6ad87a191d4d6c0d54834dc35bbbbbc6ec010e"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "juemu536476849/paper-deck-pipeline",
+   "default_branch": "main",
+   "description": "课程论文全流程 skill：选题 → 文献检索与证据台账 → 写作与去 AI 味 → Zotero 动态引注 → Word 母版排版 → 答辩 PPT。一句话需求直出成套学术交付。",
+   "disk_kb": 925,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "juemu536476849",
+   "primary_language": "Python",
+   "repo": "juemu536476849/paper-deck-pipeline",
+   "stars": 12,
+   "topics": [
+    "academic-writing",
+    "deepseek-harness",
+    "llm-agent",
+    "openai-codex",
+    "presentation",
+    "research",
+    "skill",
+    "zotero"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 746188,
+   "tarball_sha256": "37d1aba02e3dc1210583ad066447d8fac9d05a662c0521dce1e243b6dfe5f857",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/juemu536476849/paper-deck-pipeline/tar.gz/dfb79cac27518484f86b2b087241f2170471e411"
+  }
+ },
+ "kongweiguang/Kerminal": {
+  "meta": {
+   "archived": false,
+   "canonical": "kongweiguang/Kerminal",
+   "default_branch": "main",
+   "description": "Native Rust + GPUI desktop terminal & remote workbench: local/SSH/SFTP/embedded RDP/serial splits, Docker/Podman/tmux ops, built-in AI Agent & dual-mode MCP (stdio/HTTP), and zero-WebView native plugins. | 基于 Rust + GPUI 的原生桌面终端与远程工作台：多协议分屏、SFTP、容器/tmux 运维、内置 AI Agent/MCP 与零 WebView 原生插件。",
+   "disk_kb": 165737,
+   "fork": false,
+   "licence": "GPL-3.0",
+   "owner": "kongweiguang",
+   "primary_language": "Rust",
+   "repo": "kongweiguang/Kerminal",
+   "stars": 73,
+   "topics": [
+    "ai-agent",
+    "ai-terminal",
+    "claude-code",
+    "codex",
+    "docker",
+    "docker-compose",
+    "file-transfer",
+    "gpui",
+    "mcp",
+    "plugin-system",
+    "plugins",
+    "podman",
+    "rdp",
+    "rust",
+    "server-monitoring",
+    "sftp",
+    "ssh",
+    "terminal",
+    "terminal-emulator",
+    "tmux"
+   ]
+  }
+ },
+ "lalabase/lalabase-cli": {
+  "checks": {
+   "docs_share": 0.0182,
+   "files": 440,
+   "head_commit": "41502e592d9a5e516c8239bfa90c7c2413ef7d41",
+   "last_commit_date": "2026-12-24T13:55:34Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "6fe0ffa37df3635714e8043a2c6fb4b4b05169f26007fb80071960afb5ac0967"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "lalabase/lalabase-cli",
+   "default_branch": "main",
+   "description": "Full-screen terminal client for Lalabase: inbox, tickets, comments and time booking, with Claude Code one key away. macOS and Linux. MIT.",
+   "disk_kb": 4565,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "lalabase",
+   "primary_language": "Go",
+   "repo": "lalabase/lalabase-cli",
+   "stars": 11,
+   "topics": [
+    "ai-agents",
+    "bubbletea",
+    "claude-code",
+    "cli",
+    "go",
+    "issue-tracker",
+    "lalabase",
+    "linux",
+    "macos",
+    "open-source",
+    "project-management",
+    "self-hosted",
+    "terminal",
+    "ticketing",
+    "time-tracking",
+    "tui"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 1897131,
+   "tarball_sha256": "da2f3db5c4bec5d904ee4e1d6d686e94ea12e1a898eb8a4db81c7a6e12d7371c",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/lalabase/lalabase-cli/tar.gz/41502e592d9a5e516c8239bfa90c7c2413ef7d41"
+  }
+ },
+ "langhost/langhost": {
+  "checks": {
+   "docs_share": 0.1475,
+   "files": 61,
+   "head_commit": "39d07a5f09a5c9d0061636f72937eb09b275b581",
+   "last_commit_date": "2026-12-03T07:32:08Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "29387ab28671b61616b7e5f99877a363044e7fb3d1853fc50904b674ce401894"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "langhost/langhost",
+   "default_branch": "main",
+   "description": "Open-source, self-hosted LangGraph Agent Server. Production Postgres + Redis. Same SDK. Same Studio. Zero code changes.",
+   "disk_kb": 1407,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "langhost",
+   "primary_language": "Python",
+   "repo": "langhost/langhost",
+   "stars": 80,
+   "topics": [
+    "agent-protocol",
+    "agent-server",
+    "ai-agents",
+    "langchain",
+    "langgraph",
+    "langgraph-api",
+    "langgraph-runtime",
+    "langgraph-runtime-inmem",
+    "langgraph-runtime-postgres",
+    "langsmith",
+    "langsmith-deployments",
+    "llm",
+    "open-source",
+    "postgres",
+    "python",
+    "redis",
+    "self-hosted"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 322616,
+   "tarball_sha256": "4fb04e090acba4b9a69be9fe8fc388d3a71871765c15ec392ef63b1c57965b2f",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/langhost/langhost/tar.gz/39d07a5f09a5c9d0061636f72937eb09b275b581"
+  }
+ },
+ "leemysw/feishu-docx": {
+  "checks": {
+   "docs_share": 0.2316,
+   "files": 95,
+   "head_commit": "ce5a23381e814f282e09f3fc15ffda2870a2159e",
+   "last_commit_date": "2026-11-15T16:15:25Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "887830ae3d8bafb704eb4e530f0941b529be2d84cbe612ef830dbef29d9dae10"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "leemysw/feishu-docx",
+   "default_branch": "main",
+   "description": "🚀 Feishu/Lark Docs、Sheet、Bitable <-> Markdown | AI Agent-friendly knowledge base exporter and writer with OAuth 2.0, CLI, TUI & Claude Skills support - 飞书文档 <写入/导出> Markdown | AI Agent 友好型导出-写入工具",
+   "disk_kb": 828,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "leemysw",
+   "primary_language": "Python",
+   "repo": "leemysw/feishu-docx",
+   "stars": 281,
+   "topics": [
+    "ai-agent",
+    "claude-skills",
+    "context",
+    "feishu",
+    "feishu-docx",
+    "file-parser",
+    "knowledge",
+    "lark",
+    "lark-docx",
+    "markdown",
+    "skills"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 691100,
+   "tarball_sha256": "b84b31d0c02d382fcbfd12bbfc54a3d947430ce450e598914d5800d2b1d5db51",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/leemysw/feishu-docx/tar.gz/ce5a23381e814f282e09f3fc15ffda2870a2159e"
+  }
+ },
+ "lerugray/generalstaff": {
+  "meta": {
+   "archived": false,
+   "canonical": "lerugray/generalstaff",
+   "default_branch": "master",
+   "description": "Open-source local-first dispatcher for AI coding agents. Verification-gated, BYOK, rolls back on test failures.",
+   "disk_kb": 17113,
+   "fork": false,
+   "licence": "AGPL-3.0",
+   "owner": "lerugray",
+   "primary_language": "TypeScript",
+   "repo": "lerugray/generalstaff",
+   "stars": 20,
+   "topics": [
+    "agpl",
+    "ai-agents",
+    "ai-orchestration",
+    "automation",
+    "autonomous-coding",
+    "claude-code",
+    "cli",
+    "coding-agents",
+    "dispatcher",
+    "llm",
+    "local-first",
+    "self-hosted"
+   ]
+  }
+ },
+ "lightsifter/sift-light": {
+  "meta": {
+   "archived": false,
+   "canonical": "lightsifter/sift-light",
+   "default_branch": "main",
+   "description": "sift-light — Evidence-first search for AI agents.",
+   "disk_kb": 2252,
+   "fork": false,
+   "licence": "AGPL-3.0",
+   "owner": "lightsifter",
+   "primary_language": "JavaScript",
+   "repo": "lightsifter/sift-light",
+   "stars": 103,
+   "topics": [
+    "ai-agent",
+    "bun",
+    "claude-code",
+    "codex",
+    "context-engineering",
+    "dsh-plugin",
+    "evidence-based",
+    "grep",
+    "mcp",
+    "model-context-protocol",
+    "omp",
+    "omp-extension",
+    "pi",
+    "pi-extension",
+    "ripgrep",
+    "typescript"
+   ]
+  }
+ },
+ "liliu-z/stashbase": {
+  "checks": {
+   "docs_share": 0.0217,
+   "files": 2257,
+   "head_commit": "80bfa53d3ea6435f7265d5e403b403f9319951c7",
+   "last_commit_date": "2027-01-01T11:59:18Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "liliu-z/stashbase",
+   "default_branch": "main",
+   "description": "Open-source local-first desktop AI workspace. Let Claude Code, Codex, Antigravity, and other agents search and work with your local PDFs, Office docs, and Markdown.",
+   "disk_kb": 113423,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "liliu-z",
+   "primary_language": "TypeScript",
+   "repo": "liliu-z/stashbase",
+   "stars": 1597,
+   "topics": [
+    "ai-agents",
+    "ai-workspace",
+    "antigravity",
+    "claude-code",
+    "codex",
+    "desktop-app",
+    "electron",
+    "local-first",
+    "markdown",
+    "mcp",
+    "ocr",
+    "pdf",
+    "productivity",
+    "typescript"
+   ]
+  }
+ },
+ "lowcache/mcp-box": {
+  "checks": {
+   "docs_share": 0.3333,
+   "files": 42,
+   "head_commit": "8d8b17668172215d2756d5ed5a1dbdef1ab34de6",
+   "last_commit_date": "2026-12-19T10:22:57Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "2c2ab2597753db25947c79ece02e08680f9569eca8ff746050619f2b99a0ae78"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "lowcache/mcp-box",
+   "default_branch": "main",
+   "description": "Highly isolated Linux container environments optimized specifically for mcp-servers. Secure AI agent tool execution. ",
+   "disk_kb": 652,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "lowcache",
+   "primary_language": "Go",
+   "repo": "lowcache/mcp-box",
+   "stars": 16,
+   "topics": [
+    "ai-agent",
+    "ai-security",
+    "claude",
+    "container-security",
+    "devtools",
+    "docker",
+    "golang",
+    "isolation",
+    "mcp",
+    "mcp-server",
+    "mcp-servers",
+    "model-context-protocol",
+    "sandbox",
+    "security"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 498770,
+   "tarball_sha256": "e20751998e2a6ac599d47775d26ef7eea6833fc142b11649e6c6efb76a62cf6c",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/lowcache/mcp-box/tar.gz/8d8b17668172215d2756d5ed5a1dbdef1ab34de6"
+  }
+ },
+ "lsszz2100/Nuri": {
+  "checks": {
+   "docs_share": 0.0208,
+   "files": 913,
+   "head_commit": "6d2d574a1f07dd957c970398e62a07bba048d4c5",
+   "last_commit_date": "2026-12-30T02:27:49Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "32a7349603570843206c3247bb10edb121eb3d58bb0907ed2bea6ea4912d857d"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "lsszz2100/Nuri",
+   "default_branch": "main",
+   "description": "Open-source (MIT) Windows desktop AI browser: an Electron + Playwright agent that reads the page, clicks, types, fills forms, runs Windows apps and writes documents using your own Claude Code, Codex CLI or Gemini CLI subscription.",
+   "disk_kb": 17139,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "lsszz2100",
+   "primary_language": "JavaScript",
+   "repo": "lsszz2100/Nuri",
+   "stars": 18,
+   "topics": [
+    "ai-agent",
+    "ai-browser",
+    "browser-automation",
+    "computer-use",
+    "desktop-app",
+    "electron",
+    "korean",
+    "playwright",
+    "windows"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 17384725,
+   "tarball_sha256": "6c8af9a8ae50e8676a4b9d67c960357208ed8359e0f8785a459aed2c647c931d",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/lsszz2100/Nuri/tar.gz/6d2d574a1f07dd957c970398e62a07bba048d4c5"
+  }
+ },
+ "maomao52088/xiaohongshu-automation-skills": {
+  "meta": {
+   "archived": false,
+   "canonical": "maomao52088/xiaohongshu-automation-skills",
+   "default_branch": "main",
+   "description": "AI-powered content automation for Xiaohongshu (RED) — viral topic mining, copywriting, cover prompts & data analytics. Battle-tested at 22.6% CTR.",
+   "disk_kb": 49,
+   "fork": false,
+   "licence": null,
+   "owner": "maomao52088",
+   "primary_language": null,
+   "repo": "maomao52088/xiaohongshu-automation-skills",
+   "stars": 11,
+   "topics": [
+    "ai-agents",
+    "chinese-platform",
+    "content-automation",
+    "content-marketing",
+    "copywriting",
+    "rednote",
+    "social-media",
+    "xiaohongshu"
+   ]
+  }
+ },
+ "margince/margince": {
+  "meta": {
+   "archived": false,
+   "canonical": "margince/margince",
+   "default_branch": "main",
+   "description": "A CRM your AI agents can actually work in. Source-available: it's yours, you get the source.",
+   "disk_kb": 995944,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "margince",
+   "primary_language": "Go",
+   "repo": "margince/margince",
+   "stars": 32,
+   "topics": [
+    "ai-agents",
+    "crm",
+    "golang",
+    "mcp",
+    "model-context-protocol",
+    "postgresql",
+    "react",
+    "sales",
+    "self-hosted",
+    "source-available",
+    "typescript"
+   ]
+  }
+ },
+ "mariodian/pincer": {
+  "checks": {
+   "docs_share": 0.0784,
+   "files": 536,
+   "head_commit": "c86cff5f119729f4b84ccedb872876d0e0e29ec7",
+   "last_commit_date": "2026-09-28T08:07:55Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "77fcc19debc8396e08d0d148d33beca65d8d254853a791b37329401ee441b9c5"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "mariodian/pincer",
+   "default_branch": "main",
+   "description": "A cross-platform desktop monitor for local AI agents. Track agent health, uptime, incidents, response times, and usage from your system tray, with dashboards and background monitoring.",
+   "disk_kb": 65281,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "mariodian",
+   "primary_language": "TypeScript",
+   "repo": "mariodian/pincer",
+   "stars": 13,
+   "topics": [
+    "agent-monitoring",
+    "agentic-ai",
+    "ai-agents",
+    "desktop-app",
+    "hermes-agent",
+    "linux",
+    "llm",
+    "macos",
+    "monitoring",
+    "openclaw",
+    "system-tray",
+    "typescript",
+    "windows"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 3344195,
+   "tarball_sha256": "60526bc3e6c5204fe6a954efbfdaa38db6c1435bd401ea1d0049cf5ed87f8280",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/mariodian/pincer/tar.gz/c86cff5f119729f4b84ccedb872876d0e0e29ec7"
+  }
+ },
+ "martinpercu/Odoo-AI-Agent": {
+  "meta": {
+   "archived": false,
+   "canonical": "martinpercu/Odoo-AI-Agent",
+   "default_branch": "main",
+   "description": "AI-powered ERP agent for Odoo. Features a 21-node LangGraph backend with safe CRUD confirmation gates, SSE streaming. Includes real-time analytics with auto-generated Excel/PDF exports and proactive monitoring. Next.js 16 + FastAPI + PostgreSQL",
+   "disk_kb": 3435,
+   "fork": false,
+   "licence": null,
+   "owner": "martinpercu",
+   "primary_language": "TypeScript",
+   "repo": "martinpercu/Odoo-AI-Agent",
+   "stars": 12,
+   "topics": [
+    "ai-agents",
+    "analytics",
+    "business-intelligence",
+    "enterprise-solutions",
+    "erp-automation",
+    "fastapi",
+    "langchain",
+    "langgraph",
+    "multi-modal-ai",
+    "nextjs",
+    "odoo",
+    "openai",
+    "postgresql",
+    "python",
+    "rag",
+    "react-19",
+    "sse-streaming",
+    "stt-tts",
+    "typescript",
+    "xml-rpc"
+   ]
+  }
+ },
+ "microsoft/ToRA": {
+  "meta": {
+   "archived": false,
+   "canonical": "microsoft/ToRA",
+   "default_branch": "main",
+   "description": "ToRA is a series of Tool-integrated Reasoning LLM Agents designed to solve challenging mathematical reasoning problems by interacting with tools [ICLR'24].",
+   "disk_kb": 16953,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "microsoft",
+   "primary_language": "Python",
+   "repo": "microsoft/ToRA",
+   "stars": 1126,
+   "topics": [
+    "autonomous-agents",
+    "language-model",
+    "llm",
+    "mathematical-reasoning",
+    "tool-learning"
+   ]
+  }
+ },
+ "microxxx/awesome-langchain-zh": {
+  "meta": {
+   "archived": false,
+   "canonical": "microxxx/awesome-langchain-zh",
+   "default_branch": "main",
+   "description": "langchain 工具,流程设计组件,服务,代理以及相关学习文档的合集(agent,service,tutorials,flow-design)",
+   "disk_kb": 231,
+   "fork": false,
+   "licence": "CC0-1.0",
+   "owner": "microxxx",
+   "primary_language": null,
+   "repo": "microxxx/awesome-langchain-zh",
+   "stars": 137,
+   "topics": [
+    "knowledge-base",
+    "langchain",
+    "llm",
+    "llm-agent"
+   ]
+  }
+ },
+ "mikkovihonen/pa-container": {
+  "meta": {
+   "archived": false,
+   "canonical": "mikkovihonen/pa-container",
+   "default_branch": "main",
+   "description": "Containerized environment for running coding agents with auditability on macOS and Linux",
+   "disk_kb": 6122,
+   "fork": false,
+   "licence": "GPL-3.0",
+   "owner": "mikkovihonen",
+   "primary_language": "Python",
+   "repo": "mikkovihonen/pa-container",
+   "stars": 13,
+   "topics": [
+    "agentic-ai",
+    "agentic-coding",
+    "antigravity",
+    "audit-trail",
+    "claude-code",
+    "containerization",
+    "isolation",
+    "mitmproxy",
+    "mitmproxy-addons",
+    "opencode",
+    "pi-coding-agent",
+    "podman",
+    "sandbox"
+   ]
+  }
+ },
+ "milanglacier/pi-multi-agent-skill": {
+  "checks": {
+   "docs_share": 0.6279,
+   "files": 43,
+   "head_commit": "4d602880c2a8719f96d1a41836bb98dd74c03ae3",
+   "last_commit_date": "2026-12-26T05:16:33Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "milanglacier/pi-multi-agent-skill",
+   "default_branch": "main",
+   "description": "Minimal, lightweight multi-agent skill + CLI for pi. No extension, no new tools. Run agents in parallel or in the background, then wait for, steer, stop or resume them. Works from any harness or agent that has a shell.",
+   "disk_kb": 356,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "milanglacier",
+   "primary_language": "Python",
+   "repo": "milanglacier/pi-multi-agent-skill",
+   "stars": 11,
+   "topics": [
+    "agent-skills",
+    "ai-agents",
+    "coding-agent",
+    "multi-agent",
+    "orchestration",
+    "pi",
+    "pi-coding-agent",
+    "pi-extensions",
+    "pi-package",
+    "pi-skill",
+    "subagents"
+   ]
+  }
+ },
+ "mopan-ai/ai-game-bench": {
+  "checks": {
+   "docs_share": 0.1024,
+   "files": 1455,
+   "head_commit": "3e89918d841a015da2549f3b8d122878a3e24b00",
+   "last_commit_date": "2026-12-28T15:25:52Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "16ac735e8674354e5f07ba5693d458d66395fc2eb8dd6db5e4a66b80a59f9e0e"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "mopan-ai/ai-game-bench",
+   "default_branch": "main",
+   "description": "Open, evidence-first benchmarks for AI game creation. Tasks, platform workflows and reviewable results.",
+   "disk_kb": 69806,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "mopan-ai",
+   "primary_language": "Python",
+   "repo": "mopan-ai/ai-game-bench",
+   "stars": 12,
+   "topics": [
+    "ai-agents",
+    "benchmark",
+    "evaluation",
+    "game-development",
+    "harbor",
+    "llm-evaluation"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 79833840,
+   "tarball_sha256": "42d940e793bc59f6ebfce9e1ecb8e064fd9ca915fffd560a004054a32a5d43a5",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/mopan-ai/ai-game-bench/tar.gz/3e89918d841a015da2549f3b8d122878a3e24b00"
+  }
+ },
+ "nimbalyst/nimbalyst": {
+  "checks": {
+   "docs_share": 0.0406,
+   "files": 10512,
+   "head_commit": "954af3e17d04801631966cacf799e8aec0bf03a0",
+   "last_commit_date": "2026-12-31T17:32:28Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "nimbalyst/nimbalyst",
+   "default_branch": "main",
+   "description": "Nimbalyst - The open-source visual workspace for Claude Code, Codex, and OpenCode. Run multiple coding agents in parallel, edit their work visually in markdown, mockups, and diagrams, and track tasks. Free, MIT-licensed desktop app for macOS, Windows, Linux, with mobile companion for iOS and Android.",
+   "disk_kb": 105636,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "nimbalyst",
+   "primary_language": "TypeScript",
+   "repo": "nimbalyst/nimbalyst",
+   "stars": 2320,
+   "topics": [
+    "agentic-ai",
+    "agentic-ide",
+    "ai-agents",
+    "ai-coding-assistant",
+    "claude-code",
+    "codex",
+    "coding-agent",
+    "developer-tools",
+    "electron",
+    "ide",
+    "kanban",
+    "markdown-editor",
+    "mcp",
+    "multi-agent-systems",
+    "opencode",
+    "worktree-manager",
+    "wysiwyg-editor"
+   ]
+  }
+ },
+ "nrwl/metaharness.tools": {
+  "checks": {
+   "docs_share": 0.014,
+   "files": 143,
+   "head_commit": "698dd9d5e00a00bf008471d360a81c68480a88a5",
+   "last_commit_date": "2026-08-24T12:55:47Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "9cdd481a973bb7a62fabd36c4f75b0d0f3c1fbb5bd3e8ab3f131b93bbd8ffbaa"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "nrwl/metaharness.tools",
+   "default_branch": "main",
+   "description": "The guide for AI meta harnesses",
+   "disk_kb": 828,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "nrwl",
+   "primary_language": "TypeScript",
+   "repo": "nrwl/metaharness.tools",
+   "stars": 58,
+   "topics": [
+    "agentic-coding",
+    "ai-agents",
+    "meta-harness"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 392357,
+   "tarball_sha256": "33fe41bc49d189c18954a213efc5b711cd91336ddfd6bd2ce7f92334a8ba289c",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/nrwl/metaharness.tools/tar.gz/698dd9d5e00a00bf008471d360a81c68480a88a5"
+  }
+ },
+ "nsozturk/anna-dl": {
+  "checks": {
+   "docs_share": 0.2727,
+   "files": 33,
+   "head_commit": "bbe447a7f2890bcbabfe024d3b802e5d9b60496d",
+   "last_commit_date": "2026-12-19T20:15:14Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "5cb02924fa60348448b695b15ac8046a3b74595bd2cfa970cbadd65534b7c974"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "nsozturk/anna-dl",
+   "default_branch": "main",
+   "description": "Resilient, zero-key Shadow Library downloader CLI & AI agent engine for Anna's Archive & LibGen. 10-candidate MD5 recovery, DDoS-Guard bypass, pure Python.",
+   "disk_kb": 1386,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "nsozturk",
+   "primary_language": "Python",
+   "repo": "nsozturk/anna-dl",
+   "stars": 10,
+   "topics": [
+    "agentic-ai",
+    "annas-archive",
+    "book-downloader",
+    "claude-code",
+    "ebook-downloader",
+    "libgen",
+    "open-access",
+    "python-cli",
+    "research-automation",
+    "shadow-library"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 1339710,
+   "tarball_sha256": "dd4259bf6d5c3cff7c8558e3e8e47953a66069986fbefafcb82a7738ef1aea8d",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/nsozturk/anna-dl/tar.gz/bbe447a7f2890bcbabfe024d3b802e5d9b60496d"
+  }
+ },
+ "precious112/Argus": {
+  "checks": {
+   "docs_share": 0.033,
+   "files": 394,
+   "head_commit": "6af1e1094baba8a4fd086aaadf59e75029a8ce8a",
+   "last_commit_date": "2026-06-21T01:06:02Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "861bcb0c9c1c3328821bab21fcdc9ee7ac223494c70cc58080dea546e3907662"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "precious112/Argus",
+   "default_branch": "main",
+   "description": "AI-native observability for production systems. Automatically understands your application from runtime data and logs. No dashboards. No manual configuration.",
+   "disk_kb": 1294,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "precious112",
+   "primary_language": "Python",
+   "repo": "precious112/Argus",
+   "stars": 32,
+   "topics": [
+    "ai-agents",
+    "ai-native",
+    "anomaly-detection",
+    "claude",
+    "cloud-native",
+    "copilot",
+    "developer-tools",
+    "devops",
+    "distributed-systems",
+    "docker",
+    "gemini",
+    "kubernetes",
+    "logging",
+    "monitoring",
+    "observability",
+    "openai",
+    "python",
+    "typescript"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 827475,
+   "tarball_sha256": "1a6047ee353bb6acd3d3d817cdf4c3e552bf5eebe08e548356f50ec9c7f91143",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/precious112/Argus/tar.gz/6af1e1094baba8a4fd086aaadf59e75029a8ce8a"
+  }
+ },
+ "prime-radiant-inc/evener": {
+  "checks": {
+   "docs_share": 0.1305,
+   "files": 12770,
+   "head_commit": "c7f7d4c14246dda75c346246df01440b4b397ac6",
+   "last_commit_date": "2027-01-01T23:38:26Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "prime-radiant-inc/evener",
+   "default_branch": "main",
+   "description": "A coding agent: give it a prompt and it reads, writes, runs commands, and searches code in a loop until the work is done, using native tool-calling across OpenAI, Anthropic, and Google models.",
+   "disk_kb": 507805,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "prime-radiant-inc",
+   "primary_language": "Go",
+   "repo": "prime-radiant-inc/evener",
+   "stars": 257,
+   "topics": [
+    "ai-agent",
+    "cli",
+    "coding-agent",
+    "go",
+    "llm"
+   ]
+  }
+ },
+ "promacanthus/awesome-golang-ai": {
+  "meta": {
+   "archived": false,
+   "canonical": "promacanthus/awesome-golang-ai",
+   "default_branch": "main",
+   "description": "A curated list of AI and machine learning libraries, frameworks, tools, and books for Go developers.",
+   "disk_kb": 1493,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "promacanthus",
+   "primary_language": null,
+   "repo": "promacanthus/awesome-golang-ai",
+   "stars": 124,
+   "topics": [
+    "ai",
+    "ai-agents",
+    "awesome",
+    "awesome-list",
+    "computer-vision",
+    "go",
+    "llm",
+    "mcp",
+    "neural-networks",
+    "nlp",
+    "rag"
+   ]
+  }
+ },
+ "respawn-llc/kent": {
+  "meta": {
+   "archived": false,
+   "canonical": "respawn-llc/kent",
+   "default_branch": "main",
+   "description": "Agentic Coding platform for Professional SWE work focusing on output quality. Self-review, supervision, dynamic workflows, dynamic agent loops.",
+   "disk_kb": 139246,
+   "fork": false,
+   "licence": "AGPL-3.0",
+   "owner": "respawn-llc",
+   "primary_language": "Go",
+   "repo": "respawn-llc/kent",
+   "stars": 109,
+   "topics": [
+    "agent",
+    "ai",
+    "ai-agent",
+    "ai-agents",
+    "artificial-intelligence",
+    "cli",
+    "developer-tools",
+    "devtools"
+   ]
+  }
+ },
+ "rokabytedev/proofrun": {
+  "checks": {
+   "docs_share": 0.7303,
+   "files": 178,
+   "head_commit": "bf607b5194cc682812fcba99641090680862377b",
+   "last_commit_date": "2026-03-20T22:00:57Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "rokabytedev/proofrun",
+   "default_branch": "main",
+   "description": "Teach your coding agent to prove its own work — evidence, not claims",
+   "disk_kb": 363,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "rokabytedev",
+   "primary_language": "JavaScript",
+   "repo": "rokabytedev/proofrun",
+   "stars": 12,
+   "topics": [
+    "agent-skill",
+    "ai-agent",
+    "claude-code",
+    "mobile-testing",
+    "proof-of-work",
+    "verification"
+   ]
+  }
+ },
+ "runesleo/ai-health-vault": {
+  "checks": {
+   "docs_share": 0.75,
+   "files": 40,
+   "head_commit": "1ee2673880a64770ac4512e1555655654a23dbd6",
+   "last_commit_date": "2026-04-27T09:26:51Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "runesleo/ai-health-vault",
+   "default_branch": "main",
+   "description": "AI + Obsidian private health management system template",
+   "disk_kb": 58,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "runesleo",
+   "primary_language": "Python",
+   "repo": "runesleo/ai-health-vault",
+   "stars": 357,
+   "topics": [
+    "ai-agents",
+    "health",
+    "obsidian",
+    "personal-knowledge-management",
+    "privacy",
+    "python"
+   ]
+  }
+ },
+ "sebastienrousseau/dotfiles": {
+  "checks": {
+   "docs_share": 0.1086,
+   "files": 3823,
+   "head_commit": "c7fa9b6997fafe7d6658625af23c6faedc8534d6",
+   "last_commit_date": "2027-01-01T11:43:45Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "sebastienrousseau/dotfiles",
+   "default_branch": "main",
+   "description": "Chezmoi-managed dotfiles and sub-100ms dot CLI for macOS, Linux, WSL, NixOS, and Windows PowerShell 7.5+: one configuration across Bash, Zsh, Fish, and Nushell with 114 adaptive themes, encrypted secrets (age, Keychain, pass), AI coding agent routing and MCP, SSH fleet apply, and Sigstore + SLSA-attested releases.",
+   "disk_kb": 27643,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "sebastienrousseau",
+   "primary_language": "Shell",
+   "repo": "sebastienrousseau/dotfiles",
+   "stars": 88,
+   "topics": [
+    "ai-agents",
+    "bash",
+    "chezmoi",
+    "cli",
+    "dotfiles",
+    "fish",
+    "linux",
+    "macos",
+    "mcp",
+    "mise",
+    "neovim",
+    "nixos",
+    "nushell",
+    "powershell",
+    "slsa",
+    "terminal",
+    "tmux",
+    "windows",
+    "wsl",
+    "zsh"
+   ]
+  }
+ },
+ "semantification-org/Ontofelia": {
+  "checks": {
+   "docs_share": 0.0755,
+   "files": 742,
+   "head_commit": "c895869f35ccaaf4c11a55d2d0c73aa9e0b47c71",
+   "last_commit_date": "2026-12-30T22:36:22Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "c1a664daf60d7531d9c7ddfb25177fbd848f3c9a72bff66b4ee229663375dcc1"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "semantification-org/Ontofelia",
+   "default_branch": "main",
+   "description": "An Agent with Semantic Memory. This is an experiment for Neuro-Symbolic AI",
+   "disk_kb": 6691,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "semantification-org",
+   "primary_language": "TypeScript",
+   "repo": "semantification-org/Ontofelia",
+   "stars": 36,
+   "topics": [
+    "agent-memory",
+    "ai-agents",
+    "knowledge-graph",
+    "neuro-symbolic",
+    "owl",
+    "rdf",
+    "reasoning",
+    "self-hosted",
+    "semantic-web",
+    "typescript"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 2454547,
+   "tarball_sha256": "8934e029a939c59bde8fdf7850ce0b0048faf323b3b9abccb9f3f496288d90ca",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/semantification-org/Ontofelia/tar.gz/c895869f35ccaaf4c11a55d2d0c73aa9e0b47c71"
+  }
+ },
+ "sergioazoc/context-architecture": {
+  "meta": {
+   "archived": false,
+   "canonical": "sergioazoc/context-architecture",
+   "default_branch": "main",
+   "description": "Context Architecture is a software architecture for the age of AI agents: it structures a repository so that everything it claims about itself, its structure, its behavior, and who can change it, is legible to the agent writing the code and to the people who answer for it, and bound to a mechanism that fails when that claim stops being true.",
+   "disk_kb": 2075,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "sergioazoc",
+   "primary_language": "TypeScript",
+   "repo": "sergioazoc/context-architecture",
+   "stars": 13,
+   "topics": [
+    "agents-md",
+    "ai-agents",
+    "ai-coding",
+    "claude-code",
+    "context-architecture",
+    "context-engineering",
+    "llm",
+    "screaming-architecture",
+    "software-architecture",
+    "spec-driven-development"
+   ]
+  }
+ },
+ "shakibbinkabir/lintel": {
+  "meta": {
+   "archived": false,
+   "canonical": "shakibbinkabir/lintel",
+   "default_branch": "main",
+   "description": "A notch toolkit for Windows: AI coding agents, approvals, chat, media and system tools. Rust core, no telemetry.",
+   "disk_kb": 3104,
+   "fork": false,
+   "licence": "GPL-3.0",
+   "owner": "shakibbinkabir",
+   "primary_language": "Rust",
+   "repo": "shakibbinkabir/lintel",
+   "stars": 15,
+   "topics": [
+    "ai-agents",
+    "claude-code",
+    "dynamic-island",
+    "notch",
+    "privacy",
+    "productivity",
+    "rust",
+    "tauri",
+    "typescript",
+    "windows"
+   ]
+  }
+ },
+ "sharathsatish/spec-kit-fleet": {
+  "checks": {
+   "docs_share": 0.5556,
+   "files": 9,
+   "head_commit": "ac33e1e339fbf87abd0948c60029e5c960589259",
+   "last_commit_date": "2026-03-31T06:24:12Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "sharathsatish/spec-kit-fleet",
+   "default_branch": "main",
+   "description": "Orchestrate a full feature lifecycle with human-in-the-loop gates across all SpecKit phases",
+   "disk_kb": 32,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "sharathsatish",
+   "primary_language": null,
+   "repo": "sharathsatish/spec-kit-fleet",
+   "stars": 21,
+   "topics": [
+    "agents",
+    "ai-agents",
+    "fleet",
+    "orchestration-framework",
+    "speckit"
+   ]
+  }
+ },
+ "silvabyte/codeloops": {
+  "checks": {
+   "docs_share": 0.1194,
+   "files": 134,
+   "head_commit": "9af5e88760371ad750719ff58fa3887edca40cf7",
+   "last_commit_date": "2026-12-23T23:18:21Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "542e2bc958229b9d4ddecb52f2689b2a51f43a13d8d173b440b57968beb7747b"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "silvabyte/codeloops",
+   "default_branch": "main",
+   "description": "The session layer for your AI agents. Save a session in one agent, pick it up in another.",
+   "disk_kb": 4303,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "silvabyte",
+   "primary_language": "TypeScript",
+   "repo": "silvabyte/codeloops",
+   "stars": 60,
+   "topics": [
+    "agent-handoff",
+    "ai-agents",
+    "bun",
+    "claude-code",
+    "cli",
+    "codex",
+    "developer-tools",
+    "ndjson"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 453667,
+   "tarball_sha256": "8f39774975e234d6b6e1c7851c6cb9ec0ff4a33083dd3319a6d1aff0a8326157",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/silvabyte/codeloops/tar.gz/9af5e88760371ad750719ff58fa3887edca40cf7"
+  }
+ },
+ "simonlin1212/TradingAgents-astock": {
+  "checks": {
+   "docs_share": 0.0791,
+   "files": 177,
+   "head_commit": "6bef0f2ffc9c3b4b39415d84812e3d4e2506cb7f",
+   "last_commit_date": "2026-12-31T22:29:17Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "3c12bcdf8cf82a41310c9837711305bed9b04abe763190fdbeb5a6a82fabebf7"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "simonlin1212/TradingAgents-astock",
+   "default_branch": "main",
+   "description": "A股多Agent投研框架 — 适配A股数据源(龙虎榜/游资/解禁等)，7位分析师基于A股规则的辩论决策，基于TradingAgents深度改造，适配大A。A-share multi-agent investment research framework — 7 AI analysts, bull/bear debate, risk assessment。",
+   "disk_kb": 4413,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "simonlin1212",
+   "primary_language": "Python",
+   "repo": "simonlin1212/TradingAgents-astock",
+   "stars": 4298,
+   "topics": [
+    "a-share",
+    "ai-agent",
+    "china-stocks",
+    "claude",
+    "fintech",
+    "investment-research",
+    "langgraph",
+    "llm",
+    "multi-agent",
+    "python",
+    "quantitative-finance",
+    "trading-agents"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 3848449,
+   "tarball_sha256": "1d4c9821b4d946e43cbb74a799141252523446e74c90bd4b6d7c9147d6f56b22",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/simonlin1212/TradingAgents-astock/tar.gz/6bef0f2ffc9c3b4b39415d84812e3d4e2506cb7f"
+  }
+ },
+ "specdd/specdd": {
+  "checks": {
+   "docs_share": 0.8405,
+   "files": 370,
+   "head_commit": "7f7fe774d5942d08fa149c31cd0da5626bf33055",
+   "last_commit_date": "2026-11-07T17:10:49Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "specdd/specdd",
+   "default_branch": "main",
+   "description": "Spec-Driven Development framework that enables humans and AI agents to build better software by giving them small, local instructions right where the code lives. It increases productivity, reduces implementation errors, and helps keep changes aligned with the project’s intended design.",
+   "disk_kb": 1155,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "specdd",
+   "primary_language": "HTML",
+   "repo": "specdd/specdd",
+   "stars": 54,
+   "topics": [
+    "agentic-development",
+    "ai",
+    "ai-agents",
+    "ai-assisted-development",
+    "ai-coding",
+    "bdd",
+    "code-generation",
+    "developer-tools",
+    "documentation",
+    "llm",
+    "llm-agents",
+    "prompt-engineering",
+    "software-architecture",
+    "spec",
+    "spec-driven-development",
+    "specdd",
+    "specification",
+    "specification-driven-development",
+    "specs",
+    "testing"
+   ]
+  }
+ },
+ "srmorete/mobile-device-mcp": {
+  "checks": {
+   "docs_share": 0.0449,
+   "files": 89,
+   "head_commit": "ec853d4c2b3fcd5dfe2c4d0ff5540c8ab94e1a61",
+   "last_commit_date": "2026-07-31T06:00:20Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "4ffee30c7a9c1e0ac1a6ee81b90100244e81f3481be0dde08e76ccde31b9b697"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "srmorete/mobile-device-mcp",
+   "default_branch": "main",
+   "description": "An MCP server to use with iOS and Android. Seamlessly maps Native screens and WebViews. Multiple parallel devices supported.",
+   "disk_kb": 414,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "srmorete",
+   "primary_language": "TypeScript",
+   "repo": "srmorete/mobile-device-mcp",
+   "stars": 64,
+   "topics": [
+    "ai",
+    "ai-agents",
+    "android",
+    "automation",
+    "ios",
+    "mcp",
+    "qa",
+    "qa-agent",
+    "ui-testing"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 174827,
+   "tarball_sha256": "754f0a185481eb520a1eb76d4a8aa5a9fc02530598c60967109d8e3ddfae5760",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/srmorete/mobile-device-mcp/tar.gz/ec853d4c2b3fcd5dfe2c4d0ff5540c8ab94e1a61"
+  }
+ },
+ "takzen/pcb-inspector": {
+  "checks": {
+   "docs_share": 0.0208,
+   "files": 96,
+   "head_commit": "c687f70a38cedb0da224a4e00ee1e85a91d90880",
+   "last_commit_date": "2026-11-22T12:51:48Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "01bed6e84d710b01c37058f688815c1345ba70e79515698044c7321cbd299217"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "takzen/pcb-inspector",
+   "default_branch": "main",
+   "description": "Automated 3-layer design review and linter for KiCad (DRC/ERC, spatial heuristics, multimodal vision AI, and native MCP server)",
+   "disk_kb": 948,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "takzen",
+   "primary_language": "Python",
+   "repo": "takzen/pcb-inspector",
+   "stars": 11,
+   "topics": [
+    "ai-agents",
+    "design-review",
+    "dfm",
+    "drc",
+    "eda",
+    "electronics",
+    "hardware",
+    "hardware-design",
+    "kicad",
+    "linter",
+    "mcp",
+    "model-context-protocol",
+    "multimodal-ai",
+    "pcb",
+    "python"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 303735,
+   "tarball_sha256": "0a8534101319c6927d2ce81056aa95ba8f3cd4d187f612a786987c0548b123c8",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/takzen/pcb-inspector/tar.gz/c687f70a38cedb0da224a4e00ee1e85a91d90880"
+  }
+ },
+ "tempoxyz/mpp-rs": {
+  "checks": {
+   "docs_share": 0.0421,
+   "files": 404,
+   "head_commit": "60e248258138b8df73328e219d129726973b7cc7",
+   "last_commit_date": "2026-12-30T21:20:54Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "tempoxyz/mpp-rs",
+   "default_branch": "main",
+   "description": "Rust SDK for the Machine Payments Protocol",
+   "disk_kb": 7727,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "tempoxyz",
+   "primary_language": "Rust",
+   "repo": "tempoxyz/mpp-rs",
+   "stars": 96,
+   "topics": [
+    "ai-agents",
+    "http-402",
+    "machine-payments",
+    "machine-payments-protocol",
+    "mpp",
+    "payments",
+    "rust",
+    "sdk",
+    "stablecoins",
+    "tempo"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "NOASSERTION",
+   "tarball_bytes": 1563483,
+   "tarball_sha256": "6943e90a80c937ae22cdf8b556c75385480e00532c96e833c460a9922d2d7850",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/tempoxyz/mpp-rs/tar.gz/60e248258138b8df73328e219d129726973b7cc7"
+  }
+ },
+ "tigerless-labs/agent-memory": {
+  "checks": {
+   "docs_share": 0.1119,
+   "files": 268,
+   "head_commit": "fedeb53f9539b2c57f4143d0aaf55cff843b7355",
+   "last_commit_date": "2026-12-16T21:12:56Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "22240c3ee526190ff508657d642275332d5c358fa19c73edfee8b1c7b3421484"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "tigerless-labs/agent-memory",
+   "default_branch": "main",
+   "description": "Long-term memory runtime for AI agents — plain Markdown as the source of truth, local ranked retrieval, and an independent sleep-time Manage layer. Claude Code and Codex share one store. No API key.",
+   "disk_kb": 120725,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "tigerless-labs",
+   "primary_language": "Python",
+   "repo": "tigerless-labs/agent-memory",
+   "stars": 3070,
+   "topics": [
+    "agent-memory",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "llm",
+    "local-first",
+    "long-term-memory",
+    "markdown",
+    "mcp",
+    "python",
+    "retrieval",
+    "sqlite"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 502657,
+   "tarball_sha256": "61bde0600cc5fa090f8f682cfce811d68a3d9a851feeade4850293de4012c9eb",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/tigerless-labs/agent-memory/tar.gz/fedeb53f9539b2c57f4143d0aaf55cff843b7355"
+  }
+ },
+ "tomascupr/sandstorm": {
+  "checks": {
+   "docs_share": 0.2069,
+   "files": 261,
+   "head_commit": "4ddae977a99bbc5be46eab39d75525cc882d15fa",
+   "last_commit_date": "2026-04-24T23:43:55Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "28a31e07b184b0e4fcf4762fbb0a835cf8ac052b83041e6ed7da38d7aa89e9f3"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "tomascupr/sandstorm",
+   "default_branch": "main",
+   "description": "Run Claude agents in secure cloud sandboxes — via API, CLI, or Slack. One call. Full agent. Zero infrastructure.",
+   "disk_kb": 1577,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "tomascupr",
+   "primary_language": "Python",
+   "repo": "tomascupr/sandstorm",
+   "stars": 450,
+   "topics": [
+    "agent-sdk",
+    "ai",
+    "ai-agents",
+    "anthropic",
+    "claude",
+    "e2b",
+    "fastapi",
+    "llm",
+    "python",
+    "sandbox",
+    "slack-bot"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 560172,
+   "tarball_sha256": "7c0627506bde5502972090c22c23182a86e86783e61c4230a635eb3cb7493821",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/tomascupr/sandstorm/tar.gz/4ddae977a99bbc5be46eab39d75525cc882d15fa"
+  }
+ },
+ "truvaagents/truva-g3": {
+  "checks": {
+   "docs_share": 0.0731,
+   "files": 2190,
+   "head_commit": "3fa7f84bfb6d1606fcabf5e4ec0d6692367a98dd",
+   "last_commit_date": "2026-12-19T18:54:10Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "truvaagents/truva-g3",
+   "default_branch": "main",
+   "description": "A Go framework for the microagents architecture with dynamic discovery — specialized agents and tools that register their capabilities with a shared registry, find each other by logical name at runtime, and coordinate without a central conductor.",
+   "disk_kb": 35592,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "truvaagents",
+   "primary_language": "Go",
+   "repo": "truvaagents/truva-g3",
+   "stars": 13,
+   "topics": [
+    "agent-framework",
+    "agent-memory",
+    "ai",
+    "ai-agents",
+    "distributed-systems",
+    "dynamic-discovery",
+    "go",
+    "golang",
+    "kubernetes",
+    "llm",
+    "microagents",
+    "microservices",
+    "multi-agent",
+    "opentelemetry",
+    "registry"
+   ]
+  }
+ },
+ "unstackedapps/opensuitemcp": {
+  "meta": {
+   "archived": false,
+   "canonical": "unstackedapps/opensuitemcp",
+   "default_branch": "main",
+   "description": "Model Context Protocol (MCP) client for NetSuite ERP. Connect AI models to your business data.",
+   "disk_kb": 4422,
+   "fork": false,
+   "licence": "NOASSERTION",
+   "owner": "unstackedapps",
+   "primary_language": "TypeScript",
+   "repo": "unstackedapps/opensuitemcp",
+   "stars": 36,
+   "topics": [
+    "agent-skills",
+    "ai",
+    "ai-connector",
+    "anthropic",
+    "byollm",
+    "erp-automation",
+    "gemini",
+    "gpt-5",
+    "llm-agents",
+    "mcp",
+    "model-context-protocol",
+    "netsuite",
+    "netsuite-mcp",
+    "oracle",
+    "suitecloud",
+    "suiteql",
+    "vercel-ai-sdk"
+   ]
+  }
+ },
+ "usepier/pier": {
+  "checks": {
+   "docs_share": 0.0891,
+   "files": 101,
+   "head_commit": "289c8830bb0db28a3121f475a081dc110c1bbf7e",
+   "last_commit_date": "2026-10-26T13:54:49Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "916105be19b073f4819f63639ebcb1f983c5236c10e93a72117ca3a778d1f7d3"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "usepier/pier",
+   "default_branch": "main",
+   "description": "Give every agent session its own VM. One command up, zero burn when idle.",
+   "disk_kb": 5174,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "usepier",
+   "primary_language": "Go",
+   "repo": "usepier/pier",
+   "stars": 30,
+   "topics": [
+    "ai-agents",
+    "aws",
+    "bubbletea",
+    "claude-code",
+    "cli",
+    "codex",
+    "coding-agents",
+    "dev-environment",
+    "developer-tools",
+    "ec2",
+    "go",
+    "golang",
+    "terminal",
+    "tui"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 951388,
+   "tarball_sha256": "aeae9b62349b9e238a167bce17c02b07a4d378a264f8acb142e161d23ab492e9",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/usepier/pier/tar.gz/289c8830bb0db28a3121f475a081dc110c1bbf7e"
+  }
+ },
+ "utensils/claudette": {
+  "checks": {
+   "docs_share": 0.0314,
+   "files": 4396,
+   "head_commit": "3286232d821e2752473de975dede0b66ba960617",
+   "last_commit_date": "2027-01-01T16:14:17Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "utensils/claudette",
+   "default_branch": "main",
+   "description": "Claude's missing better half — a companion tool for Claude Code usage.",
+   "disk_kb": 62311,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "utensils",
+   "primary_language": "Rust",
+   "repo": "utensils/claudette",
+   "stars": 96,
+   "topics": [
+    "agent-orchestration",
+    "ai-agents",
+    "ai-coding-assistant",
+    "anthropic",
+    "claude",
+    "claude-code",
+    "desktop-app",
+    "mcp",
+    "remote-workspace",
+    "tauri",
+    "tauri-app",
+    "worktree-manager",
+    "worktrees"
+   ]
+  }
+ },
+ "vbcherepanov/a2abridge": {
+  "checks": {
+   "docs_share": 0.1318,
+   "files": 129,
+   "head_commit": "9fe77f99f5985b4964dd326aa645ddfa21e451a4",
+   "last_commit_date": "2026-11-26T11:44:34Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "9f617cc2d0728dc9e5e1c7acd1d7ec7b82260c76d436995293c4667c3c8bdc6d"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "vbcherepanov/a2abridge",
+   "default_branch": "main",
+   "description": "One open A2A 1.0 mesh for Claude Code, Codex, Cursor, Cline, Continue and Gemini.",
+   "disk_kb": 525,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "vbcherepanov",
+   "primary_language": "Go",
+   "repo": "vbcherepanov/a2abridge",
+   "stars": 19,
+   "topics": [
+    "a2a",
+    "ai-agents",
+    "claude-code",
+    "cline",
+    "codex-cli",
+    "cursor",
+    "linux-foundation",
+    "mcp",
+    "multi-agent",
+    "protocol-bridge"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 229757,
+   "tarball_sha256": "39030ddabc7f7de7a8d1d28bf7959bdd92a68cd26f86e349e54b4261588017a5",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/vbcherepanov/a2abridge/tar.gz/9fe77f99f5985b4964dd326aa645ddfa21e451a4"
+  }
+ },
+ "vignesh07/aqua": {
+  "checks": {
+   "docs_share": 0.5,
+   "files": 30,
+   "head_commit": "33853f21ae69f46dcb3cb2a31a0e67e82f226ba9",
+   "last_commit_date": "2026-03-22T08:59:04Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "5d35e95d0d31f1f320af00a8a516d0e1e71d4435bca30ae55a1978a4f7ed006a"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "vignesh07/aqua",
+   "default_branch": "main",
+   "description": "Aqua is a lightweight, agent-agnostic coordinator for CLI AI agents. It enables multiple AI agents (Claude Code, Codex CLI, Gemini CLI, or any CLI tool) running in separate terminal sessions to collaborate on tasks within a shared codebase. Built with Claude ❤️",
+   "disk_kb": 7755,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "vignesh07",
+   "primary_language": "Python",
+   "repo": "vignesh07/aqua",
+   "stars": 26,
+   "topics": [
+    "ai",
+    "ai-agents",
+    "claude",
+    "claude-code",
+    "codex",
+    "codex-cli",
+    "gemini",
+    "gemini-cli"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 7789226,
+   "tarball_sha256": "50ae36db763a579a644653a416bb8f040c45e048f365002da2e920e00e85acd9",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/vignesh07/aqua/tar.gz/33853f21ae69f46dcb3cb2a31a0e67e82f226ba9"
+  }
+ },
+ "vladkens/cctrail": {
+  "checks": {
+   "docs_share": 0.2157,
+   "files": 102,
+   "head_commit": "48fe2b21a8df37d6cce5c280f927a10d50951b33",
+   "last_commit_date": "2026-12-29T03:34:47Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "a4cf6fc398ab31450721b5b021a2f4e7494504c3208e321a133e10341ca57919"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "vladkens/cctrail",
+   "default_branch": "main",
+   "description": "Active time, tokens and estimated cost per project from local Claude Code, Codex, pi and fx history. Rust CLI with an interactive TUI.",
+   "disk_kb": 1088,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "vladkens",
+   "primary_language": "Rust",
+   "repo": "vladkens/cctrail",
+   "stars": 13,
+   "topics": [
+    "agentic-coding",
+    "ai-agents",
+    "ai-coding-assistant",
+    "analytics",
+    "anthropic",
+    "claude-code",
+    "cli",
+    "codex-cli",
+    "coding-agents",
+    "cost-tracking",
+    "developer-tools",
+    "llm",
+    "openai",
+    "ratatui",
+    "rust",
+    "terminal",
+    "time-tracking",
+    "token-usage",
+    "tui",
+    "usage-tracking"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 413353,
+   "tarball_sha256": "e171ea63f0451ee10e34b8468958a151229f58036ca0e293c8ad8c55caf5d14b",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/vladkens/cctrail/tar.gz/48fe2b21a8df37d6cce5c280f927a10d50951b33"
+  }
+ },
+ "volter-ai/portable.dev": {
+  "checks": {
+   "docs_share": 0.0172,
+   "files": 1165,
+   "head_commit": "07e2ec641f6e4892ea040d0d546534b7a36122a7",
+   "last_commit_date": "2026-12-18T12:58:42Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "aef5cdb7b9a48e366d8833f6be3a26c77d9a9c6f50cbfc98b3b5a3291b3b5bd3"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "volter-ai/portable.dev",
+   "default_branch": "main",
+   "description": "Portable — a drop in replacement /remote-control on Claude, + batteries",
+   "disk_kb": 10923,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "volter-ai",
+   "primary_language": "TypeScript",
+   "repo": "volter-ai/portable.dev",
+   "stars": 25,
+   "topics": [
+    "agentic-ai",
+    "claude",
+    "mobile",
+    "remote-control"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 7916502,
+   "tarball_sha256": "b3e08554169e276db744c07733963692092775def3e0bbc7578de7c4a86150ac",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/volter-ai/portable.dev/tar.gz/07e2ec641f6e4892ea040d0d546534b7a36122a7"
+  }
+ },
+ "wanaku-ai/wanaku": {
+  "checks": {
+   "docs_share": 0.0678,
+   "files": 1151,
+   "head_commit": "7b9ab23f78f1942eabd97dd4cd39f409a8373524",
+   "last_commit_date": "2027-01-01T09:44:30Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "39d2174f539c39d96eac62e9d905f208246d8e3071fa0d658bef3a12ea909a06"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "wanaku-ai/wanaku",
+   "default_branch": "main",
+   "description": "Wanaku Governed Action Proxy for AI Agents",
+   "disk_kb": 128545,
+   "fork": false,
+   "licence": "Apache-2.0",
+   "owner": "wanaku-ai",
+   "primary_language": "Rust",
+   "repo": "wanaku-ai/wanaku",
+   "stars": 140,
+   "topics": [
+    "agentic",
+    "agentic-ai",
+    "agents",
+    "artificial-intelligence",
+    "mcp",
+    "mcp-server"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "Apache-2.0",
+   "tarball_bytes": 1406667,
+   "tarball_sha256": "c19cfa7387a483cb65e3861728408008e4daae8bb248372399d20e6b02234f45",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/wanaku-ai/wanaku/tar.gz/7b9ab23f78f1942eabd97dd4cd39f409a8373524"
+  }
+ },
+ "web2bigtable/Web2BigTable": {
+  "meta": {
+   "archived": false,
+   "canonical": "web2bigtable/Web2BigTable",
+   "default_branch": "main",
+   "description": "A Bi-Level Multi-Agent LLM System for Internet-Scale Information Search and Extraction",
+   "disk_kb": 45041,
+   "fork": false,
+   "licence": null,
+   "owner": "web2bigtable",
+   "primary_language": "Python",
+   "repo": "web2bigtable/Web2BigTable",
+   "stars": 44,
+   "topics": [
+    "information-extraction",
+    "multi-agent-systems",
+    "self-evolving",
+    "web-search"
+   ]
+  }
+ },
+ "webkubor/vite-plugin-agent-eyes": {
+  "checks": {
+   "docs_share": 0.3359,
+   "files": 131,
+   "head_commit": "77047ab255e78d080b02554182bce052d1039a17",
+   "last_commit_date": "2026-12-30T03:50:23Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "ff43c9dedfb746aad04c7891080adc2a3f543ef84c24a4c6aa1331e55c57f9e5"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "webkubor/vite-plugin-agent-eyes",
+   "default_branch": "main",
+   "description": "Vite 运行时遥测插件：为 AI agent 提供结构化日志、错误快照、本地 Cookie 修复与提交前检查。 / Vite telemetry plugin for AI agents with structured logs, error snapshots, local cookie repair, and pre-commit checks.",
+   "disk_kb": 1476,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "webkubor",
+   "primary_language": "TypeScript",
+   "repo": "webkubor/vite-plugin-agent-eyes",
+   "stars": 87,
+   "topics": [
+    "ai-agent",
+    "cookie",
+    "debugging",
+    "developer-tools",
+    "devtools",
+    "pre-commit",
+    "runtime-logging",
+    "telemetry",
+    "vite",
+    "vite-plugin"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 927890,
+   "tarball_sha256": "b8ddc31b920b8077ec26545950a9619c0e5e27f6dcdf31a18289de4d27f92b35",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/webkubor/vite-plugin-agent-eyes/tar.gz/77047ab255e78d080b02554182bce052d1039a17"
+  }
+ },
+ "xiaomoBoy/pi-durable-assistant": {
+  "checks": {
+   "docs_share": 0.2766,
+   "files": 47,
+   "head_commit": "a7c684eb169a1db964dc972752354c3808b542eb",
+   "last_commit_date": "2026-12-13T15:29:25Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "34cd9d8abab73faa9c51ffd18be9040cdf45e31075ca9f7b9656b7fa57653c29"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "xiaomoBoy/pi-durable-assistant",
+   "default_branch": "main",
+   "description": "可自托管的持久化个人 Agent：进程重启后恢复任务，支持子 Agent、定时计划、长期记忆、网页界面与微信通道",
+   "disk_kb": 1349,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "xiaomoBoy",
+   "primary_language": "JavaScript",
+   "repo": "xiaomoBoy/pi-durable-assistant",
+   "stars": 58,
+   "topics": [
+    "ai-agent",
+    "durable-execution",
+    "pi-agent",
+    "pi-durable",
+    "self-hosted",
+    "sqlite"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 1139675,
+   "tarball_sha256": "04202b67d9c20e54210cb62c1cb457fb00bd208bd65c2870b367a2a87881b289",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/xiaomoBoy/pi-durable-assistant/tar.gz/a7c684eb169a1db964dc972752354c3808b542eb"
+  }
+ },
+ "yagna-1/recast": {
+  "checks": {
+   "docs_share": 0.0702,
+   "files": 57,
+   "head_commit": "0423e348950508f1214fd0741f347a56d98ac971",
+   "last_commit_date": "2026-03-14T11:30:36Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "extract": {
+   "tree_sha256": "7c3224d80a4c52d88e33ef901d45e5090ea9006df605894a1aeb412e92587c1c"
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "yagna-1/recast",
+   "default_branch": "main",
+   "description": "Compile AI browser agent traces into clean, production-ready Playwright test code.",
+   "disk_kb": 148,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "yagna-1",
+   "primary_language": "Go",
+   "repo": "yagna-1/recast",
+   "stars": 11,
+   "topics": [
+    "ai-agents",
+    "browser-automation",
+    "compiler",
+    "golang",
+    "open-source",
+    "playwright",
+    "testing",
+    "workflow-use"
+   ]
+  },
+  "pin": {
+   "licence_at_commit": "MIT",
+   "tarball_bytes": 60352,
+   "tarball_sha256": "93f8fc6091710ecc70dca0d2a55a5b0b39f4b47d5272a378e50fc183ff19324e",
+   "tarball_too_big": false,
+   "tarball_url": "https://codeload.github.com/yagna-1/recast/tar.gz/0423e348950508f1214fd0741f347a56d98ac971"
+  }
+ },
+ "yaxuanm/dify-ce-workflow-autobuilder-skill": {
+  "meta": {
+   "archived": false,
+   "canonical": "yaxuanm/dify-ce-workflow-autobuilder-skill",
+   "default_branch": "main",
+   "description": "Version-aware Codex Skill for building, testing, and validating Dify workflows, chatflows, and New Agent apps across self-hosted CE and Enterprise.",
+   "disk_kb": 115,
+   "fork": false,
+   "licence": null,
+   "owner": "yaxuanm",
+   "primary_language": "Python",
+   "repo": "yaxuanm/dify-ce-workflow-autobuilder-skill",
+   "stars": 10,
+   "topics": [
+    "agentic-workflows",
+    "ai-agents",
+    "codex",
+    "dify",
+    "enterprise-ai"
+   ]
+  }
+ },
+ "yogthos/wavescope-mcp": {
+  "meta": {
+   "archived": false,
+   "canonical": "yogthos/wavescope-mcp",
+   "default_branch": "main",
+   "description": "Wavelet-based multi-resolution context management for LLMs via MCP",
+   "disk_kb": 430,
+   "fork": false,
+   "licence": null,
+   "owner": "yogthos",
+   "primary_language": "TypeScript",
+   "repo": "yogthos/wavescope-mcp",
+   "stars": 45,
+   "topics": [
+    "agentic-ai",
+    "ai-assistant",
+    "llm",
+    "llm-tools",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "wavelet"
+   ]
+  }
+ },
+ "yugash007/edu-agent-skills": {
+  "checks": {
+   "docs_share": 0.8878,
+   "files": 98,
+   "head_commit": "e75f44303570bb2eae37a8f7536c0358be2502ee",
+   "last_commit_date": "2026-05-19T12:53:41Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "yugash007/edu-agent-skills",
+   "default_branch": "main",
+   "description": "Reusable educational skills for AI coding agents. Turn agents (Gemini CLI, Claude Code, Cursor, etc.) into Socratic mentors and active learning companions with a single command.",
+   "disk_kb": 706,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "yugash007",
+   "primary_language": "JavaScript",
+   "repo": "yugash007/edu-agent-skills",
+   "stars": 10,
+   "topics": [
+    "active-learning",
+    "agent-skills",
+    "ai-agents",
+    "claude-code-skills",
+    "codex-skills",
+    "coding-assistant",
+    "cursor-skills",
+    "developer-tools",
+    "education",
+    "education-technology",
+    "gemini-skills",
+    "learning-companion",
+    "npm-package",
+    "prompt-engineering"
+   ]
+  }
+ },
+ "zapier/agent-skills": {
+  "checks": {
+   "docs_share": 0.65,
+   "files": 20,
+   "head_commit": "489ed95c4e287c9cbee710d56c44ba7dec838c05",
+   "last_commit_date": "2026-12-11T16:46:59Z",
+   "tree_truncated": false,
+   "tutorial": false,
+   "vendored": false
+  },
+  "meta": {
+   "archived": false,
+   "canonical": "zapier/agent-skills",
+   "default_branch": "main",
+   "description": "Agent skills for working with Zapier, maintained by Zapier teams. Indexed by skills.sh.",
+   "disk_kb": 230,
+   "fork": false,
+   "licence": "MIT",
+   "owner": "zapier",
+   "primary_language": "Shell",
+   "repo": "zapier/agent-skills",
+   "stars": 31,
+   "topics": [
+    "agent-skills",
+    "agentskills",
+    "ai-agents",
+    "claude-code",
+    "cursor",
+    "durable-workflows",
+    "mcp",
+    "skills-sh",
+    "zapier",
+    "zapier-workflows"
+   ]
+  }
+ },
+ "zby/commonplace": {
+  "meta": {
+   "archived": false,
+   "canonical": "zby/commonplace",
+   "default_branch": "main",
+   "description": "The theory of LLM wikis, running as one. A framework for agent-operated knowledge: typed, linked, review-gated markdown your agents execute.",
+   "disk_kb": 115383,
+   "fork": false,
+   "licence": "CC-BY-4.0",
+   "owner": "zby",
+   "primary_language": "Python",
+   "repo": "zby/commonplace",
+   "stars": 101,
+   "topics": [
+    "agent-skills",
+    "ai-agents",
+    "claude-code",
+    "context-engineering",
+    "knowledge-base",
+    "llm-wiki",
+    "markdown"
+   ]
+  }
+ }
+}
