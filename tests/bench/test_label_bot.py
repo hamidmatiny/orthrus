@@ -151,7 +151,7 @@ def test_the_dry_run_sends_nothing_and_reads_no_key(
     printed = capsys.readouterr().out
     assert api.calls == []
     assert "01-acme__bot acme/bot: first request, 2 files sent, 0 left out, ~" in printed
-    assert "dry run: nothing sent (1 requests planned)" in printed
+    assert "dry run: nothing sent; --send would send 1 requests and skip 0 folders" in printed
     assert not (folder / "answer.md").exists() and not (folder / "labeller.json").exists()
 
 
@@ -298,6 +298,8 @@ def test_an_input_over_the_limit_is_refused(
     monkeypatch.setattr(bot, "INPUT_LIMIT", 10)
     api = FakeApi()
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    assert _main(bench, out, api, env=env) == 0
+    assert "--send would send 0 requests and skip 1 folders over" in capsys.readouterr().out
     assert _main(bench, out, api, "--send", env=env) == 0
     assert api.calls == []
     assert "REFUSED, over the input limit" in capsys.readouterr().out

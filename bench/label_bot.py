@@ -493,7 +493,11 @@ def main(
                 print(f"  follow-up text ({args.follow_up}):")
                 print("".join(f"    {line}\n" for line in plan.text.splitlines()), end="")
         if not args.send:
-            print(f"dry run: nothing sent ({len(plans)} requests planned); add --send to send")
+            refused = sum(1 for plan in plans if plan.refused)
+            print(
+                f"dry run: nothing sent; --send would send {len(plans) - refused} requests "
+                f"and skip {refused} folders over the input limit"
+            )
             return 0
         key = environ.get(KEY_ENV, "")
         if not key:

@@ -9286,3 +9286,9 @@
   find: "    if extract is None:\n        raise FreshError"
   replace: "    if extract is None:\n        return None\n        raise FreshError"
   tests: [tests/bench/test_select_fresh.py]
+- id: E1524
+  description: "ADR-0041: the dry run counts refused folders as requests it would send"
+  file: bench/label_bot.py
+  find: "            refused = sum(1 for plan in plans if plan.refused)\n"
+  replace: "            refused = 0\n"
+  tests: [tests/bench/test_label_bot.py]
