@@ -13,9 +13,19 @@ from typing import Any
 import pytest
 
 from bench import label_bot as bot
-from bench.corpora import load_manifest
+from bench import label_chunks
+from bench.corpora import fetch, load_manifest
 from bench.labels import read_lines
-from tests.bench.test_fresh_kit import APP, COMMIT, _answer, _label, bench, kit  # noqa: F401
+from tests.bench.tarballs import gz_tarball, tree_sha256
+from tests.bench.test_fresh_kit import (  # noqa: F401
+    APP,
+    COMMIT,
+    _answer,
+    _label,
+    _limits,
+    bench,
+    kit,
+)
 from tests.conftest import REPO
 
 KEY = "AIza" + "Q7testkeyZZ9" * 3  # a fake key, built so no key-shaped literal is tracked
@@ -80,7 +90,7 @@ def _main(
 
 
 # ------------------------------------------------------------------ the request
-def test_the_committed_template_takes_all_three_delivery_replacements() -> None:
+def test_the_committed_template_takes_every_delivery_replacement() -> None:
     prompt = kit.fill_prompt(TEMPLATE.read_text(encoding="utf-8"), "acme/bot", COMMIT)
     text = bot.deliver(prompt)
     for gone in (
@@ -93,6 +103,28 @@ def test_the_committed_template_takes_all_three_delivery_replacements() -> None:
         assert gone not in text, gone
     assert "`<n>: <line>`" in text and "self-check\n" in text
     assert text.count("=== FILE: <path> ===") == 2
+
+
+def test_the_searches_are_reported_as_read_not_run() -> None:
+    """ADR-0041 passage 4, the operator's wording."""
+    prompt = kit.fill_prompt(TEMPLATE.read_text(encoding="utf-8"), "acme/bot", COMMIT)
+    text = bot.deliver(prompt)
+    assert "print each search" not in text and "with its hit count" not in text
+    said = (
+        "List each search you made by reading the files, and the number of matching lines you"
+        " found. Do not claim to have run code."
+    )
+    assert text.count(said) == 2
+
+
+def test_the_self_check_is_a_list_of_checks_with_no_run_instructions() -> None:
+    """ADR-0041 passage 5."""
+    prompt = kit.fill_prompt(TEMPLATE.read_text(encoding="utf-8"), "acme/bot", COMMIT)
+    text = bot.deliver(prompt)
+    for gone in ("UNZIPPED", 'open("labels.json")', "Self-check output", "Show its output"):
+        assert gone not in text, gone
+    assert "3. **Self-check result:** the checks above, applied by reading" in text
+    assert 'assert ids == [f"L{i:04d}"' in text  # the checks themselves stay
 
 
 def test_a_missing_delivery_passage_fails_closed() -> None:
@@ -151,7 +183,9 @@ def test_the_dry_run_sends_nothing_and_reads_no_key(
     printed = capsys.readouterr().out
     assert api.calls == []
     assert "01-acme__bot acme/bot: first request, 2 files sent, 0 left out, ~" in printed
-    assert "dry run: nothing sent; --send would send 1 requests and skip 0 folders" in printed
+    assert (
+        "nothing sent; --send would send 1 requests (0 of them pieces) and skip 0 over" in printed
+    )
     assert not (folder / "answer.md").exists() and not (folder / "labeller.json").exists()
     size = int(re.search(r"tokens \(characters / 4\), ([0-9]+) bytes", printed).group(1))
     api2 = FakeApi(_ok(_answer([_label()])))
@@ -303,7 +337,7 @@ def test_an_input_over_the_limit_is_refused(
     api = FakeApi()
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
     assert _main(bench, out, api, env=env) == 0
-    assert "--send would send 0 requests and skip 1 folders over" in capsys.readouterr().out
+    assert "would send 0 requests (0 of them pieces) and skip 1 over" in capsys.readouterr().out
     assert _main(bench, out, api, "--send", env=env) == 0
     assert api.calls == []
     assert "REFUSED, over the input limit" in capsys.readouterr().out
@@ -387,3 +421,254 @@ def test_a_missing_manifest_is_reported_without_a_traceback(
     err = capsys.readouterr().err
     assert err.startswith("label_bot: ") and "manifest.yaml" in err
     assert "Traceback" not in err and KEY not in err
+
+
+# ------------------------------------------------------------------ ADR-0053: counting and chunking
+def _count_ok(total: int) -> tuple[int, Any]:
+    return 200, {"totalTokens": total, "promptTokensDetails": []}
+
+
+def test_count_tokens_posts_the_send_body_and_records_the_exact_count(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(bench, out)
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    counter = FakeApi(_count_ok(1234))
+    assert _main(bench, out, counter, "--count-tokens", env=env) == 0
+    url, headers, body = counter.calls[0]
+    assert url == bot.COUNT_ENDPOINT.format(model="gemini-3.8-flash") and KEY not in url
+    assert headers["x-goog-api-key"] == KEY
+    assert not (folder / "answer.md").exists()
+    doc = json.loads((folder / "tokens.json").read_text(encoding="utf-8"))
+    (record,) = doc["counts"].values()
+    assert record["total_tokens"] == 1234 and record["time_utc"] == "2027-01-01T12:00:00Z"
+    capsys.readouterr()
+    assert _main(bench, out, FakeApi(), env=env) == 0  # the dry run now shows the exact count
+    assert "1234 tokens (exact)" in capsys.readouterr().out
+    sender = FakeApi(_ok(_answer([_label()])))
+    assert _main(bench, out, sender, "--send", env=env) == 0
+    assert sender.calls[0][2] == body  # byte for byte the body that was counted
+
+
+def test_count_tokens_needs_the_key_and_is_not_combined_with_send(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+) -> None:
+    out = tmp_path / "out"
+    _kit_folder(bench, out)
+    api = FakeApi()
+    assert _main(bench, out, api, "--count-tokens") == 1
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    assert _main(bench, out, api, "--count-tokens", "--send", env=env) == 1
+    assert api.calls == []
+
+
+def test_a_body_count_tokens_refuses_is_recorded_and_the_run_goes_on(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(bench, out)
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    api = FakeApi((400, {"error": {"message": "request too large"}}))
+    assert _main(bench, out, api, "--count-tokens", env=env) == 0
+    (record,) = json.loads((folder / "tokens.json").read_text("utf-8"))["counts"].values()
+    assert record["refused"] == "HTTP 400" and "total_tokens" not in record
+    api = FakeApi((403, {"error": {"message": "forbidden"}}))
+    assert _main(bench, out, api, "--count-tokens", env=env) == 0  # already recorded: not resent
+    assert api.calls == []
+
+
+NOTES = [f"note line {i} of the design notes" for i in range(1, 121)]
+VALUES = [f"value_{i} = {i}" for i in range(1, 201)]
+
+
+@pytest.fixture
+def big(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A bench/ whose fresh manifest pins `acme/bot` with two large directories."""
+    members = {
+        "bot-cccc/app.py": APP,
+        "bot-cccc/docs/notes.md": ("\n".join(NOTES) + "\n").encode(),
+        "bot-cccc/pkg/values.py": ("\n".join(VALUES) + "\n").encode(),
+    }
+    blob = gz_tarball(members)
+    bench_dir = tmp_path / "bench"
+    (bench_dir / "fresh").mkdir(parents=True)
+    (bench_dir / "fresh" / "manifest.yaml").write_text(
+        f'repos:\n  - repo: "acme/bot"\n    stratum: "python"\n    commit: "{COMMIT}"\n'
+        f'    tarball_url: "https://codeload.github.com/acme/bot/tar.gz/{COMMIT}"\n'
+        f'    tarball_sha256: "{hashlib.sha256(blob).hexdigest()}"\n'
+        f"    tarball_bytes: {len(blob)}\n"
+        f'    tree_sha256: "{tree_sha256(members)}"\n',
+        encoding="utf-8",
+    )
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("ORTHRUS_CACHE", str(cache))
+    entry = load_manifest("fresh", bench_dir)[0]
+    fetch(entry, cache, _limits(), lambda _u, dest, _m: dest.write_bytes(blob))
+    # Limits sized so the whole folder is over the limit and the two directories fit one each.
+    est = bot.estimate_tokens
+    notes = est(label_chunks.file_block("docs/notes.md", NOTES))
+    app = est(label_chunks.file_block("app.py", APP.decode().splitlines()))
+    prompt = kit.fill_prompt(TEMPLATE.read_text(encoding="utf-8"), "acme/bot", COMMIT)
+    paths = ["app.py", "docs/notes.md", "pkg/values.py"]
+    fixed = est(
+        label_chunks.piece_text(
+            bot.deliver(prompt), label_chunks.Piece(1, (), ()), 1, paths, {}, []
+        )
+    )
+    monkeypatch.setattr(bot, "NOTE_SLACK", 50)
+    monkeypatch.setattr(bot, "PIECE_BUDGET", fixed + 50 + notes + app + 5)
+    tree = bot.Tree(
+        (
+            ("app.py", tuple(APP.decode().splitlines())),
+            ("docs/notes.md", tuple(NOTES)),
+            ("pkg/values.py", tuple(VALUES)),
+        ),
+        (),
+    )
+    monkeypatch.setattr(bot, "INPUT_LIMIT", est(bot.request_text(prompt, tree)) - 1)
+    return bench_dir
+
+
+def _piece_answer(labels: list[dict[str, object]]) -> str:
+    return _answer(labels)
+
+
+VALUE_LABEL = {
+    "id": "L0001",
+    "file": "pkg/values.py",
+    "line_start": 3,
+    "line_end": 3,
+    "anchor_line": 3,
+    "anchor": "value_3 = 3",
+    "polarity": "negative",
+    "kind": "framework_agent",
+    "rule": "D2",
+    "note": "a plain assignment a detector could misread",
+}
+
+
+def test_an_over_limit_folder_is_chunked_by_directory_in_the_dry_run(
+    big: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache")}
+    assert _main(big, out, FakeApi(), env=env) == 0
+    printed = capsys.readouterr().out
+    assert "01-acme__bot acme/bot: chunked into 2 pieces" in printed
+    assert "01-acme__bot piece 1/2 acme/bot: first request, 2 files sent" in printed
+    assert "01-acme__bot piece 2/2 acme/bot: first request, 1 files sent" in printed
+    assert "would send 2 requests (2 of them pieces) and skip 0 over" in printed
+
+
+def test_a_chunked_folder_is_sent_piece_by_piece_checked_and_merged(
+    big: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    api = FakeApi(_ok(_piece_answer([_label()])), _ok(_piece_answer([VALUE_LABEL])))
+    assert _main(big, out, api, "--send", env=env) == 0
+    first, second = (c[2]["contents"][0]["parts"][0]["text"] for c in api.calls)
+    assert "piece 1 of 2" in first and "=== FILE: docs/notes.md ===" in first
+    assert "=== FILE: pkg/values.py ===" not in first and "- pkg/values.py\n" in first
+    assert "piece 2 of 2" in second and "=== FILE: pkg/values.py ===" in second
+    for n in (1, 2):
+        assert (folder / "pieces" / f"p0{n}" / "check.txt").read_text("utf-8") == "pass\n"
+    merged = json.loads(kit.extract_json((folder / "answer.md").read_text(encoding="utf-8")))
+    assert [(x["id"], x["file"]) for x in merged["labels"]] == [
+        ("L0001", "app.py"),
+        ("L0002", "pkg/values.py"),
+    ]
+    assert (folder / "check.txt").read_text(encoding="utf-8") == "pass\n"
+    meta = json.loads((folder / "labeller.json").read_text(encoding="utf-8"))
+    assert meta["chunked"]["pieces"] == 2 and meta["request_count"] == 2
+    assert [r["piece"] for r in meta["requests"]] == [1, 2]
+    plan = json.loads((folder / "pieces" / "plan.json").read_text(encoding="utf-8"))
+    assert [p["files"] for p in plan["pieces"]] == [["app.py", "docs/notes.md"], ["pkg/values.py"]]
+
+
+def test_a_label_outside_its_piece_fails_and_the_follow_up_goes_to_that_piece(
+    big: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    stray = {**VALUE_LABEL, "id": "L0002"}
+    api = FakeApi(_ok(_piece_answer([_label(), stray])), _ok(_piece_answer([VALUE_LABEL])))
+    assert _main(big, out, api, "--send", env=env) == 0
+    fix = (folder / "pieces" / "p01" / "check.txt").read_text(encoding="utf-8")
+    assert "L0002: pkg/values.py is not in this piece" in fix
+    assert not (folder / "answer.md").exists()  # no merge until every piece passed
+    assert _main(big, out, FakeApi(), "--folder", "01", "--follow-up", "check", env=env) == 1
+    fixed = FakeApi(_ok(_piece_answer([_label()])))
+    argv = ["--folder", "01", "--piece", "1", "--follow-up", "check", "--send"]
+    assert _main(big, out, fixed, *argv, env=env) == 0
+    turns = fixed.calls[0][2]["contents"]
+    assert [t["role"] for t in turns] == ["user", "model", "user"] and turns[2]["parts"][0][
+        "text"
+    ] == fix
+    assert (folder / "check.txt").read_text(encoding="utf-8") == "pass\n"
+
+
+def test_a_file_over_the_piece_budget_sends_the_folder_to_hand_labelling(
+    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    _kit_folder(big, out)
+    monkeypatch.setattr(bot, "PIECE_BUDGET", bot.PIECE_BUDGET - 200)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    api = FakeApi()
+    assert _main(big, out, api, "--send", env=env) == 0
+    assert "REFUSED, cannot be chunked (docs/notes.md: one file is over the piece budget)" in (
+        capsys.readouterr().out
+    )
+    assert api.calls == []
+
+
+def test_a_changed_piece_plan_is_refused(
+    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    api = FakeApi(_ok(_piece_answer([_label()])), _ok(_piece_answer([VALUE_LABEL])))
+    assert _main(big, out, api, "--send", env=env) == 0
+    monkeypatch.setattr(bot, "PIECE_BUDGET", bot.PIECE_BUDGET + 10_000)
+    assert _main(big, out, FakeApi(), env=env) == 1
+    assert (folder / "pieces" / "plan.json").is_file()
+
+
+def test_count_tokens_counts_the_pieces_of_a_folder_over_the_limit(
+    big: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    api = FakeApi(_count_ok(bot.INPUT_LIMIT + 1), _count_ok(111), _count_ok(222))
+    assert _main(big, out, api, "--count-tokens", env=env) == 0
+    assert len(api.calls) == 3 and not (folder / "pieces").exists()
+    counts = json.loads((folder / "tokens.json").read_text("utf-8"))["counts"]
+    assert sorted(c["total_tokens"] for c in counts.values()) == [111, 222, bot.INPUT_LIMIT + 1]
+    assert sorted(c["label"] for c in counts.values()) == [
+        "01-acme__bot piece 1/2",
+        "01-acme__bot piece 2/2",
+        "01-acme__bot whole folder",
+    ]
+
+
+def test_an_exact_count_under_the_limit_keeps_the_folder_whole(big: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    api = FakeApi(_count_ok(bot.INPUT_LIMIT - 1))
+    assert _main(big, out, api, "--count-tokens", env=env) == 0
+    assert len(api.calls) == 1  # the estimate was over, the exact count is not: no pieces
+    sender = FakeApi(_ok(_answer([_label()])))
+    assert _main(big, out, sender, "--send", env=env) == 0
+    assert len(sender.calls) == 1 and not (folder / "pieces").exists()

@@ -9310,3 +9310,153 @@
   find: "    return len(json.dumps({\"contents\": turns}).encode(\"utf-8\"))\n"
   replace: "    return len(json.dumps({\"contents\": turns}))\n"
   tests: [tests/bench/test_label_bot.py]
+- id: E1528
+  description: "ADR-0053: a directory over the budget is kept whole"
+  file: bench/label_chunks.py
+  find: "    if total <= budget:\n        return [(prefix or ROOT_GROUP"
+  replace: "    if True:\n        return [(prefix or ROOT_GROUP"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1529
+  description: "ADR-0053: files directly in a directory are never split into runs"
+  file: bench/label_chunks.py
+  find: "        if run and size + t > budget:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1530
+  description: "ADR-0053: a file over the piece budget is chunked anyway"
+  file: bench/label_chunks.py
+  find: "        if t > budget:\n            raise ChunkError"
+  replace: "        if False:\n            raise ChunkError"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1531
+  description: "ADR-0053: consecutive groups are never packed into one piece"
+  file: bench/label_chunks.py
+  find: "        if pieces and pieces[-1][2] + size <= budget:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1532
+  description: "ADR-0053: a label outside its piece passes"
+  file: bench/label_chunks.py
+  find: "        if isinstance(lab, dict) and lab.get(\"file\") not in allowed:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1533
+  description: "ADR-0053: the merge keeps each piece's own label ids"
+  file: bench/label_chunks.py
+  find: "{**lab, \"id\": f\"L{i:04d}\"}"
+  replace: "{**lab}"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1534
+  description: "ADR-0053: the merged turn keeps the pieces' JSON blocks"
+  file: bench/label_chunks.py
+  find: "_JSON_FENCE.sub(\"```json-piece\", answer)"
+  replace: "answer"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1535
+  description: "ADR-0053: a piece request carries every file, not only its own"
+  file: bench/label_chunks.py
+  find: "    text += \"\".join(blocks[r] for r in piece.files)\n"
+  replace: "    text += \"\".join(blocks.values())\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1536
+  description: "ADR-0053: the piece note drops the crosses-pieces rule"
+  file: bench/label_chunks.py
+  find: "'a note that starts \"crosses pieces:\" and names the other file. Do not guess.\\n'"
+  replace: "'a note.\\n'"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1537
+  description: "ADR-0053: a piece request lacks the full path list"
+  file: bench/label_chunks.py
+  find: "    parts += [f\"- {p}\" for p in all_paths]\n"
+  replace: "    parts += []\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1538
+  description: "ADR-0053: --count-tokens posts to generateContent instead of countTokens"
+  file: bench/label_bot.py
+  find: "_post_json(COUNT_ENDPOINT.format(model=MODEL)"
+  replace: "_post_json(ENDPOINT.format(model=MODEL)"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1539
+  description: "ADR-0053: a body already counted is counted again"
+  file: bench/label_bot.py
+  find: "        if sha in load_counts(folder):\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1540
+  description: "ADR-0053: a body countTokens refuses stops the run instead of being recorded"
+  file: bench/label_bot.py
+  find: "            if exc.status not in (400, 413):\n"
+  replace: "            if True:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1541
+  description: "ADR-0053: the chunking decision ignores the exact count"
+  file: bench/label_bot.py
+  find: "    return total if isinstance(total, int) else estimate_tokens(first)\n"
+  replace: "    return estimate_tokens(first)\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1542
+  description: "ADR-0053: the dry run never reports an exact count"
+  file: bench/label_bot.py
+  find: "        exact = isinstance(total, int)\n"
+  replace: "        exact = False\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1543
+  description: "ADR-0053: --count-tokens and --send run together"
+  file: bench/label_bot.py
+  find: "        if args.send and args.count_tokens:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1544
+  description: "ADR-0053: the piece check skips the in-piece rule"
+  file: bench/label_bot.py
+  find: "    extra = label_chunks.outside_piece(text, unit.piece.files)\n"
+  replace: "    extra: list[str] = []\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1545
+  description: "ADR-0053: pieces are merged before every piece has passed"
+  file: bench/label_bot.py
+  find: "    if not fp.units or not all(_passed(u.dir) for u in fp.units):\n"
+  replace: "    if not fp.units:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1546
+  description: "ADR-0053: a follow-up to a chunked folder goes out without naming its piece"
+  file: bench/label_bot.py
+  find: "            if fp.pieces and args.piece is None:\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1547
+  description: "ADR-0053: a changed piece plan is reused"
+  file: bench/label_bot.py
+  find: "    if recorded.is_file() and json.loads(recorded.read_text(\"utf-8\")) != _plan_record(pieces):\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1548
+  description: "ADR-0053: a folder over the limit is never chunked"
+  file: bench/label_bot.py
+  find: "    if not pieces_dir.is_dir() and _tokens(folder, whole) <= INPUT_LIMIT:\n"
+  replace: "    if not pieces_dir.is_dir():\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1549
+  description: "ADR-0053: --count-tokens never counts the pieces"
+  file: bench/label_bot.py
+  find: "                count(fp.folder, unit.label, unit.first)\n"
+  replace: "                pass\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1550
+  description: "ADR-0053: a folder that cannot be chunked stops the run instead of going to hand labelling"
+  file: bench/label_bot.py
+  find: "        fp.refused = f\"cannot be chunked ({exc}): label this folder by hand\"\n"
+  replace: "        raise\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1551
+  description: "ADR-0041 passage 4: the searches are still to be printed"
+  file: bench/label_bot.py
+  find: "    for old, new in DELIVERY:\n"
+  replace: "    for old, new in DELIVERY[:3]:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1552
+  description: "ADR-0041 passage 5: the self-check keeps its run instructions"
+  file: bench/label_bot.py
+  find: "    for old, new in DELIVERY:\n"
+  replace: "    for old, new in DELIVERY[:5]:\n"
+  tests: [tests/bench/test_label_bot.py]
