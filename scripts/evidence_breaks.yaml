@@ -9433,7 +9433,7 @@
 - id: E1548
   description: "ADR-0053: a folder over the limit is never chunked"
   file: bench/label_bot.py
-  find: "    if not pieces_dir.is_dir() and not refused_whole and _tokens(folder, whole) <= INPUT_LIMIT:\n"
+  find: "    if not pieces_dir.is_dir() and not refused_whole and _tokens(folder, whole) <= piece_max():\n"
   replace: "    if not pieces_dir.is_dir() and not refused_whole:\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1549
@@ -9481,7 +9481,7 @@
 - id: E1556
   description: "ADR-0053 amendment: a folder far over the limit still has its whole body counted"
   file: bench/label_bot.py
-  find: "            if estimate_tokens(fp.whole) > SKIP_WHOLE_FACTOR * INPUT_LIMIT:\n"
+  find: "            if estimate_tokens(fp.whole) > SKIP_WHOLE_FACTOR * piece_max():\n"
   replace: "            if False:\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1557
@@ -9493,13 +9493,13 @@
 - id: E1558
   description: "ADR-0053 amendment: a piece without an exact count is sent"
   file: bench/label_bot.py
-  find: "        if unit.piece is not None and not exact:  # ADR-0053 amendment\n"
+  find: "        if not exact:  # ADR-0053 amendments: whole folders and pieces alike\n"
   replace: "        if False:\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1559
   description: "ADR-0053 amendment: a piece counted over the piece limit is sent"
   file: bench/label_bot.py
-  find: "        if unit.piece is not None and tokens > piece_max():\n"
+  find: "        if tokens > piece_max():\n"
   replace: "        if False:\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1560
@@ -9511,6 +9511,84 @@
 - id: E1561
   description: "ADR-0053 amendment: the piece limit leaves no room for a follow-up"
   file: bench/label_bot.py
-  find: "    return INPUT_LIMIT - FOLLOW_UP_ROOM\n"
-  replace: "    return INPUT_LIMIT\n"
+  find: "    return min(INPUT_LIMIT, TOKENS_PER_MINUTE) - FOLLOW_UP_ROOM\n"
+  replace: "    return min(INPUT_LIMIT, TOKENS_PER_MINUTE)\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1562
+  description: "ADR-0053 amendment: the request limit ignores the free tier's per-minute token limit"
+  file: bench/label_bot.py
+  find: "    return min(INPUT_LIMIT, TOKENS_PER_MINUTE) - FOLLOW_UP_ROOM\n"
+  replace: "    return INPUT_LIMIT - FOLLOW_UP_ROOM\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1563
+  description: "ADR-0053 amendment: a 429's quota details are not recorded"
+  file: bench/label_bot.py
+  find: "                note(quota_violations(doc, message), when)\n"
+  replace: "                note([], when)\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1564
+  description: "ADR-0053 amendment: a 429 without QuotaFailure details yields no quota from its message"
+  file: bench/label_bot.py
+  find: "    if not found:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1565
+  description: "ADR-0053 amendment: a per-minute limit recorded from a 429 does not override the committed one"
+  file: bench/label_bot.py
+  find: "        TOKENS_PER_MINUTE = recorded_per_minute(args.out) or TOKENS_PER_MINUTE\n"
+  replace: "        TOKENS_PER_MINUTE = TOKENS_PER_MINUTE\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1566
+  description: "ADR-0053 amendment: pacing never waits"
+  file: bench/label_bot.py
+  find: "            if self.used(at) + tokens <= self.limit:\n"
+  replace: "            if True:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1567
+  description: "ADR-0053 amendment: pacing ignores that the Date header is truncated to the second"
+  file: bench/label_bot.py
+  find: "            if e[\"at\"] is None or at - (e[\"at\"] + 1) < WINDOW_SECONDS\n"
+  replace: "            if e[\"at\"] is None or at - e[\"at\"] < WINDOW_SECONDS\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1568
+  description: "ADR-0053 amendment: a request whose reply never came is dropped from the window"
+  file: bench/label_bot.py
+  find: "                e[\"at\"] = self.latest\n"
+  replace: "                e[\"at\"] = self.latest - 3600\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1569
+  description: "ADR-0053 amendment: a follow-up is paced without the follow-up room"
+  file: bench/label_bot.py
+  find: "    return min(TOKENS_PER_MINUTE, total + FOLLOW_UP_ROOM)\n"
+  replace: "    return min(TOKENS_PER_MINUTE, total)\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1570
+  description: "ADR-0053 amendment: no line says the request is waiting for its reply"
+  file: bench/label_bot.py
+  find: "    print(f\"{unit.label}: waiting for the reply, up to {HTTP_TIMEOUT // 60} min\", flush=True)\n"
+  replace: "    pass\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1571
+  description: "ADR-0053 amendment: Ctrl-C is not handled: it ends in a traceback"
+  file: bench/label_bot.py
+  find: "    except KeyboardInterrupt:\n        saved = "
+  replace: "    except ZeroDivisionError:\n        saved = "
+  tests: [tests/bench/test_label_bot.py]
+- id: E1572
+  description: "ADR-0053 amendment: Ctrl-C during a save step is swallowed, not deferred"
+  file: bench/label_bot.py
+  find: "    if hits:\n        raise KeyboardInterrupt\n"
+  replace: "    if False:\n        raise KeyboardInterrupt\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1573
+  description: "ADR-0053 amendment: a file is written in place, so Ctrl-C can leave it half-written"
+  file: bench/label_bot.py
+  find: "    part.write_text(text, encoding=\"utf-8\")\n    part.replace(path)\n"
+  replace: "    path.write_text(text, encoding=\"utf-8\")\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1574
+  description: "ADR-0053 amendment: the first piece budget is three quarters of the maximum, which a 2.04x undercount overflows"
+  file: bench/label_bot.py
+  find: "piece_max() * 9 // 20\n"
+  replace: "piece_max() * 3 // 4\n"
   tests: [tests/bench/test_label_bot.py]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import signal
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
@@ -85,7 +86,7 @@ def _main(
         bench=bench,
         cache=bench.parent / "cache",
         log=bench.parent / "cache" / "label_bot.log",
-        check=_check_fn(bench),
+        check=kw.pop("check", None) or _check_fn(bench),
     )
 
 
@@ -183,12 +184,17 @@ def test_the_dry_run_sends_nothing_and_reads_no_key(
     printed = capsys.readouterr().out
     assert api.calls == []
     assert "01-acme__bot acme/bot: first request, 2 files sent, 0 left out, ~" in printed
-    assert (
-        "nothing sent; --send would send 1 requests (0 of them pieces) and skip 0 refused"
-        in printed
-    )
+    # ADR-0053 amendment: a whole folder, too, needs an exact count before it is sent.
+    assert "REFUSED, no exact count yet: run --count-tokens first" in printed
+    assert "nothing sent; --send would send 0 requests (0 of them pieces) and skip 1" in printed
     assert not (folder / "answer.md").exists() and not (folder / "labeller.json").exists()
     size = int(re.search(r"tokens \(characters / 4\), ([0-9]+) bytes", printed).group(1))
+    _counted(bench, out)
+    assert _main(bench, out, api, env=env) == 0
+    printed = capsys.readouterr().out
+    assert "first request, 2 files sent, 0 left out, 100 tokens (exact)" in printed
+    assert "nothing sent; --send would send 1 requests (0 of them pieces) and skip 0" in printed
+    assert api.calls == []
     api2 = FakeApi(_ok(_answer([_label()])))
     assert _main(bench, out, api2, "--send", env=env) == 0
     assert size == len(json.dumps(api2.calls[0][2]).encode("utf-8"))  # the exact body posted
@@ -208,6 +214,7 @@ def test_send_puts_the_key_in_the_header_only_and_checks_the_answer(
 ) -> None:
     out = tmp_path / "out"
     folder = _kit_folder(bench, out)
+    _counted(bench, out)
     api = FakeApi(_ok(_answer([_label()])))
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
     assert _main(bench, out, api, "--send", env=env) == 0
@@ -237,6 +244,7 @@ def test_the_key_value_never_appears_in_any_output(
 ) -> None:
     out = tmp_path / "out"
     _kit_folder(bench, out)
+    _counted(bench, out)
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
     # A reply that echoes the key, then an error that echoes it.
     echoed = _answer([_label()]).replace("1. Search log", f"1. Search log {KEY}")
@@ -302,6 +310,7 @@ def test_a_429_without_retry_info_stops_without_waiting() -> None:
 def test_the_daily_quota_stops_for_the_day(bench: Path, tmp_path: Path) -> None:  # noqa: F811
     out = tmp_path / "out"
     _kit_folder(bench, out)
+    _counted(bench, out)
     quota = {
         "error": {
             "details": [
@@ -338,10 +347,12 @@ def test_an_input_over_the_limit_is_refused(
     api = FakeApi()
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
     assert _main(bench, out, api, env=env) == 0
-    assert "would send 0 requests (0 of them pieces) and skip 1 refused" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "would send 0 requests (0 of them pieces) and skip 0 refused" in printed
+    assert "and 1 folders that cannot be chunked" in printed
     assert _main(bench, out, api, "--send", env=env) == 0
     assert api.calls == []
-    assert "REFUSED, no exact count yet" in capsys.readouterr().out  # chunked, then uncounted
+    assert "REFUSED, cannot be chunked" in capsys.readouterr().out
 
 
 # ------------------------------------------------------------------ the conversation
@@ -351,6 +362,7 @@ def test_a_follow_up_resends_the_conversation_and_the_checker_reads_the_last_tur
 ) -> None:
     out = tmp_path / "out"
     folder = _kit_folder(bench, out)
+    _counted(bench, out)
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
     wrong = _answer([_label(anchor="bot = Nothing")])
     assert _main(bench, out, FakeApi(_ok(wrong)), "--send", env=env) == 0
@@ -380,6 +392,7 @@ def test_the_checker_reads_only_the_last_turn() -> None:
 def test_a_first_request_is_never_sent_twice(bench: Path, tmp_path: Path) -> None:  # noqa: F811
     out = tmp_path / "out"
     _kit_folder(bench, out)
+    _counted(bench, out)
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
     assert _main(bench, out, FakeApi(_ok(_answer([_label()]))), "--send", env=env) == 0
     api = FakeApi()
@@ -390,6 +403,7 @@ def test_a_first_request_is_never_sent_twice(bench: Path, tmp_path: Path) -> Non
 def test_a_passing_folder_gets_no_check_follow_up(bench: Path, tmp_path: Path) -> None:  # noqa: F811
     out = tmp_path / "out"
     _kit_folder(bench, out)
+    _counted(bench, out)
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
     assert _main(bench, out, FakeApi(_ok(_answer([_label()]))), "--send", env=env) == 0
     api = FakeApi()
@@ -425,6 +439,14 @@ def test_a_missing_manifest_is_reported_without_a_traceback(
 
 
 # ------------------------------------------------------------------ ADR-0053: counting and chunking
+def _counted(bench: Path, out: Path, total: int = 100) -> None:  # noqa: F811
+    """Record an exact count for folder 01's whole body, as --count-tokens would."""
+    folder = out / "01-acme__bot"
+    fp = bot.plan_units(folder, load_manifest("fresh", bench)[0], bench.parent / "cache")
+    sha = bot.body_sha256(bot.contents(fp.whole, [], []))
+    bot._save_count(folder, sha, {"label": "01-acme__bot whole folder", "total_tokens": total})
+
+
 def _count_ok(total: int) -> tuple[int, Any]:
     return 200, {"totalTokens": total, "promptTokensDetails": []}
 
@@ -687,7 +709,7 @@ def test_an_exact_count_under_the_limit_keeps_the_folder_whole(big: Path, tmp_pa
     out = tmp_path / "out"
     folder = _kit_folder(big, out)
     env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
-    api = FakeApi(_count_ok(bot.INPUT_LIMIT - 1))
+    api = FakeApi(_count_ok(bot.piece_max() - 1))
     assert _main(big, out, api, "--count-tokens", env=env) == 0
     assert len(api.calls) == 1  # the estimate was over, the exact count is not: no pieces
     sender = FakeApi(_ok(_answer([_label()])))
@@ -707,7 +729,7 @@ def test_a_folder_far_over_the_limit_skips_the_whole_count(
     monkeypatch.setattr(bot, "INPUT_LIMIT", whole // 2 - 1)  # the estimate is over 2x the limit
     api = FakeApi(_count_ok(10), _count_ok(10), _count_ok(10), _count_ok(10))
     assert _main(big, out, api, "--count-tokens", env=env) == 0
-    assert "whole-body count skipped (estimate over 2x the limit)" in capsys.readouterr().out
+    assert "whole-body count skipped (estimate over 2x the request limit" in capsys.readouterr().out
     labels = sorted(
         c["label"]
         for c in json.loads((folder / "tokens.json").read_text("utf-8"))["counts"].values()
@@ -754,5 +776,222 @@ def test_a_piece_counted_over_the_limit_is_never_sent(
     monkeypatch.setattr(bot, "FOLLOW_UP_ROOM", bot.INPUT_LIMIT - 5)  # now 10 leaves no room
     api = FakeApi()
     assert _main(big, out, api, "--send", env=env) == 0
-    assert capsys.readouterr().out.count("skipped, counts over the piece limit") == 2
+    assert capsys.readouterr().out.count("skipped, counts over the request limit") == 2
     assert api.calls == []
+
+
+# ---------------------------------------------------------------- ADR-0053: the per-minute cap
+REAL_429 = (
+    "You exceeded your current quota, please check your plan and billing details. \n"
+    "* Quota exceeded for metric: generativelanguage.googleapis.com/"
+    "generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.8-flash, "
+    "description: Generate content input tokens per minute limit exceeded on Free Tier. "
+    "See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 59.704961916s."
+)
+
+
+def test_the_committed_per_minute_limit_cites_its_429() -> None:
+    doc = json.loads(bot.LIMITS_FILE.read_text("utf-8"))
+    tpm = doc["input_tokens_per_minute"]
+    assert "HTTP 429 quota details" in tpm["source"] and f"limit: {tpm['value']}," in tpm["source"]
+    for name in ("requests_per_day", "input_tokens_per_day"):
+        assert doc[name]["source"]  # unknown values say where they will come from
+
+
+def test_the_request_limit_is_the_per_minute_limit_less_the_follow_up_room(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert bot.piece_max() == min(bot.INPUT_LIMIT, bot.TOKENS_PER_MINUTE) - bot.FOLLOW_UP_ROOM
+    assert bot.default_budget() * 204 // 100 <= bot.piece_max()  # a 2.04x undercount still fits
+    out = tmp_path / "out"
+    _kit_folder(bench, out)
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    monkeypatch.setattr(bot, "TOKENS_PER_MINUTE", bot.FOLLOW_UP_ROOM + 50)
+    _counted(bench, out, 60)  # under the input limit, over the per-minute limit less the room
+    assert _main(bench, out, FakeApi(), env=env) == 0
+    printed = capsys.readouterr().out
+    assert "first request, 2 files sent, 0 left out, 60 tokens (exact)" not in printed
+    assert "--send would send 0 requests" in printed  # not whole: chunked, or by hand
+
+
+def test_a_429s_quota_details_are_recorded_and_override_the_committed_limit(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    v = bot.quota_violations({}, REAL_429)
+    assert v == [
+        {
+            "metric": (
+                "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count"
+            ),
+            "quota_id": "",
+            "value": 250000,
+            "description": "Generate content input tokens per minute limit exceeded on Free Tier",
+        }
+    ]
+    assert bot.is_per_minute_input(v[0])
+    out = tmp_path / "out"
+    _kit_folder(bench, out)
+    _counted(bench, out)
+    monkeypatch.setattr(bot, "TOKENS_PER_MINUTE", bot.TOKENS_PER_MINUTE)  # restored afterwards
+    details = {
+        "error": {
+            "message": "quota",
+            "details": [
+                {
+                    "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                    "violations": [
+                        {
+                            "quotaMetric": "generativelanguage.googleapis.com/x_input_token_count",
+                            "quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier",
+                            "quotaValue": "200000",
+                        }
+                    ],
+                }
+            ],
+        }
+    }
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    assert _main(bench, out, FakeApi((429, details)), "--send", env=env) == 1
+    quotas = json.loads((out / "rate_limits.json").read_text("utf-8"))["quotas"]
+    rec = quotas["GenerateContentInputTokensPerModelPerMinute-FreeTier"]
+    assert (rec["value"], rec["seen_utc"]) == (200000, "2027-01-01T12:00:00Z")
+    assert rec["source"] == "HTTP 429 quota details"
+    assert _main(bench, out, FakeApi(), env=env) == 0
+    assert bot.TOKENS_PER_MINUTE == 200000
+
+
+def _sent_at(pacer: Any, tokens: int, stamp: str) -> None:
+    entry = pacer.sent(tokens)
+    pacer.replied(entry, stamp)
+    pacer.save()
+
+
+def test_pacing_waits_until_the_last_60_seconds_have_room(tmp_path: Path) -> None:
+    slept: list[float] = []
+    pacer = bot.Pacer(tmp_path / "sent.json", 100, slept.append)
+    assert pacer.wait_for(60) == 0.0
+    _sent_at(pacer, 60, "2027-01-02T14:00:00Z")
+    assert pacer.wait_for(40) == 0.0  # 60 + 40 fits
+    # 60 + 50 does not: wait until the first request is surely 60 s old (its Date + 1 s).
+    assert pacer.wait_for(50) == 61.0 and slept == [61.0]
+    assert pacer.wait_for(50) == 0.0
+    with pytest.raises(bot.BotError, match="over the per-minute limit of 100"):
+        pacer.wait_for(101)
+
+
+def test_the_window_carries_over_to_the_next_run_and_a_lost_reply_counts(tmp_path: Path) -> None:
+    path = tmp_path / "sent.json"
+    first = bot.Pacer(path, 100, lambda s: None)
+    _sent_at(first, 60, "2027-01-02T14:00:00Z")
+    first.sent(30)  # sent, and the reply never came (Ctrl-C)
+    slept: list[float] = []
+    later = bot.Pacer(path, 100, slept.append)  # no clock: no time is assumed to have passed
+    assert later.wait_for(20) == 61.0 and slept == [61.0]  # 60 + 30 + 20 is over 100
+    assert later.used(later.now()) == 0
+
+
+def test_a_follow_up_is_paced_with_the_follow_up_room(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(bench, out)
+    _counted(bench, out, 100)
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    monkeypatch.setattr(bot, "FOLLOW_UP_ROOM", 50)
+    monkeypatch.setattr(bot, "TOKENS_PER_MINUTE", 240)
+    slept: list[float] = []
+    wrong = _answer([_label(anchor="bot = Nothing")])
+    assert _main(bench, out, FakeApi(_ok(wrong)), "--send", env=env, sleep=slept.append) == 0
+    assert slept == [] and (folder / "check.txt").read_text("utf-8") != "pass\n"
+    api = FakeApi(_ok(_answer([_label()])))
+    args = ("--folder", "01", "--follow-up", "check", "--send")
+    assert _main(bench, out, api, *args, env=env, sleep=slept.append) == 0
+    assert slept == [61.0]  # 100 + (100 + 50) is over 240
+
+
+def test_each_request_says_it_is_waiting_for_the_reply(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    out = tmp_path / "out"
+    _kit_folder(bench, out)
+    _counted(bench, out)
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    assert _main(bench, out, FakeApi(_ok(_answer([_label()]))), "--send", env=env) == 0
+    assert "01-acme__bot: waiting for the reply, up to 10 min\n" in capsys.readouterr().out
+
+
+class _Interrupt:
+    def __call__(self, url: str, headers: Mapping[str, str], body: bytes) -> tuple[int, bytes, str]:
+        raise KeyboardInterrupt
+
+
+def test_ctrl_c_while_waiting_saves_nothing_and_prints_no_traceback(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(bench, out)
+    _counted(bench, out)
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+    assert _main(bench, out, _Interrupt(), "--send", env=env) == 130
+    err = capsys.readouterr().err
+    assert "label_bot: interrupted (Ctrl-C). Saved this run: nothing was saved." in err
+    assert "Traceback" not in err
+    assert not (folder / "answer.md").exists() and not (folder / "labeller.json").exists()
+    assert json.loads((out / "sent.json").read_text("utf-8"))["sent"] == [
+        {"tokens": 100, "at": None}
+    ]
+    assert not list(tmp_path.rglob("*.part"))
+
+
+def test_ctrl_c_after_a_reply_says_what_was_saved(
+    bench: Path,  # noqa: F811
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(bench, out)
+    _counted(bench, out)
+    env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
+
+    def check(_: Path) -> int:
+        raise KeyboardInterrupt
+
+    api = FakeApi(_ok(_answer([_label()])))
+    assert _main(bench, out, api, "--send", env=env, check=check) == 130
+    err = capsys.readouterr().err
+    assert "Saved this run: 01-acme__bot: answer.md and labeller.json." in err
+    assert (folder / "answer.md").is_file() and (folder / "labeller.json").is_file()
+
+
+def test_ctrl_c_during_a_save_step_waits_for_the_step_to_end() -> None:
+    done: list[int] = []
+    with pytest.raises(KeyboardInterrupt), bot._deferred_interrupt():
+        signal.raise_signal(signal.SIGINT)
+        done.append(1)
+    assert done == [1]
+
+
+def test_a_file_is_written_whole_or_not_at_all(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "answer.md"
+    path.write_text("old\n", encoding="utf-8")
+
+    def interrupted(self: Path, target: Path) -> Path:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(Path, "replace", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        bot._write(path, "new and long\n")
+    assert path.read_text(encoding="utf-8") == "old\n"

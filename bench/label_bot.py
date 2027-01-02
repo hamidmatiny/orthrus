@@ -8,6 +8,9 @@
 A folder over the input limit is split mechanically into pieces (ADR-0053, bench/label_chunks.py),
 each its own conversation in ``pieces/pNN/``; the checked pieces are merged into ``answer.md``.
 ``--count-tokens`` posts the same bodies to Gemini's countTokens and records exact counts.
+Every first request needs an exact count under the per-request maximum before it is sent:
+min(input limit, the free tier's per-minute token limit) minus the follow-up room. Requests are
+paced so no 60 seconds carry more than the per-minute limit (ADR-0053 amendment).
 
 Each kit folder (``scripts/fresh_kit.py kit``) gets one request: its ``prompt.md`` with the three
 delivery passages of ADR-0041 replaced, then every text file of the verified pinned tree, each
@@ -27,15 +30,19 @@ an ORTHRUS detector, scanner or scorer (ADR-0037 O5).
 from __future__ import annotations
 
 import argparse
+import calendar
+import contextlib
 import hashlib
 import json
 import os
 import re
+import signal
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -54,7 +61,15 @@ ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:gene
 COUNT_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:countTokens"
 KEY_ENV = "GEMINI_API_KEY"
 INPUT_LIMIT = 1_048_576  # tokens, ADR-0041 O4(a)
-PIECE_BUDGET = INPUT_LIMIT * 3 // 4  # ADR-0053: estimated tokens of a whole piece request
+# ADR-0053 amendment: the free tier's per-minute input-token limit, recorded with its source.
+LIMITS_FILE = BENCH / "gemini_free_tier.json"
+TOKENS_PER_MINUTE = int(
+    json.loads(LIMITS_FILE.read_text(encoding="utf-8"))["input_tokens_per_minute"]["value"]
+)
+WINDOW_SECONDS = 60
+HTTP_TIMEOUT = 600  # seconds
+# The first piece budget (estimated tokens); None means 9/20 of the per-request maximum.
+PIECE_BUDGET: int | None = None
 NOTE_SLACK = 2048  # ADR-0053: estimated tokens kept free for the piece note's group names
 # ADR-0053 amendment: a piece's exact count leaves room for one follow-up (the model's longest
 # answer plus the follow-up text); far-over folders skip the whole count; re-splits are bounded.
@@ -241,13 +256,41 @@ def contents(first: str, answers: Sequence[str], followups: Sequence[str]) -> li
     return turns
 
 
+# ------------------------------------------------------------------ writing files
+SAVED: list[str] = []  # what this run saved, reported on Ctrl-C
+
+
+def _write(path: Path, text: str) -> None:
+    """Write the whole file or nothing: a temporary file, then a rename (ADR-0053 amendment)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".part")
+    part.write_text(text, encoding="utf-8")
+    part.replace(path)
+
+
+@contextlib.contextmanager
+def _deferred_interrupt() -> Iterator[None]:
+    """Ctrl-C during one save step takes effect when the step ends, so nothing is half-saved."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    hits: list[int] = []
+    previous = signal.signal(signal.SIGINT, lambda *_: hits.append(1))
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, previous)
+    if hits:
+        raise KeyboardInterrupt
+
+
 # ------------------------------------------------------------------ the network
 def http_post(url: str, headers: Mapping[str, str], body: bytes) -> tuple[int, bytes, str]:
     if not url.startswith("https://"):
         raise BotError("only https requests are sent")
     req = urllib.request.Request(url, data=body, headers=dict(headers), method="POST")  # noqa: S310
     try:
-        with urllib.request.urlopen(req, timeout=600) as resp:  # noqa: S310 (fixed https URL)
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:  # noqa: S310 (fixed https URL)
             return int(resp.status), bytes(resp.read()), str(resp.headers.get("Date", ""))
     except urllib.error.HTTPError as exc:
         return int(exc.code), bytes(exc.read()), str(exc.headers.get("Date", ""))
@@ -283,6 +326,43 @@ def _retry_after(body: Mapping[str, Any]) -> tuple[float | None, bool]:
     return delay, per_day
 
 
+def quota_violations(body: Mapping[str, Any], message: str) -> list[dict[str, Any]]:
+    """ADR-0053 amendment: each violated quota of a 429 (QuotaFailure, else the message)."""
+    found: list[dict[str, Any]] = []
+    for d in body.get("error", {}).get("details", []) or []:
+        if str(d.get("@type", "")).endswith("google.rpc.QuotaFailure"):
+            for v in d.get("violations", []) or []:
+                raw = str(v.get("quotaValue", ""))
+                found.append(
+                    {
+                        "metric": str(v.get("quotaMetric", "")),
+                        "quota_id": str(v.get("quotaId", "")),
+                        "value": int(raw) if raw.isdigit() else None,
+                        "description": str(v.get("description", "")),
+                    }
+                )
+    if not found:
+        for m in re.finditer(
+            r"Quota exceeded for metric: ([^,\s]+), limit: ([0-9]+)[^\n]*?"
+            r"(?:description: ([^\n]*?)\.(?:\s|$)|$)",
+            message,
+            re.M,
+        ):
+            found.append(
+                {"metric": m[1], "quota_id": "", "value": int(m[2]), "description": m[3] or ""}
+            )
+    return found
+
+
+def is_per_minute_input(v: Mapping[str, Any]) -> bool:
+    text = f"{v.get('quota_id', '')} {v.get('description', '')} {v.get('metric', '')}".lower()
+    minute = "perminute" in text or "per minute" in text
+    return minute and "input" in text and "token" in text
+
+
+Note = Callable[[list[dict[str, Any]], str], None]
+
+
 @dataclass
 class Reply:
     status: int
@@ -294,7 +374,7 @@ class Reply:
 
 
 def _post_json(
-    url: str, turns: list[Any], key: str, post: Post, sleep: Sleep
+    url: str, turns: list[Any], key: str, post: Post, sleep: Sleep, note: Note | None = None
 ) -> tuple[dict[str, Any], str, float]:
     """One request; on 429 waits once for RetryInfo, else stops. Returns (body, time, waited)."""
     headers = {"Content-Type": "application/json", "x-goog-api-key": key}
@@ -312,6 +392,8 @@ def _post_json(
         message = _scrub(str(doc.get("error", {}).get("message", "")), key)
         if status == 429:
             delay, per_day = _retry_after(doc)
+            if note is not None:
+                note(quota_violations(doc, message), when)
             if per_day:
                 raise DailyQuota("HTTP 429: the daily quota is used up; stop for today", when, 429)
             if delay is not None and attempt == 1 and delay <= MAX_WAIT_SECONDS:
@@ -329,9 +411,9 @@ def _post_json(
     raise BotError("unreachable: the request loop ended without a result")
 
 
-def send(turns: list[Any], key: str, post: Post, sleep: Sleep) -> Reply:
+def send(turns: list[Any], key: str, post: Post, sleep: Sleep, note: Note | None = None) -> Reply:
     """One generateContent request."""
-    doc, when, waited = _post_json(ENDPOINT.format(model=MODEL), turns, key, post, sleep)
+    doc, when, waited = _post_json(ENDPOINT.format(model=MODEL), turns, key, post, sleep, note)
     cands = doc.get("candidates") or [{}]
     parts = (cands[0].get("content") or {}).get("parts") or []
     text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
@@ -345,9 +427,11 @@ def send(turns: list[Any], key: str, post: Post, sleep: Sleep) -> Reply:
     )
 
 
-def count_tokens(turns: list[Any], key: str, post: Post, sleep: Sleep) -> tuple[int, str]:
+def count_tokens(
+    turns: list[Any], key: str, post: Post, sleep: Sleep, note: Note | None = None
+) -> tuple[int, str]:
     """ADR-0053: the exact input tokens of the body ``send`` would post, and the server time."""
-    doc, when, _ = _post_json(COUNT_ENDPOINT.format(model=MODEL), turns, key, post, sleep)
+    doc, when, _ = _post_json(COUNT_ENDPOINT.format(model=MODEL), turns, key, post, sleep, note)
     total = doc.get("totalTokens")
     if not isinstance(total, int):
         raise BotError("countTokens gave no totalTokens", when, 200)
@@ -417,8 +501,118 @@ def _labeller(folder: Path) -> dict[str, Any]:
 
 
 def piece_max() -> int:
-    """ADR-0053 amendment: the most exact tokens a piece may count before it is sent."""
-    return INPUT_LIMIT - FOLLOW_UP_ROOM
+    """ADR-0053 amendments: the most exact tokens a first request (whole or piece) may count."""
+    return min(INPUT_LIMIT, TOKENS_PER_MINUTE) - FOLLOW_UP_ROOM
+
+
+def default_budget() -> int:
+    """The first piece budget: 9/20 of the maximum, as the estimate undercounts up to 2.04x."""
+    return PIECE_BUDGET if PIECE_BUDGET is not None else piece_max() * 9 // 20
+
+
+def record_quotas(out: Path, violations: list[dict[str, Any]], when: str) -> None:
+    """Record each violated quota of a 429 in <out>/rate_limits.json (ADR-0053 amendment)."""
+    if not violations:
+        return
+    path = out / "rate_limits.json"
+    doc: dict[str, Any] = json.loads(path.read_text("utf-8")) if path.is_file() else {}
+    quotas = dict(doc.get("quotas", {}))
+    for v in violations:
+        name = v["quota_id"] or v["metric"]
+        quotas[name] = {**v, "seen_utc": when, "source": "HTTP 429 quota details"}
+    _write(path, json.dumps({"model": MODEL, "quotas": quotas}, indent=1, sort_keys=True) + "\n")
+    SAVED.append("rate_limits.json (quota details of a 429)")
+
+
+def recorded_per_minute(out: Path) -> int | None:
+    """A per-minute input-token limit recorded from a 429, which overrides the committed one."""
+    path = out / "rate_limits.json"
+    if not path.is_file():
+        return None
+    for v in json.loads(path.read_text("utf-8")).get("quotas", {}).values():
+        if is_per_minute_input(v) and isinstance(v.get("value"), int):
+            return int(v["value"])
+    return None
+
+
+def _epoch(stamp: object) -> int | None:
+    """A server time ``YYYY-MM-DDTHH:MM:SSZ`` in seconds (no local clock is read)."""
+    try:
+        return calendar.timegm(time.strptime(str(stamp), "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        return None
+
+
+class Pacer:
+    """ADR-0053 amendment: at most ``limit`` input tokens in any 60 seconds, without a clock.
+
+    A request's age is a lower bound: (the latest server Date seen + the seconds slept since)
+    minus (its own Date + 1). A request whose reply never came counts as sent at the latest Date.
+    """
+
+    def __init__(self, path: Path, limit: int, sleep: Sleep) -> None:
+        self.path, self.limit, self._sleep = path, limit, sleep
+        doc = json.loads(path.read_text("utf-8")) if path.is_file() else {}
+        self.entries: list[dict[str, Any]] = [dict(e) for e in doc.get("sent", [])]
+        self.latest = max(
+            (e["at"] for e in self.entries if isinstance(e.get("at"), int)), default=0
+        )
+        self.slept = 0.0
+        for e in self.entries:
+            if not isinstance(e.get("at"), int):
+                e["at"] = self.latest
+
+    def now(self) -> float:
+        return float(self.latest) + self.slept
+
+    def nap(self, seconds: float) -> None:
+        self._sleep(seconds)
+        self.slept += seconds
+
+    def used(self, at: float) -> int:
+        return sum(
+            int(e["tokens"])
+            for e in self.entries
+            if e["at"] is None or at - (e["at"] + 1) < WINDOW_SECONDS
+        )
+
+    def wait_for(self, tokens: int) -> float:
+        if tokens > self.limit:
+            raise BotError(f"{tokens} tokens is over the per-minute limit of {self.limit}")
+        start = self.now()
+        ends = sorted({e["at"] + 1 + WINDOW_SECONDS for e in self.entries if e["at"] is not None})
+        for at in [start, *(x for x in ends if x > start)]:
+            if self.used(at) + tokens <= self.limit:
+                wait = float(at - start)
+                if wait > 0:
+                    print(
+                        f"pacing: waiting {wait:.0f} s so no 60 seconds carry over "
+                        f"{self.limit} input tokens",
+                        flush=True,
+                    )
+                    self.nap(wait)
+                return wait
+        raise BotError("unreachable: the pacing window never empties")
+
+    def sent(self, tokens: int) -> dict[str, Any]:
+        entry: dict[str, Any] = {"tokens": tokens, "at": None}
+        self.entries.append(entry)
+        self.save()
+        return entry
+
+    def replied(self, entry: dict[str, Any], stamp: str) -> None:
+        at = _epoch(stamp)
+        if at is None:
+            entry["at"] = int(self.now())
+            return
+        entry["at"] = at
+        if at > self.latest:
+            self.latest, self.slept = at, 0.0
+
+    def save(self) -> None:
+        now = self.now()
+        keep = [e for e in self.entries if e["at"] is None or now - (e["at"] + 1) < WINDOW_SECONDS]
+        _write(self.path, json.dumps({"sent": keep, "limit": self.limit}, indent=1) + "\n")
 
 
 def _tokens_doc(folder: Path) -> dict[str, Any]:
@@ -435,12 +629,12 @@ def load_counts(folder: Path) -> dict[str, Any]:
 
 def load_budget(folder: Path) -> int:
     """ADR-0053 amendment: the piece budget in use (smaller after a re-split)."""
-    return int(_tokens_doc(folder).get("piece_budget", PIECE_BUDGET))
+    return int(_tokens_doc(folder).get("piece_budget", default_budget()))
 
 
 def _save_tokens(folder: Path, doc: dict[str, Any]) -> None:
     doc = {**doc, "model": MODEL, "counts": dict(sorted(doc.get("counts", {}).items()))}
-    (folder / "tokens.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", "utf-8")
+    _write(folder / "tokens.json", json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def _save_count(folder: Path, sha: str, record: Mapping[str, Any]) -> None:
@@ -480,7 +674,7 @@ def plan_units(folder: Path, entry: Entry, cache: Path) -> FolderPlan:
     pieces_dir = folder / "pieces"
     whole_count = load_counts(folder).get(body_sha256(contents(whole, [], [])), {})
     refused_whole = "refused" in whole_count  # ADR-0053 amendment: then it is chunked
-    if not pieces_dir.is_dir() and not refused_whole and _tokens(folder, whole) <= INPUT_LIMIT:
+    if not pieces_dir.is_dir() and not refused_whole and _tokens(folder, whole) <= piece_max():
         unit = Unit(folder, entry, folder, whole, folder.name, len(tree.files), len(tree.left_out))
         fp.units = [unit]
         return fp
@@ -534,11 +728,11 @@ def plan_unit(unit: Unit, follow_up: str | None) -> Plan:
         exact = isinstance(total, int)
         tokens = total if isinstance(total, int) else estimate_tokens(unit.first)
         plan = Plan(unit, "first", unit.first, turns, tokens, exact)
-        if unit.piece is not None and not exact:  # ADR-0053 amendment
+        if not exact:  # ADR-0053 amendments: whole folders and pieces alike
             plan.refused = "no exact count yet: run --count-tokens first"
             return plan
-        if unit.piece is not None and tokens > piece_max():
-            plan.refused = "counts over the piece limit: run --count-tokens to re-split"
+        if tokens > piece_max():
+            plan.refused = "counts over the request limit: run --count-tokens to re-split"
             return plan
     else:
         if not answers:
@@ -579,17 +773,65 @@ def _log(log: Path, record: Mapping[str, Any]) -> None:
         fh.write(json.dumps(record, sort_keys=True) + "\n")
 
 
-def run_plan(plan: Plan, key: str, post: Post, sleep: Sleep, log: Path) -> Reply:
+def weight(plan: Plan) -> int:
+    """The input tokens a request may carry, for pacing: a follow-up adds the follow-up room."""
+    if plan.kind == "first":
+        return plan.tokens
+    first = contents(plan.unit.first, [], [])
+    total = load_counts(plan.unit.folder).get(body_sha256(first), {}).get("total_tokens")
+    if not isinstance(total, int):
+        return TOKENS_PER_MINUTE
+    return min(TOKENS_PER_MINUTE, total + FOLLOW_UP_ROOM)
+
+
+def run_plan(
+    plan: Plan,
+    key: str,
+    post: Post,
+    sleep: Sleep,
+    log: Path,
+    pacer: Pacer | None = None,
+    note: Note | None = None,
+) -> Reply:
     unit = plan.unit
     meta = _labeller(unit.dir)
     prompt_bytes = (unit.folder / "prompt.md").read_bytes()
     body_size = body_bytes(plan.turns)
     record = {"folder": unit.label, "bytes": body_size, "estimated_tokens": plan.tokens}
+    entry = None
+    if pacer is not None:
+        pacer.wait_for(weight(plan))
+        entry = pacer.sent(weight(plan))
+        sleep = pacer.nap
+    print(f"{unit.label}: waiting for the reply, up to {HTTP_TIMEOUT // 60} min", flush=True)
     try:
-        reply = send(plan.turns, key, post, sleep)
+        reply = send(plan.turns, key, post, sleep, note)
     except BotError as exc:
-        _log(log, {**record, "time_utc": exc.time_utc, "outcome": _scrub(str(exc), key)})
+        with _deferred_interrupt():
+            if pacer is not None and entry is not None:
+                pacer.replied(entry, exc.time_utc)
+                pacer.save()
+            _log(log, {**record, "time_utc": exc.time_utc, "outcome": _scrub(str(exc), key)})
         raise
+    with _deferred_interrupt():
+        if pacer is not None and entry is not None:
+            pacer.replied(entry, reply.time_utc)
+            pacer.save()
+        _save_reply(plan, reply, key, log, record, meta, prompt_bytes, body_size)
+    return reply
+
+
+def _save_reply(
+    plan: Plan,
+    reply: Reply,
+    key: str,
+    log: Path,
+    record: Mapping[str, Any],
+    meta: dict[str, Any],
+    prompt_bytes: bytes,
+    body_size: int,
+) -> None:
+    unit = plan.unit
     _log(
         log,
         {
@@ -625,18 +867,14 @@ def run_plan(plan: Plan, key: str, post: Post, sleep: Sleep, log: Path) -> Reply
         },
     ]
     meta["request_count"] = len(meta["requests"])
-    (unit.dir / "labeller.json").write_text(
-        json.dumps(meta, indent=1, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    return reply
+    _write(unit.dir / "labeller.json", json.dumps(meta, indent=1, sort_keys=True) + "\n")
+    SAVED.append(f"{unit.label}: answer.md and labeller.json")
 
 
 def _append_turn(path: Path, text: str) -> None:
     previous = path.read_text(encoding="utf-8") if path.is_file() else ""
     n = len(split_answers(previous)) + 1 if previous else 1
-    path.write_text(
-        f"{previous.rstrip(chr(10))}\n\n{TURN.format(n=n)}\n{text}\n".lstrip("\n"), encoding="utf-8"
-    )
+    _write(path, f"{previous.rstrip(chr(10))}\n\n{TURN.format(n=n)}\n{text}\n".lstrip("\n"))
 
 
 # ------------------------------------------------------------------ pieces: check and merge
@@ -652,10 +890,12 @@ def check_piece(unit: Unit, bench: Path, cache: Path) -> bool:
         text = ""
     extra = label_chunks.outside_piece(text, unit.piece.files)
     if r.status == "pass" and not extra:
-        (unit.dir / "check.txt").write_text("pass\n", encoding="utf-8")
+        _write(unit.dir / "check.txt", "pass\n")
+        SAVED.append(f"{unit.label}: check.txt")
         return True
     failed = replace(r, status="fail", problems=(*r.problems, *extra))
-    (unit.dir / "check.txt").write_text(fresh_kit.fix_message(failed), encoding="utf-8")
+    _write(unit.dir / "check.txt", fresh_kit.fix_message(failed))
+    SAVED.append(f"{unit.label}: check.txt")
     return False
 
 
@@ -692,9 +932,8 @@ def merge_pieces(fp: FolderPlan) -> bool:
         "requests": requests,
         "request_count": len(requests),
     }
-    (fp.folder / "labeller.json").write_text(
-        json.dumps(meta, indent=1, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    _write(fp.folder / "labeller.json", json.dumps(meta, indent=1, sort_keys=True) + "\n")
+    SAVED.append(f"{fp.folder.name}: merged answer.md and labeller.json")
     return True
 
 
@@ -719,14 +958,18 @@ def _count_all(
     post: Post,
     sleep: Sleep,
     log: Path,
+    out: Path,
 ) -> None:
-    """ADR-0053 and its amendment: count each pending first-request body.
+    """ADR-0053 and its amendments: count each pending first-request body.
 
-    The whole body first, unless the estimate is over SKIP_WHOLE_FACTOR x the input limit; a
+    The whole body first, unless the estimate is over SKIP_WHOLE_FACTOR x piece_max(); a
     whole body that countTokens refuses (400/413) is recorded and the folder is chunked. Then the
     pieces; if any counts over piece_max() (or is refused), the folder is re-split with a smaller
     budget and the new pieces are counted, at most MAX_RESPLITS times.
     """
+
+    def note(violations: list[dict[str, Any]], when: str) -> None:
+        record_quotas(out, violations, when)
 
     def count(folder: Path, label: str, first: str) -> dict[str, Any]:
         turns = contents(first, [], [])
@@ -737,7 +980,7 @@ def _count_all(
             return dict(known)
         record: dict[str, Any] = {"label": label, "request_bytes": body_bytes(turns)}
         try:
-            total, when = count_tokens(turns, key, post, sleep)
+            total, when = count_tokens(turns, key, post, sleep, note)
             record |= {"total_tokens": total, "time_utc": when}
             print(f"{label}: {total} tokens (exact), {record['request_bytes']} bytes")
         except DailyQuota:
@@ -749,6 +992,7 @@ def _count_all(
             print(f"{label}: countTokens refused the body (HTTP {exc.status})")
         _log(log, {"mode": "count-tokens", **record})
         _save_count(folder, sha, record)
+        SAVED.append(f"{label}: count in tokens.json")
         return record
 
     for fp in fplans:
@@ -756,8 +1000,11 @@ def _count_all(
             continue
         sent = (fp.folder / "pieces").is_dir()
         if not sent:
-            if estimate_tokens(fp.whole) > SKIP_WHOLE_FACTOR * INPUT_LIMIT:
-                print(f"{fp.folder.name}: whole-body count skipped (estimate over 2x the limit)")
+            if estimate_tokens(fp.whole) > SKIP_WHOLE_FACTOR * piece_max():
+                print(
+                    f"{fp.folder.name}: whole-body count skipped "
+                    f"(estimate over 2x the request limit of {piece_max()})"
+                )
             else:
                 count(fp.folder, f"{fp.folder.name} whole folder", fp.whole)
         again = plan_units(fp.folder, fp.entry, cache)
@@ -816,7 +1063,10 @@ def main(
     args = parser.parse_args(argv)
     cache = cache or cache_dir(environ)
     log = log or cache / "label_bot.log"
+    SAVED.clear()
+    global TOKENS_PER_MINUTE
     try:
+        TOKENS_PER_MINUTE = recorded_per_minute(args.out) or TOKENS_PER_MINUTE
         if (bench / "fresh" / RELABEL).exists():
             raise BotError(f"bench/fresh/{RELABEL} exists: draw #2 labels are never edited")
         if args.send and args.count_tokens:
@@ -875,10 +1125,15 @@ def main(
         if not key:
             raise BotError(f"{KEY_ENV} is not set")
         if args.count_tokens:
-            _count_all(fplans, cache, key, post, sleep, log)
+            _count_all(fplans, cache, key, post, sleep, log, args.out)
             return 0
         run_check = check or (lambda out: fresh_kit.main(["check", "--out", str(out)]))
         by_folder = {fp.folder: fp for fp in fplans}
+        pacer = Pacer(args.out / "sent.json", TOKENS_PER_MINUTE, sleep)
+
+        def note(violations: list[dict[str, Any]], when: str) -> None:
+            record_quotas(args.out, violations, when)
+
         for plan in plans:
             unit = plan.unit
             if plan.refused:
@@ -888,28 +1143,35 @@ def main(
             if unit.piece is not None:
                 record = unit.folder / "pieces" / "plan.json"
                 if not record.is_file():
-                    record.parent.mkdir(parents=True, exist_ok=True)
-                    record.write_text(
-                        json.dumps(_plan_record(fp.pieces, fp.budget), indent=1) + "\n",
-                        encoding="utf-8",
-                    )
-            reply = run_plan(plan, key, post, sleep, log)
+                    _write(record, json.dumps(_plan_record(fp.pieces, fp.budget), indent=1) + "\n")
+                    SAVED.append(f"{unit.folder.name}: pieces/plan.json")
+            reply = run_plan(plan, key, post, sleep, log, pacer, note)
             print(f"{unit.label}: saved answer.md (model {reply.model_version or '?'})")
-            if unit.piece is not None:
-                ok = check_piece(unit, bench, cache)
-                print(f"{unit.label}: piece check {'pass' if ok else 'FAIL (see check.txt)'}")
-                if not (ok and merge_pieces(fp)):
-                    continue
-                print(f"{unit.folder.name}: every piece passed; merged into answer.md")
-            run_check(args.out)
-            status = (unit.folder / "check.txt").read_text(encoding="utf-8").strip()
-            verdict = "pass" if status == "pass" else "FAIL (see check.txt)"
-            print(f"{unit.folder.name}: check {verdict}")
-            repo_dir = bench / "fresh" / unit.entry.repo.replace("/", "__")
-            if status == "pass" and (repo_dir / "labels.yaml").is_file():
-                copy = (unit.folder / "labeller.json").read_bytes()
-                (repo_dir / "labeller.json").write_bytes(copy)
+            with _deferred_interrupt():
+                if unit.piece is not None:
+                    ok = check_piece(unit, bench, cache)
+                    print(f"{unit.label}: piece check {'pass' if ok else 'FAIL (see check.txt)'}")
+                    if not (ok and merge_pieces(fp)):
+                        continue
+                    print(f"{unit.folder.name}: every piece passed; merged into answer.md")
+                run_check(args.out)
+                status = (unit.folder / "check.txt").read_text(encoding="utf-8").strip()
+                verdict = "pass" if status == "pass" else "FAIL (see check.txt)"
+                print(f"{unit.folder.name}: check {verdict}")
+                SAVED.append(f"{unit.folder.name}: check ({verdict})")
+                repo_dir = bench / "fresh" / unit.entry.repo.replace("/", "__")
+                if status == "pass" and (repo_dir / "labels.yaml").is_file():
+                    copy = (unit.folder / "labeller.json").read_text(encoding="utf-8")
+                    _write(repo_dir / "labeller.json", copy)
         return 0
+    except KeyboardInterrupt:
+        saved = "; ".join(SAVED) if SAVED else "nothing was saved"
+        print(
+            f"label_bot: interrupted (Ctrl-C). Saved this run: {saved}. Nothing is half-written; "
+            "a request in flight counts in the pacing window (sent.json).",
+            file=sys.stderr,
+        )
+        return 130
     except DailyQuota as exc:
         print(f"label_bot: {exc}", file=sys.stderr)
         return 3
