@@ -9478,3 +9478,39 @@
   find: "    return f\"=== FILE: {rel} ===\\n{body}\\n\"\n"
   replace: "    return f\"=== FILE: {rel} ===\\n{body}\\n\" + (\"!\" if \"openai\" in body else \"\")\n"
   tests: [tests/bench/test_label_chunks.py]
+- id: E1556
+  description: "ADR-0053 amendment: a folder far over the limit still has its whole body counted"
+  file: bench/label_bot.py
+  find: "            if estimate_tokens(fp.whole) > SKIP_WHOLE_FACTOR * INPUT_LIMIT:\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1557
+  description: "ADR-0053 amendment: a whole body countTokens refused does not make the folder chunked"
+  file: bench/label_bot.py
+  find: "    refused_whole = \"refused\" in whole_count  # ADR-0053 amendment: then it is chunked\n"
+  replace: "    refused_whole = False\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1558
+  description: "ADR-0053 amendment: a piece without an exact count is sent"
+  file: bench/label_bot.py
+  find: "        if unit.piece is not None and not exact:  # ADR-0053 amendment\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1559
+  description: "ADR-0053 amendment: a piece counted over the piece limit is sent"
+  file: bench/label_bot.py
+  find: "        if unit.piece is not None and tokens > piece_max():\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1560
+  description: "ADR-0053 amendment: the re-split keeps the old budget, so over pieces never shrink"
+  file: bench/label_bot.py
+  find: "            budget = min([*targets, again.budget - 1])\n"
+  replace: "            budget = again.budget\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1561
+  description: "ADR-0053 amendment: the piece limit leaves no room for a follow-up"
+  file: bench/label_bot.py
+  find: "    return INPUT_LIMIT - FOLLOW_UP_ROOM\n"
+  replace: "    return INPUT_LIMIT\n"
+  tests: [tests/bench/test_label_bot.py]

@@ -184,7 +184,8 @@ def test_the_dry_run_sends_nothing_and_reads_no_key(
     assert api.calls == []
     assert "01-acme__bot acme/bot: first request, 2 files sent, 0 left out, ~" in printed
     assert (
-        "nothing sent; --send would send 1 requests (0 of them pieces) and skip 0 over" in printed
+        "nothing sent; --send would send 1 requests (0 of them pieces) and skip 0 refused"
+        in printed
     )
     assert not (folder / "answer.md").exists() and not (folder / "labeller.json").exists()
     size = int(re.search(r"tokens \(characters / 4\), ([0-9]+) bytes", printed).group(1))
@@ -337,10 +338,10 @@ def test_an_input_over_the_limit_is_refused(
     api = FakeApi()
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
     assert _main(bench, out, api, env=env) == 0
-    assert "would send 0 requests (0 of them pieces) and skip 1 over" in capsys.readouterr().out
+    assert "would send 0 requests (0 of them pieces) and skip 1 refused" in capsys.readouterr().out
     assert _main(bench, out, api, "--send", env=env) == 0
     assert api.calls == []
-    assert "REFUSED, over the input limit" in capsys.readouterr().out
+    assert "REFUSED, no exact count yet" in capsys.readouterr().out  # chunked, then uncounted
 
 
 # ------------------------------------------------------------------ the conversation
@@ -473,17 +474,23 @@ def test_a_body_count_tokens_refuses_is_recorded_and_the_run_goes_on(
     out = tmp_path / "out"
     folder = _kit_folder(bench, out)
     env = {"ORTHRUS_CACHE": str(bench.parent / "cache"), bot.KEY_ENV: KEY}
-    api = FakeApi((400, {"error": {"message": "request too large"}}))
+    api = FakeApi((400, {"error": {"message": "request too large"}}), _count_ok(321))
     assert _main(bench, out, api, "--count-tokens", env=env) == 0
-    (record,) = json.loads((folder / "tokens.json").read_text("utf-8"))["counts"].values()
-    assert record["refused"] == "HTTP 400" and "total_tokens" not in record
+    counts = json.loads((folder / "tokens.json").read_text("utf-8"))["counts"]
+    by_label = {c["label"]: c for c in counts.values()}
+    whole = by_label["01-acme__bot whole folder"]
+    assert whole["refused"] == "HTTP 400" and "total_tokens" not in whole
+    # ADR-0053 amendment: a refused whole body makes the folder chunked, and its pieces are
+    # counted in the same run, although its estimate is under the limit.
+    assert by_label["01-acme__bot piece 1/1"]["total_tokens"] == 321
+    assert len(api.calls) == 2
     api = FakeApi((403, {"error": {"message": "forbidden"}}))
     assert _main(bench, out, api, "--count-tokens", env=env) == 0  # already recorded: not resent
     assert api.calls == []
 
 
-NOTES = [f"note line {i} of the design notes" for i in range(1, 121)]
-VALUES = [f"value_{i} = {i}" for i in range(1, 201)]
+NOTES = [f"note line {i} of the design notes" for i in range(1, 2401)]
+VALUES = [f"value_{i} = {i}" for i in range(1, 3001)]
 
 
 @pytest.fixture
@@ -521,6 +528,7 @@ def big(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         )
     )
     monkeypatch.setattr(bot, "NOTE_SLACK", 50)
+    monkeypatch.setattr(bot, "FOLLOW_UP_ROOM", 100)
     monkeypatch.setattr(bot, "PIECE_BUDGET", fixed + 50 + notes + app + 5)
     tree = bot.Tree(
         (
@@ -536,6 +544,14 @@ def big(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def _piece_answer(labels: list[dict[str, object]]) -> str:
     return _answer(labels)
+
+
+def _count_big(big: Path, out: Path, env: dict[str, str], *piece_counts: int) -> FakeApi:
+    """--count-tokens on the big fixture: the whole body over the limit, then each piece."""
+    counts = piece_counts or (10, 10)
+    api = FakeApi(_count_ok(bot.INPUT_LIMIT + 1), *(_count_ok(n) for n in counts))
+    assert _main(big, out, api, "--count-tokens", env=env) == 0
+    return api
 
 
 VALUE_LABEL = {
@@ -563,7 +579,9 @@ def test_an_over_limit_folder_is_chunked_by_directory_in_the_dry_run(
     assert "01-acme__bot acme/bot: chunked into 2 pieces" in printed
     assert "01-acme__bot piece 1/2 acme/bot: first request, 2 files sent" in printed
     assert "01-acme__bot piece 2/2 acme/bot: first request, 1 files sent" in printed
-    assert "would send 2 requests (2 of them pieces) and skip 0 over" in printed
+    assert "piece 1/2 acme/bot: first request" in printed
+    assert printed.count("REFUSED, no exact count yet: run --count-tokens first") == 2
+    assert "would send 0 requests (0 of them pieces) and skip 2 refused" in printed
 
 
 def test_a_chunked_folder_is_sent_piece_by_piece_checked_and_merged(
@@ -572,6 +590,7 @@ def test_a_chunked_folder_is_sent_piece_by_piece_checked_and_merged(
     out = tmp_path / "out"
     folder = _kit_folder(big, out)
     env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    _count_big(big, out, env)
     api = FakeApi(_ok(_piece_answer([_label()])), _ok(_piece_answer([VALUE_LABEL])))
     assert _main(big, out, api, "--send", env=env) == 0
     first, second = (c[2]["contents"][0]["parts"][0]["text"] for c in api.calls)
@@ -599,6 +618,7 @@ def test_a_label_outside_its_piece_fails_and_the_follow_up_goes_to_that_piece(
     out = tmp_path / "out"
     folder = _kit_folder(big, out)
     env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    _count_big(big, out, env)
     stray = {**VALUE_LABEL, "id": "L0002"}
     api = FakeApi(_ok(_piece_answer([_label(), stray])), _ok(_piece_answer([VALUE_LABEL])))
     assert _main(big, out, api, "--send", env=env) == 0
@@ -637,6 +657,7 @@ def test_a_changed_piece_plan_is_refused(
     out = tmp_path / "out"
     folder = _kit_folder(big, out)
     env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    _count_big(big, out, env)
     api = FakeApi(_ok(_piece_answer([_label()])), _ok(_piece_answer([VALUE_LABEL])))
     assert _main(big, out, api, "--send", env=env) == 0
     monkeypatch.setattr(bot, "PIECE_BUDGET", bot.PIECE_BUDGET + 10_000)
@@ -672,3 +693,66 @@ def test_an_exact_count_under_the_limit_keeps_the_folder_whole(big: Path, tmp_pa
     sender = FakeApi(_ok(_answer([_label()])))
     assert _main(big, out, sender, "--send", env=env) == 0
     assert len(sender.calls) == 1 and not (folder / "pieces").exists()
+
+
+def test_a_folder_far_over_the_limit_skips_the_whole_count(
+    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    whole = bot.estimate_tokens(
+        bot.plan_units(folder, load_manifest("fresh", big)[0], big.parent / "cache").whole
+    )
+    monkeypatch.setattr(bot, "INPUT_LIMIT", whole // 2 - 1)  # the estimate is over 2x the limit
+    api = FakeApi(_count_ok(10), _count_ok(10), _count_ok(10), _count_ok(10))
+    assert _main(big, out, api, "--count-tokens", env=env) == 0
+    assert "whole-body count skipped (estimate over 2x the limit)" in capsys.readouterr().out
+    labels = sorted(
+        c["label"]
+        for c in json.loads((folder / "tokens.json").read_text("utf-8"))["counts"].values()
+    )
+    assert "01-acme__bot whole folder" not in labels and labels[0].startswith(
+        "01-acme__bot piece 1/"
+    )
+    assert len(api.calls) == len(labels)  # only pieces were posted
+
+
+def test_a_piece_over_its_exact_limit_is_re_split_and_recounted(
+    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    monkeypatch.setattr(bot, "PIECE_BUDGET", bot.INPUT_LIMIT + 5000)  # by estimate: one piece
+    before = bot.load_budget(folder)
+    api = FakeApi(
+        _count_ok(bot.INPUT_LIMIT + 1),  # whole: over, so chunked
+        _count_ok(bot.piece_max() + 5),  # piece 1/1: over, so the folder is re-split
+        _count_ok(10),  # piece 1/2
+        _count_ok(10),  # piece 2/2
+    )
+    assert _main(big, out, api, "--count-tokens", env=env) == 0
+    printed = capsys.readouterr().out
+    assert "a piece is over; re-split with budget" in printed
+    assert "every piece counts under" in printed
+    after = bot.load_budget(folder)
+    assert after < before
+    fp = bot.plan_units(folder, load_manifest("fresh", big)[0], big.parent / "cache")
+    assert len(fp.pieces) == 2 and fp.budget == after and len(api.calls) == 4
+    assert _main(big, out, FakeApi(), env=env) == 0
+    assert "would send 2 requests (2 of them pieces) and skip 0 refused" in capsys.readouterr().out
+
+
+def test_a_piece_counted_over_the_limit_is_never_sent(
+    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    _kit_folder(big, out)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    _count_big(big, out, env, 10, 10)
+    monkeypatch.setattr(bot, "FOLLOW_UP_ROOM", bot.INPUT_LIMIT - 5)  # now 10 leaves no room
+    api = FakeApi()
+    assert _main(big, out, api, "--send", env=env) == 0
+    assert capsys.readouterr().out.count("skipped, counts over the piece limit") == 2
+    assert api.calls == []

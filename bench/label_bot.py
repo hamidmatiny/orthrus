@@ -56,6 +56,13 @@ KEY_ENV = "GEMINI_API_KEY"
 INPUT_LIMIT = 1_048_576  # tokens, ADR-0041 O4(a)
 PIECE_BUDGET = INPUT_LIMIT * 3 // 4  # ADR-0053: estimated tokens of a whole piece request
 NOTE_SLACK = 2048  # ADR-0053: estimated tokens kept free for the piece note's group names
+# ADR-0053 amendment: a piece's exact count leaves room for one follow-up (the model's longest
+# answer plus the follow-up text); far-over folders skip the whole count; re-splits are bounded.
+OUTPUT_LIMIT = 65_536  # tokens, ADR-0041 O4(a)
+FOLLOW_UP_TEXT = 8_192
+FOLLOW_UP_ROOM = OUTPUT_LIMIT + FOLLOW_UP_TEXT
+SKIP_WHOLE_FACTOR = 2
+MAX_RESPLITS = 4
 CHARS_PER_TOKEN = 4  # the estimate; counting through the API would send the repository
 MAX_FILE_BYTES = 1 << 20
 MAX_WAIT_SECONDS = 3600  # the longest RetryInfo wait honoured, once per request
@@ -370,6 +377,7 @@ class FolderPlan:
     units: list[Unit] = field(default_factory=list)
     pieces: list[label_chunks.Piece] = field(default_factory=list)
     refused: str = ""
+    budget: int = 0
 
 
 @dataclass
@@ -408,18 +416,41 @@ def _labeller(folder: Path) -> dict[str, Any]:
     return {"model_requested": MODEL, "requests": [], "followups": []}
 
 
-def load_counts(folder: Path) -> dict[str, Any]:
-    """ADR-0053: exact counts, keyed by the SHA-256 of the body they were taken for."""
+def piece_max() -> int:
+    """ADR-0053 amendment: the most exact tokens a piece may count before it is sent."""
+    return INPUT_LIMIT - FOLLOW_UP_ROOM
+
+
+def _tokens_doc(folder: Path) -> dict[str, Any]:
     path = folder / "tokens.json"
     doc: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    counts: dict[str, Any] = doc.get("counts", {})
+    return doc
+
+
+def load_counts(folder: Path) -> dict[str, Any]:
+    """ADR-0053: exact counts, keyed by the SHA-256 of the body they were taken for."""
+    counts: dict[str, Any] = _tokens_doc(folder).get("counts", {})
     return counts
 
 
-def _save_count(folder: Path, sha: str, record: Mapping[str, Any]) -> None:
-    counts = {**load_counts(folder), sha: dict(record)}
-    doc = {"model": MODEL, "counts": dict(sorted(counts.items()))}
+def load_budget(folder: Path) -> int:
+    """ADR-0053 amendment: the piece budget in use (smaller after a re-split)."""
+    return int(_tokens_doc(folder).get("piece_budget", PIECE_BUDGET))
+
+
+def _save_tokens(folder: Path, doc: dict[str, Any]) -> None:
+    doc = {**doc, "model": MODEL, "counts": dict(sorted(doc.get("counts", {}).items()))}
     (folder / "tokens.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", "utf-8")
+
+
+def _save_count(folder: Path, sha: str, record: Mapping[str, Any]) -> None:
+    doc = _tokens_doc(folder)
+    doc["counts"] = {**doc.get("counts", {}), sha: dict(record)}
+    _save_tokens(folder, doc)
+
+
+def _save_budget(folder: Path, budget: int) -> None:
+    _save_tokens(folder, {**_tokens_doc(folder), "piece_budget": budget})
 
 
 def _tokens(folder: Path, first: str) -> int:
@@ -428,9 +459,9 @@ def _tokens(folder: Path, first: str) -> int:
     return total if isinstance(total, int) else estimate_tokens(first)
 
 
-def _plan_record(pieces: Sequence[label_chunks.Piece]) -> dict[str, Any]:
+def _plan_record(pieces: Sequence[label_chunks.Piece], budget: int) -> dict[str, Any]:
     return {
-        "piece_budget": PIECE_BUDGET,
+        "piece_budget": budget,
         "pieces": [
             {"index": p.index, "groups": list(p.groups), "files": list(p.files)} for p in pieces
         ],
@@ -447,7 +478,9 @@ def plan_units(folder: Path, entry: Entry, cache: Path) -> FolderPlan:
     whole = request_text(prompt, tree)
     fp = FolderPlan(folder, entry, whole)
     pieces_dir = folder / "pieces"
-    if not pieces_dir.is_dir() and _tokens(folder, whole) <= INPUT_LIMIT:
+    whole_count = load_counts(folder).get(body_sha256(contents(whole, [], [])), {})
+    refused_whole = "refused" in whole_count  # ADR-0053 amendment: then it is chunked
+    if not pieces_dir.is_dir() and not refused_whole and _tokens(folder, whole) <= INPUT_LIMIT:
         unit = Unit(folder, entry, folder, whole, folder.name, len(tree.files), len(tree.left_out))
         fp.units = [unit]
         return fp
@@ -456,16 +489,19 @@ def plan_units(folder: Path, entry: Entry, cache: Path) -> FolderPlan:
     blocks = {rel: label_chunks.file_block(rel, lines) for rel, lines in tree.files}
     empty = label_chunks.Piece(1, (), ())
     fixed = estimate_tokens(label_chunks.piece_text(delivered, empty, 1, paths, {}, tree.left_out))
-    budget = PIECE_BUDGET - fixed - NOTE_SLACK
+    piece_budget = load_budget(folder)
+    budget = piece_budget - fixed - NOTE_SLACK
     try:
         pieces = label_chunks.split([(r, estimate_tokens(b)) for r, b in blocks.items()], budget)
     except label_chunks.ChunkError as exc:
         fp.refused = f"cannot be chunked ({exc}): label this folder by hand"
         return fp
     recorded = pieces_dir / "plan.json"
-    if recorded.is_file() and json.loads(recorded.read_text("utf-8")) != _plan_record(pieces):
+    record = _plan_record(pieces, piece_budget)
+    if recorded.is_file() and json.loads(recorded.read_text("utf-8")) != record:
         raise BotError(f"{folder.name}: pieces/plan.json no longer matches the tree and prompt")
     fp.pieces = pieces
+    fp.budget = piece_budget
     for piece in pieces:
         text = label_chunks.piece_text(delivered, piece, len(pieces), paths, blocks, tree.left_out)
         fp.units.append(
@@ -498,6 +534,12 @@ def plan_unit(unit: Unit, follow_up: str | None) -> Plan:
         exact = isinstance(total, int)
         tokens = total if isinstance(total, int) else estimate_tokens(unit.first)
         plan = Plan(unit, "first", unit.first, turns, tokens, exact)
+        if unit.piece is not None and not exact:  # ADR-0053 amendment
+            plan.refused = "no exact count yet: run --count-tokens first"
+            return plan
+        if unit.piece is not None and tokens > piece_max():
+            plan.refused = "counts over the piece limit: run --count-tokens to re-split"
+            return plan
     else:
         if not answers:
             raise BotError(f"{unit.label}: no answer yet; a follow-up needs one")
@@ -644,7 +686,7 @@ def merge_pieces(fp: FolderPlan) -> bool:
         "tree_sha256": fp.entry.tree_sha256,
         "chunked": {
             "pieces": len(fp.units),
-            "piece_budget": PIECE_BUDGET,
+            "piece_budget": fp.budget,
             "plan_sha256": _sha256(plan_path.read_bytes()),
         },
         "requests": requests,
@@ -678,14 +720,21 @@ def _count_all(
     sleep: Sleep,
     log: Path,
 ) -> None:
-    """ADR-0053: count each pending first-request body, the whole folder first, then its pieces."""
+    """ADR-0053 and its amendment: count each pending first-request body.
 
-    def count(folder: Path, label: str, first: str) -> None:
+    The whole body first, unless the estimate is over SKIP_WHOLE_FACTOR x the input limit; a
+    whole body that countTokens refuses (400/413) is recorded and the folder is chunked. Then the
+    pieces; if any counts over piece_max() (or is refused), the folder is re-split with a smaller
+    budget and the new pieces are counted, at most MAX_RESPLITS times.
+    """
+
+    def count(folder: Path, label: str, first: str) -> dict[str, Any]:
         turns = contents(first, [], [])
         sha = body_sha256(turns)
-        if sha in load_counts(folder):
+        known = load_counts(folder).get(sha)
+        if known is not None:
             print(f"{label}: already counted")
-            return
+            return dict(known)
         record: dict[str, Any] = {"label": label, "request_bytes": body_bytes(turns)}
         try:
             total, when = count_tokens(turns, key, post, sleep)
@@ -700,18 +749,50 @@ def _count_all(
             print(f"{label}: countTokens refused the body (HTTP {exc.status})")
         _log(log, {"mode": "count-tokens", **record})
         _save_count(folder, sha, record)
+        return record
 
     for fp in fplans:
         if (fp.folder / "answer.md").is_file():
             continue
-        if not (fp.folder / "pieces").is_dir():
-            count(fp.folder, f"{fp.folder.name} whole folder", fp.whole)
+        sent = (fp.folder / "pieces").is_dir()
+        if not sent:
+            if estimate_tokens(fp.whole) > SKIP_WHOLE_FACTOR * INPUT_LIMIT:
+                print(f"{fp.folder.name}: whole-body count skipped (estimate over 2x the limit)")
+            else:
+                count(fp.folder, f"{fp.folder.name} whole folder", fp.whole)
         again = plan_units(fp.folder, fp.entry, cache)
+        for round_ in range(MAX_RESPLITS + 1):
+            if again.refused or not again.pieces:
+                break
+            targets = []  # ADR-0053 amendment: a budget under which each over piece fits
+            for unit in again.units:
+                if (unit.dir / "answer.md").is_file():
+                    continue
+                record = count(fp.folder, unit.label, unit.first)
+                total = record.get("total_tokens")
+                est = estimate_tokens(unit.first)
+                if not isinstance(total, int):
+                    targets.append(est // 2)  # refused body: half its estimate
+                elif total > piece_max():
+                    targets.append(est * piece_max() * 9 // (total * 10))
+            if not targets:
+                print(f"{fp.folder.name}: every piece counts under {piece_max()} tokens")
+                break
+            if sent:
+                print(f"{fp.folder.name}: a piece is over, but pieces were sent; label by hand")
+                break
+            if round_ == MAX_RESPLITS:
+                print(
+                    f"{fp.folder.name}: pieces still over after {MAX_RESPLITS} re-splits; "
+                    "label this folder by hand"
+                )
+                break
+            budget = min([*targets, again.budget - 1])
+            print(f"{fp.folder.name}: a piece is over; re-split with budget {budget}")
+            _save_budget(fp.folder, budget)
+            again = plan_units(fp.folder, fp.entry, cache)
         if again.refused:
             print(f"{fp.folder.name}: {again.refused}")
-        for unit in again.units:
-            if unit.piece is not None and not (unit.dir / "answer.md").is_file():
-                count(fp.folder, unit.label, unit.first)
 
 
 def main(
@@ -786,8 +867,8 @@ def main(
             pieces = sum(1 for plan in plans if plan.unit.piece and not plan.refused)
             print(
                 f"dry run: nothing sent; --send would send {len(plans) - refused} requests "
-                f"({pieces} of them pieces) and skip {refused} over the input limit and "
-                f"{refused_folders} folders that cannot be chunked"
+                f"({pieces} of them pieces) and skip {refused} refused (over a limit, or a piece "
+                f"not yet counted) and {refused_folders} folders that cannot be chunked"
             )
             return 0
         key = environ.get(KEY_ENV, "")
@@ -809,7 +890,8 @@ def main(
                 if not record.is_file():
                     record.parent.mkdir(parents=True, exist_ok=True)
                     record.write_text(
-                        json.dumps(_plan_record(fp.pieces), indent=1) + "\n", encoding="utf-8"
+                        json.dumps(_plan_record(fp.pieces, fp.budget), indent=1) + "\n",
+                        encoding="utf-8",
                     )
             reply = run_plan(plan, key, post, sleep, log)
             print(f"{unit.label}: saved answer.md (model {reply.model_version or '?'})")
