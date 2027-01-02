@@ -75,6 +75,31 @@
   - After 4 rounds without every piece fitting, the folder goes to hand labelling (ADR-0041 O4).
   - Counts are keyed by body SHA-256, so a piece that did not change is not counted again.
 
+## Amendment: the free tier's per-minute token limit caps each request (operator, 2027-01-02, recorded before the code)
+
+- **Evidence.** The operator's first `--send` answered 04 (204,783 exact tokens) after one 56-second RetryInfo wait. The next folder, 05 (782,522 exact tokens), got HTTP 429 twice. Its quota details named the metric `generativelanguage.googleapis.com/generate_content_free_tier_input_token_count`, `limit: 250000`, model `gemini-3.8-flash`, "Generate content input tokens per minute limit exceeded on Free Tier" (server time 2027-01-02T14:05:00Z, recorded in `label_bot.log`). A request over the per-minute limit can never succeed. ORTHRUS stays on the free tier, with no billing, ever (operator).
+- **Google's published limits.** The rate-limits page gives no free-tier value for this model. It says limits "can be viewed in Google AI Studio", are "applied per project, not per API key", and that requests-per-day quotas "reset at midnight Pacific time" (accessed 2027-01-02). So label_bot takes the limit from the 429 itself.
+- **Where the limit is recorded.** `bench/gemini_free_tier.json` records the per-minute input-token limit, 250,000, with the 429 above as its source.
+  - When a later 429 carries quota details (the `QuotaFailure` violations' `quotaMetric`, `quotaId` and `quotaValue`, or the `limit: N` in its message), label_bot records each violated quota in `<out>/rate_limits.json`, with its metric, value and the server time.
+  - A per-minute input-token value recorded there overrides the committed one.
+  - A per-day quota is recorded the same way. The daily limits are known only from AI Studio or from such a 429.
+- **The maximum for one request** is min(input limit, per-minute limit) − 73,728 (the follow-up room), which is 176,272 exact tokens today. It applies to whole folders and to pieces alike.
+  - A whole folder now also needs an exact count under the maximum before it is sent.
+  - The whole-body count is skipped when the estimate is over 2 × this maximum, not 2 × the input limit.
+  - Folders 05, 06, 11 and 14 are now chunked. Folder 10 (153,427 exact tokens) still fits whole.
+- **The first piece budget** is 9/20 of the maximum (79,322 estimated tokens), not three quarters of the input limit. The estimate undercounted by up to 2.04× (the table above), so 9/20 keeps a piece of that ratio under the maximum. A piece still over after counting is re-split as before.
+- **Pacing.** label_bot never sends more than the per-minute limit in any 60 seconds. Before each generateContent request it waits until the window has room. It does not rely on a 429.
+  - Bench code reads no local clock (ADR-0007 O11), so each request's age is a lower bound. That bound is (the latest server `Date` seen, plus the seconds label_bot has slept since then) minus (the request's own `Date` + 1 second, because `Date` is truncated to the second). Elapsed time is never overestimated, so the wait is never too short.
+  - The window is kept in `<out>/sent.json`, so a later run continues it. A request whose reply never came (Ctrl-C, a network error) counts as sent at the latest known time.
+  - A first request weighs its exact count. A follow-up weighs the first request's exact count plus 73,728, capped at the per-minute limit.
+  - `countTokens` calls are not paced. Their quota is not the generate-content metric the 429 named, and the operator's 7 counts (3,505,487 tokens, with server times from 02:45:09Z to 02:45:20Z) drew no 429.
+- **Progress.** Before each generateContent request label_bot prints "`<label>`: waiting for the reply, up to 10 min" (the HTTP timeout is 600 seconds), and "pacing: waiting N s" before any pacing wait.
+- **Ctrl-C.**
+  - Every file label_bot writes is written whole: to a temporary file, then renamed.
+  - A reply's files (`answer.md`, `labeller.json`, the window, the check) are saved as one step, during which Ctrl-C is deferred until the step ends.
+  - On Ctrl-C label_bot prints no traceback. It lists what this run saved ("nothing was saved" if nothing), and exits with status 130.
+- **HTTP 503** ("high demand", seen on 10) is unchanged: the run stops, nothing is saved, and the folder is sent again later.
+
 ## Consequences
 
 - A chunked repository costs one request per piece, so it uses more of the free tier's daily quota.
@@ -86,6 +111,8 @@
 
 - ADR-0002 D1–D3 (the rules, uncertain labels and their cap), ADR-0003 A2 (labelling before any scan), ADR-0037 O5 (the labelling tool never runs ORTHRUS), ADR-0041 O3(a), O4(a) (the bot, the limit, hand labelling).
 - Gemini API, `models.countTokens` (https://ai.google.dev/api/tokens, accessed 2027-01-02).
+- Gemini API, "Rate limits" (https://ai.google.dev/gemini-api/docs/rate-limits, which redirects to https://aistudio.google.com/docs/rate-limits, accessed 2027-01-02).
+- The HTTP 429 quota details of 2027-01-02T14:05:00Z (server time), recorded in `~/.cache/orthrus/label_bot.log` and quoted in `bench/gemini_free_tier.json`.
 
 ## Status
 
