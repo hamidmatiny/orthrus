@@ -9379,7 +9379,7 @@
 - id: E1539
   description: "ADR-0053: a body already counted is counted again"
   file: bench/label_bot.py
-  find: "        if sha in load_counts(folder):\n"
+  find: "        if known is not None:\n"
   replace: "        if False:\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1540
@@ -9427,20 +9427,20 @@
 - id: E1547
   description: "ADR-0053: a changed piece plan is reused"
   file: bench/label_bot.py
-  find: "    if recorded.is_file() and json.loads(recorded.read_text(\"utf-8\")) != _plan_record(pieces):\n"
+  find: "    if recorded.is_file() and json.loads(recorded.read_text(\"utf-8\")) != record:\n"
   replace: "    if False:\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1548
   description: "ADR-0053: a folder over the limit is never chunked"
   file: bench/label_bot.py
-  find: "    if not pieces_dir.is_dir() and _tokens(folder, whole) <= INPUT_LIMIT:\n"
-  replace: "    if not pieces_dir.is_dir():\n"
+  find: "    if not pieces_dir.is_dir() and not refused_whole and _tokens(folder, whole) <= INPUT_LIMIT:\n"
+  replace: "    if not pieces_dir.is_dir() and not refused_whole:\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1549
   description: "ADR-0053: --count-tokens never counts the pieces"
   file: bench/label_bot.py
-  find: "                count(fp.folder, unit.label, unit.first)\n"
-  replace: "                pass\n"
+  find: "                record = count(fp.folder, unit.label, unit.first)\n"
+  replace: "                record = {\"total_tokens\": 0}\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1550
   description: "ADR-0053: a folder that cannot be chunked stops the run instead of going to hand labelling"
