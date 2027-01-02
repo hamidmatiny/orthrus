@@ -9103,8 +9103,8 @@
 - id: E1493
   description: "ADR-0041: a missing delivery passage is skipped instead of refused"
   file: bench/label_bot.py
-  find: "        if n != 1:\n"
-  replace: "        if n > 1:\n"
+  find: "        if n != 1:\n            raise BotError(f\"prompt.md: a delivery passage"
+  replace: "        if n > 1:\n            raise BotError(f\"prompt.md: a delivery passage"
   tests: [tests/bench/test_label_bot.py]
 - id: E1494
   description: "ADR-0041: the key is not scrubbed from replies, errors and the log"
@@ -9289,7 +9289,7 @@
 - id: E1524
   description: "ADR-0041: the dry run counts refused folders as requests it would send"
   file: bench/label_bot.py
-  find: "            refused = sum(1 for plan in plans if plan.refused)\n"
+  find: "            refused = sum(1 for plan in plans if plan.refused) - hand\n"
   replace: "            refused = 0\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1525
@@ -9313,8 +9313,8 @@
 - id: E1528
   description: "ADR-0053: a directory over the budget is kept whole"
   file: bench/label_chunks.py
-  find: "    if total <= budget:\n        return [(prefix or ROOT_GROUP"
-  replace: "    if True:\n        return [(prefix or ROOT_GROUP"
+  find: "    if total <= budget and not any(r in alone for r, _ in items):\n"
+  replace: "    if True:\n"
   tests: [tests/bench/test_label_chunks.py]
 - id: E1529
   description: "ADR-0053: files directly in a directory are never split into runs"
@@ -9323,15 +9323,15 @@
   replace: "        if False:\n"
   tests: [tests/bench/test_label_chunks.py]
 - id: E1530
-  description: "ADR-0053: a file over the piece budget is chunked anyway"
+  description: "ADR-0055: a file over the piece budget is packed with other files instead of going alone"
   file: bench/label_chunks.py
-  find: "        if t > budget:\n            raise ChunkError"
-  replace: "        if False:\n            raise ChunkError"
+  find: "        if t > budget or r in alone:\n"
+  replace: "        if r in alone:\n"
   tests: [tests/bench/test_label_chunks.py]
 - id: E1531
   description: "ADR-0053: consecutive groups are never packed into one piece"
   file: bench/label_chunks.py
-  find: "        if pieces and pieces[-1][2] + size <= budget:\n"
+  find: "        if pieces and not single and pieces[-1][2] + size <= budget:\n"
   replace: "        if False:\n"
   tests: [tests/bench/test_label_chunks.py]
 - id: E1532
@@ -9610,3 +9610,177 @@
   find: "        if plan.tokens > TOKENS_PER_MINUTE:\n"
   replace: "        if False:\n"
   tests: [tests/bench/test_label_bot.py]
+- id: E1578
+  description: "ADR-0054: the out-of-scope rule ignores the suffixes"
+  file: bench/label_scope.py
+  find: "    return name in NAMES or name.endswith(SUFFIXES)\n"
+  replace: "    return name in NAMES\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1579
+  description: "ADR-0054: the out-of-scope rule is case-sensitive"
+  file: bench/label_scope.py
+  find: "    name = rel.rsplit(\"/\", 1)[-1].lower()\n"
+  replace: "    name = rel.rsplit(\"/\", 1)[-1]\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1580
+  description: "ADR-0054: the prompt's out-of-scope passage differs from the template's"
+  file: bench/label_scope.py
+  find: "so never label them, not even as negatives: "
+  replace: "so never label them: "
+  tests: [tests/bench/test_label_bot.py]
+- id: E1581
+  description: "ADR-0054: the scope file cites another ADR"
+  file: bench/label_scope.json
+  find: "\"adr\": \"ADR-0054\""
+  replace: "\"adr\": \"ADR-0053\""
+  tests: [tests/bench/test_label_bot.py]
+- id: E1582
+  description: "ADR-0054: a scoped tree still sends the out-of-scope files"
+  file: bench/label_bot.py
+  find: "        if scoped and label_scope.out_of_scope(rel):\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1583
+  description: "ADR-0054: an old prompt.md never gets the out-of-scope passage"
+  file: bench/label_bot.py
+  find: "    if scoped and passage not in prompt:\n"
+  replace: "    if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1584
+  description: "ADR-0054: the out-of-scope passage is added twice to a prompt that has it"
+  file: bench/label_bot.py
+  find: "    if scoped and passage not in prompt:\n"
+  replace: "    if scoped:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1585
+  description: "ADR-0054: a scoped folder loses its scope once answered"
+  file: bench/label_bot.py
+  find: "    scoped = not answered_whole or _labeller(folder).get(\"scope\") == label_scope.ADR\n"
+  replace: "    scoped = not answered_whole\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1586
+  description: "ADR-0054: 04 and 08 are re-planned without their docs"
+  file: bench/label_bot.py
+  find: "    scoped = not answered_whole or _labeller(folder).get(\"scope\") == label_scope.ADR\n"
+  replace: "    scoped = True\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1587
+  description: "ADR-0054: a scoped answer's labeller.json does not record the scope"
+  file: bench/label_bot.py
+  find: "            **({\"scope\": label_scope.ADR} if unit.scoped else {}),\n"
+  replace: ""
+  tests: [tests/bench/test_label_bot.py]
+- id: E1588
+  description: "ADR-0054: the check accepts a label on an out-of-scope file"
+  file: scripts/fresh_kit.py
+  find: "            if isinstance(lab, dict) and label_scope.out_of_scope(str(lab.get(\"file\", \"\"))):\n"
+  replace: "            if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1589
+  description: "ADR-0054: fresh_kit check ignores the folder's recorded scope"
+  file: scripts/fresh_kit.py
+  find: "        r = check_answer(entry, text, staging / name, manifest, mine, scoped)\n"
+  replace: "        r = check_answer(entry, text, staging / name, manifest, mine)\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1590
+  description: "ADR-0055: no file is ever too large for a request alone"
+  file: bench/label_bot.py
+  find: "    alone_room = piece_max() - fixed - NOTE_SLACK\n"
+  replace: "    alone_room = piece_max() * 10\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1591
+  description: "ADR-0055: a file whose single-file piece counted over is not a hand file"
+  file: bench/label_bot.py
+  find: "        load_hand(folder).keys() & sizes.keys()\n"
+  replace: "        set()\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1592
+  description: "ADR-0055: a hand piece is planned as a request to send"
+  file: bench/label_bot.py
+  find: "        if unit.hand:  # ADR-0055: never sent by label_bot\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1593
+  description: "ADR-0055: --count-tokens counts a hand piece"
+  file: bench/label_bot.py
+  find: "                if unit.hand or (unit.dir / \"answer.md\").is_file():\n"
+  replace: "                if (unit.dir / \"answer.md\").is_file():\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1594
+  description: "ADR-0055: a single-file piece counted over the maximum triggers a re-split"
+  file: bench/label_bot.py
+  find: "                if over and unit.piece is not None and unit.piece.single:  # ADR-0055\n"
+  replace: "                if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1595
+  description: "ADR-0055: a hand file found by counting is not recorded"
+  file: bench/label_bot.py
+  find: "                    _save_hand(fp.folder, rel, {k: v for k, v in record.items() if k != \"label\"})\n"
+  replace: "                    pass\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1596
+  description: "ADR-0055: --hand fixes the plan before every other piece is counted"
+  file: bench/label_bot.py
+  find: "        if waiting:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1597
+  description: "ADR-0055: the hand prompt differs from the request the bot would send"
+  file: bench/label_bot.py
+  find: "                _write(request, unit.first)\n"
+  replace: "                _write(request, unit.first[:-1])\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1598
+  description: "ADR-0055: --hand never merges the pieces"
+  file: bench/label_bot.py
+  find: "            if not merge_pieces(fp):\n"
+  replace: "            if True:\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1599
+  description: "ADR-0055: a hand piece's follow-up is planned as a bot request"
+  file: bench/label_bot.py
+  find: "            raise BotError(f\"{unit.label}: a hand piece's follow-up is sent by hand (ADR-0055)\")\n"
+  replace: "            pass\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1600
+  description: "ADR-0055: the piece plan does not record which pieces are hand pieces"
+  file: bench/label_bot.py
+  find: "                **({\"hand\": True} if p.index in hand else {}),\n"
+  replace: ""
+  tests: [tests/bench/test_label_bot.py]
+- id: E1601
+  description: "ADR-0055: the merged labeller.json does not list the hand pieces"
+  file: bench/label_bot.py
+  find: "            \"hand_pieces\": [u.piece.index for u in fp.units if u.hand and u.piece is not None],\n"
+  replace: ""
+  tests: [tests/bench/test_label_bot.py]
+- id: E1602
+  description: "ADR-0054: the merged labeller.json does not record the scope"
+  file: bench/label_bot.py
+  find: "        **({\"scope\": label_scope.ADR} if fp.scoped else {}),\n"
+  replace: ""
+  tests: [tests/bench/test_label_bot.py]
+- id: E1603
+  description: "ADR-0055: the dry run does not count the hand files"
+  file: bench/label_bot.py
+  find: "            hand = sum(1 for plan in plans if plan.unit.hand)\n"
+  replace: "            hand = 0\n"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1604
+  description: "ADR-0055: a single-file piece's note does not name its file"
+  file: bench/label_chunks.py
+  find: "        if piece.single\n"
+  replace: "        if False\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1605
+  description: "ADR-0055: a file named alone is kept in its directory's group"
+  file: bench/label_chunks.py
+  find: "    if total <= budget and not any(r in alone for r, _ in items):\n"
+  replace: "    if total <= budget:\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1606
+  description: "ADR-0055: a group after a single-file piece is packed into it"
+  file: bench/label_chunks.py
+  find: "        single = label.endswith(ONE_FILE) or (bool(pieces) and pieces[-1][0][-1].endswith(ONE_FILE))\n"
+  replace: "        single = label.endswith(ONE_FILE)\n"
+  tests: [tests/bench/test_label_chunks.py]

@@ -4,6 +4,7 @@
     uv run python bench/label_bot.py [--out DIR] [--folder NN ...] --send     # the operator only
     uv run python bench/label_bot.py [--out DIR] [--folder NN ...] --count-tokens   # the operator
     uv run python bench/label_bot.py --out DIR --folder NN [--piece K] --follow-up check|questions
+    uv run python bench/label_bot.py [--out DIR] [--folder NN ...] --hand     # hand files' prompts
 
 A folder over the input limit is split mechanically into pieces (ADR-0053, bench/label_chunks.py),
 each its own conversation in ``pieces/pNN/``; the checked pieces are merged into ``answer.md``.
@@ -11,6 +12,11 @@ each its own conversation in ``pieces/pNN/``; the checked pieces are merged into
 Every first request needs an exact count under the per-request maximum before it is sent:
 min(input limit, the free tier's per-minute token limit) minus the follow-up room. Requests are
 paced so no 60 seconds carry more than the per-minute limit (ADR-0053 amendment).
+
+Every folder not answered whole before ADR-0054 leaves out the file types that cannot hold a
+positive (bench/label_scope.json). A file too large for a piece of many files is a piece by
+itself, up to the same exact maximum; a file that fits no request is labelled by hand, and
+``--hand`` writes its request to ``pieces/pNN/request.md`` and checks its saved answer (ADR-0055).
 
 Each kit folder (``scripts/fresh_kit.py kit``) gets one request: its ``prompt.md`` with the three
 delivery passages of ADR-0041 replaced, then every text file of the verified pinned tree, each
@@ -52,7 +58,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import fresh_kit
-from bench import label_chunks
+from bench import label_chunks, label_scope
 from bench.corpora import BENCH, Entry, FetchError, cache_dir, extracted_root, load_manifest
 from bench.labels import read_lines
 
@@ -97,6 +103,8 @@ IGNORED_DIRS = frozenset(
         "vendor",
     }
 )
+# ADR-0054: the out-of-scope passage goes after "How to work", step 2, which ends with this.
+STEP_2_END = "and any copy of a third-party library's own source.\n"
 TURN = "<!-- label_bot turn {n} -->"
 TURN_RE = fresh_kit.TURN_RE
 RELABEL = "architect_relabel.md"
@@ -177,13 +185,23 @@ class DailyQuota(BotError):
 
 
 # ------------------------------------------------------------------ the request
-def deliver(prompt: str) -> str:
-    """``prompt.md`` with ADR-0041's delivery passages replaced; fails closed."""
+def deliver(prompt: str, scoped: bool = False) -> str:
+    """``prompt.md`` with ADR-0041's delivery passages replaced; fails closed.
+
+    ``scoped`` (ADR-0054): a prompt made before the template had the out-of-scope passage gets
+    it, after "How to work", step 2.
+    """
     for old, new in DELIVERY:
         n = prompt.count(old)
         if n != 1:
             raise BotError(f"prompt.md: a delivery passage occurs {n} times (need exactly 1)")
         prompt = prompt.replace(old, new)
+    passage = label_scope.passage()
+    if scoped and passage not in prompt:
+        n = prompt.count(STEP_2_END)
+        if n != 1:
+            raise BotError(f"prompt.md: the end of step 2 occurs {n} times (need exactly 1)")
+        prompt = prompt.replace(STEP_2_END, STEP_2_END + passage)
     return prompt
 
 
@@ -193,8 +211,11 @@ class Tree:
     left_out: tuple[tuple[str, str], ...]  # (path, reason)
 
 
-def read_tree(root: Path) -> Tree:
-    """Every UTF-8 text file (no NUL, at most 1 MiB) outside the ignored directories."""
+def read_tree(root: Path, scoped: bool = False) -> Tree:
+    """Every UTF-8 text file (no NUL, at most 1 MiB) outside the ignored directories.
+
+    ``scoped`` (ADR-0054): the file types that cannot hold a positive are left out, by path.
+    """
     files: list[tuple[str, tuple[str, ...]]] = []
     left: list[tuple[str, str]] = []
     for path in sorted(root.rglob("*")):
@@ -206,6 +227,9 @@ def read_tree(root: Path) -> Tree:
             continue
         if any(part in IGNORED_DIRS for part in path.relative_to(root).parts[:-1]):
             left.append((rel, "ignored directory"))
+            continue
+        if scoped and label_scope.out_of_scope(rel):
+            left.append((rel, label_scope.REASON))
             continue
         data = path.read_bytes()
         if len(data) > MAX_FILE_BYTES:
@@ -225,8 +249,8 @@ def read_tree(root: Path) -> Tree:
     return Tree(tuple(files), tuple(left))
 
 
-def request_text(prompt: str, tree: Tree) -> str:
-    text = deliver(prompt).rstrip("\n") + "\n\n# The files\n\n"
+def request_text(prompt: str, tree: Tree, scoped: bool = False) -> str:
+    text = deliver(prompt, scoped).rstrip("\n") + "\n\n# The files\n\n"
     text += "".join(label_chunks.file_block(rel, lines) for rel, lines in tree.files)
     tail = ["# Files not included", ""]
     tail += [f"- {rel}: {why}" for rel, why in tree.left_out] or ["none"]
@@ -451,6 +475,8 @@ class Unit:
     files: int
     left_out: int
     piece: label_chunks.Piece | None = None
+    scoped: bool = False  # ADR-0054: the out-of-scope file types are left out
+    hand: bool = False  # ADR-0055: a file that fits no request, labelled by hand
 
 
 @dataclass
@@ -462,6 +488,8 @@ class FolderPlan:
     pieces: list[label_chunks.Piece] = field(default_factory=list)
     refused: str = ""
     budget: int = 0
+    scoped: bool = False
+    record: dict[str, Any] = field(default_factory=dict)  # what pieces/plan.json must hold
 
 
 @dataclass
@@ -647,17 +675,37 @@ def _save_budget(folder: Path, budget: int) -> None:
     _save_tokens(folder, {**_tokens_doc(folder), "piece_budget": budget})
 
 
+def load_hand(folder: Path) -> dict[str, Any]:
+    """ADR-0055: files whose single-file piece counted over the maximum, by path."""
+    hand: dict[str, Any] = _tokens_doc(folder).get("hand_files", {})
+    return hand
+
+
+def _save_hand(folder: Path, rel: str, record: Mapping[str, Any]) -> None:
+    doc = _tokens_doc(folder)
+    doc["hand_files"] = dict(sorted({**doc.get("hand_files", {}), rel: dict(record)}.items()))
+    _save_tokens(folder, doc)
+
+
 def _tokens(folder: Path, first: str) -> int:
     """The exact count of the first-request body if recorded, else the estimate."""
     total = load_counts(folder).get(body_sha256(contents(first, [], [])), {}).get("total_tokens")
     return total if isinstance(total, int) else estimate_tokens(first)
 
 
-def _plan_record(pieces: Sequence[label_chunks.Piece], budget: int) -> dict[str, Any]:
+def _plan_record(
+    pieces: Sequence[label_chunks.Piece], budget: int, hand: Sequence[int] = ()
+) -> dict[str, Any]:
     return {
         "piece_budget": budget,
         "pieces": [
-            {"index": p.index, "groups": list(p.groups), "files": list(p.files)} for p in pieces
+            {
+                "index": p.index,
+                "groups": list(p.groups),
+                "files": list(p.files),
+                **({"hand": True} if p.index in hand else {}),
+            }
+            for p in pieces
         ],
     }
 
@@ -668,36 +716,48 @@ def plan_units(folder: Path, entry: Entry, cache: Path) -> FolderPlan:
     root = extracted_root(entry, cache)
     if not root.is_dir():
         raise BotError(f"{entry.repo}: pinned tree not fetched (scripts/fetch_corpus.py)")
-    tree = read_tree(root)
-    whole = request_text(prompt, tree)
-    fp = FolderPlan(folder, entry, whole)
     pieces_dir = folder / "pieces"
+    answered_whole = not pieces_dir.is_dir() and (folder / "answer.md").is_file()
+    # ADR-0054: a folder answered whole before it (04, 08) stays as answered; every other is scoped
+    scoped = not answered_whole or _labeller(folder).get("scope") == label_scope.ADR
+    tree = read_tree(root, scoped)
+    whole = request_text(prompt, tree, scoped)
+    fp = FolderPlan(folder, entry, whole, scoped=scoped)
     whole_count = load_counts(folder).get(body_sha256(contents(whole, [], [])), {})
     refused_whole = "refused" in whole_count  # ADR-0053 amendment: then it is chunked
-    answered_whole = not pieces_dir.is_dir() and (folder / "answer.md").is_file()
     fits = not refused_whole and _tokens(folder, whole) <= piece_max()
     if answered_whole or (not pieces_dir.is_dir() and fits):
         unit = Unit(folder, entry, folder, whole, folder.name, len(tree.files), len(tree.left_out))
+        unit.scoped = scoped
         fp.units = [unit]
         return fp
-    delivered = deliver(prompt)
+    delivered = deliver(prompt, scoped)
     paths = [rel for rel, _ in tree.files]
     blocks = {rel: label_chunks.file_block(rel, lines) for rel, lines in tree.files}
     empty = label_chunks.Piece(1, (), ())
     fixed = estimate_tokens(label_chunks.piece_text(delivered, empty, 1, paths, {}, tree.left_out))
     piece_budget = load_budget(folder)
     budget = piece_budget - fixed - NOTE_SLACK
+    sizes = {r: estimate_tokens(b) for r, b in blocks.items()}
+    # ADR-0055: a file over this room even alone, or whose single-file piece counted over the
+    # maximum, is labelled by hand; every other file too large for the budget is sent alone.
+    alone_room = piece_max() - fixed - NOTE_SLACK
+    hand_files = {r for r, n in sizes.items() if n > alone_room} | (
+        load_hand(folder).keys() & sizes.keys()
+    )
     try:
-        pieces = label_chunks.split([(r, estimate_tokens(b)) for r, b in blocks.items()], budget)
+        pieces = label_chunks.split(list(sizes.items()), budget, frozenset(hand_files))
     except label_chunks.ChunkError as exc:
         fp.refused = f"cannot be chunked ({exc}): label this folder by hand"
         return fp
+    hand = [p.index for p in pieces if p.single and p.files[0] in hand_files]
     recorded = pieces_dir / "plan.json"
-    record = _plan_record(pieces, piece_budget)
+    record = _plan_record(pieces, piece_budget, hand)
     if recorded.is_file() and json.loads(recorded.read_text("utf-8")) != record:
         raise BotError(f"{folder.name}: pieces/plan.json no longer matches the tree and prompt")
     fp.pieces = pieces
     fp.budget = piece_budget
+    fp.record = record
     for piece in pieces:
         text = label_chunks.piece_text(delivered, piece, len(pieces), paths, blocks, tree.left_out)
         fp.units.append(
@@ -710,6 +770,8 @@ def plan_units(folder: Path, entry: Entry, cache: Path) -> FolderPlan:
                 len(piece.files),
                 len(tree.left_out),
                 piece,
+                scoped,
+                piece.index in hand,
             )
         )
     return fp
@@ -730,6 +792,9 @@ def plan_unit(unit: Unit, follow_up: str | None) -> Plan:
         exact = isinstance(total, int)
         tokens = total if isinstance(total, int) else estimate_tokens(unit.first)
         plan = Plan(unit, "first", unit.first, turns, tokens, exact)
+        if unit.hand:  # ADR-0055: never sent by label_bot
+            plan.refused = f"{HAND}, prompt in pieces/{unit.dir.name}/request.md (--hand writes it)"
+            return plan
         if not exact:  # ADR-0053 amendments: whole folders and pieces alike
             plan.refused = "no exact count yet: run --count-tokens first"
             return plan
@@ -737,6 +802,8 @@ def plan_unit(unit: Unit, follow_up: str | None) -> Plan:
             plan.refused = "counts over the request limit: run --count-tokens to re-split"
             return plan
     else:
+        if unit.hand:
+            raise BotError(f"{unit.label}: a hand piece's follow-up is sent by hand (ADR-0055)")
         if not answers:
             raise BotError(f"{unit.label}: no answer yet; a follow-up needs one")
         source = unit.dir / ("check.txt" if follow_up == "check" else "questions.md")
@@ -761,7 +828,16 @@ def plan_unit(unit: Unit, follow_up: str | None) -> Plan:
     return plan
 
 
+HAND = "label this file by hand (ADR-0055)"
+
+
 def describe(plan: Plan) -> str:
+    if plan.unit.hand and plan.unit.piece is not None:
+        size = f"{plan.tokens} tokens (exact)" if plan.exact else f"~{plan.tokens} tokens"
+        return (
+            f"{plan.unit.label} {plan.unit.entry.repo}: HAND FILE {plan.unit.piece.files[0]}, "
+            f"{size}; {plan.refused}"
+        )
     what = "first request" if plan.kind == "first" else "follow-up"
     size = (
         f"{plan.tokens} tokens (exact)"
@@ -859,6 +935,7 @@ def _save_reply(
             "model_requested": MODEL,
             "prompt_sha256": _sha256(prompt_bytes),
             "tree_sha256": unit.entry.tree_sha256,
+            **({"scope": label_scope.ADR} if unit.scoped else {}),
         }
     )
     if plan.kind == "follow-up":
@@ -891,7 +968,8 @@ def check_piece(unit: Unit, bench: Path, cache: Path) -> bool:
     assert unit.piece is not None
     answer = (unit.dir / "answer.md").read_text(encoding="utf-8")
     staging = cache / "fresh-check-pieces" / unit.folder.name / unit.dir.name
-    r = fresh_kit.check_answer(unit.entry, answer, staging, bench / "fresh" / "manifest.yaml")
+    manifest = bench / "fresh" / "manifest.yaml"
+    r = fresh_kit.check_answer(unit.entry, answer, staging, manifest, scoped=unit.scoped)
     try:
         text = fresh_kit.extract_json(answer)
     except fresh_kit.KitError:
@@ -927,15 +1005,17 @@ def merge_pieces(fp: FolderPlan) -> bool:
     for u in fp.units:
         assert u.piece is not None
         requests += [{**r, "piece": u.piece.index} for r in _labeller(u.dir)["requests"]]
-    first = _labeller(fp.units[0].dir)
+    first = _labeller(next((u for u in fp.units if not u.hand), fp.units[0]).dir)
     meta = {
         "model_requested": MODEL,
         "prompt_sha256": first.get("prompt_sha256"),
         "tree_sha256": fp.entry.tree_sha256,
+        **({"scope": label_scope.ADR} if fp.scoped else {}),
         "chunked": {
             "pieces": len(fp.units),
             "piece_budget": fp.budget,
             "plan_sha256": _sha256(plan_path.read_bytes()),
+            "hand_pieces": [u.piece.index for u in fp.units if u.hand and u.piece is not None],
         },
         "requests": requests,
         "request_count": len(requests),
@@ -1020,18 +1100,33 @@ def _count_all(
             if again.refused or not again.pieces:
                 break
             targets = []  # ADR-0053 amendment: a budget under which each over piece fits
+            new_hand: list[tuple[Unit, dict[str, Any]]] = []
             for unit in again.units:
-                if (unit.dir / "answer.md").is_file():
+                if unit.hand or (unit.dir / "answer.md").is_file():
                     continue
                 record = count(fp.folder, unit.label, unit.first)
                 total = record.get("total_tokens")
                 est = estimate_tokens(unit.first)
-                if not isinstance(total, int):
+                over = not isinstance(total, int) or total > piece_max()
+                if over and unit.piece is not None and unit.piece.single:  # ADR-0055
+                    new_hand.append((unit, record))
+                elif not isinstance(total, int):
                     targets.append(est // 2)  # refused body: half its estimate
                 elif total > piece_max():
                     targets.append(est * piece_max() * 9 // (total * 10))
-            if not targets:
-                print(f"{fp.folder.name}: every piece counts under {piece_max()} tokens")
+            if not sent:
+                for unit, record in new_hand:
+                    assert unit.piece is not None
+                    rel = unit.piece.files[0]
+                    _save_hand(fp.folder, rel, {k: v for k, v in record.items() if k != "label"})
+                    SAVED.append(f"{unit.label}: hand file in tokens.json")
+                    print(f"{unit.label}: {rel} alone counts over {piece_max()} tokens; {HAND}")
+            if not targets and not new_hand:
+                hand = sum(1 for u in again.units if u.hand)
+                print(
+                    f"{fp.folder.name}: every piece counts under {piece_max()} tokens"
+                    + (f", except {hand} hand files (ADR-0055)" if hand else "")
+                )
                 break
             if sent:
                 print(f"{fp.folder.name}: a piece is over, but pieces were sent; label by hand")
@@ -1042,12 +1137,70 @@ def _count_all(
                     "label this folder by hand"
                 )
                 break
-            budget = min([*targets, again.budget - 1])
-            print(f"{fp.folder.name}: a piece is over; re-split with budget {budget}")
-            _save_budget(fp.folder, budget)
+            if targets:
+                budget = min([*targets, again.budget - 1])
+                print(f"{fp.folder.name}: a piece is over; re-split with budget {budget}")
+                _save_budget(fp.folder, budget)
             again = plan_units(fp.folder, fp.entry, cache)
         if again.refused:
             print(f"{fp.folder.name}: {again.refused}")
+
+
+def _hand(
+    fplans: Sequence[FolderPlan],
+    plans: Sequence[Plan],
+    bench: Path,
+    cache: Path,
+    run_check: Callable[[], object],
+) -> None:
+    """ADR-0055: write each hand piece's request; check a saved answer; merge when all passed.
+
+    Nothing goes on the network. The piece plan is fixed (pieces/plan.json) only once every
+    other piece has an exact count under the maximum, so counting can no longer change it.
+    """
+    for fp in fplans:
+        hands = [u for u in fp.units if u.hand]
+        if fp.refused or not hands:
+            continue
+        waiting = [p for p in plans if p.unit.folder == fp.folder and p.refused and not p.unit.hand]
+        if waiting:
+            print(
+                f"{fp.folder.name}: hand prompts wait until every other piece counts under "
+                f"{piece_max()} tokens (--count-tokens); {len(waiting)} not yet"
+            )
+            continue
+        record = fp.folder / "pieces" / "plan.json"
+        if not record.is_file():
+            _write(record, json.dumps(fp.record, indent=1) + "\n")
+            SAVED.append(f"{fp.folder.name}: pieces/plan.json")
+        for unit in hands:
+            assert unit.piece is not None
+            answer = unit.dir / "answer.md"
+            if answer.is_file():
+                with _deferred_interrupt():
+                    ok = check_piece(unit, bench, cache)
+                print(f"{unit.label}: hand piece check {'pass' if ok else 'FAIL (see check.txt)'}")
+                continue
+            request = unit.dir / "request.md"
+            with _deferred_interrupt():
+                _write(request, unit.first)
+                SAVED.append(f"{unit.label}: request.md")
+            print(
+                f"{unit.label}: hand file {unit.piece.files[0]}, ~{estimate_tokens(unit.first)} "
+                f"tokens, {len(unit.first.encode('utf-8'))} bytes: wrote {request}; save the "
+                f"reply as {answer}"
+            )
+        if (fp.folder / "answer.md").is_file():
+            continue
+        with _deferred_interrupt():
+            if not merge_pieces(fp):
+                continue
+            print(f"{fp.folder.name}: every piece passed; merged into answer.md")
+            run_check()
+            status = (fp.folder / "check.txt").read_text(encoding="utf-8").strip()
+            print(
+                f"{fp.folder.name}: check {'pass' if status == 'pass' else 'FAIL (see check.txt)'}"
+            )
 
 
 def main(
@@ -1068,6 +1221,9 @@ def main(
     parser.add_argument("--follow-up", choices=("check", "questions"))
     parser.add_argument("--send", action="store_true")
     parser.add_argument("--count-tokens", action="store_true")
+    parser.add_argument(
+        "--hand", action="store_true", help="ADR-0055: write hand files' prompts, check answers"
+    )
     args = parser.parse_args(argv)
     cache = cache or cache_dir(environ)
     log = log or cache / "label_bot.log"
@@ -1085,6 +1241,8 @@ def main(
             raise BotError("--piece is for a follow-up to one piece")
         if args.count_tokens and args.follow_up:
             raise BotError("--count-tokens counts first requests only")
+        if args.hand and (args.send or args.count_tokens or args.follow_up):
+            raise BotError("--hand is a run of its own (it sends nothing)")
         entries = load_manifest("fresh", bench)
         fplans = [plan_units(f, e, cache) for f, e in select(entries, args.out, args.folder)]
         plans: list[Plan] = []
@@ -1120,13 +1278,19 @@ def main(
                 print(f"  follow-up text ({args.follow_up}):")
                 print("".join(f"    {line}\n" for line in plan.text.splitlines()), end="")
         refused_folders = sum(1 for fp in fplans if fp.refused) if not args.follow_up else 0
+        run_check = check or (lambda out: fresh_kit.main(["check", "--out", str(out)]))
+        if args.hand:
+            _hand(fplans, plans, bench, cache, lambda: run_check(args.out))
+            return 0
         if not args.send and not args.count_tokens:
-            refused = sum(1 for plan in plans if plan.refused)
+            hand = sum(1 for plan in plans if plan.unit.hand)
+            refused = sum(1 for plan in plans if plan.refused) - hand
             pieces = sum(1 for plan in plans if plan.unit.piece and not plan.refused)
             print(
-                f"dry run: nothing sent; --send would send {len(plans) - refused} requests "
+                f"dry run: nothing sent; --send would send {len(plans) - refused - hand} requests "
                 f"({pieces} of them pieces) and skip {refused} refused (over a limit, or a piece "
-                f"not yet counted) and {refused_folders} folders that cannot be chunked"
+                f"not yet counted), {hand} hand files (ADR-0055) and {refused_folders} folders "
+                "that cannot be chunked"
             )
             return 0
         key = environ.get(KEY_ENV, "")
@@ -1135,7 +1299,6 @@ def main(
         if args.count_tokens:
             _count_all(fplans, cache, key, post, sleep, log, args.out)
             return 0
-        run_check = check or (lambda out: fresh_kit.main(["check", "--out", str(out)]))
         by_folder = {fp.folder: fp for fp in fplans}
         pacer = Pacer(args.out / "sent.json", TOKENS_PER_MINUTE, sleep)
 
@@ -1151,7 +1314,7 @@ def main(
             if unit.piece is not None:
                 record = unit.folder / "pieces" / "plan.json"
                 if not record.is_file():
-                    _write(record, json.dumps(_plan_record(fp.pieces, fp.budget), indent=1) + "\n")
+                    _write(record, json.dumps(fp.record, indent=1) + "\n")
                     SAVED.append(f"{unit.folder.name}: pieces/plan.json")
             reply = run_plan(plan, key, post, sleep, log, pacer, note)
             print(f"{unit.label}: saved answer.md (model {reply.model_version or '?'})")

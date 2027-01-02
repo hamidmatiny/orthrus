@@ -22,11 +22,19 @@ class ChunkError(Exception):
     """The folder cannot be chunked: label it by hand (ADR-0041 O4)."""
 
 
+ONE_FILE = " (one file)"  # ADR-0055: the group of a single-file piece is its path and this
+
+
 @dataclass(frozen=True)
 class Piece:
     index: int  # 1-based
     groups: tuple[str, ...]  # "src/", "src/ (files directly in it)", ROOT_GROUP, ...
     files: tuple[str, ...]  # repository paths, in path order
+
+    @property
+    def single(self) -> bool:
+        """ADR-0055: a piece that is one file by itself, never merged with another file."""
+        return len(self.groups) == 1 and self.groups[0].endswith(ONE_FILE)
 
 
 def file_block(rel: str, lines: Sequence[str]) -> str:
@@ -40,11 +48,14 @@ def _direct_label(prefix: str) -> str:
 
 
 def _groups(
-    prefix: str, items: Sequence[tuple[str, int]], budget: int
+    prefix: str, items: Sequence[tuple[str, int]], budget: int, alone: frozenset[str]
 ) -> list[tuple[str, list[str], int]]:
-    """ADR-0053 steps 1 and 2 for the directory ``prefix`` (``""`` is the root, else ends in /)."""
+    """ADR-0053 steps 1 and 2 for the directory ``prefix`` (``""`` is the root, else ends in /).
+
+    ADR-0055: a file over the budget, or named in ``alone``, is a group by itself.
+    """
     total = sum(t for _, t in items)
-    if total <= budget:
+    if total <= budget and not any(r in alone for r, _ in items):
         return [(prefix or ROOT_GROUP, [r for r, _ in items], total)]
     direct = [(r, t) for r, t in items if "/" not in r[len(prefix) :]]
     subdirs: dict[str, list[tuple[str, int]]] = {}
@@ -56,8 +67,12 @@ def _groups(
     run: list[str] = []
     size = 0
     for r, t in direct:
-        if t > budget:
-            raise ChunkError(f"{r}: one file is over the piece budget")
+        if t > budget or r in alone:
+            if run:
+                out.append((_direct_label(prefix), run, size))
+                run, size = [], 0
+            out.append((r + ONE_FILE, [r], t))
+            continue
         if run and size + t > budget:
             out.append((_direct_label(prefix), run, size))
             run, size = [], 0
@@ -66,22 +81,26 @@ def _groups(
     if run:
         out.append((_direct_label(prefix), run, size))
     for name in sorted(subdirs):
-        out += _groups(f"{prefix}{name}/", subdirs[name], budget)
+        out += _groups(f"{prefix}{name}/", subdirs[name], budget, alone)
     return out
 
 
-def split(files: Sequence[tuple[str, int]], budget: int) -> list[Piece]:
+def split(
+    files: Sequence[tuple[str, int]], budget: int, alone: frozenset[str] = frozenset()
+) -> list[Piece]:
     """ADR-0053: pieces of at most ``budget`` estimated tokens of file blocks, in path order.
 
-    ``files`` holds (path, estimated tokens of its file block). Raises ChunkError if one file
-    alone is over the budget.
+    ``files`` holds (path, estimated tokens of its file block). ADR-0055: a file over the budget,
+    or named in ``alone``, is a single-file piece, never merged with another file; whether it
+    fits a request is decided by its exact count.
     """
     if budget <= 0:
         raise ChunkError("the fixed part of a piece request leaves no room for files")
     ordered = sorted(files)
     pieces: list[tuple[list[str], list[str], int]] = []
-    for label, rels, size in _groups("", ordered, budget):
-        if pieces and pieces[-1][2] + size <= budget:
+    for label, rels, size in _groups("", ordered, budget, alone):
+        single = label.endswith(ONE_FILE) or (bool(pieces) and pieces[-1][0][-1].endswith(ONE_FILE))
+        if pieces and not single and pieces[-1][2] + size <= budget:
             pieces[-1][0].append(label)
             pieces[-1][1].extend(rels)
             pieces[-1] = (pieces[-1][0], pieces[-1][1], pieces[-1][2] + size)
@@ -92,10 +111,15 @@ def split(files: Sequence[tuple[str, int]], budget: int) -> list[Piece]:
 
 def piece_note(piece: Piece, count: int) -> str:
     groups = "".join(f"  - `{g}`\n" for g in piece.groups)
+    holds = (
+        f"This piece is one file by itself, `{piece.files[0]}`:\n\n"
+        if piece.single
+        else "This piece holds every included file of these groups:\n\n"
+    )
     return (
         f"# This request is piece {piece.index} of {count} of the repository (ADR-0053)\n\n"
         "The repository is too large for one request, so it is sent in pieces, split "
-        "mechanically by directory. This piece holds every included file of these groups:\n\n"
+        f"mechanically by directory. {holds}"
         f"{groups}\n"
         "- The list of every included path in the repository comes first, so you know what "
         "exists elsewhere; only this piece's files follow it.\n"

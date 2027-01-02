@@ -35,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from bench import label_scope
 from bench.corpora import BENCH, Entry, cache_dir, extracted_root, load_manifest
 from bench.labels import LabelError, check_anchors, load_label_file
 
@@ -261,11 +262,17 @@ class Result:
 
 
 def check_answer(
-    entry: Entry, answer: str, staging: Path, manifest: Path, changes: Sequence[Change] = ()
+    entry: Entry,
+    answer: str,
+    staging: Path,
+    manifest: Path,
+    changes: Sequence[Change] = (),
+    scoped: bool = False,
 ) -> Result:
     """Check one answer, with the architect's decisions for it applied, with the schema, the
     loader and the anchors. A decision that cannot be applied raises KitError: it is an error
-    in the decision file, not in the answer."""
+    in the decision file, not in the answer. ``scoped`` (ADR-0054): a label on a file of an
+    out-of-scope type is a problem."""
     try:
         text = extract_json(answer)
     except KitError as exc:
@@ -280,6 +287,13 @@ def check_answer(
             problems.append(f'"corpus" must be "{CORPUS}", not {json.dumps(raw.get("corpus"))}')
         if raw.get("repo") != entry.repo:
             problems.append(f'"repo" must be "{entry.repo}", not {json.dumps(raw.get("repo"))}')
+        labels = raw.get("labels") if scoped else None
+        for lab in labels if isinstance(labels, list) else []:
+            if isinstance(lab, dict) and label_scope.out_of_scope(str(lab.get("file", ""))):
+                problems.append(
+                    f"{lab.get('id')}: {lab.get('file')} is out of scope (ADR-0054): files of "
+                    "this type are never labelled, not even as negatives; remove this label"
+                )
     if problems:
         return Result("", entry.repo, "fail", tuple(problems))
     if changes:
@@ -400,7 +414,12 @@ def run_check(
             results.append(Result(name, entry.repo, "pending"))
             continue
         mine = [c for c in changes if c.folder == name[:2]]
-        r = check_answer(entry, answer.read_text(encoding="utf-8"), staging / name, manifest, mine)
+        meta = folder / "labeller.json"
+        scoped = meta.is_file() and json.loads(meta.read_text("utf-8")).get("scope") == (
+            label_scope.ADR
+        )
+        text = answer.read_text(encoding="utf-8")
+        r = check_answer(entry, text, staging / name, manifest, mine, scoped)
         r = replace(r, folder=name)
         results.append(r)
         repo_dir = labels_out / entry.repo.replace("/", "__") if labels_out else None

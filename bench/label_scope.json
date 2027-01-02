@@ -1,0 +1,21 @@
+{
+ "adr": "ADR-0054",
+ "source": "ADR-0002 D7, clarification of 2027-01-02 (operator); ADR-0054 option (b), accepted 2027-01-02",
+ "reason": "cannot hold a positive (ADR-0002, ADR-0054)",
+ "suffixes": [".md", ".mdx", ".rst", ".txt", ".csv", ".tsv", ".svg", ".min.js", ".min.css", ".map"],
+ "names": [
+  "package-lock.json",
+  "npm-shrinkwrap.json",
+  "yarn.lock",
+  "pnpm-lock.yaml",
+  "bun.lock",
+  "poetry.lock",
+  "uv.lock",
+  "Pipfile.lock",
+  "Cargo.lock",
+  "Gemfile.lock",
+  "composer.lock",
+  "go.sum"
+ ],
+ "kept": [".json", ".yaml", ".yml", ".toml"]
+}

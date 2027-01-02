@@ -46,11 +46,37 @@ def test_files_directly_in_a_directory_split_into_consecutive_runs() -> None:
     ]
 
 
-def test_one_file_over_the_budget_cannot_be_chunked() -> None:
-    with pytest.raises(lc.ChunkError, match=r"big\.py: one file is over the piece budget"):
-        lc.split([("big.py", 11), ("a/x.py", 1)], 10)
+def test_one_file_over_the_budget_is_a_piece_by_itself() -> None:
+    """ADR-0055: the file is a single-file piece, never merged with another file."""
+    pieces = lc.split([("big.py", 11), ("a/x.py", 1), ("c.py", 1)], 10)
+    assert _names(pieces) == [
+        (("big.py (one file)",), ("big.py",)),
+        ((lc.ROOT_GROUP, "a/"), ("c.py", "a/x.py")),
+    ]
+    assert [p.single for p in pieces] == [True, False]
     with pytest.raises(lc.ChunkError, match="no room"):
         lc.split([("a.py", 1)], 0)
+
+
+def test_a_file_named_alone_is_a_piece_by_itself_even_if_it_fits() -> None:
+    pieces = lc.split([("a.py", 1), ("b.py", 1), ("c.py", 1)], 10, frozenset({"b.py"}))
+    assert _names(pieces) == [
+        ((lc.ROOT_GROUP,), ("a.py",)),
+        (("b.py (one file)",), ("b.py",)),
+        ((lc.ROOT_GROUP,), ("c.py",)),
+    ]
+    assert _names(lc.split([("d/a.py", 1), ("d/b.py", 1)], 10, frozenset({"d/b.py"}))) == [
+        (("d/ (files directly in it)",), ("d/a.py",)),
+        (("d/b.py (one file)",), ("d/b.py",)),
+    ]
+
+
+def test_a_single_file_piece_note_names_its_one_file() -> None:
+    note = lc.piece_note(lc.Piece(2, ("x/big.py (one file)",), ("x/big.py",)), 3)
+    assert "This piece is one file by itself, `x/big.py`:" in note
+    assert "holds every included file of these groups" not in note
+    plain = lc.piece_note(lc.Piece(1, ("x/",), ("x/a.py",)), 3)
+    assert "one file by itself" not in plain
 
 
 def test_the_split_reads_sizes_not_contents() -> None:

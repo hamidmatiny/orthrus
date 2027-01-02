@@ -520,7 +520,7 @@ def big(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A bench/ whose fresh manifest pins `acme/bot` with two large directories."""
     members = {
         "bot-cccc/app.py": APP,
-        "bot-cccc/docs/notes.md": ("\n".join(NOTES) + "\n").encode(),
+        "bot-cccc/docs/notes.py": ("\n".join(NOTES) + "\n").encode(),
         "bot-cccc/pkg/values.py": ("\n".join(VALUES) + "\n").encode(),
     }
     blob = gz_tarball(members)
@@ -540,13 +540,13 @@ def big(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     fetch(entry, cache, _limits(), lambda _u, dest, _m: dest.write_bytes(blob))
     # Limits sized so the whole folder is over the limit and the two directories fit one each.
     est = bot.estimate_tokens
-    notes = est(label_chunks.file_block("docs/notes.md", NOTES))
+    notes = est(label_chunks.file_block("docs/notes.py", NOTES))
     app = est(label_chunks.file_block("app.py", APP.decode().splitlines()))
     prompt = kit.fill_prompt(TEMPLATE.read_text(encoding="utf-8"), "acme/bot", COMMIT)
-    paths = ["app.py", "docs/notes.md", "pkg/values.py"]
+    paths = ["app.py", "docs/notes.py", "pkg/values.py"]
     fixed = est(
         label_chunks.piece_text(
-            bot.deliver(prompt), label_chunks.Piece(1, (), ()), 1, paths, {}, []
+            bot.deliver(prompt, True), label_chunks.Piece(1, (), ()), 1, paths, {}, []
         )
     )
     monkeypatch.setattr(bot, "NOTE_SLACK", 50)
@@ -555,13 +555,23 @@ def big(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     tree = bot.Tree(
         (
             ("app.py", tuple(APP.decode().splitlines())),
-            ("docs/notes.md", tuple(NOTES)),
+            ("docs/notes.py", tuple(NOTES)),
             ("pkg/values.py", tuple(VALUES)),
         ),
         (),
     )
-    monkeypatch.setattr(bot, "INPUT_LIMIT", est(bot.request_text(prompt, tree)) - 1)
+    monkeypatch.setattr(bot, "INPUT_LIMIT", est(bot.request_text(prompt, tree, True)) - 1)
     return bench_dir
+
+
+def _big_sizes() -> tuple[int, int]:
+    """(the fixed part of a piece of the big fixture, the estimate of docs/notes.py's block)."""
+    est = bot.estimate_tokens
+    prompt = kit.fill_prompt(TEMPLATE.read_text(encoding="utf-8"), "acme/bot", COMMIT)
+    paths = ["app.py", "docs/notes.py", "pkg/values.py"]
+    empty = label_chunks.Piece(1, (), ())
+    fixed = est(label_chunks.piece_text(bot.deliver(prompt, True), empty, 1, paths, {}, []))
+    return fixed, est(label_chunks.file_block("docs/notes.py", NOTES))
 
 
 def _piece_answer(labels: list[dict[str, object]]) -> str:
@@ -616,7 +626,7 @@ def test_a_chunked_folder_is_sent_piece_by_piece_checked_and_merged(
     api = FakeApi(_ok(_piece_answer([_label()])), _ok(_piece_answer([VALUE_LABEL])))
     assert _main(big, out, api, "--send", env=env) == 0
     first, second = (c[2]["contents"][0]["parts"][0]["text"] for c in api.calls)
-    assert "piece 1 of 2" in first and "=== FILE: docs/notes.md ===" in first
+    assert "piece 1 of 2" in first and "=== FILE: docs/notes.py ===" in first
     assert "=== FILE: pkg/values.py ===" not in first and "- pkg/values.py\n" in first
     assert "piece 2 of 2" in second and "=== FILE: pkg/values.py ===" in second
     for n in (1, 2):
@@ -631,7 +641,7 @@ def test_a_chunked_folder_is_sent_piece_by_piece_checked_and_merged(
     assert meta["chunked"]["pieces"] == 2 and meta["request_count"] == 2
     assert [r["piece"] for r in meta["requests"]] == [1, 2]
     plan = json.loads((folder / "pieces" / "plan.json").read_text(encoding="utf-8"))
-    assert [p["files"] for p in plan["pieces"]] == [["app.py", "docs/notes.md"], ["pkg/values.py"]]
+    assert [p["files"] for p in plan["pieces"]] == [["app.py", "docs/notes.py"], ["pkg/values.py"]]
 
 
 def test_a_label_outside_its_piece_fails_and_the_follow_up_goes_to_that_piece(
@@ -658,19 +668,261 @@ def test_a_label_outside_its_piece_fails_and_the_follow_up_goes_to_that_piece(
     assert (folder / "check.txt").read_text(encoding="utf-8") == "pass\n"
 
 
-def test_a_file_over_the_piece_budget_sends_the_folder_to_hand_labelling(
+def test_a_file_over_the_piece_budget_is_a_piece_by_itself(
+    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """ADR-0055: the file goes alone, up to the exact maximum, not to hand labelling."""
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    monkeypatch.setattr(bot, "PIECE_BUDGET", bot.PIECE_BUDGET - 200)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache")}
+    assert _main(big, out, FakeApi(), env=env) == 0
+    printed = capsys.readouterr().out
+    assert "cannot be chunked" not in printed.split("dry run:")[0]
+    assert "and 0 folders that cannot be chunked" in printed
+    fp = bot.plan_units(folder, load_manifest("fresh", big)[0], big.parent / "cache")
+    assert [p.files for p in fp.pieces] == [("app.py",), ("docs/notes.py",), ("pkg/values.py",)]
+    assert [u.hand for u in fp.units] == [False, False, False]
+    assert "This piece is one file by itself, `docs/notes.py`:" in fp.units[1].first
+    assert bot.estimate_tokens(fp.units[1].first) > bot.default_budget()  # over the budget
+
+
+def _hand_setup(big: Path, out: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """docs/notes.py fits no request even alone; app.py and pkg/values.py do."""
+    folder = _kit_folder(big, out)
+    fixed, notes = _big_sizes()
+    monkeypatch.setattr(bot, "PIECE_BUDGET", bot.PIECE_BUDGET - 200)
+    # the maximum leaves docs/notes.py's block one token short, even alone
+    monkeypatch.setattr(bot, "INPUT_LIMIT", fixed + bot.NOTE_SLACK + notes - 1 + bot.FOLLOW_UP_ROOM)
+    return folder
+
+
+NOTE_LABEL = {
+    "id": "L0001",
+    "file": "docs/notes.py",
+    "line_start": 5,
+    "line_end": 5,
+    "anchor_line": 5,
+    "anchor": "note line 5 of",
+    "polarity": "negative",
+    "kind": "framework_agent",
+    "rule": "D2",
+    "note": "design notes a detector could misread",
+}
+
+
+def test_a_file_that_fits_no_request_is_labelled_by_hand_and_the_rest_by_the_bot(
     big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     out = tmp_path / "out"
-    _kit_folder(big, out)
-    monkeypatch.setattr(bot, "PIECE_BUDGET", bot.PIECE_BUDGET - 200)
+    folder = _hand_setup(big, out, monkeypatch)
     env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
-    api = FakeApi()
+    assert _main(big, out, FakeApi(), env=env) == 0
+    printed = capsys.readouterr().out
+    assert "01-acme__bot piece 2/3 acme/bot: HAND FILE docs/notes.py, ~" in printed
+    assert "label this file by hand (ADR-0055), prompt in pieces/p02/request.md" in printed
+    assert "skip 2 refused (over a limit, or a piece not yet counted), 1 hand files" in printed
+    assert _main(big, out, FakeApi(), "--hand", env=env) == 0  # not yet: pieces 1, 3 uncounted
+    assert "hand prompts wait until every other piece counts under" in capsys.readouterr().out
+    assert not (folder / "pieces").exists()
+    counter = FakeApi(_count_ok(bot.INPUT_LIMIT + 1), _count_ok(10), _count_ok(10))
+    assert _main(big, out, counter, "--count-tokens", env=env) == 0
+    assert len(counter.calls) == 3  # the whole body and pieces 1 and 3: the hand file is not
+    assert "except 1 hand files (ADR-0055)" in capsys.readouterr().out
+    assert _main(big, out, FakeApi(), "--hand", env=env) == 0
+    fp = bot.plan_units(folder, load_manifest("fresh", big)[0], big.parent / "cache")
+    request = (folder / "pieces" / "p02" / "request.md").read_text(encoding="utf-8")
+    assert request == fp.units[1].first  # exactly what the bot would send for that piece
+    assert "This piece is one file by itself, `docs/notes.py`:" in request
+    assert "Every text file of this exact commit is included after this prompt." in request
+    assert "=== FILE: docs/notes.py ===" in request and "=== FILE: app.py ===" not in request
+    plan = json.loads((folder / "pieces" / "plan.json").read_text("utf-8"))
+    assert [p.get("hand", False) for p in plan["pieces"]] == [False, True, False]
+    sender = FakeApi(_ok(_piece_answer([_label()])), _ok(_piece_answer([VALUE_LABEL])))
+    assert _main(big, out, sender, "--send", env=env) == 0
+    assert len(sender.calls) == 2 and not (folder / "answer.md").exists()
+    (folder / "pieces" / "p02" / "answer.md").write_text(_piece_answer([NOTE_LABEL]), "utf-8")
+    capsys.readouterr()
+    assert _main(big, out, FakeApi(), "--hand", env=env) == 0
+    printed = capsys.readouterr().out
+    assert "piece 2/3: hand piece check pass" in printed and "merged into answer.md" in printed
+    merged = json.loads(kit.extract_json((folder / "answer.md").read_text(encoding="utf-8")))
+    assert [(x["id"], x["file"]) for x in merged["labels"]] == [
+        ("L0001", "app.py"),
+        ("L0002", "docs/notes.py"),
+        ("L0003", "pkg/values.py"),
+    ]
+    meta = json.loads((folder / "labeller.json").read_text(encoding="utf-8"))
+    assert meta["chunked"]["hand_pieces"] == [2] and meta["request_count"] == 2
+    assert meta["scope"] == "ADR-0054"
+    assert (folder / "check.txt").read_text(encoding="utf-8") == "pass\n"
+
+
+def test_a_hand_piece_is_never_sent_and_its_follow_up_is_by_hand(
+    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    folder = _hand_setup(big, out, monkeypatch)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    _count_big(big, out, env, 10, 10)
+    (folder / "pieces" / "p02").mkdir(parents=True)
+    (folder / "pieces" / "p02" / "answer.md").write_text(_piece_answer([]), "utf-8")
+    api = FakeApi(_ok(_piece_answer([_label()])), _ok(_piece_answer([VALUE_LABEL])))
     assert _main(big, out, api, "--send", env=env) == 0
-    assert "REFUSED, cannot be chunked (docs/notes.md: one file is over the piece budget)" in (
-        capsys.readouterr().out
+    assert all("piece 2 of 3" not in c[2]["contents"][0]["parts"][0]["text"] for c in api.calls)
+    argv = ["--folder", "01", "--piece", "2", "--follow-up", "check", "--send"]
+    assert _main(big, out, FakeApi(), *argv, env=env) == 1
+    assert "a hand piece's follow-up is sent by hand (ADR-0055)" in capsys.readouterr().err
+
+
+def test_a_single_file_piece_counted_over_the_maximum_becomes_a_hand_file(
+    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(big, out)
+    monkeypatch.setattr(bot, "PIECE_BUDGET", bot.PIECE_BUDGET - 200)  # notes.py goes alone
+    before = bot.load_budget(folder)
+    env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
+    over = bot.piece_max() + 1
+    api = _count_big(big, out, env, 10, over, 10)
+    printed = capsys.readouterr().out
+    assert f"piece 2/3: docs/notes.py alone counts over {bot.piece_max()} tokens" in printed
+    assert "re-split" not in printed and bot.load_budget(folder) == before
+    assert len(api.calls) == 4
+    hand = json.loads((folder / "tokens.json").read_text("utf-8"))["hand_files"]
+    assert hand["docs/notes.py"]["total_tokens"] == over
+    assert _main(big, out, FakeApi(), env=env) == 0
+    printed = capsys.readouterr().out
+    assert f"HAND FILE docs/notes.py, {over} tokens (exact)" in printed
+    assert "would send 2 requests (2 of them pieces)" in printed
+
+
+# ------------------------------------------------------------------ ADR-0054: out of scope
+def test_the_out_of_scope_rule_reads_only_the_path() -> None:
+    from bench import label_scope
+
+    out = ["README.md", "docs/GUIDE.RST", "notes.txt", "web/app.min.js", "a.js.map", "x/go.sum"]
+    out += ["ui/package-lock.json", "Cargo.lock", "data.csv", "logo.svg", "site.min.css"]
+    kept = ["mcp.json", ".github/workflows/ci.yml", "config.yaml", "pyproject.toml", "run.sh"]
+    kept += ["app.py", "main.js", "package.json", "lock.py", "LICENSE"]
+    assert [r for r in out if not label_scope.out_of_scope(r)] == []
+    assert [r for r in kept if label_scope.out_of_scope(r)] == []
+    assert TEMPLATE.read_text(encoding="utf-8").count(label_scope.passage()) == 1
+    doc = json.loads(label_scope.SCOPE_FILE.read_text(encoding="utf-8"))
+    assert doc["adr"] == "ADR-0054" and "ADR-0002 D7" in doc["source"]
+
+
+def test_a_scoped_request_leaves_out_docs_and_says_why(tmp_path: Path) -> None:
+    from bench import label_scope
+
+    root = tmp_path / "tree"
+    for rel, text in {
+        "app.py": "x = 1\n",
+        "README.md": "# hi\n",
+        "web/pnpm-lock.yaml": "a: 1\n",
+        ".mcp.json": "{}\n",
+        "run.sh": "echo\n",
+    }.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+    tree = bot.read_tree(root, scoped=True)
+    assert [r for r, _ in tree.files] == [".mcp.json", "app.py", "run.sh"]
+    assert dict(tree.left_out) == {
+        "README.md": label_scope.REASON,
+        "web/pnpm-lock.yaml": label_scope.REASON,
+    }
+    assert [r for r, _ in bot.read_tree(root).files][1] == "README.md"  # unscoped: all of them
+    old_prompt = kit.fill_prompt(TEMPLATE.read_text(encoding="utf-8"), "acme/bot", COMMIT)
+    old_prompt = old_prompt.replace(label_scope.passage(), "")  # a prompt.md made before
+    text = bot.request_text(old_prompt, tree, scoped=True)
+    assert text.count(label_scope.passage()) == 1
+    assert text.index(bot.STEP_2_END) < text.index(label_scope.passage())
+    assert "- README.md: cannot hold a positive (ADR-0002, ADR-0054)\n" in text
+    assert label_scope.passage() not in bot.deliver(old_prompt)
+    new_prompt = kit.fill_prompt(TEMPLATE.read_text(encoding="utf-8"), "acme/bot", COMMIT)
+    assert bot.deliver(new_prompt, True).count(label_scope.passage()) == 1
+
+
+@pytest.fixture
+def docs_bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A bench/ whose fresh manifest pins `acme/bot` with app.py and a README.md."""
+    members = {"bot-cccc/app.py": APP, "bot-cccc/README.md": b"# Bot\n\nuse the Agent\n"}
+    blob = gz_tarball(members)
+    bench_dir = tmp_path / "bench"
+    (bench_dir / "fresh").mkdir(parents=True)
+    (bench_dir / "fresh" / "manifest.yaml").write_text(
+        f'repos:\n  - repo: "acme/bot"\n    stratum: "python"\n    commit: "{COMMIT}"\n'
+        f'    tarball_url: "https://codeload.github.com/acme/bot/tar.gz/{COMMIT}"\n'
+        f'    tarball_sha256: "{hashlib.sha256(blob).hexdigest()}"\n'
+        f"    tarball_bytes: {len(blob)}\n"
+        f'    tree_sha256: "{tree_sha256(members)}"\n',
+        encoding="utf-8",
     )
-    assert api.calls == []
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("ORTHRUS_CACHE", str(cache))
+    entry = load_manifest("fresh", bench_dir)[0]
+    fetch(entry, cache, _limits(), lambda _u, dest, _m: dest.write_bytes(blob))
+    return bench_dir
+
+
+README_LABEL = {
+    "id": "L0002",
+    "file": "README.md",
+    "line_start": 3,
+    "line_end": 3,
+    "anchor_line": 3,
+    "anchor": "use the Agent",
+    "polarity": "negative",
+    "kind": "framework_agent",
+    "rule": "D2",
+    "note": "documentation that mentions an agent",
+}
+
+
+def test_a_folder_answered_whole_before_adr_0054_keeps_its_docs(
+    docs_bench: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(docs_bench, out)
+    entry = load_manifest("fresh", docs_bench)[0]
+    cache = docs_bench.parent / "cache"
+    fp = bot.plan_units(folder, entry, cache)
+    assert fp.scoped and "=== FILE: README.md ===" not in fp.whole
+    (folder / "answer.md").write_text(_answer([_label()]), encoding="utf-8")
+    (folder / "labeller.json").write_text('{"requests": []}\n', encoding="utf-8")  # no scope
+    before = bot.plan_units(folder, entry, cache)
+    assert not before.scoped and "=== FILE: README.md ===" in before.whole
+    staging, manifest = tmp_path / "staging", docs_bench / "fresh" / "manifest.yaml"
+    answer = _answer([_label(), README_LABEL])
+    assert kit.check_answer(entry, answer, staging, manifest).status == "pass"
+    scoped = kit.check_answer(entry, answer, staging, manifest, scoped=True)
+    assert scoped.status == "fail"
+    assert scoped.problems == (
+        "L0002: README.md is out of scope (ADR-0054): files of this type are never labelled, "
+        "not even as negatives; remove this label",
+    )
+
+
+def test_a_scoped_folder_records_its_scope_and_the_check_refuses_a_docs_label(
+    docs_bench: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    folder = _kit_folder(docs_bench, out)
+    _counted(docs_bench, out, 100)
+    env = {"ORTHRUS_CACHE": str(docs_bench.parent / "cache"), bot.KEY_ENV: KEY}
+    api = FakeApi(_ok(_answer([_label(), README_LABEL])))
+    assert _main(docs_bench, out, api, "--send", env=env) == 0
+    sent = api.calls[0][2]["contents"][0]["parts"][0]["text"]
+    assert "- README.md: cannot hold a positive (ADR-0002, ADR-0054)" in sent
+    meta = json.loads((folder / "labeller.json").read_text(encoding="utf-8"))
+    assert meta["scope"] == "ADR-0054"
+    assert "L0002: README.md is out of scope (ADR-0054)" in (folder / "check.txt").read_text(
+        "utf-8"
+    )
+    again = bot.plan_units(
+        folder, load_manifest("fresh", docs_bench)[0], docs_bench.parent / "cache"
+    )
+    assert again.scoped and again.units[0].first == sent  # a follow-up repeats the same request
 
 
 def test_a_changed_piece_plan_is_refused(
@@ -767,13 +1019,15 @@ def test_a_piece_over_its_exact_limit_is_re_split_and_recounted(
 
 
 def test_a_piece_counted_over_the_limit_is_never_sent(
-    big: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    big: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     out = tmp_path / "out"
-    _kit_folder(big, out)
+    folder = _kit_folder(big, out)
     env = {"ORTHRUS_CACHE": str(big.parent / "cache"), bot.KEY_ENV: KEY}
-    _count_big(big, out, env, 10, 10)
-    monkeypatch.setattr(bot, "FOLLOW_UP_ROOM", bot.INPUT_LIMIT - 5)  # now 10 leaves no room
+    fp = bot.plan_units(folder, load_manifest("fresh", big)[0], big.parent / "cache")
+    for unit in fp.units:  # counts recorded over the maximum, as a re-split could not fix
+        sha = bot.body_sha256(bot.contents(unit.first, [], []))
+        bot._save_count(folder, sha, {"label": unit.label, "total_tokens": bot.piece_max() + 1})
     api = FakeApi()
     assert _main(big, out, api, "--send", env=env) == 0
     assert capsys.readouterr().out.count("skipped, counts over the request limit") == 2
