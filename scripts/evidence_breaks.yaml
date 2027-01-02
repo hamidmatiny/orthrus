@@ -9115,13 +9115,13 @@
 - id: E1495
   description: "ADR-0041: the key is put in the request URL"
   file: bench/label_bot.py
-  find: "    url = ENDPOINT.format(model=MODEL)\n"
-  replace: "    url = ENDPOINT.format(model=MODEL) + \"?key=\" + key\n"
+  find: "        status, raw, date = post(url, headers, body)\n"
+  replace: "        status, raw, date = post(url + \"?key=\" + key, headers, body)\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1496
   description: "ADR-0041: the run sends without --send"
   file: bench/label_bot.py
-  find: "        if not args.send:\n"
+  find: "        if not args.send and not args.count_tokens:\n"
   replace: "        if False:\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1497
@@ -9139,8 +9139,8 @@
 - id: E1499
   description: "ADR-0041 O4(a): an input over the token limit is sent"
   file: bench/label_bot.py
-  find: "if tokens > INPUT_LIMIT else \"\""
-  replace: "if False else \"\""
+  find: "    if plan.tokens > INPUT_LIMIT:\n        plan.refused"
+  replace: "    if False:\n        plan.refused"
   tests: [tests/bench/test_label_bot.py]
 - id: E1500
   description: "ADR-0041 O3(a): a follow-up drops the earlier follow-up turns"
@@ -9163,8 +9163,8 @@
 - id: E1503
   description: "ADR-0041 O3(a): a folder with an answer is sent its first request again"
   file: bench/label_bot.py
-  find: "            if args.follow_up is None and has_answer:\n"
-  replace: "            if False:\n"
+  find: "                pending = [u for u in fp.units if not (u.dir / \"answer.md\").is_file()]\n"
+  replace: "                pending = list(fp.units)\n"
   tests: [tests/bench/test_label_bot.py]
 - id: E1504
   description: "ADR-0041 O3(a): a passing folder is sent a check follow-up"
@@ -9192,10 +9192,10 @@
   tests: [tests/bench/test_label_bot.py]
 - id: E1508
   description: "ADR-0041: the request numbers lines from 0, not as the anchor check does"
-  file: bench/label_bot.py
+  file: bench/label_chunks.py
   find: "enumerate(lines, start=1)"
   replace: "enumerate(lines, start=0)"
-  tests: [tests/bench/test_label_bot.py]
+  tests: [tests/bench/test_label_bot.py, tests/bench/test_label_chunks.py]
 - id: E1509
   description: "ADR-0041 O3(a): labeller.json does not count the requests"
   file: bench/label_bot.py
