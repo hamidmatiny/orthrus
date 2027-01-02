@@ -2,7 +2,7 @@
 
 ## Context
 
-- **Draw #2's walk** (ADR-0041 O1(a), salt `orthrus-adr-0041-fresh-draw-2`, capture `2027-01-01T23:06:39Z`) looked at 163 candidates in salted order and pinned 80. The walk was not committed.
+- **Draw #2's walk** (ADR-0041 O1(a), salt `orthrus-adr-0041-fresh-draw-2`, capture `2027-01-01T23:06:39Z`) went 161 candidates deep in salted order (`walked: 161` in its manifest header) and pinned 80. The walk was not committed. An earlier report said 163; that was a miscount of `walk.json`.
 - **Position 40**, `edwin-hao-ai/Awareness-Local`, cannot be extracted. Its pinned tarball holds an absolute symlink: `.stryker-tmp/sandbox-PEBKNR/node_modules` points to a path on its author's machine. The §0.8 extraction (`safe_extract`, ADR-0012 O8) refuses it with `PathEscape`. The other 79 pinned tarballs extract cleanly (checked 2027-01-01 with `bench.corpora.archive_tree_sha256`, from tarballs that matched their pins).
 - **Why the set is blocked.** Without an extraction there is no `tree_sha256` (ADR-0012 O12). `bench.corpora.load_manifest` refuses a manifest with an unpinned entry, so the kit, the labels and the scoring cannot start.
 - **Why the rules do not settle it.** ADR-0012's eligibility rules and ADR-0037's walk check metadata, activity, size and licence. None of them checks that the tarball can be extracted, so the walk had no rule to exclude this repository.
@@ -36,6 +36,15 @@
 
 - ADR-0003 A2 (eligibility, cap), ADR-0012 O8 and O12 (guarded extraction, tree pin), ADR-0037 (capture and walk), ADR-0041 O1(a) (draw #2), ADR-0051 (the `.git` rule).
 - `bench/corpora.py` (`extract_and_hash`, `archive_tree_sha256`); `scripts/tree_hashes.py`.
+
+## Result (2027-01-01)
+
+- The walk was repeated online under this rule at `b255e0d`. It went 162 deep, skipped position 40 with the reason `tarball refused by the guarded extraction`, and pinned `KuudoAI/amazon-ads-mcp` as the 80th repository. The other 79 pins and their order are unchanged, and `candidates.json` is byte-identical (SHA-256 `3581bd9449faf6bf9d02bc167a8facf3cc60f4fe9369e78d3869003d87c190de`).
+- The online walk fetched every extraction verdict. Its 80 pins match `scripts/tree_hashes.py`, computed independently from the same cached tarballs.
+- **What is committed, and when.**
+  - Now, in `bench/fresh/`: `candidates.json` (the capture) and `walk.json` (every cached network result, with the 81 extraction verdicts). Together they fix the draw.
+  - Later: the manifest. It is derived from those two files by `walk --offline --next N`, then `scripts/tree_hashes.py`, and is committed with each batch's labels, as draw #1's was (`a9b18c5`). `bench/label_stats.py` requires a labels file for every manifest repository (ADR-0037 O1, batches).
+  - The first batch is `--next 15`: it walked 26 deep, and its 15 pins are the first 15 of the 80.
 
 ## Status
 
