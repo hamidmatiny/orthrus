@@ -51,6 +51,30 @@
   - `pieces/plan.json` records the budget and each piece's groups and files. It is checked on every later run, so a changed tree or prompt cannot reuse old pieces.
 - **The record.** The folder's `labeller.json` lists every piece request, and the label review and the stop report which repositories were chunked.
 
+## Amendment: counting before any piece is sent (operator, 2027-01-02, recorded before the code)
+
+- **Evidence.** The operator counted the 7 whole folders that fit (04, 05, 06, 08, 10, 11, 14) with `--count-tokens`. Every exact count is above the estimate, by a factor of 1.24 to 2.04:
+
+| Folder | Estimate (characters / 4) | Exact (`countTokens`) | Exact / estimate |
+|---|---|---|---|
+| 04 | 139837 | 204783 | 1.46 |
+| 05 | 509824 | 782522 | 1.53 |
+| 06 | 457610 | 678751 | 1.48 |
+| 08 | 45755 | 56570 | 1.24 |
+| 10 | 75141 | 153427 | 2.04 |
+| 11 | 533910 | 836788 | 1.57 |
+| 14 | 492344 | 792646 | 1.61 |
+
+  Code tokenizes below 4 characters per token, so a piece filled to the 786,432-token estimate could be well over the limit.
+- **No whole-body count for a folder far over the limit.** A folder whose estimate is over twice the input limit is not counted whole, because no exact count could bring it under. `--count-tokens` counts its pieces directly. The 8 large folders of draw #2 are 3 to 14 times over, and counting them whole would upload about 116 MB for nothing.
+- **A refused whole body.** If `countTokens` refuses a folder's whole body (HTTP 400 or 413), the refusal is recorded in `tokens.json`. The folder is then treated as over the limit whatever its estimate says, is chunked, and its pieces are counted in the same run.
+- **Every piece needs an exact count before it is sent.** `--send` refuses a piece that has no exact count, or whose count leaves no room for one follow-up. The room is 73,728 tokens: the model's longest answer (65,536 output tokens) plus 8,192 for the follow-up text. So a piece must count at most 1,048,576 − 73,728 = 974,848 tokens.
+- **Re-splitting.** If any piece of a folder counts over 974,848 (or its body is refused), `--count-tokens` re-splits the whole folder and counts the new pieces, with the same mechanical rule and a smaller budget. The new budget is the old one × 974,848 / (the largest piece count), less 10%, so one round usually suffices.
+  - The budget in use is recorded in the folder's `tokens.json`, and `pieces/plan.json` records it when the first piece is sent.
+  - A folder is never re-split once a piece has been sent.
+  - After 4 rounds without every piece fitting, the folder goes to hand labelling (ADR-0041 O4).
+  - Counts are keyed by body SHA-256, so a piece that did not change is not counted again.
+
 ## Consequences
 
 - A chunked repository costs one request per piece, so it uses more of the free tier's daily quota.
