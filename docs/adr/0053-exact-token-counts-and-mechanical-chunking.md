@@ -99,6 +99,8 @@
   - A reply's files (`answer.md`, `labeller.json`, the window, the check) are saved as one step, during which Ctrl-C is deferred until the step ends.
   - On Ctrl-C label_bot prints no traceback. It lists what this run saved ("nothing was saved" if nothing), and exits with status 130.
 - **HTTP 503** ("high demand", seen on 10) is unchanged: the run stops, nothing is saved, and the folder is sent again later.
+- **Folders already answered whole stay whole** (added 2027-01-02, before the code). A folder whose `answer.md` came from a whole-folder request (04, 08) is never re-planned as pieces, even though 04's count is now over the maximum.
+- **Follow-ups over the per-minute limit are refused.** A follow-up weighs the first request's exact count plus the characters / 4 of the turns it adds. If that is over the per-minute limit it is refused, because it could never be sent. It goes to hand labelling (ADR-0041 O4). A folder 04 follow-up, for example, would carry 204,783 tokens before its added turns.
 
 ## Consequences
 
