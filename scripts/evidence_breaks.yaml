@@ -9460,3 +9460,21 @@
   find: "    for old, new in DELIVERY:\n"
   replace: "    for old, new in DELIVERY[:5]:\n"
   tests: [tests/bench/test_label_bot.py]
+- id: E1553
+  description: "ADR-0053: a tree that fits is not named as the repository root group"
+  file: bench/label_chunks.py
+  find: "        return [(prefix or ROOT_GROUP, [r for r, _ in items], total)]\n"
+  replace: "        return [(prefix or \".\", [r for r, _ in items], total)]\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1554
+  description: "ADR-0053: the chunking module imports ORTHRUS code"
+  file: bench/label_chunks.py
+  find: "import json\nimport re\n"
+  replace: "import json\nimport re\nfrom orthrus.errors import OrthrusError  # noqa: F401\n"
+  tests: [tests/bench/test_label_chunks.py]
+- id: E1555
+  description: "ADR-0053: a file's size in a request depends on what it says"
+  file: bench/label_chunks.py
+  find: "    return f\"=== FILE: {rel} ===\\n{body}\\n\"\n"
+  replace: "    return f\"=== FILE: {rel} ===\\n{body}\\n\" + (\"!\" if \"openai\" in body else \"\")\n"
+  tests: [tests/bench/test_label_chunks.py]
