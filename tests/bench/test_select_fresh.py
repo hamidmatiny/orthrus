@@ -325,6 +325,7 @@ def test_the_walk_skips_a_refused_tarball_and_pins_the_next(
     assert f'repo: "{names[1]}"' in pinned and f'repo: "{names[2]}"' in pinned
     assert names[0] not in pinned
     assert "walked: 3" in text and "taken: 2" in text
+    assert pinned.count(f'    tree_sha256: "{"0" * 64}"\n') == 2  # from the cached verdicts
     assert f'{{repo: "{names[0]}", reason: "tarball refused by the guarded extraction"}}' in text
 
 
@@ -334,4 +335,17 @@ def test_the_offline_walk_needs_a_cached_verdict(
     monkeypatch.setattr(fresh, "other_set_repos", lambda _b: set())
     bench = _walk_bench(tmp_path, {"a/one": None})
     with pytest.raises(fresh.FreshError, match="no extraction verdict cached for a/one"):
+        fresh.run_walk(1, True, bench, tmp_path / "tarballs", None)
+
+
+def test_the_walk_never_changes_a_pinned_tree_hash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(fresh, "other_set_repos", lambda _b: set())
+    bench = _walk_bench(tmp_path, {"a/one": OK})
+    text = fresh.run_walk(1, True, bench, tmp_path / "tarballs", None)
+    assert fresh.run_walk(1, True, bench, tmp_path / "tarballs", None) == text  # repeatable
+    manifest = bench / "fresh" / "manifest.yaml"
+    manifest.write_text(text.replace("0" * 64, "1" * 64), encoding="utf-8")
+    with pytest.raises(fresh.FreshError, match="pins another tree_sha256"):
         fresh.run_walk(1, True, bench, tmp_path / "tarballs", None)

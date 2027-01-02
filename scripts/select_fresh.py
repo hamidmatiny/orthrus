@@ -417,6 +417,9 @@ def run_walk(
                 "tarball_url": c["pin"]["tarball_url"],
                 "tarball_sha256": c["pin"]["tarball_sha256"],
                 "tarball_bytes": c["pin"]["tarball_bytes"],
+                # ADR-0052: the tree pin comes from the walk's own cached extraction, so
+                # ``walk --offline`` alone rebuilds the manifest; tree_hashes.py --check agrees.
+                "tree_sha256": c["extract"]["tree_sha256"],
             }
         )
     skipped: dict[str, int] = {}
@@ -434,7 +437,11 @@ def run_walk(
         "skipped_repos": [{"repo": r, "reason": why} for r, why in result.skipped.items()],
     }
     previous = sh._previous_manifest(fresh / "manifest.yaml")
-    entries = sh.carry_tree_hashes(entries, previous)
+    for ours, carried in zip(entries, sh.carry_tree_hashes(entries, previous), strict=True):
+        if carried["tree_sha256"] != ours["tree_sha256"]:
+            raise FreshError(
+                f"{ours['repo']}: the manifest pins another tree_sha256; never changed"
+            )
     text = sh.render_manifest(header, entries).replace(
         "select_holdout.py (ADR-0012)", "select_fresh.py (ADR-0003 A2, ADR-0037)"
     )

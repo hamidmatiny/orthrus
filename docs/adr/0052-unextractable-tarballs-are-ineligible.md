@@ -23,7 +23,7 @@
   - A tarball without exactly one top directory also counts, because it cannot give a tree root.
   - A network error or a tarball that does not match its pin is not a refusal. It stops the walk, so a transient fault cannot make a repository ineligible.
 - **When it is checked.** After ADR-0012's rules pass, `walk` downloads the pinned tarball into `$ORTHRUS_CACHE/tarballs/<tarball_sha256>.tar.gz`. It keeps the file only if the size and SHA-256 match the pin, then extracts it into a temporary directory. The verdict (`{"tree_sha256": …}` or `{"refused": "<error class>"}`) is cached in `walk.json`, so `--offline` repeats it. A cached verdict is reused without a download.
-- **The one-off script is retired.** The walk's own pin-time download fills the cache, in repository code with tests, so the one-off script is not added to the repository and is deleted. `scripts/tree_hashes.py` then pins `tree_sha256` from those cached tarballs, unchanged (ADR-0012 O12).
+- **The one-off script is retired, and the manifest is rebuilt from the repository alone.** The walk's own pin-time download fills the cache, in repository code with tests, so the one-off script is not added and is deleted. The walk also writes each pinned entry's `tree_sha256` from its cached verdict. It refuses if an earlier manifest pins a different value for the same commit, because a pin is never changed silently (ADR-0012 O12). So `walk --offline --next N` rebuilds the manifest from `candidates.json` and `walk.json` with no tarball, `scripts/fetch_corpus.py` then downloads and verifies every tree, and `scripts/tree_hashes.py --check` stays an independent cross-check from the tarballs. (Added 2027-01-02, after the first version of this ADR left the pin to `tree_hashes.py`, which needs tarballs that no repository tool could fetch before the pin existed.)
 - **Draw #2.** The capture is not redone; `candidates.json` stays byte-identical. The walk is repeated online with the rule, reusing every cached result. Position 40 is skipped for this reason, and the walk goes on in salted order until 80 are pinned.
 
 ## Consequences
@@ -45,6 +45,7 @@
   - Now, in `bench/fresh/`: `candidates.json` (the capture) and `walk.json` (every cached network result, with the 81 extraction verdicts). Together they fix the draw.
   - Later: the manifest. It is derived from those two files by `walk --offline --next N`, then `scripts/tree_hashes.py`, and is committed with each batch's labels, as draw #1's was (`a9b18c5`). `bench/label_stats.py` requires a labels file for every manifest repository (ADR-0037 O1, batches).
   - The first batch is `--next 15`: it walked 26 deep, and its 15 pins are the first 15 of the 80.
+  - Rebuilt with `walk --offline --next 15` from the committed files alone, the manifest is byte-identical to the one `tree_hashes.py` pinned from the verified tarballs (SHA-256 `33c9628c71b7e3d9520654292a0d2ab1e2c59234796caff4d2c1025988b46053`).
 
 ## Status
 

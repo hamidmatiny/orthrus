@@ -9292,3 +9292,15 @@
   find: "            refused = sum(1 for plan in plans if plan.refused)\n"
   replace: "            refused = 0\n"
   tests: [tests/bench/test_label_bot.py]
+- id: E1525
+  description: "ADR-0052: the walk leaves the tree pin out of the manifest"
+  file: scripts/select_fresh.py
+  find: "                \"tree_sha256\": c[\"extract\"][\"tree_sha256\"],\n"
+  replace: ""
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1526
+  description: "ADR-0052: the walk silently overwrites a different pinned tree_sha256"
+  file: scripts/select_fresh.py
+  find: "        if carried[\"tree_sha256\"] != ours[\"tree_sha256\"]:\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_select_fresh.py]
