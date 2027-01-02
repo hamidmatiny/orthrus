@@ -151,6 +151,14 @@ labels:
 - Label every agent and every hard negative in each holdout repo by reading the code, not by running ORTHRUS. ORTHRUS must not be run on a corpus before its labels are committed (§0.11; enforced by the Phase 2 git-history test).
 - Labels for a corpus are committed alone (`bench(labels): …`).
 - Each label cites the D-clause that justifies it.
+- *Clarification (operator, 2027-01-02, ADR-0054):* from the fresh set's draw #2 on, files of these types are **out of scope**. They can never hold a positive under D1 (none of them runs an agent), so they are not given to the labeller and are never labelled, not even as D2 negatives:
+  - documentation: `.md`, `.mdx`, `.rst`, `.txt`;
+  - data: `.csv`, `.tsv`;
+  - images: `.svg`;
+  - lockfiles: `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `poetry.lock`, `uv.lock`, `Pipfile.lock`, `Cargo.lock`, `Gemfile.lock`, `composer.lock`, `go.sum`;
+  - minified bundles and source maps: `.min.js`, `.min.css`, `.map`.
+
+  `.json`, `.yaml`, `.yml`, `.toml` and shell files stay in scope, because MCP client configs and CI live there. The list is data (`bench/label_scope.json`), and the fresh-set prompt template says the same. Draw #2's folders 04 and 08, answered before this clarification, keep their labels in these types (ADR-0054). Earlier sets are unchanged.
 
 ### D8. Independence review
 
