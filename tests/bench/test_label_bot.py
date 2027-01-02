@@ -369,3 +369,15 @@ def test_the_architect_relabel_path_is_refused(bench: Path, tmp_path: Path) -> N
 def test_the_script_never_imports_a_detector_or_scorer() -> None:
     source = (REPO / "bench" / "label_bot.py").read_text(encoding="utf-8")
     assert not re.search(r"^\s*(from|import)\s+(orthrus|bench\.scorer)", source, re.MULTILINE)
+
+
+def test_a_missing_manifest_is_reported_without_a_traceback(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    bench_dir = tmp_path / "bench"
+    bench_dir.mkdir()
+    env = {"ORTHRUS_CACHE": str(tmp_path / "cache"), bot.KEY_ENV: KEY}
+    assert _main(bench_dir, tmp_path / "out", FakeApi(), env=env) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("label_bot: ") and "manifest.yaml" in err
+    assert "Traceback" not in err and KEY not in err

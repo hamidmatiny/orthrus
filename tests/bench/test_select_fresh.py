@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import importlib.util
+import io
+import json
 import sys
+import tarfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import ModuleType
@@ -12,6 +16,7 @@ from typing import Any
 
 import pytest
 
+from tests.bench.tarballs import gz_tarball, tree_sha256
 from tests.conftest import REPO
 
 
@@ -169,21 +174,22 @@ CHECKS: dict[str, Any] = {
     "tutorial": False,
 }
 PIN: dict[str, Any] = {"tarball_too_big": False, "licence_at_commit": "MIT"}
+OK: dict[str, Any] = {"tree_sha256": "0" * 64}  # ADR-0052 verdict: extracted
 
 
 def test_eligibility_reuses_adr_0012_rules() -> None:
     floor = fresh.pushed_floor("2026-12-19T10:00:00Z")
     assert floor == "2025-12-19"
-    assert fresh.eligibility(META, CHECKS, PIN, floor) is None
-    assert fresh.eligibility(None, None, None, floor) == "repository no longer exists"
-    assert fresh.eligibility({**META, "stars": 9}, None, None, floor) == "stars"
-    assert fresh.eligibility(META, {**CHECKS, "files": 2001}, PIN, floor) == "too many files"
+    assert fresh.eligibility(META, CHECKS, PIN, floor, OK) is None
+    assert fresh.eligibility(None, None, None, floor, OK) == "repository no longer exists"
+    assert fresh.eligibility({**META, "stars": 9}, None, None, floor, OK) == "stars"
+    assert fresh.eligibility(META, {**CHECKS, "files": 2001}, PIN, floor, OK) == "too many files"
     old = {**CHECKS, "last_commit_date": "2025-12-18T23:59:59Z"}
-    assert fresh.eligibility(META, old, PIN, floor) == "inactive"
+    assert fresh.eligibility(META, old, PIN, floor, OK) == "inactive"
     gpl = {**PIN, "licence_at_commit": "GPL-3.0"}
-    assert fresh.eligibility(META, CHECKS, gpl, floor) == "licence at commit"
+    assert fresh.eligibility(META, CHECKS, gpl, floor, OK) == "licence at commit"
     big = {**PIN, "tarball_too_big": True}
-    assert fresh.eligibility(META, CHECKS, big, floor) == "tarball over max_total_bytes"
+    assert fresh.eligibility(META, CHECKS, big, floor, OK) == "tarball over max_total_bytes"
 
 
 def test_stop_rule() -> None:
@@ -209,3 +215,123 @@ def test_collect_refuses_a_second_capture(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(fresh, "FRESH", tmp_path)
     (tmp_path / "candidates.json").write_text("{}", encoding="utf-8")
     assert fresh.main(["collect"]) == 2
+
+
+# ------------------------------------------------------------------ ADR-0052
+def _limits() -> Any:
+    from orthrus.policy.loader import load_policy
+
+    return load_policy(REPO / "policy").limits()
+
+
+def _pin(blob: bytes) -> dict[str, Any]:
+    return {
+        "tarball_url": "https://codeload.github.com/acme/bot/tar.gz/" + "c" * 40,
+        "tarball_sha256": hashlib.sha256(blob).hexdigest(),
+        "tarball_bytes": len(blob),
+        "tarball_too_big": False,
+        "licence_at_commit": "MIT",
+    }
+
+
+def _serve(blob: bytes, calls: list[str]) -> Any:
+    def download(url: str, dest: Path, max_bytes: int) -> None:
+        calls.append(url)
+        dest.write_bytes(blob[:max_bytes])
+
+    return download
+
+
+def _escaping_tarball() -> bytes:
+    """A tarball whose link points outside the tree, like draw #2's position 40."""
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tf:
+        data = b"x = 1\n"
+        info = tarfile.TarInfo("bot-c/app.py")
+        info.size = len(data)
+        tf.addfile(info, io.BytesIO(data))
+        link = tarfile.TarInfo("bot-c/node_modules")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "/Users/someone/node_modules"
+        tf.addfile(link)
+    return gzip.compress(buf.getvalue(), mtime=0)
+
+
+def test_an_unextractable_tarball_is_ineligible() -> None:
+    floor = fresh.pushed_floor("2026-12-19T10:00:00Z")
+    refused = {"refused": "PathEscape"}
+    assert fresh.eligibility(META, CHECKS, PIN, floor, refused) == fresh.REFUSED
+    assert fresh.REFUSED == "tarball refused by the guarded extraction"
+    with pytest.raises(fresh.FreshError, match="no extraction verdict"):
+        fresh.eligibility(META, CHECKS, PIN, floor, None)
+
+
+def test_a_clean_tarball_is_cached_and_gives_its_tree_hash(tmp_path: Path) -> None:
+    members = {"bot-c/app.py": b"x = 1\n", "bot-c/pkg/u.py": b"y = 2\n"}
+    blob = gz_tarball(members)
+    calls: list[str] = []
+    verdict = fresh.extraction_verdict(_pin(blob), tmp_path, _limits(), _serve(blob, calls))
+    assert verdict == {"tree_sha256": tree_sha256(members)}
+    assert (tmp_path / f"{hashlib.sha256(blob).hexdigest()}.tar.gz").read_bytes() == blob
+    again = fresh.extraction_verdict(_pin(blob), tmp_path, _limits(), _serve(blob, calls))
+    assert again == verdict and len(calls) == 1  # a cached match is not downloaded again
+
+
+def test_an_escaping_link_is_a_refusal_not_an_error(tmp_path: Path) -> None:
+    blob = _escaping_tarball()
+    verdict = fresh.extraction_verdict(_pin(blob), tmp_path, _limits(), _serve(blob, []))
+    assert verdict == {"refused": "PathEscape"}
+
+
+def test_a_download_that_does_not_match_its_pin_is_an_error(tmp_path: Path) -> None:
+    blob = gz_tarball({"bot-c/app.py": b"x = 1\n"})
+    pin = {**_pin(blob), "tarball_sha256": "0" * 64}
+    with pytest.raises(fresh.FreshError, match="does not match its pin"):
+        fresh.extraction_verdict(pin, tmp_path, _limits(), _serve(blob, []))
+    assert list(tmp_path.iterdir()) == []
+
+
+def _walk_bench(tmp_path: Path, verdicts: dict[str, dict[str, str] | None]) -> Path:
+    bench = tmp_path / "bench"
+    (bench / "fresh").mkdir(parents=True)
+    captured = "2026-12-19T10:00:00Z"
+    cands = {"captured": captured, "candidates": {r: ["ai-agent"] for r in verdicts}}
+    (bench / "fresh" / "candidates.json").write_text(json.dumps(cands), encoding="utf-8")
+    cache: dict[str, Any] = {}
+    for repo, verdict in verdicts.items():
+        blob = repo.encode()
+        entry: dict[str, Any] = {
+            "meta": {**META, "repo": repo, "primary_language": "Python"},
+            "checks": {**CHECKS, "head_commit": "c" * 40},
+            "pin": _pin(blob),
+        }
+        if verdict is not None:
+            entry["extract"] = verdict
+        cache[repo] = entry
+    (bench / "fresh" / "walk.json").write_text(json.dumps(cache), encoding="utf-8")
+    return bench
+
+
+def test_the_walk_skips_a_refused_tarball_and_pins_the_next(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(fresh, "other_set_repos", lambda _b: set())
+    names = fresh.ordered(["a/one", "b/two", "c/three"])
+    verdicts: dict[str, dict[str, str] | None] = {n: OK for n in names}
+    verdicts[names[0]] = {"refused": "PathEscape"}
+    bench = _walk_bench(tmp_path, verdicts)
+    text = fresh.run_walk(2, True, bench, tmp_path / "tarballs", None)
+    pinned = text.split("\nrepos:\n", 1)[1]
+    assert f'repo: "{names[1]}"' in pinned and f'repo: "{names[2]}"' in pinned
+    assert names[0] not in pinned
+    assert "walked: 3" in text and "taken: 2" in text
+    assert f'{{repo: "{names[0]}", reason: "tarball refused by the guarded extraction"}}' in text
+
+
+def test_the_offline_walk_needs_a_cached_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(fresh, "other_set_repos", lambda _b: set())
+    bench = _walk_bench(tmp_path, {"a/one": None})
+    with pytest.raises(fresh.FreshError, match="no extraction verdict cached for a/one"):
+        fresh.run_walk(1, True, bench, tmp_path / "tarballs", None)

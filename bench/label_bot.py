@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import fresh_kit
-from bench.corpora import BENCH, Entry, cache_dir, extracted_root, load_manifest
+from bench.corpora import BENCH, Entry, FetchError, cache_dir, extracted_root, load_manifest
 from bench.labels import read_lines
 
 MODEL = "gemini-3.8-flash"  # ADR-0041 O4(a)
@@ -517,7 +517,7 @@ def main(
     except DailyQuota as exc:
         print(f"label_bot: {exc}", file=sys.stderr)
         return 3
-    except (BotError, fresh_kit.KitError) as exc:
+    except (BotError, fresh_kit.KitError, FetchError, OSError) as exc:  # no traceback, no key
         key = environ.get(KEY_ENV, "")
         print(f"label_bot: {_scrub(str(exc), key)}", file=sys.stderr)
         return 1

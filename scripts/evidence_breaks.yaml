@@ -9244,3 +9244,45 @@
   find: "        \"## Before you answer: self-check\\n\\nYou cannot run code here."
   replace: "        \"## Before you answer: self-check with code\\n\\nYou cannot run code here."
   tests: [tests/bench/test_label_bot.py]
+- id: E1517
+  description: "ADR-0041: a missing manifest ends label_bot with a raw traceback"
+  file: bench/label_bot.py
+  find: "    except (BotError, fresh_kit.KitError, FetchError, OSError) as exc:"
+  replace: "    except (BotError, fresh_kit.KitError) as exc:"
+  tests: [tests/bench/test_label_bot.py]
+- id: E1518
+  description: "ADR-0052: a refused extraction verdict does not make the repository ineligible"
+  file: scripts/select_fresh.py
+  find: "    return REFUSED if \"refused\" in extract else None\n"
+  replace: "    return None\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1519
+  description: "ADR-0052: the walk never checks extraction at pin time"
+  file: scripts/select_fresh.py
+  find: "        if \"extract\" not in entry:  # ADR-0052, at pin time\n"
+  replace: "        if False:  # ADR-0052, at pin time\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1520
+  description: "ADR-0052: a guarded-extraction refusal stops the walk instead of being recorded"
+  file: scripts/select_fresh.py
+  find: "    except (OrthrusError, FetchError) as exc:\n"
+  replace: "    except FetchError as exc:\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1521
+  description: "ADR-0052: a download that does not match its pin is kept"
+  file: scripts/select_fresh.py
+  find: "        if not _matches_pin(part, pin):\n"
+  replace: "        if False:\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1522
+  description: "ADR-0052: a cached tarball that matches its pin is downloaded again"
+  file: scripts/select_fresh.py
+  find: "    if not _matches_pin(dest, pin):\n"
+  replace: "    if True:\n"
+  tests: [tests/bench/test_select_fresh.py]
+- id: E1523
+  description: "ADR-0052: an eligible pin without a verdict passes instead of failing closed"
+  file: scripts/select_fresh.py
+  find: "    if extract is None:\n        raise FreshError"
+  replace: "    if extract is None:\n        return None\n        raise FreshError"
+  tests: [tests/bench/test_select_fresh.py]

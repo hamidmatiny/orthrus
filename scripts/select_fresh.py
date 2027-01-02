@@ -10,6 +10,8 @@ until no part reaches the API's result cap, and writes the union. `walk` sorts t
 SHA-256(salt + "\\n" + owner/name), applies the exclusions and the ADR-0012 eligibility rules in
 that order, pins each eligible repository and writes ``bench/fresh/manifest.yaml``. Every
 network result is cached in ``bench/fresh/walk.json`` so ``--offline`` repeats the walk exactly.
+ADR-0052: at pin time the walk caches the pinned tarball and extracts it under the §0.8 limits;
+a repository whose tarball the guarded extraction refuses is ineligible.
 
 This script never runs ORTHRUS detectors, scanners or scorers: the fresh set is labelled before
 anything of ORTHRUS reads it (A2, Labelling).
@@ -65,6 +67,11 @@ QUALIFIERS = "stars:>=10 archived:false"
 
 class FreshError(Exception):
     pass
+
+
+# ---- ADR-0052 ----------------------------------------------------------------------------
+REFUSED = "tarball refused by the guarded extraction"
+Download = Callable[[str, Path, int], None]
 
 
 # ------------------------------------------------------------------ pure parts
@@ -244,6 +251,62 @@ def eligibility(
     checks: Mapping[str, Any] | None,
     pin: Mapping[str, Any] | None,
     floor: str,
+    extract: Mapping[str, Any] | None,
+) -> str | None:
+    """ADR-0012's rules, then ADR-0052's extraction rule, on cached results; the first failing."""
+    reason = adr0012_reason(meta, checks, pin, floor)
+    if reason is not None:
+        return reason
+    if extract is None:
+        raise FreshError(f"{meta and meta['repo']}: no extraction verdict cached")
+    return REFUSED if "refused" in extract else None
+
+
+def _matches_pin(path: Path, pin: Mapping[str, Any]) -> bool:
+    from bench.corpora import sha256_file
+
+    return (
+        path.is_file()
+        and path.stat().st_size == pin["tarball_bytes"]
+        and sha256_file(path) == pin["tarball_sha256"]
+    )
+
+
+def extraction_verdict(
+    pin: Mapping[str, Any], tarballs: Path, limits: Any, download: Download
+) -> dict[str, str]:
+    """ADR-0052: cache the pinned tarball (kept only if it matches the pin), then extract it.
+
+    Returns ``{"tree_sha256": ...}``, or ``{"refused": <error class>}`` when the guarded extraction
+    refuses it. A download that does not match its pin is an error, never a refusal.
+    """
+    from bench.corpora import FetchError, archive_tree_sha256
+    from orthrus.errors import OrthrusError
+
+    tarballs.mkdir(parents=True, exist_ok=True)
+    dest = tarballs / f"{pin['tarball_sha256']}.tar.gz"
+    if not _matches_pin(dest, pin):
+        part = dest.with_suffix(".part")
+        try:
+            download(pin["tarball_url"], part, pin["tarball_bytes"])
+        except BaseException:
+            part.unlink(missing_ok=True)
+            raise
+        if not _matches_pin(part, pin):
+            part.unlink()
+            raise FreshError(f"{pin['tarball_url']}: the download does not match its pin")
+        part.replace(dest)
+    try:
+        return {"tree_sha256": archive_tree_sha256(dest, limits)}
+    except (OrthrusError, FetchError) as exc:
+        return {"refused": type(exc).__name__}
+
+
+def adr0012_reason(
+    meta: Mapping[str, Any] | None,
+    checks: Mapping[str, Any] | None,
+    pin: Mapping[str, Any] | None,
+    floor: str,
 ) -> str | None:
     """ADR-0012's rules, unchanged (A2 Eligibility), on cached results; the first failing one."""
     if meta is None:
@@ -289,8 +352,19 @@ def _write(path: Path, doc: Any) -> None:
     path.write_text(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n", "utf-8")
 
 
-def run_walk(want: int, offline: bool, bench: Path = REPO_ROOT / "bench") -> str:
+def run_walk(
+    want: int,
+    offline: bool,
+    bench: Path = REPO_ROOT / "bench",
+    tarballs: Path | None = None,
+    download: Download | None = None,
+) -> str:
+    from bench.corpora import cache_dir, http_download
+    from orthrus.policy.loader import load_policy
+
     fresh = bench / "fresh"
+    tarballs = tarballs or cache_dir() / "tarballs"
+    limits = load_policy(REPO_ROOT / "policy").limits()
     cands = _read(fresh / "candidates.json")
     cache_path = fresh / "walk.json"
     cache: dict[str, Any] = _read(cache_path) if cache_path.is_file() else {}
@@ -314,7 +388,19 @@ def run_walk(want: int, offline: bool, bench: Path = REPO_ROOT / "bench") -> str
                 if sh.expensive_reason(entry["checks"], floor) is None:
                     entry["pin"] = sh.fetch_pin(meta, entry["checks"]["head_commit"])
             _write(cache_path, cache)
-        return eligibility(entry.get("meta"), entry.get("checks"), entry.get("pin"), floor)
+        reason = adr0012_reason(entry.get("meta"), entry.get("checks"), entry.get("pin"), floor)
+        if reason is not None:
+            return reason
+        if "extract" not in entry:  # ADR-0052, at pin time
+            if offline:
+                raise FreshError(f"--offline: no extraction verdict cached for {repo}")
+            entry["extract"] = extraction_verdict(
+                entry["pin"], tarballs, limits, download or http_download
+            )
+            _write(cache_path, cache)
+        return eligibility(
+            entry.get("meta"), entry.get("checks"), entry.get("pin"), floor, entry["extract"]
+        )
 
     result = walk(ordered(cands["candidates"]), check, min(want, CAP))
     entries = []
