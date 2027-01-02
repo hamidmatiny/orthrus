@@ -153,6 +153,10 @@ def test_the_dry_run_sends_nothing_and_reads_no_key(
     assert "01-acme__bot acme/bot: first request, 2 files sent, 0 left out, ~" in printed
     assert "dry run: nothing sent; --send would send 1 requests and skip 0 folders" in printed
     assert not (folder / "answer.md").exists() and not (folder / "labeller.json").exists()
+    size = int(re.search(r"tokens \(characters / 4\), ([0-9]+) bytes", printed).group(1))
+    api2 = FakeApi(_ok(_answer([_label()])))
+    assert _main(bench, out, api2, "--send", env=env) == 0
+    assert size == len(json.dumps(api2.calls[0][2]).encode("utf-8"))  # the exact body posted
 
 
 def test_send_without_the_key_is_refused(bench: Path, tmp_path: Path) -> None:  # noqa: F811

@@ -9304,3 +9304,9 @@
   find: "        if carried[\"tree_sha256\"] != ours[\"tree_sha256\"]:\n"
   replace: "        if False:\n"
   tests: [tests/bench/test_select_fresh.py]
+- id: E1527
+  description: "ADR-0041: the dry run reports a request size other than the body posted"
+  file: bench/label_bot.py
+  find: "    return len(json.dumps({\"contents\": turns}).encode(\"utf-8\"))\n"
+  replace: "    return len(json.dumps({\"contents\": turns}))\n"
+  tests: [tests/bench/test_label_bot.py]

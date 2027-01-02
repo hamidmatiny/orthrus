@@ -359,11 +359,17 @@ def plan_folder(folder: Path, entry: Entry, cache: Path, follow_up: str | None) 
     )
 
 
+def body_bytes(turns: list[Any]) -> int:
+    """The size of the JSON body ``send`` posts for these turns."""
+    return len(json.dumps({"contents": turns}).encode("utf-8"))
+
+
 def describe(plan: Plan) -> str:
     what = "first request" if plan.kind == "first" else "follow-up"
     line = (
         f"{plan.folder.name} {plan.entry.repo}: {what}, {plan.files} files sent, "
-        f"{plan.left_out} left out, ~{plan.tokens} tokens (characters / {CHARS_PER_TOKEN})"
+        f"{plan.left_out} left out, ~{plan.tokens} tokens (characters / {CHARS_PER_TOKEN}), "
+        f"{body_bytes(plan.turns)} bytes"
     )
     return line + (f"; REFUSED, {plan.refused}" if plan.refused else "")
 
@@ -378,7 +384,7 @@ def run_plan(plan: Plan, key: str, post: Post, sleep: Sleep, log: Path) -> Reply
     folder = plan.folder
     meta = _labeller(folder)
     prompt_bytes = (folder / "prompt.md").read_bytes()
-    body_size = len(json.dumps({"contents": plan.turns}).encode("utf-8"))
+    body_size = body_bytes(plan.turns)
     try:
         reply = send(plan.turns, key, post, sleep)
     except BotError as exc:
